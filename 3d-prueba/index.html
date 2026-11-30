@@ -1237,7 +1237,7 @@ MK.STYB=null;return {t:mk({en:H.en,es:H.es,fr:H.fr,de:H.de,def:H.def},.082),c:mk
       const rec={g,p:p%4,owner:p,city,tiles:c.tiles,x:c.x,z:c.z,top};buildings.push(rec);LB.set(v.id,{g,type:v.b.type,owner:p,rec,sk:_sk});}
     for(const e of Es){if(e.owner==null||!e.kind||LRD.has(e.id))continue;
       const va=Vs[e.a],vb=Vs[e.b],ca=nearC(va.x/54,va.y/54),cb=nearC(vb.x/54,vb.y/54);if(!ca||!cb)continue;const col=PCs(e.owner);let g;
-      if(e.kind==='ship'){const A=[ca.x,ca.z],B=[cb.x,cb.z],bt=makeBoat(col,1.0,.34,false);bt.scale.setScalar(.8);bt.position.set((A[0]+B[0])/2,0,(A[1]+B[1])/2);bt.rotation.y=Math.atan2(-(B[1]-A[1]),B[0]-A[0]);
+      if(e.kind==='ship'){const A=[ca.x,ca.z],B=[cb.x,cb.z],bt=makeBoat(col,1.0,.34,false,(((st.G.players[e.owner]||{}).sty)||{}).t);bt.scale.setScalar(.8);bt.position.set((A[0]+B[0])/2,0,(A[1]+B[1])/2);bt.rotation.y=Math.atan2(-(B[1]-A[1]),B[0]-A[0]);
         bt.userData={base:bt.position.clone(),ph:e.id*1.3,ry:bt.rotation.y};world.add(bt);moored.push(bt);g=bt;}
       else{g=mkRoad(ca,cb,e.owner,col);}
       if(!first&&e.kind!=='ship'){const s0=g.scale.clone();g.scale.set(.01,.01,.01);tween(.5,u=>g.scale.setScalar(Math.max(.01,u)),()=>g.scale.set(1,1,1));}
@@ -1338,47 +1338,71 @@ MK.STYB=null;return {t:mk({en:H.en,es:H.es,fr:H.fr,de:H.de,def:H.def},.082),c:mk
     x.globalCompositeOperation='destination-out';const g2=x.createLinearGradient(0,0,0,256);g2.addColorStop(0,'rgba(0,0,0,0)');g2.addColorStop(1,'rgba(0,0,0,0)');
     x.fillStyle='rgba(0,0,0,.55)';x.beginPath();x.moveTo(64,40);x.lineTo(84,256);x.lineTo(44,256);x.closePath();x.fill();
     const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;})();
-  function makeBoat(col,L,W,withWake){
+  const CULT={def:{a:'#3f9a3a',e:null},en:{a:'#2c5aa8',e:'cross'},es:{a:'#c23a2c',e:'castle'},fr:{a:'#2c5aa8',e:'lis'},de:{a:'#d8a81e',e:'eagle',h:'#2a2522'}};
+  const sailTexC={};
+  const sailTex2=(cu,acc)=>{const k=cu+acc;if(sailTexC[k])return sailTexC[k];const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
+    x.fillStyle='#f1e6cc';x.fillRect(0,0,256,256);for(let k2=1;k2<8;k2++){x.fillStyle='rgba(120,100,60,.14)';x.fillRect(k2*32,0,2,256);}
+    const ec=cu==='de'?'#1c1a18':acc;
+    x.fillStyle=acc;if(cu==='def'){x.fillRect(0,0,26,256);x.fillRect(0,230,256,26);}else{x.fillRect(0,0,256,18);x.fillRect(0,238,256,18);}
+    x.fillStyle=ec;x.save();x.translate(128,128);
+    if(cu==='en'){x.fillRect(-90,-16,180,32);x.fillRect(-36,-110,32,220);}
+    else if(cu==='es'){x.fillRect(-46,-10,92,80);for(const tx of[-46,-10,26])x.fillRect(tx,-46,20,40);x.fillRect(-32,-66,64,30);for(const tx of[-32,-6,20])x.fillRect(tx,-82,12,18);x.fillStyle='#f1e6cc';x.beginPath();x.arc(0,70,16,Math.PI,0);x.lineTo(16,70);x.lineTo(-16,70);x.fill();}
+    else if(cu==='fr'){x.beginPath();x.ellipse(0,-24,14,46,0,0,7);x.fill();for(const sd of[-1,1]){x.beginPath();x.ellipse(sd*30,-4,12,34,sd*.6,0,7);x.fill();}x.fillRect(-40,22,80,14);x.beginPath();x.moveTo(-10,36);x.lineTo(10,36);x.lineTo(0,70);x.fill();}
+    else if(cu==='eagle'||cu==='de'){x.beginPath();x.arc(0,-46,16,0,7);x.fill();x.beginPath();x.moveTo(0,-30);x.lineTo(-24,40);x.lineTo(24,40);x.fill();
+      for(const sd of[-1,1]){x.beginPath();x.moveTo(sd*6,-26);x.lineTo(sd*96,-56);x.lineTo(sd*90,-30);x.lineTo(sd*84,-12);x.lineTo(sd*76,8);x.lineTo(sd*10,10);x.fill();}
+      for(const sd of[-1,0,1]){x.beginPath();x.moveTo(sd*10,36);x.lineTo(sd*26,78);x.lineTo(sd*4+2,40);x.fill();}}
+    x.restore();
+    const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return sailTexC[k]=t;};
+  const lampB=new THREE.MeshStandardMaterial({color:0xffe9b0,emissive:0xffc860,emissiveIntensity:.8});lampMats.push(lampB);
+  MK.boat=(...a)=>makeBoat(...a);
+  function makeBoat(col,L,W,withWake,cu){
+    cu=CULT[cu]?cu:'def';const C0=CULT[cu],acc=col||C0.a;
     const g=new THREE.Group();
-    const hull=new THREE.Mesh(hullGeo(L,W,col),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,side:THREE.DoubleSide}));hull.position.y=.02;g.add(hull);
+    const hull=new THREE.Mesh(hullGeo(L,W,acc),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,side:THREE.DoubleSide}));hull.position.y=.02;g.add(hull);
+    if(C0.h)hull.material.color.set(0x8a8580);
     const add=(geo,mat,x,y,z)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);g.add(o);return o;};
-    // cubierta
     const dk=new THREE.Mesh(new THREE.BoxGeometry(L*.74,.012,W*.66),deckM);dk.position.set(-.05,.145,0);g.add(dk);
-    // castillo de popa con ventanas y farol
-    add(new THREE.BoxGeometry(.24,.1,W*.78),flatMat(0x6a4524,.85),-.34,.2,0);
-    add(new THREE.BoxGeometry(.25,.016,W*.82),deckM,-.34,.255,0);
-    for(const wz of [-.08,.0,.08])add(new THREE.BoxGeometry(.01,.04,.04),new THREE.MeshStandardMaterial({color:0xffe9b0,emissive:0xffc860,emissiveIntensity:.5}),-.465,.205,wz);
-    // palo mayor y trinquete con vela cuadrada con panza
-    const masts=[[-.1,.78,.5,.34],[.2,.62,.38,.28]];
-    masts.forEach((m,mi)=>{const [mx,mh,sw,sH]=m;
-      add(new THREE.CylinderGeometry(.014,.018,mh,6),darkM,mx,.145+mh/2,0);
-      add(new THREE.CylinderGeometry(.009,.009,sw+.06,5),darkM,mx+.01,.145+mh*.78,0).rotation.x=Math.PI/2;
-      const sg=new THREE.PlaneGeometry(sw,sH,8,6),p=sg.attributes.position;
-      for(let k=0;k<p.count;k++){const u=p.getX(k)/sw+.5,v=p.getY(k)/sH+.5;p.setZ(k,.07*Math.sin(Math.PI*u)*(.35+.65*Math.sin(Math.PI*v)));}
-      sg.computeVertexNormals();
-      const sl=new THREE.Mesh(sg,new THREE.MeshStandardMaterial({map:sailTex(col),roughness:.95,side:THREE.DoubleSide}));
-      sl.rotation.y=Math.PI/2;sl.position.set(mx+.015,.145+mh*.78-sH/2-.01,0);g.add(sl);
-    });
-    // foque (vela triangular) a proa y bauprés
+    // ancla dorada en la proa
+    const gold=new THREE.MeshStandardMaterial({color:0xe0b040,metalness:.6,roughness:.35});
+    for(const sz of[-1,1]){const an=new THREE.Group();an.position.set(.36,.1,sz*W*.36);an.rotation.y=sz>0?0:Math.PI;g.add(an);
+      const m1=new THREE.Mesh(new THREE.BoxGeometry(.008,.06,.006),gold);an.add(m1);const m2=new THREE.Mesh(new THREE.TorusGeometry(.022,.005,4,8,Math.PI),gold);m2.rotation.z=Math.PI;m2.position.y=-.02;an.add(m2);const m3=new THREE.Mesh(new THREE.BoxGeometry(.03,.006,.006),gold);m3.position.y=.02;an.add(m3);}
+    // cabina de popa con techo, ventanas iluminadas y farol
+    const cab=new THREE.Group();cab.position.set(-.33,.15,0);g.add(cab);
+    const cm=(geo,mat,x,y,z)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);cab.add(o);return o;};
+    cm(new THREE.BoxGeometry(.24,.13,W*.66),flatMat(0x7a4f2a,.85),0,.065,0);
+    for(const sz of[-1,1])for(const wx of[-.06,.05])cm(new THREE.BoxGeometry(.04,.04,.01),lampB,wx,.075,sz*W*.335);
+    cm(new THREE.BoxGeometry(.01,.04,.05),lampB,-.121,.075,0);
+    const rf=new THREE.Mesh(prism(W*.78,.1,.28),flatMat(new THREE.Color(acc).getHex(),.7));rf.position.set(0,.13,0);rf.rotation.y=Math.PI/2;cab.add(rf);
+    cm(new THREE.CylinderGeometry(.005,.005,.12,5),darkM,-.15,.2,0);cm(new THREE.BoxGeometry(.035,.04,.035),lampB,-.15,.27,0);cm(new THREE.ConeGeometry(.03,.03,4),darkM,-.15,.305,0);
+    // palo mayor con cofa, verga y vela cuadrada con el emblema
+    const mx=.04,mh=.86;
+    add(new THREE.CylinderGeometry(.015,.02,mh,6),darkM,mx,.145+mh/2,0);
+    add(new THREE.CylinderGeometry(.045,.035,.04,8),flatMat(0x6b4426,.9),mx,.145+mh*.83,0);
+    const sw=.5,sH=.4;
+    for(const yy of[.145+mh*.76,.145+mh*.76-sH-.02])add(new THREE.CylinderGeometry(.009,.009,sw+.08,5),darkM,mx+.01,yy,0).rotation.x=Math.PI/2;
+    const sg=new THREE.PlaneGeometry(sw,sH,8,6),pp=sg.attributes.position;
+    for(let k=0;k<pp.count;k++){const u=pp.getX(k)/sw+.5,v=pp.getY(k)/sH+.5;pp.setZ(k,.08*Math.sin(Math.PI*u)*(.4+.6*Math.sin(Math.PI*v)));}
+    sg.computeVertexNormals();
+    const sl=new THREE.Mesh(sg,new THREE.MeshStandardMaterial({map:sailTex2(cu,acc),roughness:.95,side:THREE.DoubleSide}));
+    sl.rotation.y=Math.PI/2;sl.position.set(mx+.02,.145+mh*.76-sH/2-.01,0);g.add(sl);
+    // foque y bauprés
     add(new THREE.CylinderGeometry(.01,.014,.34,5),darkM,.55,.2,0).rotation.z=-1.2;
-    const jb=new THREE.Shape();jb.moveTo(0,0);jb.lineTo(0,.46);jb.lineTo(.3,.02);jb.closePath();
-    const jibM=new THREE.Mesh(new THREE.ShapeGeometry(jb),new THREE.MeshStandardMaterial({color:0xf3ead2,roughness:.95,side:THREE.DoubleSide}));jibM.position.set(.3,.2,0);g.add(jibM);
-    // barandas de la cubierta
-    for(const sz of [-1,1])add(new THREE.BoxGeometry(L*.55,.012,.01),ropeM,-.02,.205,sz*W*.33);
-    for(let k=0;k<6;k++)for(const sz of [-1,1])add(new THREE.CylinderGeometry(.006,.006,.06,4),darkM,-.25+k*.1,.175,sz*W*.33);
-    // barriles y cofre en cubierta
-    add(new THREE.CylinderGeometry(.035,.035,.06,8),flatMat(0x7a5a34,.9),.1,.18,.07);add(new THREE.BoxGeometry(.07,.05,.05),flatMat(0x4a3520,.9),.0,.17,-.09);
-    // bandera de popa del color del jugador
-    const pf=add(new THREE.CylinderGeometry(.006,.006,.2,5),darkM,-.43,.37,0);
-    const fg=new THREE.PlaneGeometry(.16,.08);fg.translate(.08,0,0);
-    const fl=new THREE.Mesh(fg,new THREE.MeshStandardMaterial({color:col,roughness:.7,side:THREE.DoubleSide}));fl.position.set(-.43,.44,0);fl.rotation.y=Math.PI;g.add(fl);flags.push(fl);
-    // estela de espuma en el agua
+    const jb=new THREE.Shape();jb.moveTo(0,0);jb.lineTo(0,.5);jb.lineTo(.34,.02);jb.closePath();
+    const jibM=new THREE.Mesh(new THREE.ShapeGeometry(jb),new THREE.MeshStandardMaterial({color:0xf1e6cc,roughness:.95,side:THREE.DoubleSide}));jibM.position.set(mx+.03,.2,0);g.add(jibM);
+    // barandas y carga
+    for(const sz of [-1,1])add(new THREE.BoxGeometry(L*.42,.012,.01),ropeM,.12,.205,sz*W*.33);
+    for(let k=0;k<4;k++)for(const sz of [-1,1])add(new THREE.CylinderGeometry(.006,.006,.06,4),darkM,-.05+k*.1,.175,sz*W*.33);
+    add(new THREE.CylinderGeometry(.035,.035,.06,8),flatMat(0x7a5a34,.9),.22,.18,.07);add(new THREE.BoxGeometry(.07,.05,.05),flatMat(0x4a3520,.9),.2,.17,-.09);
+    // gallardete en la punta del mástil
+    const fg=new THREE.PlaneGeometry(.18,.07);fg.translate(-.09,0,0);
+    const fl=new THREE.Mesh(fg,new THREE.MeshStandardMaterial({color:acc,roughness:.7,side:THREE.DoubleSide}));fl.position.set(mx,.145+mh+.03,0);g.add(fl);flags.push(fl);
+    add(new THREE.SphereGeometry(.014,6,5),gold,mx,.145+mh+.005,0);
     let wk=null;if(withWake){wk=new THREE.Mesh(new THREE.PlaneGeometry(.5,1.5),new THREE.MeshBasicMaterial({map:wakeTex,transparent:true,opacity:.55,depthWrite:false}));
     wk.rotation.x=-Math.PI/2;wk.rotation.z=Math.PI/2;wk.position.set(-1.05,-.015,0);g.add(wk);}
     g.traverse(o=>{if(o.isMesh&&o!==wk){o.castShadow=true;}});
     g.scale.setScalar(.95);return g;
   }
-  for(let i=0;i<3;i++){const g=makeBoat(PCOL[i%PCOL.length],1.0,.34,true);
+  for(let i=0;i<3;i++){const _cu=['es','en','de'][i];const g=makeBoat(null,1.0,.34,true,_cu);
     {const wc=document.createElement('canvas');wc.width=64;wc.height=64;const wx=wc.getContext('2d');
       const wg=wx.createLinearGradient(64,0,0,0);wg.addColorStop(0,'rgba(255,255,255,.55)');wg.addColorStop(1,'rgba(255,255,255,0)');
       wx.fillStyle=wg;wx.beginPath();wx.moveTo(64,22);wx.lineTo(64,42);wx.lineTo(0,62);wx.lineTo(0,2);wx.closePath();wx.fill();
@@ -1789,7 +1813,7 @@ function loop(){
   const T=uTime.value;
   for(const b of boats){const u=b.userData;const a=u.a+T*u.sp;
     const orb=(aa)=>{let x=Math.cos(aa)*u.r,z=Math.sin(aa)*u.r*.9;
-      if(diceRaft){const dx=x-diceRaft.position.x,dz=z-diceRaft.position.z,d=Math.hypot(dx,dz),R=3.0;if(d<R){const k=(R-d)/Math.max(d,.001);x+=dx*k;z+=dz*k;}}
+      if(diceRaft){const rx=diceRaft.position.x,rz=diceRaft.position.z,dr=Math.hypot(rx,rz/.9),ang=Math.atan2(rz/.9,rx);let da=Math.abs(((aa-ang)%6.283+9.425)%6.283-3.1416);const span=2.6/Math.max(dr,1);if(da<span){const k=.5+.5*Math.cos(Math.PI*da/span),rr=u.r+Math.max(0,dr+2.3-u.r)*k;x=Math.cos(aa)*rr;z=Math.sin(aa)*rr*.9;}}
       return [x,z];};
     const p0=orb(a),p1=orb(a+.03);
     b.position.set(p0[0],Math.sin(T*1.3+u.ph)*.03+.0,p0[1]);b.rotation.y=Math.atan2(-(p1[1]-p0[1]),p1[0]-p0[0]);b.rotation.z=Math.sin(T*1.1+u.ph)*.05*(1+WX.storm*2.5);b.rotation.x=Math.sin(T*.9+u.ph)*.04*(1+WX.storm*2.5);}
@@ -1859,8 +1883,13 @@ function mz_costCardTex(){
   x.fillStyle='#3a2410';x.textAlign='center';x.textBaseline='middle';x.font='900 38px Cinzel,Georgia,serif';x.fillText('COSTOS',256,52);
   const rows=[['Sendero',['wood','brick']],['Pueblo',['wood','brick','wool','grain']],['Castillo',['grain','grain','ore','ore','ore']],['Carta',['wool','grain','ore']]];
   rows.forEach((r,i)=>{const y=118+i*66;x.textAlign='left';x.font='800 28px Cinzel,Georgia,serif';x.fillStyle='#3a2410';x.fillText(r[0],40,y);
-    r[1].forEach((res,j)=>glyph(x,res,236+j*50,y,.52));});
-  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;
+    r[1].forEach((res,j)=>glyph(x,res,236+j*54,y,.52));});
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
+  const ims={};let left=0;const paint=()=>{rows.forEach((r,i)=>{const y=118+i*66;r[1].forEach((res,j)=>{const im=ims[res];if(!im||!im.naturalWidth)return;const cx=236+j*54;
+      x.fillStyle='#e0d1a8';x.fillRect(cx-27,y-27,54,54);x.drawImage(im,cx-27,y-27,54,54);});});t.needsUpdate=true;};
+  for(const r of['wood','brick','wool','grain','ore']){left++;const im=PORTIMG[r]||(PORTIMG[r]=Object.assign(new Image(),{src:'/assets/res-'+r+'.png'}));ims[r]=im;
+    if(im.complete&&im.naturalWidth){if(--left===0)setTimeout(paint,0);}else{im.addEventListener('load',()=>{if(--left===0)paint();},{once:true});im.addEventListener('error',()=>{if(--left===0)paint();},{once:true});}}
+  return t;
 }
 function mz_buildMesa(){
   const g=new THREE.Group();let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const t of tiles){x0=Math.min(x0,t.x);x1=Math.max(x1,t.x);z0=Math.min(z0,t.z);z1=Math.max(z1,t.z);}
@@ -1870,7 +1899,7 @@ function mz_buildMesa(){
   table.rotation.x=-Math.PI/2;table.position.set(cx,yT,cz);g.add(table);
   // mar: una corona de fichas azules alrededor de la isla
   const key=(a,b)=>Math.round(a*40)+','+Math.round(b*40),have=new Set(tiles.map(t=>key(t.x,t.z))),seen=new Set(),sg=tileGeo(.1),st=mz_seaTex();
-  const sm=new THREE.MeshStandardMaterial({map:st,roughness:.38,metalness:.02});
+  const sm=new THREE.MeshStandardMaterial({map:st,roughness:.85,metalness:0});
   for(const t of tiles)for(let i=0;i<6;i++){const a=i*Math.PI/3,nx=t.x+Math.cos(a)*S*SQ3,nz=t.z+Math.sin(a)*S*SQ3,k=key(nx,nz);
     if(have.has(k)||seen.has(k))continue;seen.add(k);const m=new THREE.Mesh(sg,sm);m.position.set(nx,Y0,nz);g.add(m);}
   // tarjeta de costos sobre la mesa
