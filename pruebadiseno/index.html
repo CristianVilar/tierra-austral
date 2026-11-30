@@ -992,6 +992,19 @@ body.a-hc small,body.a-hc .muted{color:#e3edf3!important}
  .h2net{padding:12px;gap:12px}.h2go{display:none}
  .hub2[data-tab="play"] .h2prog{display:none}
 }
+
+/* --- cabecera (ronda 5) --- */
+.hub2 .h2logo{width:clamp(220px,34vw,400px)}
+.h2side{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.h2sr{display:flex;align-items:center;gap:12px}
+.h2login{white-space:nowrap}
+.h2note{padding:9px 16px;border-radius:12px;background:#2a2410;border:1px solid #f2c14e55;color:#f4e3b5;font-size:14px}.h2note b{color:var(--gold)}
+.hub2>.h2guest{display:none}
+@media(max-width:720px){
+ .hub2 .h2logo{width:120px}
+ .h2side{align-items:flex-end}.h2login,.h2note{display:none}
+ .hub2>.h2guest{display:flex}
+}
 /* --- ajustes --- */
 .stabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:6px 0 4px;overflow-x:auto}
 .stabs button{min-height:44px;padding:0 14px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);font:700 14px var(--font-body);cursor:pointer;white-space:nowrap}
@@ -6768,7 +6781,7 @@ function showMenu(){
   li.innerHTML=`<div class="hub2" data-tab="${HUBTAB}">
    <header class="h2top">
     <img class="h2logo" data-logo="1" src="${logoSrc()}" width="760" height="253" alt="${logoAlt()}">
-    <button class="h2me" onclick="showSettings('acct')" title="Nombre, cuenta e idioma">${avatarHTML(46)}<span class="h2mi"><b>${PNAME?esc(PNAME):'Jugador'}</b><span class="h2lv">Nivel ${L.lv}</span><span class="h2bar" title="${L.max?'Nivel máximo alcanzado':L.left+' de experiencia para el nivel '+(L.lv+1)}"><i style="width:${L.pct}%"></i></span></span></button>
+    <div class="h2side"><div class="h2sr"><button class="h2me" onclick="showSettings('acct')" title="Nombre, cuenta e idioma">${avatarHTML(46)}<span class="h2mi"><b>${PNAME?esc(PNAME):'Jugador'}</b><span class="h2lv">Nivel ${L.lv}</span><span class="h2bar" title="${L.max?'Nivel máximo alcanzado':L.left+' de experiencia para el nivel '+(L.lv+1)}"><i style="width:${L.pct}%"></i></span></span></button>${u?'':`<button class="btn h2login" onclick="showLogin()">Iniciar sesión</button>`}</div>${u?'':`<div class="h2note"><b>Modo invitado.</b> Tu progreso queda solo en este dispositivo.</div>`}</div>
    </header>
    ${u?'':`<div class="h2guest"><span><b>Modo invitado.</b> Tu progreso queda solo en este dispositivo.</span><button class="btn" onclick="showLogin()">Iniciar sesión</button></div>`}
    <div class="h2grid">
@@ -6789,7 +6802,7 @@ function showMenu(){
       </div>
      </div>
      <h3 class="hsec">Multijugador</h3>
-     <button class="h2net" onclick="showNetMenu()"><span class="hx"><i>${mi('users')}</i></span><span class="ht"><b>En línea</b><small>${u?'Crea una sala o únete con un código · hasta 6 jugadores':'Juega con amigos en salas con código · requiere cuenta'}</small></span><span class="h2go">${u?'Entrar':'Iniciar sesión'}${mi('chev')}</span></button>
+     <button class="h2net" onclick="showNetMenu()"><span class="hx"><i>${mi('users')}</i></span><span class="ht"><b>Multijugador en línea</b><small>${u?'Crea una sala o únete con un código · hasta 6 jugadores':'Juega con amigos en salas con código · requiere cuenta'}</small></span><span class="h2go">${u?'Entrar':'Iniciar sesión'}${mi('chev')}</span></button>
     </section>
     <aside class="h2prog">
      <h3 class="hsec">Tu progreso</h3>
