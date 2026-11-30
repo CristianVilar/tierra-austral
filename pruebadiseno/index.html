@@ -272,6 +272,7 @@ body.compact .pl .sub,body.compact .pl .tag{display:none}
   body.compact.pside-open .sidecol{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:11;max-height:70svh;max-height:70dvh;overflow-y:auto;background:#0d1a23f7;border-radius:20px 20px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -14px 34px #000c;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 }
 @media(min-width:921px){#psidebtn{display:none}}
+
 #pchips{display:none}
 .mrn{display:none}
 .cmi{display:none}
@@ -319,6 +320,50 @@ body.compact .pl .sub,body.compact .pl .tag{display:none}
   body.compact #mbar .mrn{display:block;font:600 11px/1.1 var(--font-ui,system-ui);color:#b8c8d4;margin-top:1px}
   body.compact #mbar .macts .btn{border-radius:14px;box-shadow:0 4px 14px #0007}
 }
+/* === Móvil v3: recursos y mensaje arriba, barra de acciones abajo, hojas para Construir/Negociar === */
+#mtopres{display:none}
+@media(max-width:920px){
+  body.compact #mtopres:not(:empty){display:block;position:fixed;left:8px;right:8px;top:var(--rt,58px);z-index:6}
+  #mtopres .mres{display:flex;gap:5px}
+  #mtopres .mr{flex:1 1 0;min-width:0;display:grid;grid-template-columns:auto auto;grid-template-areas:"i n" "l l";justify-content:center;align-items:center;column-gap:3px;row-gap:0;padding:4px 2px 3px;border-radius:12px;background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 30%,#132634e6),#0f1f2be6);border:1px solid color-mix(in srgb,var(--rc) 50%,#ffffff14);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 4px 14px #0007;position:relative}
+  #mtopres .mr svg{grid-area:i;width:24px;height:24px}
+  #mtopres .mr b{grid-area:n;font:800 19px/1 var(--font-display);color:#fff;font-variant-numeric:tabular-nums}
+  #mtopres .mr .mrn{grid-area:l;display:block;text-align:center;font:600 10px/1.15 var(--font-ui,system-ui);color:#b8c8d4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #mtopres .mr.z{opacity:.55}
+  #mtopres .mr .plus{position:absolute;top:-14px;left:50%;transform:translateX(-50%)}
+  #mtopres .devc{flex:0 0 auto;min-width:48px;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:4px 8px;border-radius:12px;background:linear-gradient(180deg,#3a2f12e6,#1a160be6);border:1px solid var(--gold,#f2c14e);color:var(--gold,#f2c14e);box-shadow:0 4px 14px #0007;position:relative;font-size:10px}
+  #mtopres .devc svg{width:20px;height:20px}
+  #mtopres .devc span{display:block;font:700 10px/1.1 var(--font-ui,system-ui);color:#f6e2a8}
+  #mtopres .devc b{position:absolute;top:-6px;right:-5px;min-width:18px;height:18px;border-radius:9px;background:var(--gold,#f2c14e);color:#241a05;font:800 11px/18px var(--font-ui,system-ui);text-align:center;padding:0 4px}
+  #mtopres .devc i{position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);font:800 9px var(--font-ui,system-ui);font-style:normal;background:var(--gold,#f2c14e);color:#241a05;padding:0 5px;border-radius:99px;white-space:nowrap}
+  body.compact #msg{top:var(--mt,112px);bottom:auto;font-size:14px;padding:6px 14px}
+  body.compact #dicepos{top:var(--dt,160px)}
+  body.compact #dicepos .dicecard{padding:2px 10px}
+  body.compact #dicepos .dice svg{width:28px;height:28px}
+  body.compact #dicepos .dice .sum{font-size:22px}
+  body.compact .bchips{top:var(--dt,160px);left:var(--bl,8px);right:8px;flex-wrap:wrap;justify-content:flex-end}
+  body.compact .bchip{font-size:12.5px;padding:6px 10px}
+  body.compact.zoomed:not(.m3d) .zoomc{top:calc(var(--dt,160px) + 46px)}
+  /* barra inferior: solo acciones */
+  body.compact #mbar:not(:empty){padding-top:22px}
+  body.compact #mbar .macts{display:flex;gap:8px;flex:1 0 100%}
+  body.compact #mbar .macts .btn{flex:1;min-height:56px;flex-direction:column;gap:2px;font-size:14px;padding:6px 4px}
+  body.compact #mbar .macts .btn svg{width:22px;height:22px}
+  body.compact #mbar .macts .mpri{flex:1.25;flex-direction:column;gap:2px;font-size:15px;background:linear-gradient(180deg,#f6cf62,#e2a92c);color:#241a05;border-color:#f8dc8a;box-shadow:0 0 0 1px #f2c14e55,0 6px 20px #f2c14e40}
+  body.compact #mbar .macts .mpri svg{width:24px;height:24px}
+  body.compact #mbar .macts .mpri.wait{background:#13232ff0;color:#9fb3c2;border-color:#ffffff1f;box-shadow:none;opacity:.8}
+  body.compact #mbar .macts .mpri.end{background:linear-gradient(180deg,#5fc27e,#2f8a4f);color:#fff;border-color:#9fe3b4;box-shadow:0 0 0 1px #5bbf7a55,0 6px 20px #5bbf7a40}
+  /* hojas inferiores (Construir / Negociar) */
+  body.compact #modal.sheet{align-items:flex-end;padding:0}
+  body.compact #modal.sheet .mbox{width:100%;max-width:none;margin:0;border-radius:22px 22px 0 0;max-height:80dvh;overflow-y:auto;padding:14px 14px calc(16px + env(safe-area-inset-bottom));animation:shup .22s ease-out}
+  @keyframes shup{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+  .sheetx .shhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .sheetx .shhead h2{margin:0;font-size:24px}
+  .sheetx .shclose{width:40px;height:40px;min-height:0;padding:0;border-radius:12px;font-size:16px}
+  .sheetx .shsub{margin:4px 0 10px;color:var(--muted);font-size:13.5px}
+  .sheetx>section.card{margin:0 0 10px}
+}
+
 /* Menú principal (pantalla completa) */
 .landin.hubm{display:block;max-width:1060px;padding:clamp(14px,3vh,34px) clamp(12px,4vw,40px) 40px}
 .hubpanel{background:#0c1c2bd9;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid #ffffff24;border-radius:26px;padding:clamp(16px,2.6vw,32px);box-shadow:0 24px 60px #00000080}
@@ -910,6 +955,7 @@ details.adv[open]{padding-bottom:10px}
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="mobtop"><button id="cmenu" class="btn primary" onclick="showMenu()" aria-label="Menú"><b class="cmi" aria-hidden="true">☰</b><span class="cmt">Menú</span></button><button id="pchips" type="button" onclick="togglePside()" aria-label="Ver jugadores y puntos"></button><button id="psidebtn" class="btn" onclick="togglePside()" aria-label="Jugadores" aria-expanded="false">👥</button></div>
 <div id="psidebk" onclick="togglePside(false)" aria-hidden="true"></div>
+<div id="mtopres" aria-label="Tus recursos"></div>
 <div id="mbar"></div>
 <div id="rpbar" role="region" aria-label="Repetición de la partida"></div>
 
@@ -2828,7 +2874,11 @@ function renderBoard(){
   if(key){const [k,id]=key.split('|'),f=b.querySelector(`[data-k="${k}"][data-id="${id}"][tabindex]`)||b.querySelector('[tabindex]');if(f)try{f.focus({preventScroll:true});}catch(e){}}
   b.style.touchAction=ZOOM.s>1?'none':'pan-y';
 }
-function renderMbar(){const el=$('#mbar');if(!el)return;el.innerHTML=mbarHTML();const a=el.querySelector('.macts');if(a)a.insertAdjacentHTML('afterbegin',devChip());}
+function renderMbar(){const el=$('#mbar');if(!el)return;el.innerHTML=mbarHTML();const a=el.querySelector('.macts');
+  const top=$('#mtopres');
+  if(top&&FB()){top.innerHTML='';const r=el.querySelector('.mres');if(r){top.appendChild(r);r.insertAdjacentHTML('beforeend',devChip());}}
+  else{if(top)top.innerHTML='';if(a)a.insertAdjacentHTML('afterbegin',devChip());}
+}
 let LASTRES=null;
 function bumpRes(){
   try{
@@ -2836,7 +2886,7 @@ function bumpRes(){
     const now=RES.map(r=>hu.res[r]);
     if(LASTRES&&!RM()){
       now.forEach((n,i)=>{if(n>LASTRES[i]){
-        const els=[document.querySelectorAll('#mbar .mr')[i],document.querySelector('#sec-res .chip[data-r="'+RES[i]+'"]')];
+        const els=[document.querySelectorAll('.mres .mr')[i],document.querySelector('#sec-res .chip[data-r="'+RES[i]+'"]')];
         els.forEach(e=>{if(!e)return;e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump');
           const d=document.createElement('i');d.className='plus';d.textContent='+'+(n-LASTRES[i]);e.appendChild(d);setTimeout(()=>d.remove(),1300);});
       }});
@@ -2859,6 +2909,14 @@ function mbarHTML(){
     if(o.length||dev)mbld=`<div class="mbuild" role="group" aria-label="Puedes construir"><span class="ml">Puedes:</span>${o.map(([m,l])=>`<button class="btn bl${G.mode===m?' on':''}" onclick="setMode('${m}')">${l}</button>`).join('')}${dev?'<button class="btn bl" onclick="uiBuyDev()">Carta</button>':''}</div>`;
   }
   const trd='uiTradeMenu()';
+  if(FB()){
+    const my=humanTurn(),roll=my&&G.phase==='roll',end=canMain();
+    let pri;
+    if(roll)pri=`<button class="btn primary mpri" onclick="uiRoll()">${mi('dice')}<span>Tirar dados</span></button>`;
+    else if(end)pri=`<button class="btn primary mpri end" onclick="uiEnd()" aria-label="Terminar turno">${mi('play')}<span>Terminar</span></button>`;
+    else pri=`<button class="btn mpri wait" disabled>${mi('dice')}<span>${my?(String(G.phase).startsWith('setup')?'Colocando':'En curso'):'Esperando'}</span></button>`;
+    return mres+mbld+`<div class="macts"><button class="btn" ${G.phase==='idle'?'disabled':''} onclick="uiBuildMenu()">${mi('hammer')}<span>Construir</span></button><button class="btn" ${canMain()?'':'disabled'} onclick="${trd}">${mi('swap')}<span>Negociar</span></button>${pri}</div>`;
+  }
   return mres+mbld+`<div class="macts"><button class="btn" onclick="uiBuildMenu()">${mi('hammer')}<span>Construir</span></button><button class="btn" ${canMain()?'':'disabled'} onclick="${trd}">${mi('swap')}<span>Comerciar</span></button><button class="btn primary" ${humanTurn()&&G.phase==='roll'?'':'disabled'} onclick="uiRoll()">${mi('dice')}<span>Tirar dados</span></button><button class="btn gold2" ${canMain()?'':'disabled'} onclick="uiEnd()">${mi('play')}<span>Terminar</span></button></div>`;
 }
 /* ¿qué me falta para construir? */
@@ -3020,13 +3078,18 @@ function bizSheetHTML(){
   const t=document.createElement('div');t.innerHTML=sideHTML();
   const biz=t.querySelector('#sec-biz'),dev=t.querySelector('#sec-dev');
   if(biz){const h=biz.querySelector('h3');if(h)h.remove();}
-  return `<div class="bizsheet"><h2 style="margin:0 0 4px">Negocios</h2><p style="margin:0 0 12px;color:var(--muted);font-size:14px">Cambia con el banco, propón un trato o compra una carta de desarrollo.</p>${biz?biz.outerHTML:''}${dev?dev.outerHTML:`<p class="bizno" style="color:var(--muted);font-size:13px;margin:10px 2px 0">Aún no tienes cartas de desarrollo. Las que compres aparecerán aquí y en el botón «Cartas» de la barra inferior.</p>`}<div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn" onclick="closeModal()">Cerrar</button></div></div>`;
+  return `<div class="bizsheet sheetx"><div class="shhead"><h2>Negociar</h2><button class="btn shclose" onclick="closeModal()" aria-label="Cerrar">✕</button></div><p class="shsub">Cambia con el banco, propón un trato o compra una carta de desarrollo.</p>${biz?biz.outerHTML:''}${dev?dev.outerHTML:`<p class="bizno" style="color:var(--muted);font-size:13px;margin:10px 2px 0">Aún no tienes cartas de desarrollo. Las que compres aparecerán aquí y en el botón «Cartas» de la barra inferior.</p>`}</div>`;
 }
-function openBizSheet(){openModal(bizSheetHTML());}
+function openBizSheet(){openModal(bizSheetHTML());$('#modal').classList.add('sheet');}
 function refreshBizSheet(){const m=$('#modal');if(!m||!m.classList.contains('open'))return;const b=m.querySelector('.bizsheet');if(!b)return;const box=b.parentElement;if(box)box.innerHTML=bizSheetHTML();}
 function uiTradeMenu(){if(FB()){openBizSheet();return;}const trd=G.rules.trade?openTrade:openBank;trd();}
 function uiDevMenu(){if(FB()){openBizSheet();return;}const d=document.getElementById('sec-dev');if(d)d.scrollIntoView({behavior:'smooth',block:'center'});}
-function uiBuildMenu(){if(FB()){togglePside(true);setTimeout(()=>{const s=$('#sec-build');if(s)s.scrollIntoView({behavior:'smooth',block:'start'});},60);return;}const s=$('#sec-build');if(s)s.scrollIntoView({behavior:'smooth',block:'center'});}
+function buildSheetHTML(){
+  const t=document.createElement('div');t.innerHTML=sideHTML();
+  const b=t.querySelector('#sec-build');if(b){const h=b.querySelector('h3');if(h)h.remove();}
+  return `<div class="buildsheet sheetx" onclick="const x=event.target.closest('button');if(x&&!x.disabled&&!x.classList.contains('shclose'))setTimeout(closeModal,0)"><div class="shhead"><h2>Construir</h2><button class="btn shclose" onclick="closeModal()" aria-label="Cerrar">✕</button></div><p class="shsub">Elige qué construir y luego toca el lugar en el tablero.</p>${b?b.outerHTML:'<p class="shsub">Ahora no puedes construir.</p>'}</div>`;
+}
+function uiBuildMenu(){if(FB()){openModal(buildSheetHTML());$('#modal').classList.add('sheet');return;}const s=$('#sec-build');if(s)s.scrollIntoView({behavior:'smooth',block:'center'});}
 let MOBZOOM_GEN=-1;
 /* Pantalla completa en móvil: el tablero (2D o 3D) ocupa toda la pantalla, sin marco,
    y los controles flotan encima. Aquí se miden los controles para encuadrar la isla
@@ -3034,12 +3097,22 @@ let MOBZOOM_GEN=-1;
 function hudBox(){
   const H0=window.innerHeight,mb=$('#mbar'),ms=$('#msg');
   let top=0;
-  ['#mobtop','.zoomc','#dicepos'].forEach(q=>{const e=$(q);if(!e)return;const r=e.getBoundingClientRect();if(r.height&&r.bottom<H0/2)top=Math.max(top,r.bottom);});
+  ['#mobtop','#mtopres','#msg','.zoomc'].forEach(q=>{const e=$(q);if(!e)return;const r=e.getBoundingClientRect();if(r.height&&r.bottom<H0/2)top=Math.max(top,r.bottom);});
   const mbr=mb&&mb.innerHTML?mb.getBoundingClientRect():null;
   let bot=mbr&&mbr.height?mbr.top:H0;
   const mr=ms&&ms.textContent.trim()&&getComputedStyle(ms).display!=='none'?ms.getBoundingClientRect():null;
   if(mr&&mr.height&&mr.top>H0/2)bot=Math.min(bot,mr.top);
   return {top:top+6,bot:bot-6,mbh:mbr&&mbr.height?H0-mbr.top:0};
+}
+function layoutHud(){
+  const R=document.documentElement.style;
+  if(!FB()){['--rt','--mt','--dt','--bl'].forEach(v=>R.removeProperty(v));return;}
+  const mt=$('#mobtop'),tr=$('#mtopres'),ms=$('#msg');
+  let y=(mt?mt.getBoundingClientRect().bottom:0)+6;R.setProperty('--rt',y+'px');
+  if(tr&&tr.innerHTML){y=tr.getBoundingClientRect().bottom+6;}R.setProperty('--mt',y+'px');
+  if(ms&&!ms.classList.contains('blank')&&ms.textContent.trim()){const r=ms.getBoundingClientRect();if(r.height)y=r.bottom+6;}
+  R.setProperty('--dt',y+'px');
+  const d=$('#dicepos'),dr=d?d.getBoundingClientRect():null;R.setProperty('--bl',(dr&&dr.width?dr.right+6:8)+'px');
 }
 function pad3d(){
   const f=$('#v3f');if(!f||!f.contentWindow)return;
@@ -3050,8 +3123,9 @@ function pad3d(){
 function fitBoardMobile(){
   try{
     const b=$('#board');if(!b)return;
-    if(!FB()){b.style.height='';document.documentElement.style.removeProperty('--mbh');return;}
+    if(!FB()){b.style.height='';document.documentElement.style.removeProperty('--mbh');layoutHud();return;}
     b.style.height='';
+    layoutHud();
     const hb=hudBox();
     document.documentElement.style.setProperty('--mbh',hb.mbh+'px');
     pad3d();
@@ -3065,7 +3139,7 @@ function fitBoardMobile(){
       if(x0<x1){
         const m=52;x0-=m;x1+=m;y0-=m;y1+=m;
         const cx=(x0+x1)/2,cy=(y0+y1)/2,cw=x1-x0,ch=y1-y0,[,,VW,VH]=VB;
-        const mt=$('#mobtop'),mtb=mt?mt.getBoundingClientRect().bottom:0,mbx=$('#mbar'),xtra=mbx&&mbx.innerHTML&&!mbx.querySelector('.mbuild')?56:0,top=Math.max(hb.top,mtb+100)-r.top,bot=hb.bot-xtra-r.top,Hs=Math.max(120,bot-top);
+        const mt=$('#mobtop'),mtb=mt?mt.getBoundingClientRect().bottom:0,mbx=$('#mbar'),xtra=mbx&&mbx.innerHTML&&!mbx.querySelector('.mbuild')?56:0,top=Math.max(hb.top+50,mtb+150)-r.top,bot=hb.bot-xtra-r.top,Hs=Math.max(120,bot-top);
         let k=Math.min((W-12)/cw,Hs/ch);
         const base=Math.min(W/VW,HS0/VH);
         let sc=Math.max(.35,Math.min(4,k/base));k=sc*base;
@@ -3079,7 +3153,7 @@ window.addEventListener('resize',()=>{MOBZOOM_GEN=-1;fitBoardMobile();});
 window.addEventListener('orientationchange',()=>setTimeout(()=>{MOBZOOM_GEN=-1;fitBoardMobile();},300));
 
 /* ===================== Modales ===================== */
-function openModal(html,wide){try{if(document.body.classList.contains('pside-open'))togglePside(false);}catch(e){}const m=$('#modal');m.innerHTML=`<div class="mbox${wide?' wide':''}">${html}</div>`;m.classList.add('open');NETH.modalOpen();}
+function openModal(html,wide){try{if(document.body.classList.contains('pside-open'))togglePside(false);}catch(e){}const m=$('#modal');m.classList.remove('sheet');m.innerHTML=`<div class="mbox${wide?' wide':''}">${html}</div>`;m.classList.add('open');NETH.modalOpen();}
 function closeModal(){const m=$('#modal');m.classList.remove('open','remote','kb');m.style.top=m.style.bottom=m.style.height='';m.innerHTML='';NETH.modalClose();}
 function costRow(label,c){return `<span class="cl">${label}</span><span class="rqs">${Object.keys(c).map(r=>`<span class="rq">${icon(r,16)}<span>${RNAME[r]}</span><b>×${c[r]}</b></span>`).join('')}</span>`;}
 function showRules(){

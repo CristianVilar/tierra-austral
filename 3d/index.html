@@ -1799,7 +1799,7 @@ function loop(){
   renderer.render(scene,camera);
   frames++;
   if(fpsOn&&frames>40&&!intro){fpsAvg=lerp(fpsAvg,1/Math.max(dt,.001),.05);
-    if(fpsAvg<28&&Q>0){lowCount++;if(lowCount>50){applyQuality(Q-1);lowCount=0;fpsAvg=45;toast('Ajusté la calidad para que se mueva fluido<small>Puedes cambiarla arriba a la derecha</small>',2400);}}else lowCount=0;
+    if(fpsAvg<28&&Q>0){lowCount++;if(lowCount>50){applyQuality(Q-1);lowCount=0;fpsAvg=45;if(!document.documentElement.classList.contains('padui'))toast('Ajusté la calidad para que se mueva fluido<small>Puedes cambiarla arriba a la derecha</small>',2400);}}else lowCount=0;
     if(DEBUG)$('#fps').textContent=fpsAvg.toFixed(0)+' fps · '+QN[Q]+' · '+renderer.info.render.triangles+' tri';}
 }
 
