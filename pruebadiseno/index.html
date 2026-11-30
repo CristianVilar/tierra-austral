@@ -3306,7 +3306,7 @@ function open3d(on){
   st.classList.remove('off');$('#v3t').textContent='Cargando vista 3D…';$('#v3p').textContent='';$('#v3o').style.display='none';
   clearTimeout(T3);T3=setTimeout(()=>{if(st.classList.contains('off'))return;$('#v3t').textContent='La vista 3D no responde';$('#v3p').textContent=(E3?'Error: '+E3:'El visor no terminó de cargar en este navegador.')+' Puedes abrirla en una pestaña aparte o volver al tablero.';$('#v3o').style.display='';},9000);
   f.onload=()=>{R3=false;try{push3d();}catch(e){}};
-  if(!f.getAttribute('src'))f.setAttribute('src','/3d/?embed=1&top=1');
+  if(!f.getAttribute('src'))f.setAttribute('src','/3d-prueba/?embed=1&top=1');
   w.classList.add('on');setTimeout(push3d,60);
 }
 let T3=null,E3='',R3=false;
