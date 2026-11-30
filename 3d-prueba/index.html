@@ -1408,13 +1408,18 @@ MK.STYB=null;return {t:mk({en:H.en,es:H.es,fr:H.fr,de:H.de,def:H.def},.082),c:mk
     g.traverse(o=>{if(o.isMesh&&o!==wk){o.castShadow=true;}});
     g.scale.setScalar(.95);return g;
   }
-  for(let i=0;i<3;i++){const _cu=['es','en','de'][i];const g=makeBoat(null,1.0,.34,true,_cu);
-    {const wc=document.createElement('canvas');wc.width=64;wc.height=64;const wx=wc.getContext('2d');
-      const wg=wx.createLinearGradient(64,0,0,0);wg.addColorStop(0,'rgba(255,255,255,.55)');wg.addColorStop(1,'rgba(255,255,255,0)');
-      wx.fillStyle=wg;wx.beginPath();wx.moveTo(64,22);wx.lineTo(64,42);wx.lineTo(0,62);wx.lineTo(0,2);wx.closePath();wx.fill();
-      const wt=new THREE.CanvasTexture(wc);wt.colorSpace=THREE.SRGBColorSpace;
-      const wk=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.75),new THREE.MeshBasicMaterial({map:wt,transparent:true,opacity:.5,depthWrite:false,fog:false}));
-      wk.rotation.x=-Math.PI/2;wk.position.set(-.95,.02-g.position.y,0);wk.renderOrder=2;g.add(wk);wakes.push(wk);}
+  for(let i=0;i<3;i++){const _cu=['es','en','de'][i];const g=makeBoat(null,1.0,.34,false,_cu);
+    {const wc=document.createElement('canvas');wc.width=512;wc.height=192;const wx=wc.getContext('2d'),rr=rng(77+i*9),cy=96;
+      // estela en V: dos brazos de espuma que se abren y se desvanecen, con remolino detrás de la popa
+      for(let k=0;k<1400;k++){const t=Math.pow(rr(),1.15),x=500-t*490,sp=8+t*70;
+        for(const sd of[-1,1]){const y=cy+sd*(sp+(rr()-.5)*(4+t*10)),r=(3+rr()*5)*(1-t*.45),al=Math.pow(1-t,1.3)*(.3+rr()*.45);
+          wx.fillStyle=`rgba(255,255,255,${al.toFixed(3)})`;wx.beginPath();wx.arc(x,y,r,0,7);wx.fill();}}
+      for(let k=0;k<700;k++){const t=Math.pow(rr(),1.6)*.65,x=500-t*490,sp=(8+t*70)*.75,y=cy+(rr()-.5)*2*sp,r=2.5+rr()*5,al=Math.pow(1-t/.65,1.6)*(.2+rr()*.3);
+        wx.fillStyle=`rgba(255,255,255,${al.toFixed(3)})`;wx.beginPath();wx.arc(x,y,r,0,7);wx.fill();}
+      const gr=wx.createLinearGradient(0,0,512,0);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.25,'rgba(0,0,0,0)');wx.globalCompositeOperation='destination-out';wx.fillStyle=gr;wx.fillRect(0,0,512,192);
+      const wt=new THREE.CanvasTexture(wc);wt.colorSpace=THREE.SRGBColorSpace;wt.anisotropy=4;
+      const wk=new THREE.Mesh(new THREE.PlaneGeometry(2.0,.8),new THREE.MeshBasicMaterial({map:wt,transparent:true,opacity:.8,depthWrite:false,fog:false}));
+      wk.rotation.x=-Math.PI/2;wk.position.set(-1.42,.02-g.position.y,0);wk.renderOrder=2;g.add(wk);wakes.push(wk);}
     g.userData={r:(LV?Math.hypot(BB.cx,BB.cz)+Math.max(BB.hw,BB.hh*1.2)+2.9:(ARCH?10.6:6.3))+i*(ARCH?.8:.55),a:i*2.1,sp:.045+i*.012,ph:i*1.7};world.add(g);boats.push(g);}
   // ruta marítima: barcos amarrados sobre las aristas del mar, como si fueran senderos
   if(ARCH){
@@ -1843,7 +1848,7 @@ function loop(){
       const x1=x0+Math.cos(a2)*d,z1=z0-Math.sin(a2)*d;
       tween(.6,u=>{const e=ease(u);sheepPut(sp,lerp(x0,x1,e),lerp(z0,z1,e),Math.sin(u*Math.PI)*.022,lerp(a0,a2,e));},()=>{sp.x=x1;sp.z=z1;sp.a=a2;sp.busy=0;sheepPut(sp,x1,z1,0,a2);});}}}
   wxFrame(dt);const sk=1+WX.storm*2.5;
-  for(const w of wakes){w.material.opacity=.42+Math.sin(uTime.value*2.1+w.position.x)*.08;}
+  for(const w of wakes){w.material.opacity=.78+Math.sin(uTime.value*2.1+w.position.x)*.07;w.scale.y=1+Math.sin(uTime.value*1.7+w.position.x)*.04;}
   for(const m of moored){const u=m.userData;m.position.y=u.base.y+Math.sin(T*1.3+u.ph)*(u.buoy?.03:.022);m.rotation.z=Math.sin(T*1.1+u.ph)*(u.buoy?.1:.04);m.rotation.x=Math.sin(T*.9+u.ph)*(u.buoy?.1:.03);}
   for(const m of evMarks)m.position.y+=Math.sin(T*2+m.userData.by)*.0025;
   if(diceRaft){diceRaft.position.y=Math.sin(T*1.2)*.018;diceRaft.rotation.z=Math.sin(T*.9)*.012;}
