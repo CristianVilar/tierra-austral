@@ -450,7 +450,7 @@ h2{letter-spacing:.02em}
 /* Computador, ajuste 2: tablero centrado en el primer tercio, Menú sobre la columna,
    tarjetas de jugadores más angostas, barra inferior compacta y cartas siempre visibles */
 @media(min-width:921px){
-  body.compact{--bcx:35vw}
+  body.compact{--bcx:calc((100vw - var(--colw) - 32px)/2)}
   body.compact #mobtop{right:calc(var(--colw) + 32px)}
   body.compact.m3d #mobtop{right:calc(var(--colw) + 32px + 124px)}
   body.compact #mobtop #cmenu{position:fixed;top:12px;right:16px;width:var(--colw);min-height:52px;flex-direction:row;gap:10px;justify-content:center}
@@ -487,6 +487,43 @@ h2{letter-spacing:.02em}
   body.compact #mbar .macts .btn{flex:0 0 112px!important;max-width:112px!important;font-size:13.5px!important;min-height:56px!important}
   body.compact #mbar .macts .mpri{flex:0 0 140px!important;max-width:140px!important;font-size:16px!important}
 }
+/* Computador, ajuste 3 */
+@media(min-width:921px){
+  body.compact #pchips:not(:empty){justify-content:center}
+  #pchips .pc{flex:1 1 0!important;max-width:330px}
+  body.compact.m3d #mobtop{right:calc(var(--colw) + 32px + 152px)}
+  body.compact .side>#sec-log{flex:1 1 40%}
+  body.compact .side>#sec-dev{flex:0 0 auto;max-height:46%;min-height:170px}
+  body.compact .side>#sec-dev .devs{display:flex;flex-direction:column;gap:6px}
+  body.compact .side>#sec-dev .dev small{font-size:12.5px;line-height:1.3}
+  body.compact .side>#sec-dev .dev b{font-size:15px}
+  #pchips .pctm{display:flex;align-items:center;gap:6px;margin-top:2px;font:600 11.5px/1 var(--font-body);color:#9fb3c2}
+  #pchips .pctm em{font-style:normal;min-width:38px}
+  #pchips .pctm>span{flex:1;height:5px;border-radius:3px;background:#0008;overflow:hidden}
+  #pchips .pctm i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f0b84a,#ffe08a);transition:width .25s linear}
+  #pchips .pctm.on em{color:#ffe08a;font-weight:800}
+  #pchips .pctm.low em{color:#ff8a7a}#pchips .pctm.low i{background:#e5533d}
+}
+@media(max-width:920px){
+  #pchips .pctm{display:block;position:absolute;left:6px;right:6px;bottom:3px;height:3px}
+  #pchips .pctm em{display:none}
+  #pchips .pctm>span{display:block;height:3px;border-radius:2px;overflow:hidden;background:#0006}
+  #pchips .pctm i{display:block;height:100%;width:0;background:#ffe08a}
+  #pchips .pctm.low i{background:#e5533d}
+  #pchips .pc{position:relative}
+}
+/* Ventanas Construir / Negociar: costos, requisitos y subtítulos más legibles */
+.sheetx .bbtn{min-height:96px;gap:4px;padding:10px 8px}
+.sheetx .bbtn .bic .mi{width:30px;height:30px}
+.sheetx .bbtn>span:nth-child(2){font-size:16px}
+.sheetx .bbtn small{font-size:15px}
+.sheetx .bbtn .cost{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;font-size:14px;font-weight:700;color:#d6e2ea;letter-spacing:0;text-transform:none}
+.sheetx .bbtn .cost .ci{display:inline-flex;align-items:center;gap:1px;font-size:14px}
+.sheetx .bbtn .cost .ico{width:24px!important;height:24px!important}
+.sheetx .need{font-size:14px;margin-top:6px;display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap}
+.sheetx .need .ico{width:22px!important;height:22px!important}
+.sheetx .need .ci{display:inline-flex;align-items:center;font-weight:700}
+.sheetx .bw{display:flex;flex-direction:column}
 /* íconos en botones de construcción y negocios */
 .bbtn .bic{display:flex;justify-content:center;margin-bottom:2px}
 .bbtn .bic .mi{width:24px;height:24px;color:var(--accent)}
@@ -2198,6 +2235,11 @@ function updateClocks(){
       tb.style.width=Math.min(100,100*left/(G.turnLimit*1000))+'%';
     }else{tt.textContent='Límite '+G.limits[p.id]+' s';tt.className='tt';tb.style.width='0';}
   }
+  if(G.rules&&G.rules.timer)document.querySelectorAll('#pchips .pctm').forEach(el=>{
+    const id=+el.dataset.tp,t=el.querySelector('em'),b=el.querySelector('i');if(!t||!b)return;
+    if(id===G.cur&&G.timerOn&&!G.over){const left=G.paused?G.pauseLeft:G.turnEnd-Date.now();t.textContent=fmt(Math.max(0,left))+(G.paused?' (pausa)':'');el.classList.toggle('low',left<10000);el.classList.add('on');b.style.width=Math.max(0,Math.min(100,100*left/(G.turnLimit*1000)))+'%';}
+    else{t.textContent=G.limits?G.limits[id]+' s':'';el.classList.remove('on','low');b.style.width='0';}
+  });
   const d=$('#dsc-t');if(d&&G.dsc&&G.dsc.end)d.textContent='Tiempo restante: '+fmt(G.dsc.end-Date.now());
 }
 function autoPlenty(pid){
@@ -3205,7 +3247,7 @@ addEventListener('message',e=>{
   }
 });
 function render(){if(NET.role==='guest')return;NETH.touch();try{sync3d();}catch(e){}musicRefresh();renderBoard();$('#side').innerHTML=actHTML()+sideHTML();moveDev();placeDice();$('#msg').textContent=G.msg||' ';$('#msg').classList.toggle('blank',!G.msg);updateClocks();tutHL();renderMbar();renderChips();refreshBizSheet();bumpRes();fitBoardMobile();}
-function renderChips(){const el=$('#pchips');if(!el)return;if(!G.players||!G.players.length||G.phase==='idle'){el.innerHTML='';return;}const hs=G.cfg.humanSeat;el.innerHTML=G.players.map(p=>{const mine=hs>=0&&p.id===hs,pts=mine?vp(p.id,true):vp(p.id,false),cur=p.id===G.cur&&!G.over;const ln=G.lens?G.lens[p.id]:0,tags=[G.lr===p.id?'Sendero más largo':'',G.la===p.id?'Guardia mayor':''].filter(Boolean);return `<span class="pc${cur?' cur':''}${mine?' me':''}" style="--pc:${p.color}"><i class="pav" style="background:${p.color}">${esc(p.name[0].toUpperCase())}</i><span class="pcm"><small><span class="nmm">${esc(mine?'Tú':p.name)}</span><span class="nmd">${esc(p.name)}${mine?' (tú)':''}</span></small><span class="pcd">${total(p)} cartas · ${p.dev.length} desarr. · ${p.knights} guardias${ln?` · sendero ${ln}`:''}</span>${tags.length?`<span class="pct">${tags.map(t=>`<u>${t}</u>`).join('')}</span>`:''}</span><b>${pts}<em>pts</em></b></span>`;}).join('');}
+function renderChips(){const el=$('#pchips');if(!el)return;if(!G.players||!G.players.length||G.phase==='idle'){el.innerHTML='';return;}const hs=G.cfg.humanSeat;el.innerHTML=G.players.map(p=>{const mine=hs>=0&&p.id===hs,pts=mine?vp(p.id,true):vp(p.id,false),cur=p.id===G.cur&&!G.over;const ln=G.lens?G.lens[p.id]:0,tags=[G.lr===p.id?'Sendero más largo':'',G.la===p.id?'Guardia mayor':''].filter(Boolean);return `<span class="pc${cur?' cur':''}${mine?' me':''}" style="--pc:${p.color}"><i class="pav" style="background:${p.color}">${esc(p.name[0].toUpperCase())}</i><span class="pcm"><small><span class="nmm">${esc(mine?'Tú':p.name)}</span><span class="nmd">${esc(p.name)}${mine?' (tú)':''}</span></small><span class="pcd">${total(p)} cartas · ${p.dev.length} desarr. · ${p.knights} guardias${ln?` · sendero ${ln}`:''}</span>${tags.length?`<span class="pct">${tags.map(t=>`<u>${t}</u>`).join('')}</span>`:''}${G.rules.timer?`<span class="pctm" data-tp="${p.id}"><em></em><span><i></i></span></span>`:''}</span><b>${pts}<em>pts</em></b></span>`;}).join('');}
 function bizSheetHTML(){
   const t=document.createElement('div');t.innerHTML=sideHTML();
   const biz=t.querySelector('#sec-biz'),dev=t.querySelector('#sec-dev');
@@ -3252,7 +3294,7 @@ function pad3d(){
   const f=$('#v3f');if(!f||!f.contentWindow)return;
   const on=FB();let top=0,bottom=0;
   let right=0;if(on){const h=hudBox();top=Math.round(h.top);bottom=Math.round(window.innerHeight-h.bot);right=Math.round(window.innerWidth-h.right);}
-  try{f.contentWindow.postMessage({t:'pad',on,top,bottom,right},location.origin);}catch(e){}
+  try{f.contentWindow.postMessage({t:'pad',on,top,bottom,right,desk:on&&!MOBW()},location.origin);}catch(e){}
 }
 function fitBoardMobile(){
   try{
@@ -3274,7 +3316,7 @@ function fitBoardMobile(){
         const m=52;x0-=m;x1+=m;y0-=m;y1+=m;
         const cx=(x0+x1)/2,cy=(y0+y1)/2,cw=x1-x0,ch=y1-y0,[,,VW,VH]=VB;
         const mt=$('#mobtop'),mtb=mt?mt.getBoundingClientRect().bottom:0,mbx=$('#mbar'),xtra=mbx&&mbx.innerHTML&&!mbx.querySelector('.mbuild')?56:0,top=(MOBW()?Math.max(hb.top+50,mtb+150):Math.max(hb.top+40,mtb+70))-r.top,bot=hb.bot-xtra-r.top,Hs=Math.max(120,bot-top);
-        const Rx=Math.min(W,hb.right-r.left),cX=MOBW()?Rx/2:Math.min(W*.35,Rx/2),half=Math.min(cX-12,Rx-cX-12);let k=Math.min(2*half/cw,Hs/ch);
+        const Rx=Math.min(W,hb.right-r.left),cX=Rx/2,half=Math.min(cX-12,Rx-cX-12);let k=Math.min(2*half/cw,Hs/ch);
         const base=Math.min(W/VW,HS0/VH);
         let sc=Math.max(.35,Math.min(4,k/base));k=sc*base;
         ZOOM.s=sc;ZOOM.fit=sc;ZOOM.cx=cx-(cX-W/2)/k;ZOOM.cy=cy-((top+bot)/2-HS0/2)/k;ZOOM.fcx=ZOOM.cx;ZOOM.fcy=ZOOM.cy;ZOOM.bb=[Math.min(x0,ZOOM.cx),Math.min(y0,ZOOM.cy),Math.max(x1,ZOOM.cx),Math.max(y1,ZOOM.cy)];
