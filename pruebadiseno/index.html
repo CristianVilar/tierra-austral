@@ -951,6 +951,47 @@ body.a-hc small,body.a-hc .muted{color:#e3edf3!important}
  .h2tabs button .mi{width:22px;height:22px}
  .h2tabs button[aria-current="page"]{color:var(--gold)}
 }
+
+/* --- menú simplificado (ronda 4) --- */
+.hub2 .h2me{background:#ffffff0a;border:1px solid #ffffff1f;border-radius:16px;padding:8px 16px 8px 10px;color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-height:60px;transition:border-color .15s,background .15s}
+.hub2 .h2me:hover{border-color:var(--gold);background:#ffffff12}.hub2 .h2me:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.h2grid{align-items:start}
+.h2hero{flex-direction:column;align-items:stretch;justify-content:flex-end;padding:0;min-height:0}
+.h2herotx{padding:30px 26px 22px;max-width:480px}
+.h2modes2{position:relative;z-index:2;display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:8px;align-items:stretch;padding:12px;background:#08151fd9;border-top:1px solid #f2c14e33;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.h2ml{align-self:center;font:800 11px var(--font-body);letter-spacing:.14em;text-transform:uppercase;color:#e9b95a;writing-mode:vertical-rl;transform:rotate(180deg);padding:0 2px}
+.h2mode,.h2net,.h2row{display:flex;align-items:center;gap:10px;text-align:left;color:var(--ink);font:inherit;cursor:pointer;border:1px solid #ffffff1a;transition:border-color .15s,background .15s,transform .15s}
+.h2mode{background:#ffffff0a;border-radius:14px;padding:10px;min-height:64px}
+.h2mode .hx{width:40px;height:46px}.h2mode .mi{width:18px;height:18px}
+.h2mode .ht b{font-size:15px}.h2mode .ht small{font-size:12px;line-height:1.3}
+.h2mode:hover,.h2net:hover,.h2row:hover{border-color:var(--gold);background:#ffffff14}
+.h2mode:hover .hx,.h2net:hover .hx,.h2row:hover .hx{background:linear-gradient(165deg,#fff0c4,#e0952c)}
+.h2mode:focus-visible,.h2net:focus-visible,.h2row:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.h2net{width:100%;background:linear-gradient(160deg,#173247d9,#0f2231d9);border-radius:18px;padding:14px 16px;min-height:84px;gap:15px}
+.h2net .hx{width:52px;height:59px}
+.h2net .ht{flex:1;min-width:0}
+.h2go{display:inline-flex;align-items:center;gap:4px;flex:none;font:700 14px var(--font-body);color:var(--gold);padding:8px 12px;border:1px solid #f2c14e66;border-radius:10px}
+.h2go .mi{width:16px;height:16px}
+.h2rows{display:flex;flex-direction:column;background:#ffffff08;border:1px solid #ffffff1a;border-radius:16px;overflow:hidden}
+.h2row{background:transparent;border:0;border-top:1px solid #ffffff14;border-radius:0;padding:10px 14px;min-height:64px;gap:12px}
+.h2row:first-child{border-top:0}
+.h2row .hx{width:38px;height:44px}.h2row .hx .mi{width:18px;height:18px}
+.h2row .ht{flex:1;min-width:0}.h2row .ht b{font-size:15.5px}.h2row .ht small{font-size:12.5px}
+.h2row>.mi{width:18px;height:18px;flex:none;opacity:.5;transform:rotate(-90deg)}.h2go .mi{transform:rotate(-90deg)}
+.hub2 .h2prog>.h2rows+.hsec,.hub2 .h2play>.h2hero+.hsec{margin-top:22px}
+.h2foot{justify-content:flex-end}
+.hub2 .ht{display:flex;flex-direction:column;gap:2px}
+@media(max-width:1200px) and (min-width:721px){.h2modes2{grid-template-columns:repeat(3,minmax(0,1fr))}.h2ml{display:none}.h2mode{flex-direction:column;align-items:flex-start;gap:6px}}
+@media(max-width:720px){
+ .h2me{padding:6px 10px 6px 6px!important;min-height:52px!important}
+ .h2herotx{padding:20px 18px 16px}
+ .h2modes2{grid-template-columns:repeat(3,minmax(0,1fr));padding:10px;gap:6px}
+ .h2ml{display:none}
+ .h2mode{flex-direction:column;align-items:center;text-align:center;gap:4px;padding:10px 4px;min-height:0}
+ .h2mode .ht small{display:none}.h2mode .ht b{font-size:13.5px}
+ .h2net{padding:12px;gap:12px}.h2go{display:none}
+ .hub2[data-tab="play"] .h2prog{display:none}
+}
 /* --- ajustes --- */
 .stabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:6px 0 4px;overflow-x:auto}
 .stabs button{min-height:44px;padding:0 14px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);font:700 14px var(--font-body);cursor:pointer;white-space:nowrap}
@@ -6678,6 +6719,8 @@ function drawMapPrev(){
 }
 
 function moveDev(){const d=document.getElementById('sec-dev'),t=document.getElementById('sec-turn');if(d&&t&&t.nextElementSibling!==d)t.after(d);}
+function h2mode(ic,t,d,on){return `<button class="h2mode" onclick="${on}"><span class="hx"><i>${mi(ic)}</i></span><span class="ht"><b>${t}</b><small>${d}</small></span></button>`;}
+function h2row(ic,t,d,on){return `<button class="h2row" onclick="${on}"><span class="hx"><i>${mi(ic)}</i></span><span class="ht"><b>${t}</b><small>${d}</small></span>${mi('chev')}</button>`;}
 function hexStat(v,l){return `<div class="hxst"><span class="hxn"><b>${v}</b></span><small>${l}</small></div>`;}
 /* ===================== PRUEBA DE DISEÑO: menú, ajustes, nivel y escenario ===================== */
 const SCN=[['clasica','Clásica','10 puntos, sin variantes'],['rapida','Rápida','6 puntos y rivales veloces'],['estrategia','Estrategia','Misiones, facciones y mejoras'],['caos','Caos','Eventos, clima, subasta y tierras salvajes']];
@@ -6725,9 +6768,7 @@ function showMenu(){
   li.innerHTML=`<div class="hub2" data-tab="${HUBTAB}">
    <header class="h2top">
     <img class="h2logo" data-logo="1" src="${logoSrc()}" width="760" height="253" alt="${logoAlt()}">
-    <div class="h2me">${avatarHTML(46)}<div class="h2mi"><b>${PNAME?esc(PNAME):'Jugador'}</b><span class="h2lv">Nivel ${L.lv}</span><span class="h2bar" title="${L.max?'Nivel máximo alcanzado':L.left+' de experiencia para el nivel '+(L.lv+1)}"><i style="width:${L.pct}%"></i></span></div>
-     <button class="btn h2ic" onclick="showWelcome()" aria-label="Cambiar nombre" title="Cambiar nombre">${mi('users')}</button>
-     <button class="btn h2ic" onclick="showSettings('board')" aria-label="Ajustes" title="Ajustes">${mi('gear')}</button></div>
+    <button class="h2me" onclick="showSettings('acct')" title="Nombre, cuenta e idioma">${avatarHTML(46)}<span class="h2mi"><b>${PNAME?esc(PNAME):'Jugador'}</b><span class="h2lv">Nivel ${L.lv}</span><span class="h2bar" title="${L.max?'Nivel máximo alcanzado':L.left+' de experiencia para el nivel '+(L.lv+1)}"><i style="width:${L.pct}%"></i></span></span></button>
    </header>
    ${u?'':`<div class="h2guest"><span><b>Modo invitado.</b> Tu progreso queda solo en este dispositivo.</span><button class="btn" onclick="showLogin()">Iniciar sesión</button></div>`}
    <div class="h2grid">
@@ -6737,29 +6778,35 @@ function showMenu(){
       <div class="h2heroimg" aria-hidden="true">${miniBoard()}</div>
       <div class="h2herotx"><span class="h2chip">${inGame()?'En curso':sv?'Guardada':'Partida rápida'}</span>
        <h2>${inGame()||sv?'Sigue donde quedaste':'Funda tu colonia'}</h2>
-       <p>${sv?`Turno ${sv.turn} · ${esc(sv.names.join(', '))} · ${fmtDate(sv.at)}`:'Elige un escenario, tus rivales y la dificultad en una sola pantalla.'}</p>
-       <div class="h2cta">${inGame()?`<button class="btn primary big" onclick="landHide()">${mi('play')}<span>Continuar</span></button><button class="btn big" onclick="toggleView3d()">${mi('palette')}<span>${$('#v3d')&&$('#v3d').classList.contains('on')?'Ver tablero 2D':'Ver tablero 3D'}</span></button><button class="btn big" onclick="landHide();showRules()">${mi('book')}<span>Reglas y costos</span></button><button class="btn big" onclick="landHide();tutHeader()">${mi('flag')}<span>Tutorial</span></button><button class="btn big" onclick="showStart()">Nueva partida</button>`:sv?`<button class="btn primary big" onclick="resumeGame()">${mi('play')}<span>Continuar</span></button><button class="btn big" onclick="showStart()">Nueva partida</button>`:`<button class="btn primary big" onclick="showStart()">${mi('play')}<span>Jugar ahora</span></button>`}</div>
+       <p>${inGame()?`Turno ${G.turn||1} · la partida queda en pausa mientras estás en el menú.`:sv?`Turno ${sv.turn} · ${esc(sv.names.join(', '))} · ${fmtDate(sv.at)}`:'Elige un escenario, tus rivales y la dificultad en una sola pantalla.'}</p>
+       <div class="h2cta">${inGame()?`<button class="btn primary big" onclick="landHide()">${mi('play')}<span>Continuar</span></button><button class="btn big" onclick="toggleView3d()">${mi('palette')}<span>${$('#v3d')&&$('#v3d').classList.contains('on')?'Ver en 2D':'Ver en 3D'}</span></button><button class="btn big" onclick="showStart()">Nueva partida</button>`:sv?`<button class="btn primary big" onclick="resumeGame()">${mi('play')}<span>Continuar</span></button><button class="btn big" onclick="showStart()">Nueva partida</button>`:`<button class="btn primary big" onclick="showStart()">${mi('play')}<span>Jugar ahora</span></button>`}</div>
+      </div>
+      <div class="h2modes2" role="group" aria-label="Otros modos de juego">
+       <span class="h2ml">Otros modos</span>
+       ${h2mode('flag','Campaña',`${campDone()} de ${CAMP.length} misiones`,'showCampaign()')}
+       ${h2mode('cal','Partida diaria',dd?(dd.won?`Ganada en ${dd.rounds} rondas`:'Jugada hoy'):'El mapa del día','startDaily()')}
+       ${h2mode('book','Tutorial','Aprende en 10 min','playTutorial()')}
       </div>
      </div>
-     <h3 class="hsec">Modos de juego</h3>
-     <div class="h2modes">
-      ${hubTile('flag','Campaña',`${campDone()} de ${CAMP.length} misiones`,'showCampaign()')}
-      ${hubTile('cal','Partida diaria',dd?(dd.won?`Ganada en ${dd.rounds} rondas`:'Jugada hoy'):'El mapa del día','startDaily()')}
-      ${hubTile('users','En línea',u?'Sala con código, hasta 6':'Requiere cuenta','showNetMenu()')}
-      ${hubTile('book','Tutorial guiado','Aprende en una partida corta','playTutorial()')}
-     </div>
+     <h3 class="hsec">Multijugador</h3>
+     <button class="h2net" onclick="showNetMenu()"><span class="hx"><i>${mi('users')}</i></span><span class="ht"><b>En línea</b><small>${u?'Crea una sala o únete con un código · hasta 6 jugadores':'Juega con amigos en salas con código · requiere cuenta'}</small></span><span class="h2go">${u?'Entrar':'Iniciar sesión'}${mi('chev')}</span></button>
     </section>
     <aside class="h2prog">
      <h3 class="hsec">Tu progreso</h3>
      <div class="h2stat">${hexStat(st.games,'Partidas')}${hexStat(st.wins,'Victorias')}${hexStat(ACH.filter(a=>st.ach[a.id]).length+'/'+ACH.length,'Logros')}</div>
-     <div class="h2list">
-      ${hubTile('users','Perfil y marcador','Contra tus amigos','showProfile()')}
-      ${hubTile('trophy','Estadísticas y logros','Récords y medallas','showStats()')}
-      ${hubTile('list','Reglas y costos','Referencia rápida','showRules()')}
+     <div class="h2rows">
+      ${h2row('users','Perfil y marcador','Contra tus amigos','showProfile()')}
+      ${h2row('trophy','Estadísticas y logros','Récords y medallas','showStats()')}
+      ${h2row('list','Reglas y costos','Referencia rápida','showRules()')}
+     </div>
+     <h3 class="hsec">Configuración</h3>
+     <div class="h2rows">
+      ${h2row('gear','Ajustes','Tablero, apariencia, sonido, idioma y cuenta',"showSettings('board')")}
+      ${isStandalone()?'':h2row('install','Instalar app','Juega a pantalla completa y sin conexión','installApp()')}
      </div>
     </aside>
    </div>
-   <div class="h2foot">${isStandalone()?'':`<button class="btn" onclick="installApp()">${mi('install')}<span>Instalar app</span></button>`}<span>v${APPVER} · versión de prueba de diseño</span></div>
+   <div class="h2foot"><span>v${APPVER} · versión de prueba de diseño</span></div>
   </div>
   <nav class="h2tabs" aria-label="Secciones">${tabB('play','home','Jugar',"hubTab('play')")}${tabB('prog','trophy','Progreso',"hubTab('prog')")}${tabB('net','users','En línea','showNetMenu()')}${tabB('set','gear','Ajustes',"showSettings('board')")}</nav>`;
   l.scrollTop=0;
