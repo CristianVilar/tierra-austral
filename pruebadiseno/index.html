@@ -447,6 +447,46 @@ h2{letter-spacing:.02em}
   body.compact #modal.sheet{align-items:center;padding:20px}
   body.compact #modal.sheet .mbox{width:min(640px,100%);border-radius:22px;max-height:84vh;padding:20px 22px}
 }
+/* Computador, ajuste 2: tablero centrado en el primer tercio, Menú sobre la columna,
+   tarjetas de jugadores más angostas, barra inferior compacta y cartas siempre visibles */
+@media(min-width:921px){
+  body.compact{--bcx:35vw}
+  body.compact #mobtop{right:calc(var(--colw) + 32px)}
+  body.compact.m3d #mobtop{right:calc(var(--colw) + 32px + 124px)}
+  body.compact #mobtop #cmenu{position:fixed;top:12px;right:16px;width:var(--colw);min-height:52px;flex-direction:row;gap:10px;justify-content:center}
+  body.compact #cmenu .cmi{font-size:22px}
+  body.compact #cmenu .cmt{font-size:17px;letter-spacing:.06em;text-transform:uppercase}
+  body.compact #pchips:not(:empty){justify-content:flex-start}
+  #pchips .pc{flex:0 1 290px!important;max-width:290px}
+  body.compact .sidecol{top:76px}
+  body.compact .side>section.clock{order:1}
+  body.compact .side>section.dicecard{order:2}
+  body.compact .side>#sec-log{order:3}
+  body.compact .side>#sec-dev{order:4;display:block;flex:0 1 auto;max-height:42%;overflow-y:auto;margin:0;background:#0d1a23d9;border:1px solid #f2c14e55;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 8px 24px #0008}
+  body.compact .side>#sec-dev .dev{padding:8px}
+  /* 3D: el visor se desplaza para que la isla quede centrada en el primer tercio */
+  body.compact #v3d{left:calc(2*var(--bcx) - 100vw);right:0}
+  body.compact #msg{left:var(--bcx)}
+  body.compact #mbar:not(:empty){left:calc((100vw - var(--colw) - 32px)/2);right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100vw - var(--colw) - 48px);flex-wrap:nowrap!important;gap:8px!important;padding:8px 10px!important}
+  body.compact #mbar .mres{gap:6px}
+  body.compact #mbar .mr{width:72px}
+  body.compact #mbar .mr b{font-size:21px!important}
+  body.compact #mbar .macts{flex:0 0 auto!important;gap:8px!important;margin-left:6px}
+  body.compact #mbar .macts .btn{flex:0 0 150px!important;max-width:150px!important;min-height:58px!important}
+  body.compact #mbar .macts .mpri{flex:0 0 190px!important;max-width:190px!important}
+  body.compact #mbar .macts .devc{display:none!important}
+  body.compact #mbar .mbuild .ml{display:none}
+}
+@media(min-width:921px) and (max-width:1560px){
+  body.compact{--colw:270px}
+  body.compact #mbar .mr{width:58px;grid-template-columns:auto;grid-template-areas:"i" "n" "l"!important;row-gap:1px;padding:4px 3px!important}
+  body.compact #mbar .mr svg{width:22px!important;height:22px!important;justify-self:center}
+  body.compact #mbar .mr b{font-size:18px!important;text-align:center}
+  body.compact #mbar .mr .mrn{font-size:10.5px}
+  body.compact #mbar .mbuild .bl{min-height:40px;padding:0 8px;font-size:13px}
+  body.compact #mbar .macts .btn{flex:0 0 112px!important;max-width:112px!important;font-size:13.5px!important;min-height:56px!important}
+  body.compact #mbar .macts .mpri{flex:0 0 140px!important;max-width:140px!important;font-size:16px!important}
+}
 /* íconos en botones de construcción y negocios */
 .bbtn .bic{display:flex;justify-content:center;margin-bottom:2px}
 .bbtn .bic .mi{width:24px;height:24px;color:var(--accent)}
@@ -3090,6 +3130,8 @@ function sideHTML(){
       h+=`<section class="card" id="sec-dev"><h3>Tus cartas de desarrollo</h3><div class="devs">${hu.dev.map((c,i)=>{
         const playable=c.t!=='vp'&&c.turn!==G.turn&&!G.devPlayed&&(canMain()||(humanTurn()&&G.phase==='roll'));
         return `<div class="dev">${devIcon(c.t)}<div><b>${DEVN[c.t]}</b><small>${c.t!=='vp'&&c.turn===G.turn?'Comprada este turno. ':''}${DEVD[c.t]}</small></div>${c.t==='vp'?'<span class="tag">+1</span>':`<button class="btn" ${playable?'':'disabled'} onclick="uiPlayDev(${i})">Jugar</button>`}</div>`;}).join('')}</div></section>`;
+    }else if(G.rules.dev&&FB()&&!MOBW()){
+      h+=`<section class="card devempty" id="sec-dev"><h3>Tus cartas de desarrollo</h3><p style="margin:0;color:var(--muted);font-size:13px">Aún no tienes cartas. Cómpralas desde Negociar y aparecerán aquí.</p></section>`;
     }
   }else if(G.cfg.humanSeat===-1&&!idle){
     h+=`<section class="card"><h3>Modo espectador</h3><p style="margin:0;color:var(--muted)">Observas una partida entre rivales controlados por la IA.</p></section>`;
@@ -3231,11 +3273,11 @@ function fitBoardMobile(){
       if(x0<x1){
         const m=52;x0-=m;x1+=m;y0-=m;y1+=m;
         const cx=(x0+x1)/2,cy=(y0+y1)/2,cw=x1-x0,ch=y1-y0,[,,VW,VH]=VB;
-        const mt=$('#mobtop'),mtb=mt?mt.getBoundingClientRect().bottom:0,mbx=$('#mbar'),xtra=mbx&&mbx.innerHTML&&!mbx.querySelector('.mbuild')?56:0,top=Math.max(hb.top+50,mtb+150)-r.top,bot=hb.bot-xtra-r.top,Hs=Math.max(120,bot-top);
-        const Lx=0,Rx=Math.min(W,hb.right-r.left);let k=Math.min((Rx-Lx-24)/cw,Hs/ch);
+        const mt=$('#mobtop'),mtb=mt?mt.getBoundingClientRect().bottom:0,mbx=$('#mbar'),xtra=mbx&&mbx.innerHTML&&!mbx.querySelector('.mbuild')?56:0,top=(MOBW()?Math.max(hb.top+50,mtb+150):Math.max(hb.top+40,mtb+70))-r.top,bot=hb.bot-xtra-r.top,Hs=Math.max(120,bot-top);
+        const Rx=Math.min(W,hb.right-r.left),cX=MOBW()?Rx/2:Math.min(W*.35,Rx/2),half=Math.min(cX-12,Rx-cX-12);let k=Math.min(2*half/cw,Hs/ch);
         const base=Math.min(W/VW,HS0/VH);
         let sc=Math.max(.35,Math.min(4,k/base));k=sc*base;
-        ZOOM.s=sc;ZOOM.fit=sc;ZOOM.cx=cx-((Lx+Rx)/2-W/2)/k;ZOOM.cy=cy-((top+bot)/2-HS0/2)/k;ZOOM.fcx=ZOOM.cx;ZOOM.fcy=ZOOM.cy;ZOOM.bb=[Math.min(x0,ZOOM.cx),Math.min(y0,ZOOM.cy),Math.max(x1,ZOOM.cx),Math.max(y1,ZOOM.cy)];
+        ZOOM.s=sc;ZOOM.fit=sc;ZOOM.cx=cx-(cX-W/2)/k;ZOOM.cy=cy-((top+bot)/2-HS0/2)/k;ZOOM.fcx=ZOOM.cx;ZOOM.fcy=ZOOM.cy;ZOOM.bb=[Math.min(x0,ZOOM.cx),Math.min(y0,ZOOM.cy),Math.max(x1,ZOOM.cx),Math.max(y1,ZOOM.cy)];
         applyView();
       }
     }
