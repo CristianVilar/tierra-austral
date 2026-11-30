@@ -301,7 +301,9 @@ body.compact .pl .sub,body.compact .pl .tag{display:none}
   #pchips .pc.cur{border-color:var(--pc);box-shadow:0 0 0 1px var(--pc),0 0 14px color-mix(in srgb,var(--pc) 60%,transparent),0 4px 14px #0007;background:color-mix(in srgb,var(--pc) 16%,#0d1a23e6)}
   #pchips .pc.me small{color:#fff}
   /* herramientas del tablero: segunda fila, a la derecha */
-  body.compact .zoomc{position:fixed;top:calc(60px + env(safe-area-inset-top));right:8px;z-index:6;gap:6px}
+  body.compact .zoomc{position:fixed;top:calc(60px + env(safe-area-inset-top));right:8px;z-index:6;gap:6px;display:none}
+  body.compact.zoomed:not(.m3d) .zoomc{display:flex}
+  body.compact .zoomc .btn:not(:last-child){display:none}
   body.compact .zoomc .btn{width:42px;height:42px;min-height:0;border-radius:12px;background:#0d1a23d9;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 4px 14px #0007}
   body.compact.m3d .zoomc .btn{width:50px;height:44px;font-size:15px}
   body.compact #dicepos{position:fixed;left:8px;top:calc(60px + env(safe-area-inset-top));z-index:6}
@@ -1396,7 +1398,7 @@ function genBoard(o){
   }else VB=[-310,-285,620,570];
   if(o.wild){const c=shuffle(H.filter(h=>h.id<NMAIN&&h.type!=='desert'));c.slice(0,3).forEach(h=>{h.wild=true;});}
   H.forEach(h=>{h.art=hexArt(h);});
-  ZOOM.s=1;ZOOM.cx=ZOOM.cy=null;BOARD_GEN++;
+  ZOOM.s=1;ZOOM.cx=ZOOM.cy=null;ZOOM.fit=0;ZOOM.bb=null;BOARD_GEN++;
 }
 
 /* ---------- arte de terrenos (SVG en código, sin imágenes externas) ---------- */
@@ -2655,19 +2657,22 @@ function dieSVG(n,i=0){
 }
 const pumaPos=h=>({x:h.x+(h.type==='desert'?0:25),y:h.y+(h.type==='desert'?-16:-6)});
 const FB=()=>document.body.classList.contains('compact')&&!!(window.matchMedia&&matchMedia('(max-width:920px)').matches);
-const ZMIN=()=>FB()?Math.max(.35,(ZOOM.fit||1)*.6):1;
+const ZMIN=()=>FB()?(ZOOM.fit||1):1;
+const ZOOMED=()=>FB()&&ZOOM.s>(ZOOM.fit||1)*1.03;
+function zoomSnap(){if(FB()&&ZOOM.fit&&ZOOM.s<=ZOOM.fit*1.03){ZOOM.s=ZOOM.fit;ZOOM.cx=ZOOM.fcx;ZOOM.cy=ZOOM.fcy;}}
 function viewBoxStr(){
   const [x,y,w,h]=VB,z=ZOOM.s,fb=FB();if(z<=1&&!fb)return VB.join(' ');
   const ww=w/z,hh=h/z;
-  const cx=fb?Math.min(x+w,Math.max(x,ZOOM.cx==null?x+w/2:ZOOM.cx)):Math.min(x+w-ww/2,Math.max(x+ww/2,ZOOM.cx==null?x+w/2:ZOOM.cx)),cy=fb?Math.min(y+h,Math.max(y,ZOOM.cy==null?y+h/2:ZOOM.cy)):Math.min(y+h-hh/2,Math.max(y+hh/2,ZOOM.cy==null?y+h/2:ZOOM.cy));
+  const bb=ZOOM.bb||[x,y,x+w,y+h];const cx=fb?Math.min(bb[2],Math.max(bb[0],ZOOM.cx==null?x+w/2:ZOOM.cx)):Math.min(x+w-ww/2,Math.max(x+ww/2,ZOOM.cx==null?x+w/2:ZOOM.cx)),cy=fb?Math.min(bb[3],Math.max(bb[1],ZOOM.cy==null?y+h/2:ZOOM.cy)):Math.min(y+h-hh/2,Math.max(y+hh/2,ZOOM.cy==null?y+h/2:ZOOM.cy));
   ZOOM.cx=cx;ZOOM.cy=cy;return [cx-ww/2,cy-hh/2,ww,hh].map(n=>+n.toFixed(2)).join(' ');
 }
 function applyView(){
+  document.body.classList.toggle('zoomed',ZOOMED());
   const svg=$('#board svg');if(svg)svg.setAttribute('viewBox',viewBoxStr());
   $('#board').style.touchAction=ZOOM.s>1?'none':'pan-y';
 }
-function zoomBy(f){ZOOM.s=Math.min(4,Math.max(ZMIN(),ZOOM.s*f));if(!FB()&&ZOOM.s<=1.001){ZOOM.s=1;ZOOM.cx=ZOOM.cy=null;}applyView();}
-function zoomReset(){if(FB()){MOBZOOM_GEN=-1;fitBoardMobile();return;}ZOOM.s=1;ZOOM.cx=ZOOM.cy=null;applyView();}
+function zoomBy(f){ZOOM.s=Math.min(4,Math.max(ZMIN(),ZOOM.s*f));if(!FB()&&ZOOM.s<=1.001){ZOOM.s=1;ZOOM.cx=ZOOM.cy=null;}zoomSnap();applyView();}
+function zoomReset(){if(FB()){if(ZOOM.fit){ZOOM.s=ZOOM.fit;ZOOM.cx=ZOOM.fcx;ZOOM.cy=ZOOM.fcy;applyView();}else{MOBZOOM_GEN=-1;fitBoardMobile();}return;}ZOOM.s=1;ZOOM.cx=ZOOM.cy=null;applyView();}
 const hexTxt=h=>`${TNAME[h.type]}${h.num?' '+h.num:''}`;
 function hlA(k,id){
   let x,y,lab;
@@ -2853,7 +2858,7 @@ function mbarHTML(){
     const dev=G.rules.dev&&G.deck.length&&canPay(hu,COST.dev);
     if(o.length||dev)mbld=`<div class="mbuild" role="group" aria-label="Puedes construir"><span class="ml">Puedes:</span>${o.map(([m,l])=>`<button class="btn bl${G.mode===m?' on':''}" onclick="setMode('${m}')">${l}</button>`).join('')}${dev?'<button class="btn bl" onclick="uiBuyDev()">Carta</button>':''}</div>`;
   }
-  const trd=G.rules.trade?'openTrade()':'openBank()';
+  const trd='uiTradeMenu()';
   return mres+mbld+`<div class="macts"><button class="btn" onclick="uiBuildMenu()">${mi('hammer')}<span>Construir</span></button><button class="btn" ${canMain()?'':'disabled'} onclick="${trd}">${mi('swap')}<span>Comerciar</span></button><button class="btn primary" ${humanTurn()&&G.phase==='roll'?'':'disabled'} onclick="uiRoll()">${mi('dice')}<span>Tirar dados</span></button><button class="btn gold2" ${canMain()?'':'disabled'} onclick="uiEnd()">${mi('play')}<span>Terminar</span></button></div>`;
 }
 /* ¿qué me falta para construir? */
@@ -2995,6 +3000,7 @@ function open3d(on){
 let T3=null,E3='',R3=false;
 function view3d(){try{return localStorage.getItem('ta-view')==='3d';}catch(e){return false;}}
 function auto3d(){if(view3d()&&NET.role!=='guest'&&!G.hidden&&!$('#v3d').classList.contains('on'))setTimeout(()=>open3d(true),350);}
+function toggleView3d(){const on=!($('#v3d')&&$('#v3d').classList.contains('on'));try{localStorage.setItem('ta-view',on?'3d':'2d');}catch(e){}landHide();open3d(on);}
 function setView(v){try{localStorage.setItem('ta-view',v);}catch(e){}if(v==='3d')open3d(true);else if($('#v3d').classList.contains('on'))open3d(false);showMenu();}
 const ALLOW3D=['uiRoll','uiEnd','uiBuyDev','setMode','onBoard','openBank','openTrade','openUpg','showMenu'];
 addEventListener('message',e=>{
@@ -3008,8 +3014,18 @@ addEventListener('message',e=>{
     setTimeout(push3d,30);
   }
 });
-function render(){if(NET.role==='guest')return;NETH.touch();try{sync3d();}catch(e){}musicRefresh();renderBoard();$('#side').innerHTML=actHTML()+sideHTML();moveDev();placeDice();$('#msg').textContent=G.msg||' ';$('#msg').classList.toggle('blank',!G.msg);updateClocks();tutHL();renderMbar();renderChips();bumpRes();fitBoardMobile();}
+function render(){if(NET.role==='guest')return;NETH.touch();try{sync3d();}catch(e){}musicRefresh();renderBoard();$('#side').innerHTML=actHTML()+sideHTML();moveDev();placeDice();$('#msg').textContent=G.msg||' ';$('#msg').classList.toggle('blank',!G.msg);updateClocks();tutHL();renderMbar();renderChips();refreshBizSheet();bumpRes();fitBoardMobile();}
 function renderChips(){const el=$('#pchips');if(!el)return;if(!G.players||!G.players.length||G.phase==='idle'){el.innerHTML='';return;}const hs=G.cfg.humanSeat;el.innerHTML=G.players.map(p=>{const mine=hs>=0&&p.id===hs,pts=mine?vp(p.id,true):vp(p.id,false),cur=p.id===G.cur&&!G.over;return `<span class="pc${cur?' cur':''}${mine?' me':''}" style="--pc:${p.color}"><small>${esc(mine?'Tú':p.name)}</small><b>${pts}<em>pts</em></b></span>`;}).join('');}
+function bizSheetHTML(){
+  const t=document.createElement('div');t.innerHTML=sideHTML();
+  const biz=t.querySelector('#sec-biz'),dev=t.querySelector('#sec-dev');
+  if(biz){const h=biz.querySelector('h3');if(h)h.remove();}
+  return `<div class="bizsheet"><h2 style="margin:0 0 4px">Negocios</h2><p style="margin:0 0 12px;color:var(--muted);font-size:14px">Cambia con el banco, propón un trato o compra una carta de desarrollo.</p>${biz?biz.outerHTML:''}${dev?dev.outerHTML:`<p class="bizno" style="color:var(--muted);font-size:13px;margin:10px 2px 0">Aún no tienes cartas de desarrollo. Las que compres aparecerán aquí y en el botón «Cartas» de la barra inferior.</p>`}<div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn" onclick="closeModal()">Cerrar</button></div></div>`;
+}
+function openBizSheet(){openModal(bizSheetHTML());}
+function refreshBizSheet(){const m=$('#modal');if(!m||!m.classList.contains('open'))return;const b=m.querySelector('.bizsheet');if(!b)return;const box=b.parentElement;if(box)box.innerHTML=bizSheetHTML();}
+function uiTradeMenu(){if(FB()){openBizSheet();return;}const trd=G.rules.trade?openTrade:openBank;trd();}
+function uiDevMenu(){if(FB()){openBizSheet();return;}const d=document.getElementById('sec-dev');if(d)d.scrollIntoView({behavior:'smooth',block:'center'});}
 function uiBuildMenu(){if(FB()){togglePside(true);setTimeout(()=>{const s=$('#sec-build');if(s)s.scrollIntoView({behavior:'smooth',block:'start'});},60);return;}const s=$('#sec-build');if(s)s.scrollIntoView({behavior:'smooth',block:'center'});}
 let MOBZOOM_GEN=-1;
 /* Pantalla completa en móvil: el tablero (2D o 3D) ocupa toda la pantalla, sin marco,
@@ -3049,11 +3065,11 @@ function fitBoardMobile(){
       if(x0<x1){
         const m=52;x0-=m;x1+=m;y0-=m;y1+=m;
         const cx=(x0+x1)/2,cy=(y0+y1)/2,cw=x1-x0,ch=y1-y0,[,,VW,VH]=VB;
-        const top=hb.top-r.top,bot=hb.bot-r.top,Hs=Math.max(120,bot-top);
+        const mt=$('#mobtop'),mtb=mt?mt.getBoundingClientRect().bottom:0,mbx=$('#mbar'),xtra=mbx&&mbx.innerHTML&&!mbx.querySelector('.mbuild')?56:0,top=Math.max(hb.top,mtb+100)-r.top,bot=hb.bot-xtra-r.top,Hs=Math.max(120,bot-top);
         let k=Math.min((W-12)/cw,Hs/ch);
         const base=Math.min(W/VW,HS0/VH);
         let sc=Math.max(.35,Math.min(4,k/base));k=sc*base;
-        ZOOM.s=sc;ZOOM.fit=sc;ZOOM.cx=cx;ZOOM.cy=cy-((top+bot)/2-HS0/2)/k;
+        ZOOM.s=sc;ZOOM.fit=sc;ZOOM.cx=cx;ZOOM.cy=cy-((top+bot)/2-HS0/2)/k;ZOOM.fcx=ZOOM.cx;ZOOM.fcy=ZOOM.cy;ZOOM.bb=[Math.min(x0,ZOOM.cx),Math.min(y0,ZOOM.cy),Math.max(x1,ZOOM.cx),Math.max(y1,ZOOM.cy)];
         applyView();
       }
     }
@@ -3063,7 +3079,7 @@ window.addEventListener('resize',()=>{MOBZOOM_GEN=-1;fitBoardMobile();});
 window.addEventListener('orientationchange',()=>setTimeout(()=>{MOBZOOM_GEN=-1;fitBoardMobile();},300));
 
 /* ===================== Modales ===================== */
-function openModal(html,wide){const m=$('#modal');m.innerHTML=`<div class="mbox${wide?' wide':''}">${html}</div>`;m.classList.add('open');NETH.modalOpen();}
+function openModal(html,wide){try{if(document.body.classList.contains('pside-open'))togglePside(false);}catch(e){}const m=$('#modal');m.innerHTML=`<div class="mbox${wide?' wide':''}">${html}</div>`;m.classList.add('open');NETH.modalOpen();}
 function closeModal(){const m=$('#modal');m.classList.remove('open','remote','kb');m.style.top=m.style.bottom=m.style.height='';m.innerHTML='';NETH.modalClose();}
 function costRow(label,c){return `<span class="cl">${label}</span><span class="rqs">${Object.keys(c).map(r=>`<span class="rq">${icon(r,16)}<span>${RNAME[r]}</span><b>×${c[r]}</b></span>`).join('')}</span>`;}
 function showRules(){
@@ -3503,9 +3519,9 @@ function drawEditor(){
     if(PT.size===2&&pinch){
       const [a,c]=[...PT.values()];ZOOM.s=Math.min(4,Math.max(ZMIN(),pinch.s*Math.hypot(a.x-c.x,a.y-c.y)/pinch.d));
       if(!FB()&&ZOOM.s<=1.001){ZOOM.s=1;ZOOM.cx=ZOOM.cy=null;}
-      applyView();return;
+      zoomSnap();applyView();return;
     }
-    if((ZOOM.s>1||FB())&&PT.size===1&&lastPan){
+    if((FB()?ZOOMED():ZOOM.s>1)&&PT.size===1&&lastPan){
       const dx=e.clientX-lastPan.x,dy=e.clientY-lastPan.y;
       if(Math.hypot(dx,dy)>4||dragMoved){
         dragMoved=true;
@@ -6428,7 +6444,7 @@ function showMenu(){
       <div class="h2herotx"><span class="h2chip">${inGame()?'En curso':sv?'Guardada':'Partida rápida'}</span>
        <h2>${inGame()||sv?'Sigue donde quedaste':'Funda tu colonia'}</h2>
        <p>${sv?`Turno ${sv.turn} · ${esc(sv.names.join(', '))} · ${fmtDate(sv.at)}`:'Elige un escenario, tus rivales y la dificultad en una sola pantalla.'}</p>
-       <div class="h2cta">${inGame()?`<button class="btn primary big" onclick="landHide()">${mi('play')}<span>Continuar</span></button><button class="btn big" onclick="showStart()">Nueva partida</button>`:sv?`<button class="btn primary big" onclick="resumeGame()">${mi('play')}<span>Continuar</span></button><button class="btn big" onclick="showStart()">Nueva partida</button>`:`<button class="btn primary big" onclick="showStart()">${mi('play')}<span>Jugar ahora</span></button>`}</div>
+       <div class="h2cta">${inGame()?`<button class="btn primary big" onclick="landHide()">${mi('play')}<span>Continuar</span></button><button class="btn big" onclick="toggleView3d()">${mi('palette')}<span>${$('#v3d')&&$('#v3d').classList.contains('on')?'Ver tablero 2D':'Ver tablero 3D'}</span></button><button class="btn big" onclick="showStart()">Nueva partida</button>`:sv?`<button class="btn primary big" onclick="resumeGame()">${mi('play')}<span>Continuar</span></button><button class="btn big" onclick="showStart()">Nueva partida</button>`:`<button class="btn primary big" onclick="showStart()">${mi('play')}<span>Jugar ahora</span></button>`}</div>
       </div>
      </div>
      <h3 class="hsec">Modos de juego</h3>
@@ -6525,7 +6541,7 @@ function devChip(){
   if(!G||!G.players||!G.players.length||G.cfg.humanSeat<0||!G.rules.dev)return '';
   const hu=G.players[G.cfg.humanSeat];if(!hu||!hu.dev||!hu.dev.length)return '';
   const nw=hu.dev.some(c=>c.turn===G.turn&&G.cur===G.cfg.humanSeat);
-  return `<button class="btn devc${nw?' nw':''}" onclick="const d=document.getElementById('sec-dev');if(d)d.scrollIntoView({behavior:'smooth',block:'center'})" aria-label="Tus cartas de desarrollo: ${hu.dev.length}">${mi('list')}<span>Cartas</span><b>${hu.dev.length}</b>${nw?'<i>Nueva</i>':''}</button>`;
+  return `<button class="btn devc${nw?' nw':''}" onclick="uiDevMenu()" aria-label="Tus cartas de desarrollo: ${hu.dev.length}">${mi('list')}<span>Cartas</span><b>${hu.dev.length}</b>${nw?'<i>Nueva</i>':''}</button>`;
 }
 /* --- ayudas del tablero: lugares disponibles y puertos --- */
 var SHOWPORTS=false;
