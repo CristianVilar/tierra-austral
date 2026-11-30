@@ -531,6 +531,25 @@ h2{letter-spacing:.02em}
   body.compact .side>section.clock,body.compact .side>section.dicecard,body.compact .side>#sec-log,body.compact .side>#sec-dev{box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#0d1a23f0!important}
   body.compact .sidecol,body.compact .sidecol>.side{box-shadow:none!important;background:none!important;border:0!important}
 }
+/* ajuste 5: tarjetas de jugadores más legibles */
+@media(min-width:921px){
+  #pchips .pc{max-width:360px;padding:8px 12px!important;align-items:center}
+  #pchips .pc small{font-size:17px!important}
+  #pchips .pcd{display:flex!important;flex-wrap:wrap;gap:1px 10px;white-space:normal!important;overflow:visible!important;font:500 13.5px/1.35 var(--font-body)!important;color:#c3d2dc!important}
+  #pchips .pct u{display:inline-flex;align-items:center;gap:4px;font:700 12px/1.6 var(--font-body)!important;padding:0 8px 0 6px!important;background:#f2c14e22!important;border-color:#f2c14e66!important}
+  #pchips .pct u .mi{width:14px;height:14px;color:#f2c14e}
+  #pchips .pctm{font-size:12.5px!important}
+  #pchips .pc b{font-size:30px!important}
+}
+@media(min-width:921px) and (max-width:1560px){
+  #pchips .pc{padding:6px 10px!important;gap:8px!important}
+  #pchips .pav{width:26px!important;height:26px!important;font-size:12px!important}
+  #pchips .pc small{font-size:15px!important}
+  #pchips .pcd{font-size:12px!important;gap:0 7px!important;line-height:1.3!important}
+  #pchips .pct u{white-space:nowrap;font-size:11px!important;padding:0 6px 0 4px!important}
+  #pchips .pct u .mi{width:12px;height:12px}
+  #pchips .pc b{font-size:24px!important}
+}
 /* íconos en botones de construcción y negocios */
 .bbtn .bic{display:flex;justify-content:center;margin-bottom:2px}
 .bbtn .bic .mi{width:24px;height:24px;color:var(--accent)}
@@ -3254,7 +3273,7 @@ addEventListener('message',e=>{
   }
 });
 function render(){if(NET.role==='guest')return;NETH.touch();try{sync3d();}catch(e){}musicRefresh();renderBoard();$('#side').innerHTML=actHTML()+sideHTML();moveDev();placeDice();$('#msg').textContent=G.msg||' ';$('#msg').classList.toggle('blank',!G.msg);updateClocks();tutHL();renderMbar();renderChips();refreshBizSheet();bumpRes();fitBoardMobile();}
-function renderChips(){const el=$('#pchips');if(!el)return;if(!G.players||!G.players.length||G.phase==='idle'){el.innerHTML='';return;}const hs=G.cfg.humanSeat;el.innerHTML=G.players.map(p=>{const mine=hs>=0&&p.id===hs,pts=mine?vp(p.id,true):vp(p.id,false),cur=p.id===G.cur&&!G.over;const ln=G.lens?G.lens[p.id]:0,tags=[G.lr===p.id?'Sendero más largo':'',G.la===p.id?'Guardia mayor':''].filter(Boolean);return `<span class="pc${cur?' cur':''}${mine?' me':''}" style="--pc:${p.color}"><i class="pav" style="background:${p.color}">${esc(p.name[0].toUpperCase())}</i><span class="pcm"><small><span class="nmm">${esc(mine?'Tú':p.name)}</span><span class="nmd">${esc(p.name)}${mine?' (tú)':''}</span></small><span class="pcd">${total(p)} cartas · ${p.dev.length} desarr. · ${p.knights} guardias${ln?` · sendero ${ln}`:''}</span>${tags.length?`<span class="pct">${tags.map(t=>`<u>${t}</u>`).join('')}</span>`:''}${G.rules.timer?`<span class="pctm" data-tp="${p.id}"><em></em><span><i></i></span></span>`:''}</span><b>${pts}<em>pts</em></b></span>`;}).join('');}
+function renderChips(){const el=$('#pchips');if(!el)return;if(!G.players||!G.players.length||G.phase==='idle'){el.innerHTML='';return;}const hs=G.cfg.humanSeat;el.innerHTML=G.players.map(p=>{const mine=hs>=0&&p.id===hs,pts=mine?vp(p.id,true):vp(p.id,false),cur=p.id===G.cur&&!G.over;const ln=G.lens?G.lens[p.id]:0,tags=[G.lr===p.id?mi('route')+'Sendero más largo':'',G.la===p.id?mi('shield')+'Guardia mayor':''].filter(Boolean);return `<span class="pc${cur?' cur':''}${mine?' me':''}" style="--pc:${p.color}"><i class="pav" style="background:${p.color}">${esc(p.name[0].toUpperCase())}</i><span class="pcm"><small><span class="nmm">${esc(mine?'Tú':p.name)}</span><span class="nmd">${esc(p.name)}${mine?' (tú)':''}</span></small><span class="pcd"><span>${total(p)} cartas</span><span>${p.dev.length} desarr.</span><span>${p.knights} guardias</span>${ln?`<span>sendero ${ln}</span>`:''}</span>${tags.length?`<span class="pct">${tags.map(t=>`<u>${t}</u>`).join('')}</span>`:''}${G.rules.timer?`<span class="pctm" data-tp="${p.id}"><em></em><span><i></i></span></span>`:''}</span><b>${pts}<em>pts</em></b></span>`;}).join('');}
 function bizSheetHTML(){
   const t=document.createElement('div');t.innerHTML=sideHTML();
   const biz=t.querySelector('#sec-biz'),dev=t.querySelector('#sec-dev');
@@ -3297,11 +3316,12 @@ function layoutHud(){
   R.setProperty('--dt',y+'px');
   const d=$('#dicepos'),dr=d?d.getBoundingClientRect():null;R.setProperty('--bl',(dr&&dr.width?dr.right+6:8)+'px');
 }
+try{const _ro=new ResizeObserver(()=>{try{layoutHud();pad3d();}catch(e){}});window.addEventListener('DOMContentLoaded',()=>{const m=$('#mobtop');if(m)_ro.observe(m);const t=$('#mtopres');if(t)_ro.observe(t);});if(document.readyState!=='loading')setTimeout(()=>{const m=$('#mobtop');if(m)_ro.observe(m);const t=$('#mtopres');if(t)_ro.observe(t);},0);}catch(e){}
 function pad3d(){
   const f=$('#v3f');if(!f||!f.contentWindow)return;
   const on=FB();let top=0,bottom=0;
   let right=0;if(on){const h=hudBox();top=Math.round(h.top);bottom=Math.round(window.innerHeight-h.bot);right=Math.round(window.innerWidth-h.right);}
-  try{f.contentWindow.postMessage({t:'pad',on,top,bottom,right,desk:on&&!MOBW(),rob:ROBSKIN},location.origin);}catch(e){}
+  try{f.contentWindow.postMessage({t:'pad',on,top,bottom,right,desk:on&&!MOBW(),rob:ROBSKIN,marks:MARKS},location.origin);}catch(e){}
 }
 function fitBoardMobile(){
   try{
@@ -4122,6 +4142,7 @@ const LOGON={es:'Tierra Austral',en:'Southern Land',pt:'Terra Austral'};
 function logoSrc(){return LANG==='en'?'/assets/logo-en.png?v=1':LANG==='pt'?'/assets/logo-pt.png?v=1':'/assets/logo.png?v=1';}
 function logoAlt(){return LOGON[LANG]||LOGON.es;}
 function syncLogoImgs(){document.querySelectorAll('img[data-logo]').forEach(im=>{const s=logoSrc();if(im.getAttribute('src')!==s)im.setAttribute('src',s);im.setAttribute('alt',logoAlt());});}
+var MARKS=true;try{if(localStorage.getItem('ta-marks')==='0')MARKS=false;}catch(e){}
 var ROBSKIN='thief';try{if(localStorage.getItem('ta-rob')==='puma')ROBSKIN='puma';}catch(e){}
 const TR={ex:{en:{},pt:{}},map:{en:{},pt:{}},re:{en:null,pt:null},cache:{en:new Map(),pt:new Map()},ready:false};
 /*I18N_BEGIN*/
@@ -5328,11 +5349,13 @@ function robTxt(s){
 function setRobSkin(k){ROBSKIN=k==='puma'?'puma':'thief';try{localStorage.setItem('ta-rob',ROBSKIN);}catch(e){}
   TR.dirty=true;try{for(const l in TR.cache)TR.cache[l].clear&&TR.cache[l].clear();}catch(e){}
   try{trAll();}catch(e){}try{if(G&&G.players)render();}catch(e){}try{pad3d();}catch(e){}}
+function setMarks(on){MARKS=!!on;try{localStorage.setItem('ta-marks',MARKS?'1':'0');}catch(e){}try{pad3d();}catch(e){}showSettings('look');}
 function persTab(){
   let h=persHTML();
   h=h.replace(/^<h2>Personalizar<\/h2><p>[\s\S]*?<\/p>/,'').replace(/<h3>Idioma<\/h3>[\s\S]*?(?=<h3>Tema del tablero)/,'').replace(/<div class="mact">[\s\S]*$/,'');
   const rs=`<h3>Ficha del ladrón</h3><p style="color:var(--muted);font-size:13px;margin:0 0 8px">Cambia solo el aspecto y el nombre; cumple la misma función en el juego.</p><div class="seg" role="group"><button class="${ROBSKIN==='thief'?'on':''}" onclick="setRobSkin('thief');showSettings('look')">Ladrón</button><button class="${ROBSKIN==='puma'?'on':''}" onclick="setRobSkin('puma');showSettings('look')">Puma</button></div>`;
-  return `<div class="spers">${rs}${h}</div>`;
+  const mk=`<h3>Iniciales sobre pueblos y castillos</h3><p style="color:var(--muted);font-size:13px;margin:0 0 8px">Muestra la inicial de cada jugador encima de sus construcciones en la vista 3D.</p><div class="seg" role="group"><button class="${MARKS?'on':''}" onclick="setMarks(true)">Sí</button><button class="${!MARKS?'on':''}" onclick="setMarks(false)">No</button></div>`;
+  return `<div class="spers">${rs}${mk}${h}</div>`;
 }
 const NAMEMAX=14;const cleanName=v=>String(v==null?'':v).replace(/[<>&"']/g,'').replace(/\s+/g,' ').trim().slice(0,NAMEMAX);
 let PNAME='',DEFER_INSTALL=null;
