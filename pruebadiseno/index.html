@@ -524,6 +524,13 @@ h2{letter-spacing:.02em}
 .sheetx .need .ico{width:22px!important;height:22px!important}
 .sheetx .need .ci{display:inline-flex;align-items:center;font-weight:700}
 .sheetx .bw{display:flex;flex-direction:column}
+/* ajuste 4: tarjetas uniformes, columna sin sombras */
+#pchips .pc{border-top:1px solid #ffffff1f!important}
+#pchips .pc.cur{border-color:var(--pc)!important}
+@media(min-width:921px){
+  body.compact .side>section.clock,body.compact .side>section.dicecard,body.compact .side>#sec-log,body.compact .side>#sec-dev{box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#0d1a23f0!important}
+  body.compact .sidecol,body.compact .sidecol>.side{box-shadow:none!important;background:none!important;border:0!important}
+}
 /* íconos en botones de construcción y negocios */
 .bbtn .bic{display:flex;justify-content:center;margin-bottom:2px}
 .bbtn .bic .mi{width:24px;height:24px;color:var(--accent)}
@@ -1152,7 +1159,7 @@ const HR=COARSE?15:11,HW=COARSE?18:11;
 const BOTNAMES=['Nahuel','Aylén','Quillén','Millaray','Rayén','Lautaro'];
 const COST={ship:{wood:1,wool:1},road:{wood:1,brick:1},settle:{wood:1,brick:1,wool:1,grain:1},city:{grain:2,ore:3},dev:{wool:1,grain:1,ore:1}};
 const DEVN={knight:'Guardia',road:'Senderos libres',plenty:'Cosecha',monopoly:'Acaparador',vp:'Hito'};
-const DEVD={knight:'Mueve el puma y roba una carta. Suma a Guardia mayor.',road:'Construye 2 senderos gratis.',plenty:'Toma 2 recursos del banco.',monopoly:'Elige un recurso: todos te entregan los que tengan.',vp:'Vale 1 punto. Se mantiene oculto.'};
+const DEVD={knight:'Mueve el ladrón y roba una carta. Suma a Guardia mayor.',road:'Construye 2 senderos gratis.',plenty:'Toma 2 recursos del banco.',monopoly:'Elige un recurso: todos te entregan los que tengan.',vp:'Vale 1 punto. Se mantiene oculto.'};
 const DEVI={knight:'shield',road:'route',plenty:'wheat',monopoly:'coins',vp:'star'};
 const devIcon=t=>`<span class="devi t-${t}">${mi(DEVI[t]||'list')}</span>`;
 
@@ -1753,7 +1760,7 @@ function assignFac(cfg){
   return out;
 }
 const PERSN={com:'Comerciante',agr:'Agresivo',con:'Constructor'};
-const PERSD={com:'Hace más ofertas y busca puertos.',agr:'Usa el puma y las Guardias contra el líder.',con:'Prioriza senderos y el Sendero más largo.'};
+const PERSD={com:'Hace más ofertas y busca puertos.',agr:'Usa el ladrón y las Guardias contra el líder.',con:'Prioriza senderos y el Sendero más largo.'};
 const pers=pid=>(G.rules.pers&&G.pers)?G.pers[pid]:null;
 function assignPers(){const ks=shuffle(Object.keys(PERSN));return G.players.map((p,i)=>isBot(p.id)?ks[i%3]:null);}
 function guardBonus(pid){if(fac(pid)==='gua'){const n=randFromBank(pid,1);if(n)say(`${pn(pid)} (Guardianes) recibe 1 carta del banco por su Guardia.`);}}
@@ -1783,7 +1790,7 @@ function checkMissions(){
   });
 }
 const UPGN={
-  mur:{n:'Murallas',cost:{brick:2,ore:2,grain:1},d:'Tus edificios producen aunque el puma esté encima y nadie puede robarte con él.'},
+  mur:{n:'Murallas',cost:{brick:2,ore:2,grain:1},d:'Tus edificios producen aunque el ladrón esté encima y nadie puede robarte con él.'},
   alm:{n:'Almacén',cost:{wood:2,brick:1,wool:1},d:'Con un 7 solo descartas si tienes más de 11 cartas.'},
   mer:{n:'Mercado',cost:{wool:2,grain:1,ore:1},d:'El banco te cobra 1 carta menos por cambio (mínimo 2).'}
 };
@@ -1858,7 +1865,7 @@ const EVN=[
   {id:'impuesto',n:'Impuesto del gremio',inst:1,d:()=>'Quien tenga más de 5 cartas entrega 1 al banco.'},
   {id:'ayuda',n:'Ayuda comunal',inst:1,d:()=>'Quien va último en puntos recibe 2 cartas del banco.'},
   {id:'festival',n:'Festival',inst:1,d:()=>'Todos reciben 1 carta al azar del banco.'},
-  {id:'puma',n:'El puma deambula',inst:1,d:()=>'El puma se mueve solo a otro hexágono.'}
+  {id:'puma',n:'El ladrón deambula',inst:1,d:()=>'El ladrón se mueve solo a otro hexágono.'}
 ];
 const EVW=[
   {id:'helada',n:'Helada',pick:1,dur:2,d:r=>`Una helada deja sin producir a los hexágonos de ${RNAME[r]} durante 2 rondas.`},
@@ -1898,7 +1905,7 @@ function triggerEvent(){
       G.players.forEach((p,i)=>randFromBank(i,1));
     }else if(e.id==='puma'){
       const hs=H.filter(h=>h.id!==G.robber),h=hs[rnd(hs.length)];setRobber(h.id);sfx('thud',.6);
-      say(`El puma se muda a ${TNAME[h.type]}${h.num?' '+h.num:''}.`);
+      say(`El ladrón se muda a ${TNAME[h.type]}${h.num?' '+h.num:''}.`);
     }
   }else G.ev.push({id:e.id,res,until:G.turn+G.n*(e.dur||1),name:e.n,desc});
 }
@@ -2116,7 +2123,7 @@ function discardRandom(pid,n){
   say(`${p.name} descarta ${n} cartas.`);
 }
 async function resolveSeven(mode){ // 'human' | 'bot' | 'auto'
-  say('¡Sale 7! El puma entra en acción.');sfx('seven');
+  say('¡Sale 7! El ladrón entra en acción.');sfx('seven');
   if(G.rules.discard){
     setPaused(true);
     try{
@@ -2131,7 +2138,7 @@ async function resolveSeven(mode){ // 'human' | 'bot' | 'auto'
     }finally{setPaused(false);}
   }
   render();G.resume='main';
-  if(mode==='human'){G.phase='robber';G.mode='robber';G.msg='Mueve el puma: toca un hexágono.';render();return;}
+  if(mode==='human'){G.phase='robber';G.mode='robber';G.msg='Mueve el ladrón: toca un hexágono.';render();return;}
   await sl(450);
   if(mode==='bot')botMoveRobber(G.cur);else moveRobberRandom(G.cur);
   G.phase='main';render();
@@ -2144,7 +2151,7 @@ function moveRobberRandom(pid){
 function setRobber(hid){const o=H[G.robber];if(o&&!G.hidden){G.pumaPrev=pumaPos(o);G.pumaAt=Date.now();}G.robber=hid;}
 function moveRobber(pid,hid){
   setRobber(hid);sfx('thud',isBot(pid)?.55:1);
-  say(`${pn(pid)} mueve el puma a ${TNAME[H[hid].type]}${H[hid].num?' '+H[hid].num:''}.`);
+  say(`${pn(pid)} mueve el ladrón a ${TNAME[H[hid].type]}${H[hid].num?' '+H[hid].num:''}.`);
   const vs=new Set();
   for(const vid of H[hid].v){const b=V[vid].b;if(b&&b.owner!==pid&&!(G.teams&&teamOf(b.owner)===teamOf(pid))&&total(G.players[b.owner])>0&&!hasUpg(b.owner,'mur'))vs.add(b.owner);}
   return [...vs];
@@ -2333,7 +2340,7 @@ function uiPlayDev(i){
   say(`${p.name} juega ${DEVN[c.t]}.`);sfx(c.t==='knight'?'award':'magic');
   if(c.t==='knight'){
     p.knights++;updateAwards();guardBonus(G.cur);
-    G.resume=G.phase;G.phase='robber';G.mode='robber';G.msg='Mueve el puma: toca un hexágono.';render();checkWin();
+    G.resume=G.phase;G.phase='robber';G.mode='robber';G.msg='Mueve el ladrón: toca un hexágono.';render();checkWin();
   }else if(c.t==='road'){
     G.freeLeft=Math.min(2,p.left.road);G.resume=G.phase;
     if(!G.freeLeft||!legalRoads(G.cur).length){G.msg='No puedes construir senderos.';render();return;}
@@ -2896,7 +2903,7 @@ function hlA(k,id){
   let x,y,lab;
   if(k==='v'){const v=V[id];x=v.x;y=v.y;lab=(G.mode==='build-city'?'Pueblo para ampliar':'Intersección')+' junto a '+v.hexes.map(i=>hexTxt(H[i])).join(', ')+(v.port?` (puerto ${v.port==='any'?'3:1':'2:1 de '+RNAME[v.port]})`:'');}
   else if(k==='e'){const e=E[id],a=V[e.a],b=V[e.b];x=(a.x+b.x)/2;y=(a.y+b.y)/2;const hs=[...new Set([...a.hexes,...b.hexes])];lab=(G.mode==='build-ship'?'Arista de mar para barco':'Sendero')+(hs.length?' cerca de '+hs.map(i=>hexTxt(H[i])).join(', '):' en el mar');}
-  else{const h=H[id];x=h.x;y=h.y;lab='Mover el puma a '+hexTxt(h);}
+  else{const h=H[id];x=h.x;y=h.y;lab='Mover el ladrón a '+hexTxt(h);}
   return `tabindex="0" role="button" aria-label="${lab}" data-x="${x.toFixed(1)}" data-y="${y.toFixed(1)}"`;
 }
 function shipSVG(a,b,c){
@@ -2987,7 +2994,7 @@ function boardSVG(){
     s+=evMark(h);
     if(rv)s+='</g>';
   }
-  // puma
+  // ladrón
   const rb=H[G.robber];
   if(rb&&!G.hidden){
     const pp=pumaPos(rb),el=G.pumaAt?(Date.now()-G.pumaAt)/1000:99;
@@ -2996,7 +3003,7 @@ function boardSVG(){
       walk=`<animateTransform attributeName="transform" type="translate" from="${(G.pumaPrev.x-pp.x).toFixed(1)} ${(G.pumaPrev.y-pp.y).toFixed(1)}" to="0 0" dur=".9s" begin="${(-el).toFixed(2)}s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".4 0 .2 1"/>`;
       hop=`<animateTransform attributeName="transform" type="translate" values="0 0;0 -7;0 0;0 -7;0 0;0 -7;0 0" dur=".9s" begin="${(-el).toFixed(2)}s" fill="freeze"/>`;
     }
-    s+=`<g pointer-events="none" filter="url(#sh)" transform="translate(${pp.x},${pp.y})"><g>${walk}<g>${hop}<path d="M-9 14 Q-10 4 -5 1 L-7 -6 L-3 -4 Q0 -6 3 -4 L7 -6 L5 1 Q10 4 9 14 Z" fill="#1a1a20" stroke="#f0f4f7" stroke-width="1.5" stroke-linejoin="round"/><circle cx="-2.6" cy="-0.4" r="1" fill="#ffd34d"/><circle cx="2.6" cy="-0.4" r="1" fill="#ffd34d"/></g></g></g>`;
+    s+=`<g pointer-events="none" filter="url(#sh)" transform="translate(${pp.x},${pp.y})"><g>${walk}<g>${hop}${ROBSKIN==='puma'?'<path d="M-9 14 Q-10 4 -5 1 L-7 -6 L-3 -4 Q0 -6 3 -4 L7 -6 L5 1 Q10 4 9 14 Z" fill="#1a1a20" stroke="#f0f4f7" stroke-width="1.5" stroke-linejoin="round"/><circle cx="-2.6" cy="-0.4" r="1" fill="#ffd34d"/><circle cx="2.6" cy="-0.4" r="1" fill="#ffd34d"/>':'<path d="M-7.5 15 L-7.5 5 Q-7.5 1.5 -4 1.5 L4 1.5 Q7.5 1.5 7.5 5 L7.5 15 Z" fill="#1a1c21" stroke="#f0f4f7" stroke-width="1.4" stroke-linejoin="round"/><path d="M-7 6h14M-7 10h14" stroke="#f0eadb" stroke-width="2"/><circle cx="0" cy="-4" r="5.6" fill="#e0aa80" stroke="#f0f4f7" stroke-width="1.2"/><rect x="-5.6" y="-5.4" width="11.2" height="2.8" rx="1.2" fill="#121317"/><circle cx="-2.3" cy="-4" r=".9" fill="#fff"/><circle cx="2.3" cy="-4" r=".9" fill="#fff"/><path d="M-5.7 -6.4 Q0 -13 5.7 -6.4 Z" fill="#121317" stroke="#f0f4f7" stroke-width="1"/><path d="M-5.5 -7.2h11" stroke="#c23a2c" stroke-width="1.6"/><circle cx="0" cy="-11.4" r="1.5" fill="#c23a2c"/>'}</g></g></g>`;
   }
   // resaltados
   const m=G.mode,pid=G.cur;
@@ -3029,7 +3036,7 @@ function boardSVG(){
       <rect x="-2" y="1.5" width="4.4" height="6.5" rx="1" fill="${dk}"/><rect x="4" y="0.5" width="3" height="3" fill="#ffe9a8"/>`;
     s+=`<g transform="translate(${v.x},${v.y})" filter="url(#sh)" pointer-events="none"><g${fvA(v.id)}>${g}</g>${CBP.on?`<circle cx="0" cy="${v.b.type==='c'?-26:-20}" r="7" fill="#fff" stroke="#10181e" stroke-width="1.6"/><text x="0" y="${v.b.type==='c'?-22.6:-16.6}" text-anchor="middle" font-size="10" font-weight="800" fill="#10181e">${SYM[v.b.owner]}</text>`:''}</g>${fvRing(v)}`;
   }
-  // resaltado del puma
+  // resaltado del ladrón
   if(humanTurn()&&m==='robber')for(const h of H)if(h.id!==G.robber){
     s+=`<polygon class="hl" points="${h.v.map(i=>V[i].x+','+V[i].y).join(' ')}" fill="#fff" fill-opacity=".24" stroke="#fff" stroke-width="3" stroke-linejoin="round" data-k="h" data-id="${h.id}" ${hlA('h',h.id)} style="cursor:pointer"/>`;
   }
@@ -3158,7 +3165,7 @@ function sideHTML(){
     const bb=(label,cls,dis,fn,cost,title,hint,ic)=>`<div class="bw"><button class="btn bbtn ${cls}" ${dis?'disabled':''} onclick="${fn}" title="${title}">${ic?`<span class="bic">${mi(ic)}</span>`:''}<span>${label}</span><span class="cost">${cost}</span></button>${hint?`<div class="need ${hint.ok?'ok':'no'}">${hint.html}</div>`:''}</div>`;
     const rc=costOf('road',HS());
     h+=`<section class="card" id="sec-turn"><h3>Turno</h3>
-      <div class="row"><button class="btn primary" ${ht&&G.phase==='roll'?'':'disabled'} onclick="uiRoll()">Tirar dados</button><button class="btn" ${main?'':'disabled'} onclick="uiEnd()">Terminar turno</button><button class="btn" ${main&&G.undo?'':'disabled'} onclick="uiUndo()" title="Deshace tu última construcción, mientras no hayas comerciado, comprado cartas ni movido al puma">Deshacer</button></div><div class="row" style="margin-top:8px"><button class="btn" onclick="saveGame(true)" title="Guarda la partida en este navegador">Guardar partida</button></div></section>
+      <div class="row"><button class="btn primary" ${ht&&G.phase==='roll'?'':'disabled'} onclick="uiRoll()">Tirar dados</button><button class="btn" ${main?'':'disabled'} onclick="uiEnd()">Terminar turno</button><button class="btn" ${main&&G.undo?'':'disabled'} onclick="uiUndo()" title="Deshace tu última construcción, mientras no hayas comerciado, comprado cartas ni movido al ladrón">Deshacer</button></div><div class="row" style="margin-top:8px"><button class="btn" onclick="saveGame(true)" title="Guarda la partida en este navegador">Guardar partida</button></div></section>
     <section class="card" id="sec-build"><h3>Construcción</h3>
       <div class="row g3">
         ${bb(`Sendero <small>(${hu.left.road})</small>`,G.mode==='build-road'?'on':'',!(can(rc,hu.left.road)&&legalRoads(HS()).length),"setMode('build-road')",costIcons(rc),'1 Barraca + 1 Adobe',needFor('road'),'route')}
@@ -3294,7 +3301,7 @@ function pad3d(){
   const f=$('#v3f');if(!f||!f.contentWindow)return;
   const on=FB();let top=0,bottom=0;
   let right=0;if(on){const h=hudBox();top=Math.round(h.top);bottom=Math.round(window.innerHeight-h.bot);right=Math.round(window.innerWidth-h.right);}
-  try{f.contentWindow.postMessage({t:'pad',on,top,bottom,right,desk:on&&!MOBW()},location.origin);}catch(e){}
+  try{f.contentWindow.postMessage({t:'pad',on,top,bottom,right,desk:on&&!MOBW(),rob:ROBSKIN},location.origin);}catch(e){}
 }
 function fitBoardMobile(){
   try{
@@ -3337,11 +3344,11 @@ function showRules(){
   openModal(`<div class="rules"><h2>Reglas y costos</h2>${activeRulesHTML()}
   <h3>Objetivo</h3><p>Llega a <b>${T} puntos</b> durante tu turno. Pueblo 1, castillo 2, Sendero más largo 2, Guardia mayor 2, Hito 1${G.rules.expansion?', Explorador 1':''}.</p>
   <h3>Tu turno</h3><ul><li>Tira los dados: los hexágonos con ese número producen para quien tenga un pueblo (1) o castillo (2) en sus esquinas.</li><li>Comercia con el banco o con otros jugadores (los rivales también te pueden proponer tratos).</li><li>Construye y compra cartas. Luego termina el turno. Bajo cada botón de construcción ves qué te falta.</li></ul>
-  <h3>El 7 y el puma</h3><p>Con un 7 nadie produce. Quien tenga más de 7 cartas descarta la mitad. Luego mueves el puma a otro hexágono (lo bloquea) y robas una carta a un jugador vecino.</p>
+  <h3>El 7 y el ladrón</h3><p>Con un 7 nadie produce. Quien tenga más de 7 cartas descarta la mitad. Luego mueves el ladrón a otro hexágono (lo bloquea) y robas una carta a un jugador vecino.</p>
   <h3>Construcción</h3><div class="costs">${costRow('Sendero',COST.road)}${costRow('Pueblo',COST.settle)}${costRow('Castillo',COST.city)}${costRow('Carta',COST.dev)}${G.rules.expansion?costRow('Barco',COST.ship):''}</div>
   <p style="margin-top:8px">Un pueblo exige dejar al menos 2 senderos de distancia al pueblo o castillo más cercano y debe conectar con tu red de senderos. Un castillo mejora un pueblo tuyo.</p>
   <h3>Banco y puertos</h3><p>4:1 por defecto, 3:1 con un puerto general y 2:1 con el puerto del recurso, si tienes un pueblo o castillo en él.</p>
-  <h3>Cartas de desarrollo</h3><ul><li>Una por turno, y no la que compraste ese mismo turno.</li><li>${DEVN.knight}: mueve el puma. Con 3 o más tienes Guardia mayor (hay que superar al actual).</li><li>${DEVN.road}, ${DEVN.plenty}, ${DEVN.monopoly} y ${DEVN.vp}.</li></ul>
+  <h3>Cartas de desarrollo</h3><ul><li>Una por turno, y no la que compraste ese mismo turno.</li><li>${DEVN.knight}: mueve el ladrón. Con 3 o más tienes Guardia mayor (hay que superar al actual).</li><li>${DEVN.road}, ${DEVN.plenty}, ${DEVN.monopoly} y ${DEVN.vp}.</li></ul>
   <h3>Sendero más largo</h3><p>Ruta continua de 5 o más senderos${G.rules.expansion?' (los barcos cuentan; sendero y barco solo se unen en un pueblo tuyo)':''}. Un pueblo rival en medio la corta.</p>
   ${variantRulesHTML()}
   <div class="mact"><button class="btn primary" onclick="closeModal()">Entendido</button></div></div>`);
@@ -3385,7 +3392,7 @@ const MAPDESC={
   valley:'Un valle: bosque a la izquierda, arcilla a la derecha, minas en los bordes y praderas en la franja central. Los recursos se reparten por zonas, así que conviene comerciar.',
   fiords:'Costa rica en minas y arcilla, y un centro fértil de lana y trigo. Los mejores terrenos de piedra y arcilla están en la orilla, junto a los puertos.',
   archipelago:'Los terrenos se agrupan en «islas» del mismo recurso, separadas por estrechos desérticos. Cada isla tiene mucho de una cosa: los puertos y el comercio mandan.',
-  volcano:'Un volcán dormido (desierto) en el centro rodeado de minas y arcilla. Fuera, bosque, lana y trigo. El puma empieza en la cima.',
+  volcano:'Un volcán dormido (desierto) en el centro rodeado de minas y arcilla. Fuera, bosque, lana y trigo. El ladrón empieza en la cima.',
   ridge:'Una cordillera cruza el mapa en diagonal con piedra y arcilla; a cada lado quedan bosques y praderas.',
   pampa:'Casi todo es trigo y lana; bosque, arcilla y piedra escasean. Premia a quien negocia bien y usa puertos.',
   drought:'Tres desiertos y menos recursos: partidas más tensas, donde cada hexágono productivo importa.'
@@ -3423,9 +3430,9 @@ function showStart(){
    <label class="chk"><input id="r-obj" type="checkbox"><span><b>Misiones secretas</b><small>Cada jugador recibe una misión oculta (por ejemplo, «ten un puerto y un Sendero de 4»). Cumplirla da 2 puntos secretos.</small></span></label>
    <label class="chk"><input id="r-fac" type="checkbox"><span><b>Facciones</b><small>Cada jugador es un pueblo con una habilidad única. Tu pueblo: <select id="c-fac" aria-label="Tu facción"><option value="rand">Al azar</option>${FACK.map(k=>`<option value="${k}">${FACN[k].n}</option>`).join('')}</select></small></span></label>
    <label class="chk"><input id="r-auc" type="checkbox"><span><b>Subasta por ronda</b><small>Cada ronda sale un lote (3 cartas de un recurso, 1 de cada uno de 3 recursos o una carta de desarrollo). Ofertas a sobre cerrado con cartas de tu mano.</small></span></label>
-   <label class="chk"><input id="r-upg" type="checkbox"><span><b>Mejoras de ciudad</b><small>Con un castillo puedes comprar Murallas (el puma no te bloquea ni te roba), Almacén (descartas solo con más de 11 cartas) y Mercado (el banco te cobra 1 menos).</small></span></label>
+   <label class="chk"><input id="r-upg" type="checkbox"><span><b>Mejoras de ciudad</b><small>Con un castillo puedes comprar Murallas (el ladrón no te bloquea ni te roba), Almacén (descartas solo con más de 11 cartas) y Mercado (el banco te cobra 1 menos).</small></span></label>
    <label class="chk"><input id="r-wild" type="checkbox"><span><b>Tierras salvajes</b><small>Tres hexágonos con marco dorado rinden el doble, pero las fieras se llevan 1 carta a quien cosecha allí.</small></span></label>
-   <label class="chk"><input id="r-pers" type="checkbox"><span><b>Rivales con personalidad</b><small>Cada rival es Comerciante, Agresivo (usa el puma y las Guardias contra el líder) o Constructor (prioriza senderos).</small></span></label>
+   <label class="chk"><input id="r-pers" type="checkbox"><span><b>Rivales con personalidad</b><small>Cada rival es Comerciante, Agresivo (usa el ladrón y las Guardias contra el líder) o Constructor (prioriza senderos).</small></span></label>
    <label class="chk"><input id="r-teams" type="checkbox"><span><b>Equipos 2 contra 2</b><small>Solo con 4 jugadores: te juntas con quien juega frente a ti. Sus puntos se suman y ganan al llegar a 1,6 veces la meta. No se puede robar al compañero.</small></span></label>
    <label class="chk"><input id="r-nop" type="checkbox"><span><b>Sin puertos</b><small>El mar no tiene puertos: el banco cobra siempre 4:1.</small></span></label>
    <h3 class="rh">Reglas de la partida</h3>
@@ -3435,9 +3442,9 @@ function showStart(){
    <label class="chk"><input id="r-trd" type="checkbox" checked><span><b>Comercio entre jugadores</b><small>Proponer tratos a los rivales y recibir los suyos (el banco siempre está disponible).</small></span></label>
    <label class="chk"><input id="r-dev" type="checkbox" checked><span><b>Cartas de desarrollo</b><small>Comprar y jugar Guardias, Cosecha, Acaparador, Senderos libres e Hitos.</small></span></label>
    <label class="chk"><input id="r-bon" type="checkbox" checked><span><b>Bonos de Sendero más largo y Guardia mayor</b><small>2 puntos cada uno.</small></span></label>
-   <label class="chk"><input id="r-ev" type="checkbox"><span><b>Eventos (opcional)</b><small>Cada <select id="r-evn" aria-label="Frecuencia de eventos">${num(1,6,3)}</select> ronda(s) ocurre algo inesperado: sequía, cosecha abundante, mercado favorable, impuesto del gremio, ayuda comunal, festival, obras públicas, temporal o un puma que deambula.</small></span></label>
+   <label class="chk"><input id="r-ev" type="checkbox"><span><b>Eventos (opcional)</b><small>Cada <select id="r-evn" aria-label="Frecuencia de eventos">${num(1,6,3)}</select> ronda(s) ocurre algo inesperado: sequía, cosecha abundante, mercado favorable, impuesto del gremio, ayuda comunal, festival, obras públicas, temporal o un ladrón que deambula.</small></span></label>
    <label class="chk"><input id="r-wx" type="checkbox"><span><b>Clima extendido (activa los eventos)</b><small>Suma Helada (un recurso no produce 2 rondas), Crecida (un recurso produce el doble) y Ventisca (sin puertos por una ronda) al conjunto de eventos.</small></span></label>
-   <label class="chk"><input id="r-tm" type="checkbox" onchange="toggleTm()"><span><b>Límite de tiempo por turno</b><small>Si el jugador no termina a tiempo, su turno acaba solo. Si ni siquiera había tirado los dados, se tiran por él, y si sale 7 el puma cae al azar.</small></span></label>
+   <label class="chk"><input id="r-tm" type="checkbox" onchange="toggleTm()"><span><b>Límite de tiempo por turno</b><small>Si el jugador no termina a tiempo, su turno acaba solo. Si ni siquiera había tirado los dados, se tiran por él, y si sale 7 el ladrón cae al azar.</small></span></label>
    <div id="tm-box" style="display:none;margin:2px 0 6px 28px">
     <div class="trow"><span>Tiempo por jugador (15 a 80 s, de 5 en 5)</span><select id="tm-all" onchange="tmAll(this.value)" aria-label="Igualar tiempos"><option value="">Igualar a…</option>${TMOPT.map(t=>`<option value="${t}">${t} s</option>`).join('')}</select></div>
     <div id="tm-rows"></div>
@@ -3488,7 +3495,7 @@ function activeRulesHTML(){
   li.push(r.trade?'Comercio entre jugadores activado (los rivales también te hacen ofertas).':'Solo se comercia con el banco.');
   li.push(r.dev?'Cartas de desarrollo activadas.':'Sin cartas de desarrollo.');
   li.push(r.bonus?'Bonos de Sendero más largo y Guardia mayor activados.':'Sin bonos de Sendero más largo ni Guardia mayor.');
-  if(r.events)li.push(`Eventos: cada ${r.evEvery} ronda(s) ocurre uno. Duran una ronda los que cambian reglas: Sequía, Cosecha abundante, Mercado favorable, Obras públicas${r.expansion?', Temporal':''}; el resto actúa al instante: Impuesto del gremio, Ayuda comunal, Festival y El puma deambula.`);
+  if(r.events)li.push(`Eventos: cada ${r.evEvery} ronda(s) ocurre uno. Duran una ronda los que cambian reglas: Sequía, Cosecha abundante, Mercado favorable, Obras públicas${r.expansion?', Temporal':''}; el resto actúa al instante: Impuesto del gremio, Ayuda comunal, Festival y El ladrón deambula.`);
   if(r.fac)li.push('Facciones: cada jugador es un pueblo con una habilidad única ('+G.players.map(p=>`${p.name}: ${FACN[G.fac[p.id]].n}`).join('; ')+').');
   if(r.obj)li.push('Misiones secretas: cada jugador tiene una misión oculta que da +2 puntos secretos al cumplirla.');
   if(r.auc)li.push('Subasta: en cada ronda hay un lote que se reparte con ofertas a sobre cerrado (cartas de tu mano).');
@@ -3606,7 +3613,7 @@ function tutSteps(){
     {t:'Tu segundo pueblo',p:hid?'Cuando termine la colocación se revela el mapa y recibes recursos del segundo pueblo.':'Los rivales ya colocaron. Pon tu segundo pueblo: recibirás una carta por cada terreno que lo rodea.',hl:'#board',wait:'settle'},
     {t:'Otro sendero',p:'Une tu segundo pueblo con un sendero. Después empieza la partida.',hl:'#board',wait:'road'},
     {t:'Tira los dados',p:'Al inicio de tu turno tiras los dados. Los hexágonos con ese número producen para quien tenga pueblos o castillos pegados a ellos.',hl:(innerWidth>920?'#sec-act':'#sec-turn'),wait:'roll',tour:1},
-    {t:'Producción',p:'Mira tus recursos: si un hexágono tuyo salió, recibiste cartas (1 por pueblo, 2 por castillo). Con un 7 nadie produce y se mueve el puma.',hl:'#sec-res'},
+    {t:'Producción',p:'Mira tus recursos: si un hexágono tuyo salió, recibiste cartas (1 por pueblo, 2 por castillo). Con un 7 nadie produce y se mueve el ladrón.',hl:'#sec-res'},
     {t:'Construir y qué te falta',p:'Bajo cada botón ves qué te falta para construir (por ejemplo «Te falta: 1 Adobe»), y a veces cómo cubrirlo con el banco. Cuando dice «Listo para construir», púlsalo y toca el tablero.',hl:'#sec-build',tour:1},
     {t:'Negocios',p:'Compra cartas de desarrollo, cambia con el banco o propón un trato a los rivales. Ellos también te harán ofertas: tendrás unos segundos para aceptar o rechazar.',hl:'#sec-biz',tour:1},
     {t:'Termina tu turno',p:'Cuando no quieras hacer más, pulsa «Terminar turno».',hl:(innerWidth>920?'#sec-act':'#sec-turn'),wait:'end'},
@@ -4115,6 +4122,7 @@ const LOGON={es:'Tierra Austral',en:'Southern Land',pt:'Terra Austral'};
 function logoSrc(){return LANG==='en'?'/assets/logo-en.png?v=1':LANG==='pt'?'/assets/logo-pt.png?v=1':'/assets/logo.png?v=1';}
 function logoAlt(){return LOGON[LANG]||LOGON.es;}
 function syncLogoImgs(){document.querySelectorAll('img[data-logo]').forEach(im=>{const s=logoSrc();if(im.getAttribute('src')!==s)im.setAttribute('src',s);im.setAttribute('alt',logoAlt());});}
+var ROBSKIN='thief';try{if(localStorage.getItem('ta-rob')==='puma')ROBSKIN='puma';}catch(e){}
 const TR={ex:{en:{},pt:{}},map:{en:{},pt:{}},re:{en:null,pt:null},cache:{en:new Map(),pt:new Map()},ready:false};
 /*I18N_BEGIN*/
 const I18N_RAW=`(Cosechadores) recibe 1 Trigo de consuelo.|(Harvesters) receive 1 consolation Grain.|(Colhedores) recebe 1 Trigo de consolo.
@@ -4260,7 +4268,7 @@ Comprar y jugar Guardias, Cosecha, Acaparador, Senderos libres e Hitos.|Buy and 
 Compraste:|You bought:|Você comprou:
 Con el modo daltonismo activado se usan colores especiales y esta elección no se aplica.|With color blind mode on, special colors are used and this choice does not apply.|Com o modo daltonismo ativado são usadas cores especiais e esta escolha não se aplica.
 Con un 7 nadie descarta cartas.|On a 7 nobody discards cards.|Com um 7 ninguém descarta cartas.
-Con un 7 nadie produce. Quien tenga más de 7 cartas descarta la mitad. Luego mueves el puma a otro hexágono (lo bloquea) y robas una carta a un jugador vecino.|On a 7 nobody produces. Anyone with more than 7 cards discards half. Then you move the puma to another hex (it blocks it) and steal a card from a neighboring player.|Com um 7 ninguém produz. Quem tiver mais de 7 cartas descarta metade. Depois você move o puma para outro hexágono (ele o bloqueia) e rouba uma carta de um jogador vizinho.
+Con un 7 nadie produce. Quien tenga más de 7 cartas descarta la mitad. Luego mueves el ladrón a otro hexágono (lo bloquea) y robas una carta a un jugador vecino.|On a 7 nobody produces. Anyone with more than 7 cards discards half. Then you move the thief to another hex (it blocks it) and steal a card from a neighboring player.|Com um 7 ninguém produz. Quem tiver mais de 7 cartas descarta metade. Depois você move o ladrão para outro hexágono (ele o bloqueia) e rouba uma carta de um jogador vizinho.
 Con un 7 solo descartas si tienes más de 11 cartas.|On a 7 you only discard if you have more than 11 cards.|Com um 7 você só descarta se tiver mais de 11 cartas.
 Con un 7, quien tenga 8 o más cartas descarta la mitad y elige cuáles.|On a 7, anyone with 8 or more cards discards half and chooses which.|Com um 7, quem tiver 8 ou mais cartas descarta metade e escolhe quais.
 Configurar e iniciar|Set up and start|Configurar e iniciar
@@ -4297,7 +4305,7 @@ Debes descartar cartas: elige cuáles.|You must discard cards: choose which.|Voc
 Descartar con un 7|Discard on a 7|Descartar com um 7
 Descartar|Discard|Descartar
 Desde ese turno no volvió a ir por detrás.|From that turn on they never fell behind again.|A partir desse turno nunca mais ficou atrás.
-Deshace tu última construcción, mientras no hayas comerciado, comprado cartas ni movido al puma|Undo your last build, as long as you haven't traded, bought cards or moved the puma|Desfaz sua última construção, desde que não tenha negociado, comprado cartas nem movido o puma
+Deshace tu última construcción, mientras no hayas comerciado, comprado cartas ni movido al ladrón|Undo your last build, as long as you haven't traded, bought cards or moved the thief|Desfaz sua última construção, desde que não tenha negociado, comprado cartas nem movido o ladrão
 Deshacer|Undo|Desfazer
 Deshaces tu última construcción.|You undo your last build.|Você desfaz sua última construção.
 Deshiciste tu última construcción.|You undid your last build.|Você desfez sua última construção.
@@ -4306,7 +4314,7 @@ Disposición fija y amable, igual en todas las partidas: buena producción cerca
 Doble vida|Double life|Vida dupla
 Domador de rivales|Rival tamer|Domador de rivais
 Duración|Duration|Duração
-El 7 y el puma|The 7 and the puma|O 7 e o puma
+El 7 y el ladrón|The 7 and the thief|O 7 e o ladrão
 El anfitrión no responde. Revisa el código.|The host is not responding. Check the code.|O anfitrião não responde. Verifique o código.
 El anfitrión te sacó de esta sala.|The host removed you from this room.|O anfitrião tirou você desta sala.
 El anfitrión te sacó de la sala.|The host removed you from the room.|O anfitrião tirou você da sala.
@@ -4317,9 +4325,9 @@ El mar no tiene puertos: el banco cobra siempre 4:1.|The sea has no ports: the b
 El mazo está vacío|The deck is empty|O baralho está vazio
 El mismo mapa para todos hoy (|The same map for everyone today (|O mesmo mapa para todos hoje (
 El primer asentamiento|The first settlement|O primeiro assentamento
-El puma deambula|The puma roams|O puma vagueia
-El puma se muda a|The puma moves to|O puma se muda para
-El puma se mueve solo a otro hexágono.|The puma moves on its own to another hex.|O puma se move sozinho para outro hexágono.
+El ladrón deambula|The thief roams|O ladrão vagueia
+El ladrón se muda a|The thief moves to|O ladrão se muda para
+El ladrón se mueve solo a otro hexágono.|The thief moves on its own to another hex.|O ladrão se move sozinho para outro hexágono.
 Elige 2 recursos del banco (|Choose 2 resources from the bank (|Escolha 2 recursos do banco (
 Elige cómo se ve el tablero y tu color. Se guarda en este dispositivo.|Choose how the board looks and your color. Saved on this device.|Escolha a aparência do tabuleiro e sua cor. Fica salvo neste dispositivo.
 Elige dónde colocar el sendero.|Choose where to place the trail.|Escolha onde colocar a trilha.
@@ -4449,10 +4457,10 @@ Misión secreta|Secret mission|Missão secreta
 Modo daltonismo|Color blind mode|Modo daltonismo
 Modo espectador|Spectator mode|Modo espectador
 Momento decisivo · turno|Decisive moment · turn|Momento decisivo · turno
-Mover el puma a|Move the puma to|Mover o puma para
+Mover el ladrón a|Move the thief to|Mover o ladrão para
 Muestra el botón 💬 y los mensajes de la sala.|Shows the 💬 button and the room messages.|Mostra o botão 💬 e as mensagens da sala.
-Mueve el puma y roba una carta. Suma a Guardia mayor.|Move the puma and steal a card. Counts toward Largest Guard.|Mova o puma e roube uma carta. Conta para a Maior Guarda.
-Mueve el puma: toca un hexágono.|Move the puma: tap a hex.|Mova o puma: toque em um hexágono.
+Mueve el ladrón y roba una carta. Suma a Guardia mayor.|Move the thief and steal a card. Counts toward Largest Guard.|Mova o ladrão e roube uma carta. Conta para a Maior Guarda.
+Mueve el ladrón: toca un hexágono.|Move the thief: tap a hex.|Mova o ladrão: toque em um hexágono.
 Multijugador en línea|Online multiplayer|Multijogador online
 Más allá del estrecho|Beyond the strait|Além do estreito
 Música: no|Music: off|Música: não
@@ -4598,7 +4606,7 @@ Senderos libres|Free Trails|Trilhas livres
 Sequía (tres desiertos, recursos escasos)|Drought (three deserts, scarce resources)|Seca (três desertos, recursos escassos)
 Sequía|Drought|Seca
 Serás el anfitrión: eliges reglas y rivales, y recibes un código.|You will be the host: you choose rules and rivals, and get a code.|Você será o anfitrião: escolhe regras e rivais e recebe um código.
-Si el jugador no termina a tiempo, su turno acaba solo. Si ni siquiera había tirado los dados, se tiran por él, y si sale 7 el puma cae al azar.|If the player does not finish in time, their turn ends by itself. If they had not even rolled, the dice are rolled for them, and on a 7 the puma lands at random.|Se o jogador não terminar a tempo, o turno acaba sozinho. Se nem tinha jogado os dados, eles são jogados por ele, e se sair 7 o puma cai ao acaso.
+Si el jugador no termina a tiempo, su turno acaba solo. Si ni siquiera había tirado los dados, se tiran por él, y si sale 7 el ladrón cae al azar.|If the player does not finish in time, their turn ends by itself. If they had not even rolled, the dice are rolled for them, and on a 7 the thief lands at random.|Se o jogador não terminar a tempo, o turno acaba sozinho. Se nem tinha jogado os dados, eles são jogados por ele, e se sair 7 o ladrão cai ao acaso.
 Si sales, un rival de la IA jugará por tu asiento.|If you leave, an AI rival will play your seat.|Se você sair, um rival da IA jogará pelo seu assento.
 Si una tirada no te da nada, recibes 1 Trigo del banco.|If a roll gives you nothing, you get 1 Grain from the bank.|Se uma jogada não lhe der nada, você recebe 1 Trigo do banco.
 Sin bonos de Sendero más largo ni Guardia mayor.|No Longest Trail or Largest Guard bonuses.|Sem bônus de Trilha mais longa nem Maior Guarda.
@@ -4676,7 +4684,7 @@ Turno siguiente|Next turn|Próximo turno
 Turno|Turn|Turno
 Turnos máximos|Maximum turns|Turnos máximos
 Tus cartas de desarrollo|Your development cards|Suas cartas de desenvolvimento
-Tus edificios producen aunque el puma esté encima y nadie puede robarte con él.|Your buildings produce even with the puma on top and nobody can steal from you with it.|Suas construções produzem mesmo com o puma em cima e ninguém pode roubar de você com ele.
+Tus edificios producen aunque el ladrón esté encima y nadie puede robarte con él.|Your buildings produce even with the thief on top and nobody can steal from you with it.|Suas construções produzem mesmo com o ladrão em cima e ninguém pode roubar de você com ele.
 Tus recursos|Your resources|Seus recursos
 Tus senderos cuestan solo 1 Barraca.|Your trails cost only 1 Lumber.|Suas trilhas custam só 1 Madeira.
 Tus victorias – las suyas|Your wins – theirs|Suas vitórias – as deles
@@ -4689,14 +4697,14 @@ Tú tienes una copia de la partida: puedes tomar el mando para que el juego cont
 Un evento o fenómeno climático cada ronda: heladas, crecidas y ventiscas. Llega a 8 puntos.|An event or weather phenomenon every round: frosts, floods and blizzards. Reach 8 points.|Um evento ou fenômeno climático a cada rodada: geadas, cheias e nevascas. Chegue a 8 pontos.
 Un pueblo exige dejar al menos 2 senderos de distancia al pueblo o castillo más cercano y debe conectar con tu red de senderos. Un castillo mejora un pueblo tuyo.|A village requires at least 2 trails of distance from the nearest village or castle and must connect to your trail network. A castle upgrades one of your villages.|Um povoado exige pelo menos 2 trilhas de distância do povoado ou castelo mais próximo e deve se conectar à sua rede de trilhas. Um castelo melhora um povoado seu.
 Un valle: bosque a la izquierda, arcilla a la derecha, minas en los bordes y praderas en la franja central. Los recursos se reparten por zonas, así que conviene comerciar.|A valley: forest on the left, clay on the right, mines at the edges and meadows in the central strip. Resources are split by zone, so trading pays off.|Um vale: floresta à esquerda, argila à direita, minas nas bordas e pradarias na faixa central. Os recursos se dividem por zonas, então vale a pena negociar.
-Un volcán dormido (desierto) en el centro rodeado de minas y arcilla. Fuera, bosque, lana y trigo. El puma empieza en la cima.|A dormant volcano (desert) in the center surrounded by mines and clay. Outside, forest, wool and grain. The puma starts on the summit.|Um vulcão adormecido (deserto) no centro cercado de minas e argila. Fora, floresta, lã e trigo. O puma começa no topo.
+Un volcán dormido (desierto) en el centro rodeado de minas y arcilla. Fuera, bosque, lana y trigo. El ladrón empieza en la cima.|A dormant volcano (desert) in the center surrounded by mines and clay. Outside, forest, wool and grain. The thief starts on the summit.|Um vulcão adormecido (deserto) no centro cercado de minas e argila. Fora, floresta, lã e trigo. O ladrão começa no topo.
 Una helada deja sin producir a los hexágonos de|A frost stops the hexes of|Uma geada impede de produzir os hexágonos de
 Una partida corta contra rivales fáciles, acompañada paso a paso.|A short game against easy rivals, guided step by step.|Uma partida curta contra rivais fáceis, acompanhada passo a passo.
 Una por turno, y no la que compraste ese mismo turno.|One per turn, and not the one you bought that same turn.|Uma por turno, e não a que você comprou nesse mesmo turno.
 Una tarjeta te explica paso a paso tus primeras jugadas. Puedes cerrarla cuando quieras y reabrirla con el botón «Tutorial».|A card walks you through your first moves step by step. You can close it whenever you want and reopen it with the "Tutorial" button.|Um cartão explica passo a passo suas primeiras jogadas. Você pode fechá-lo quando quiser e reabri-lo com o botão «Tutorial».
 Une tu segundo pueblo con un sendero. Después empieza la partida.|Connect your second village with a trail. Then the game starts.|Ligue seu segundo povoado com uma trilha. Depois a partida começa.
 Unirse|Join|Entrar
-Usa el puma y las Guardias contra el líder.|Uses the puma and Guards against the leader.|Usa o puma e as Guardas contra o líder.
+Usa el ladrón y las Guardias contra el líder.|Uses the thief and Guards against the leader.|Usa o ladrão e as Guardas contra o líder.
 Usar este mapa|Use this map|Usar este mapa
 Vale 1 punto. Se mantiene oculto.|Worth 1 point. Stays hidden.|Vale 1 ponto. Permanece oculto.
 Valle (bosques y minas a los lados)|Valley (forests and mines on the sides)|Vale (florestas e minas nos lados)
@@ -4772,7 +4780,7 @@ mejora su ciudad:|upgrades their city:|melhora sua cidade:
 mejoró su ciudad:|upgraded their city:|melhorou sua cidade:
 menos|fewer|menos
 meta|goal|meta
-mueve el puma a|moves the puma to|move o puma para
+mueve el ladrón a|moves the thief to|move o ladrão para
 no producen durante esta ronda.|do not produce this round.|não produzem nesta rodada.
 no tiene|has none|não tem
 paga 1|pays 1|paga 1
@@ -4793,7 +4801,7 @@ rechaza el trato de|declines the deal from|recusa o acordo de
 rechaza el trato.|declines the deal.|recusa o acordo.
 recibe:|receives:|recebe:
 recibe|receives|recebe
-ronda(s) ocurre algo inesperado: sequía, cosecha abundante, mercado favorable, impuesto del gremio, ayuda comunal, festival, obras públicas, temporal o un puma que deambula.|round(s) something unexpected happens: drought, bountiful harvest, favorable market, guild tax, community aid, festival, public works, storm or a roaming puma.|rodada(s) acontece algo inesperado: seca, colheita abundante, mercado favorável, imposto da guilda, ajuda comunitária, festival, obras públicas, temporal ou um puma vagueando.
+ronda(s) ocurre algo inesperado: sequía, cosecha abundante, mercado favorable, impuesto del gremio, ayuda comunal, festival, obras públicas, temporal o un ladrón que deambula.|round(s) something unexpected happens: drought, bountiful harvest, favorable market, guild tax, community aid, festival, public works, storm or a roaming thief.|rodada(s) acontece algo inesperado: seca, colheita abundante, mercado favorável, imposto da guilda, ajuda comunitária, festival, obras públicas, temporal ou um ladrão vagueando.
 ronda(s) ocurre uno. Duran una ronda los que cambian reglas: Sequía, Cosecha abundante, Mercado favorable, Obras públicas|round(s) one happens. Those that change rules last one round: Drought, Bountiful harvest, Favorable market, Public works|rodada(s) ocorre um. Duram uma rodada os que mudam regras: Seca, Colheita abundante, Mercado favorável, Obras públicas
 rondas ·|rounds ·|rodadas ·
 rondas|rounds|rodadas
@@ -4820,7 +4828,7 @@ y pasó de|and went from|e passou de
 ¡Ganó tu equipo!|Your team won!|Sua equipe venceu!
 ¡Misión completada!|Mission complete!|Missão completa!
 ¡Misión cumplida! «|Mission accomplished! «|Missão cumprida! «
-¡Sale 7! El puma entra en acción.|A 7! The puma springs into action.|Saiu 7! O puma entra em ação.
+¡Sale 7! El ladrón entra en acción.|A 7! The thief springs into action.|Saiu 7! O ladrão entra em ação.
 ¡Salió 7! Descarta|A 7 came up! Discard|Saiu 7! Descarte
 ¡Suerte!|Good luck!|Boa sorte!
 · Guardias|· Guards|· Guardas
@@ -4840,7 +4848,7 @@ Comercio entre jugadores activado (los rivales también te hacen ofertas).|Tradi
 Sin límite de tiempo por turno.|No time limit per turn.|Sem limite de tempo por turno.
 Rivales:|Rivals:|Rivais:
 Comercia con el banco o con otros jugadores (los rivales también te pueden proponer tratos).|Trade with the bank or with other players (rivals can also propose deals to you).|Negocie com o banco ou com outros jogadores (os rivais também podem propor acordos a você).
-Guardia: mueve el puma. Con 3 o más tienes Guardia mayor (hay que superar al actual).|Guard: moves the puma. With 3 or more you hold Largest Guard (you must beat the current holder).|Guarda: move o puma. Com 3 ou mais você tem a Maior Guarda (é preciso superar o atual).
+Guardia: mueve el ladrón. Con 3 o más tienes Guardia mayor (hay que superar al actual).|Guard: moves the thief. With 3 or more you hold Largest Guard (you must beat the current holder).|Guarda: move o ladrão. Com 3 ou mais você tem a Maior Guarda (é preciso superar o atual).
 Senderos libres, Cosecha, Acaparador y Hito.|Free Trails, Harvest, Hoarder and Milestone.|Trilhas livres, Colheita, Acumulador e Marco.
 Fácil se distrae y regala tratos; difícil planifica y bloquea al líder.|Easy gets distracted and gives away deals; hard plans ahead and blocks the leader.|Fácil se distrai e dá acordos de graça; difícil planeja e bloqueia o líder.
 Fáciles|Easy|Fáceis
@@ -4850,8 +4858,8 @@ Difícil|Hard|Difícil
 Una isla extra al otro lado de un estrecho. Se llega con barcos (1 Barraca + 1 Lana) y el primero en fundar allí gana 1 punto (Explorador). Los barcos cuentan para el Sendero más largo.|An extra island across a strait. You reach it with ships (1 Lumber + 1 Wool) and the first to found a village there gets 1 point (Explorer). Ships count toward the Longest Trail.|Uma ilha extra do outro lado de um estreito. Chega-se com barcos (1 Madeira + 1 Lã) e o primeiro a fundar lá ganha 1 ponto (Explorador). Os barcos contam para a Trilha mais longa.
 Cada jugador recibe una misión oculta (por ejemplo, «ten un puerto y un Sendero de 4»). Cumplirla da 2 puntos secretos.|Each player gets a hidden mission (for example, "have a port and a Trail of 4"). Completing it gives 2 secret points.|Cada jogador recebe uma missão oculta (por exemplo, «tenha um porto e uma Trilha de 4»). Cumpri-la dá 2 pontos secretos.
 Cada ronda sale un lote (3 cartas de un recurso, 1 de cada uno de 3 recursos o una carta de desarrollo). Ofertas a sobre cerrado con cartas de tu mano.|Each round a lot comes up (3 cards of one resource, 1 of each of 3 resources or a development card). Sealed-envelope bids with cards from your hand.|A cada rodada sai um lote (3 cartas de um recurso, 1 de cada um de 3 recursos ou uma carta de desenvolvimento). Ofertas em envelope fechado com cartas da sua mão.
-Con un castillo puedes comprar Murallas (el puma no te bloquea ni te roba), Almacén (descartas solo con más de 11 cartas) y Mercado (el banco te cobra 1 menos).|With a castle you can buy Walls (the puma does not block or rob you), Warehouse (you discard only with more than 11 cards) and Market (the bank charges you 1 less).|Com um castelo você pode comprar Muralhas (o puma não bloqueia nem rouba você), Armazém (você descarta só com mais de 11 cartas) e Mercado (o banco cobra 1 a menos).
-Cada rival es Comerciante, Agresivo (usa el puma y las Guardias contra el líder) o Constructor (prioriza senderos).|Each rival is a Trader, Aggressive (uses the puma and Guards against the leader) or a Builder (prioritizes trails).|Cada rival é Comerciante, Agressivo (usa o puma e as Guardas contra o líder) ou Construtor (prioriza trilhas).
+Con un castillo puedes comprar Murallas (el ladrón no te bloquea ni te roba), Almacén (descartas solo con más de 11 cartas) y Mercado (el banco te cobra 1 menos).|With a castle you can buy Walls (the thief does not block or rob you), Warehouse (you discard only with more than 11 cards) and Market (the bank charges you 1 less).|Com um castelo você pode comprar Muralhas (o ladrão não bloqueia nem rouba você), Armazém (você descarta só com mais de 11 cartas) e Mercado (o banco cobra 1 a menos).
+Cada rival es Comerciante, Agresivo (usa el ladrón y las Guardias contra el líder) o Constructor (prioriza senderos).|Each rival is a Trader, Aggressive (uses the thief and Guards against the leader) or a Builder (prioritizes trails).|Cada rival é Comerciante, Agressivo (usa o ladrão e as Guardas contra o líder) ou Construtor (prioriza trilhas).
 (de 3 a 12). Sin importar cuántos turnos se hayan jugado.|(from 3 to 12). Regardless of how many turns have been played.|(de 3 a 12). Independentemente de quantos turnos foram jogados.
 Proponer tratos a los rivales y recibir los suyos (el banco siempre está disponible).|Propose deals to rivals and receive theirs (the bank is always available).|Propor acordos aos rivais e receber os deles (o banco está sempre disponível).
 Dificultad de|Difficulty of|Dificuldade de
@@ -4902,8 +4910,8 @@ Murallas|Walls|Muralhas
 Almacén|Warehouse|Armazém
 Mercado|Market|Mercado
 Explorador|Explorer|Explorador
-puma|puma|puma
-Puma|Puma|Puma
+ladrón|thief|ladrão
+Ladrón|Thief|Ladrão
 hexágonos|hexes|hexágonos
 hexágono|hex|hexágono
 Hexágono|Hex|Hexágono
@@ -5181,7 +5189,7 @@ Coloca tu sendero|Place your trail|Posicione sua trilha
 Elige un borde junto al pueblo que acabas de fundar.|Choose an edge next to the village you just founded.|Escolha uma aresta ao lado da vila que você acabou de fundar.
 Tu turno|Your turn|Sua vez
 Tira los dados para ver qué se produce.|Roll the dice to see what's produced.|Jogue os dados para ver o que é produzido.
-Mueve el puma|Move the puma|Mova o puma
+Mueve el ladrón|Move the thief|Mova o ladrão
 Elige un hexágono para bloquearlo.|Choose a hex to block it.|Escolha um hexágono para bloqueá-lo.
 Elige dónde fundar|Choose where to found|Escolha onde fundar
 Elige dónde va el sendero|Choose where the trail goes|Escolha onde vai a trilha
@@ -5218,14 +5226,15 @@ const TRRULES={
   pt:[[/(\d+) de (\d+)/g,'$1 de $2'],[/\b(Madeira|Argila|Lã|Trigo|Minério|carta|cartas) de ([A-ZÁÉÍÓÚ])/g,'$1 de $2'],[/ y (?=[a-z])/g,' e ']]
 };
 function trStr(s){
-  if(LANG==='es'||!s||!/\p{L}/u.test(s))return s;
+  if(!s||!/\p{L}/u.test(s))return s;
+  if(LANG==='es')return robTxt(s);
   trBuild();const c=TR.cache[LANG],h=c.get(s);if(h!==undefined)return h;
   const m=TR.map[LANG];let out;
   const t=s.trim();
   if(m[t]!==undefined)out=s.replace(t,()=>m[t]);
   else if(TR.ex[LANG][t]!==undefined)out=s.replace(t,()=>TR.ex[LANG][t]);
   else{out=s.replace(TR.re[LANG],k=>m[k]);for(const r of TRRULES[LANG])out=out.replace(r[0],r[1]);}
-  if(c.size>4000)c.clear();c.set(s,out);return out;
+  out=robTxt(out);if(c.size>4000)c.clear();c.set(s,out);return out;
 }
 const TRATTR=['title','aria-label','placeholder','alt'];
 function trNode(n){
@@ -5249,7 +5258,7 @@ function trNode(n){
 }
 let TRBUSY=false;
 const TROBS=new MutationObserver(ms=>{
-  if(LANG==='es'&&!TR.dirty)return;
+  if(LANG==='es'&&!TR.dirty&&ROBSKIN!=='puma')return;
   if(TRBUSY)return;TRBUSY=true;
   try{for(const m of ms){
     if(m.type==='characterData')trNode(m.target);
@@ -5312,10 +5321,18 @@ function persHTML(){
    <p style="color:var(--muted);font-size:13px">${CBP.on?'Con el modo daltonismo activado se usan colores especiales y esta elección no se aplica. ':''}En una sala en línea, los colores de los jugadores los define el anfitrión; el tema del tablero lo eliges cada uno.</p>
    <div class="mact"><button class="btn primary" onclick="mback()">Listo</button></div>`);
 }
+function robTxt(s){
+  if(ROBSKIN!=='puma'||!s)return s;
+  return s.replace(/(?<![\p{L}])(L|l)adr(ón|on|ão)(?![\p{L}])/gu,(m,c)=>c==='L'?'Puma':'puma').replace(/(?<![\p{L}])(T|t)hief(?![\p{L}])/gu,(m,c)=>c==='T'?'Puma':'puma');
+}
+function setRobSkin(k){ROBSKIN=k==='puma'?'puma':'thief';try{localStorage.setItem('ta-rob',ROBSKIN);}catch(e){}
+  TR.dirty=true;try{for(const l in TR.cache)TR.cache[l].clear&&TR.cache[l].clear();}catch(e){}
+  try{trAll();}catch(e){}try{if(G&&G.players)render();}catch(e){}try{pad3d();}catch(e){}}
 function persTab(){
   let h=persHTML();
   h=h.replace(/^<h2>Personalizar<\/h2><p>[\s\S]*?<\/p>/,'').replace(/<h3>Idioma<\/h3>[\s\S]*?(?=<h3>Tema del tablero)/,'').replace(/<div class="mact">[\s\S]*$/,'');
-  return `<div class="spers">${h}</div>`;
+  const rs=`<h3>Ficha del ladrón</h3><p style="color:var(--muted);font-size:13px;margin:0 0 8px">Cambia solo el aspecto y el nombre; cumple la misma función en el juego.</p><div class="seg" role="group"><button class="${ROBSKIN==='thief'?'on':''}" onclick="setRobSkin('thief');showSettings('look')">Ladrón</button><button class="${ROBSKIN==='puma'?'on':''}" onclick="setRobSkin('puma');showSettings('look')">Puma</button></div>`;
+  return `<div class="spers">${rs}${h}</div>`;
 }
 const NAMEMAX=14;const cleanName=v=>String(v==null?'':v).replace(/[<>&"']/g,'').replace(/\s+/g,' ').trim().slice(0,NAMEMAX);
 let PNAME='',DEFER_INSTALL=null;
@@ -6772,7 +6789,7 @@ function actHTML(){
 var LOGF;
 function LOGCf(){return [['all','Todo'],['dice','Dados'],['trade','Tratos'],['build','Obras'],['card','Cartas']];}
 function logCat(l){l=String(l);
-  if(/tira los dados|puma|descarta|nadie recibe|recibe:|recibe \d|fieras|Evento/.test(l))return 'dice';
+  if(/tira los dados|ladrón|descarta|nadie recibe|recibe:|recibe \d|fieras|Evento/.test(l))return 'dice';
   if(/trato|contraof|propone|banco|subasta|cambia/.test(l))return 'trade';
   if(/funda|castillo|ciudad|isla lejana|Sendero más largo/.test(l))return 'build';
   if(/carta|juega|Guardia|Cosecha|Acaparador|Misión/.test(l))return 'card';

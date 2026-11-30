@@ -116,7 +116,7 @@ body.live:not(.mine) .act,body.live:not(.mine) #sheet,body.live #isl{display:non
 #hint{bottom:calc(150px + env(safe-area-inset-bottom))}
 html.bare #players,html.bare #back2d,html.bare .hud.bot,html.bare #endp,html.bare #fps{display:none!important}html.bare .hud.top{display:flex;justify-content:flex-end;padding:8px;gap:6px}html.bare #hint{bottom:12px}html.bare #drawer{top:calc(60px + env(safe-area-inset-top));left:8px;right:8px;max-height:calc(100% - 76px);overflow:auto;padding:10px}html.bare #drawer h5{margin:0 0 4px}html.bare.padui #hint{bottom:calc(var(--pb) + 8px)}html.bare.padui #drawer{top:var(--pt);right:calc(var(--pr,0px) + 8px);max-height:calc(100% - var(--pt) - var(--pb) - 8px)}html.bare.padui .hud.top{top:0;padding:8px calc(var(--pr,0px) + 8px) 0 8px}html.bare.padui .hud.top .tbtn{height:44px}html.bare.paddesk .hud.top{padding-top:12px}html.bare.paddesk .hud.top .tbtn{height:52px;flex:0 0 68px;border-radius:14px;gap:3px;background:#0d1a23e6;box-shadow:0 4px 14px #0007}html.bare.paddesk .hud.top .tbtn b{font-size:20px}html.bare.paddesk .hud.top .tbtn small{font:700 11px system-ui;color:#cfdce6}html.bare #drawer .row{flex-wrap:wrap}
 </style>
-<script>(function(){if(!/[?&]embed/.test(location.search))return;document.documentElement.classList.add("bare");function r(m){try{parent.postMessage({t:"err",m:String(m)},location.origin);}catch(e){}}addEventListener("error",function(e){r((e.message||"error")+(e.filename?" @"+e.filename.split("/").pop()+":"+e.lineno:""));});addEventListener("unhandledrejection",function(e){r("promesa: "+(e.reason&&e.reason.message||e.reason));});addEventListener("message",function(e){if(e.origin!==location.origin)return;var d=e.data;if(!d||d.t!=="pad")return;var h=document.documentElement;h.style.setProperty("--pt",(+d.top||0)+"px");h.style.setProperty("--pb",(+d.bottom||0)+"px");h.style.setProperty("--pr",(+d.right||0)+"px");h.classList.toggle("padui",!!d.on);h.classList.toggle("paddesk",!!d.desk);});})();</script><script type="importmap">{"imports":{"three":"../proto/vendor/three.module.min.js","three/addons/":"../proto/vendor/"}}</script>
+<script>(function(){if(!/[?&]embed/.test(location.search))return;document.documentElement.classList.add("bare");function r(m){try{parent.postMessage({t:"err",m:String(m)},location.origin);}catch(e){}}addEventListener("error",function(e){r((e.message||"error")+(e.filename?" @"+e.filename.split("/").pop()+":"+e.lineno:""));});addEventListener("unhandledrejection",function(e){r("promesa: "+(e.reason&&e.reason.message||e.reason));});addEventListener("message",function(e){if(e.origin!==location.origin)return;var d=e.data;if(!d||d.t!=="pad")return;var h=document.documentElement;h.style.setProperty("--pt",(+d.top||0)+"px");h.style.setProperty("--pb",(+d.bottom||0)+"px");h.style.setProperty("--pr",(+d.right||0)+"px");h.classList.toggle("padui",!!d.on);h.classList.toggle("paddesk",!!d.desk);window.__robSkin=d.rob||"thief";if(window.setRobSkin)window.setRobSkin(window.__robSkin);});})();</script><script type="importmap">{"imports":{"three":"../proto/vendor/three.module.min.js","three/addons/":"../proto/vendor/"}}</script>
 </head>
 <body>
 <canvas id="c" tabindex="-1"></canvas>
@@ -574,12 +574,12 @@ async function buildIsland(){
         put(sheepBody,t.x+px,y+s*.95,t.z+pz,s*1.25,s*.9,s*.9,a);
         put(sheepHead,t.x+px+Math.cos(a)*s*1.3,y+s*1.05,t.z+pz-Math.sin(a)*s*1.3,s*.42,s*.42,s*.42,0);
         const lg=[];for(const sx of [-.5,.5]){lg.push(brickI.count);put(brickI,t.x+px+Math.cos(a)*sx*s*1.5-Math.sin(a)*s*.4,y+s*.28,t.z+pz-Math.sin(a)*sx*s*1.5-Math.cos(a)*s*.4,.02,s*.55,.02,0,'#2c2a27');}
-        sheepA.push({m:sheepBody,i:bi,hm:sheepHead,hi,lm:brickI,lg,x:t.x+px,z:t.z+pz,y,s,a,busy:0});}
+        sheepA.push({m:sheepBody,i:bi,hm:sheepHead,hi,lm:brickI,lg,x:t.x+px,z:t.z+pz,y,s,a,busy:0,cx:t.x,cz:t.z});}
       for(const [px,pz] of scatter(t,2,rand,.3,.6,.3)){const a=rand()*6.28,s=.045;
         const bi=sheepBody.count,hi=sheepHead.count;
         put(sheepBody,t.x+px,y+s*.95,t.z+pz,s*1.25,s*.9,s*.9,a);
         put(sheepHead,t.x+px+Math.cos(a)*s*1.3,y+s*1.05,t.z+pz-Math.sin(a)*s*1.3,s*.42,s*.42,s*.42,0);
-        sheepA.push({m:sheepBody,i:bi,hm:sheepHead,hi,x:t.x+px,z:t.z+pz,y,s,a,busy:0});}
+        sheepA.push({m:sheepBody,i:bi,hm:sheepHead,hi,x:t.x+px,z:t.z+pz,y,s,a,busy:0,cx:t.x,cz:t.z});}
       {const a0=Math.floor(rand()*6)*Math.PI/3,p=ring(a0,.78),q=ring(a0+Math.PI/3,.78),r2=ring(a0+2*Math.PI/3,.78);
         fence(t,y,p[0],p[1],q[0],q[1],'#8a6a42');fence(t,y,q[0],q[1],r2[0],r2[1],'#8a6a42');}
       for(const [px,pz] of scatter(t,1,rand,.4,.6,.1)){const a=rand()*6.28;
@@ -1278,6 +1278,23 @@ MK.STYB=null;return {t:mk({en:H.en,es:H.es,fr:H.fr,de:H.de},.082),c:mk({en:C.en,
   rm(new THREE.SphereGeometry(.125,16,10,0,Math.PI*2,0,Math.PI*.5),black,0,.595,0);
   rm(new THREE.CylinderGeometry(.126,.126,.045,18),redM,0,.6,0);
   rm(new THREE.SphereGeometry(.03,8,6),redM,0,.725,0);
+  const thiefKids=[...robber.children],pumaG=new THREE.Group();robber.add(pumaG);
+  {const fur=flatMat(0xa8743e,.85),furD=flatMat(0x6e4826,.9),muz=flatMat(0xf1e2c6,.9),nose=flatMat(0x3a2418,.8),eye=flatMat(0x1b1410,.4);
+   const pm=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);pumaG.add(o);return o;};
+   pm(new THREE.SphereGeometry(.1,14,10),fur,0,.2,-.02).scale.set(1,.85,1.9);
+   pm(new THREE.SphereGeometry(.085,12,10),fur,0,.24,.12).scale.set(1,1,1.1);
+   for(const [lx,lz] of [[-.055,.12],[.055,.12],[-.055,-.15],[.055,-.15]])pm(new THREE.CylinderGeometry(.026,.022,.16,8),fur,lx,.08,lz);
+   for(const [lx,lz] of [[-.055,.13],[.055,.13],[-.055,-.14],[.055,-.14]])pm(new THREE.SphereGeometry(.03,8,6),furD,lx,.01,lz+.01).scale.set(1,.5,1.3);
+   const head=pm(new THREE.SphereGeometry(.085,14,12),fur,0,.36,.22);head.scale.set(1,.92,1);
+   pm(new THREE.SphereGeometry(.05,10,8),muz,0,.33,.29).scale.set(1.1,.8,.9);
+   pm(new THREE.SphereGeometry(.016,8,6),nose,0,.35,.335);
+   for(const ex of [-1,1]){pm(new THREE.SphereGeometry(.014,8,6),eye,ex*.035,.38,.29);
+     const ear=pm(new THREE.ConeGeometry(.03,.06,8),fur,ex*.055,.44,.2);ear.rotation.z=-ex*.3;}
+   const tail=pm(new THREE.CylinderGeometry(.018,.014,.26,8),fur,0,.22,-.27);tail.rotation.x=-1.0;
+   pm(new THREE.SphereGeometry(.022,8,6),furD,0,.31,-.38);
+   pumaG.scale.setScalar(1.3);pumaG.visible=false;}
+  window.setRobSkin=k=>{const p=k==='puma';pumaG.visible=p;thiefKids.forEach(o=>o.visible=!p);};
+  if(window.__robSkin)window.setRobSkin(window.__robSkin);
   robber.scale.setScalar(1.45);
   robber.rotation.x=0;
   robber.traverse(o=>{if(o.isMesh){o.castShadow=true;}});
@@ -1784,7 +1801,11 @@ function loop(){
     d.faceM.emissiveIntensity=d.glow*.85;d.halo.material.opacity=d.glow*.5;d.halo.scale.setScalar(1+(1-d.glow)*.5);}
   if(sheepA.length){sheepTick-=dt;if(sheepTick<=0){sheepTick=1.4+Math.random()*2.2;
     for(let k=0;k<2;k++){const sp=sheepA[Math.floor(Math.random()*sheepA.length)];if(!sp||sp.busy)continue;sp.busy=1;
-      const a2=sp.a+(Math.random()-.5)*1.6,d=.05+Math.random()*.07,x0=sp.x,z0=sp.z,a0=sp.a,x1=x0+Math.cos(a2)*d,z1=z0-Math.sin(a2)*d;
+      let a2=sp.a+(Math.random()-.5)*1.6;const d=.05+Math.random()*.07,x0=sp.x,z0=sp.z,a0=sp.a;
+      if(document.documentElement.classList.contains('padui')&&sp.cx!=null){const dx=x0-sp.cx,dz=z0-sp.cz,r0=Math.hypot(dx,dz),out=Math.atan2(-dz,dx);
+        const r1=Math.hypot(x0+Math.cos(a2)*d-sp.cx,z0-Math.sin(a2)*d-sp.cz);
+        if(r1<.4)a2=out+(Math.random()-.5)*.8;else if(r1>.8)a2=out+Math.PI+(Math.random()-.5)*.8;}
+      const x1=x0+Math.cos(a2)*d,z1=z0-Math.sin(a2)*d;
       tween(.6,u=>{const e=ease(u);sheepPut(sp,lerp(x0,x1,e),lerp(z0,z1,e),Math.sin(u*Math.PI)*.022,lerp(a0,a2,e));},()=>{sp.x=x1;sp.z=z1;sp.a=a2;sp.busy=0;sheepPut(sp,x1,z1,0,a2);});}}}
   wxFrame(dt);const sk=1+WX.storm*2.5;
   for(const w of wakes){w.material.opacity=.42+Math.sin(uTime.value*2.1+w.position.x)*.08;}
