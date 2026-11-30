@@ -915,9 +915,9 @@ async function buildIsland(){
       if(city){x.fillStyle='#f2c14e';x.font='700 30px system-ui';x.fillText('★',64,24);}
       const tx=new THREE.CanvasTexture(c);tx.colorSpace=THREE.SRGBColorSpace;_om[key]=tx;}
     const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:_om[key],depthTest:false,transparent:true}));sp.renderOrder=6;sp.visible=window.__marks!==false;(window.__omS||(window.__omS=[])).push(sp);
-    const k=city?.5:.38;sp.scale.set(k,k,1);sp.position.set(0,city?.8:.62,0);g.add(sp);
-    const r=city?.42:.3,disc=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.016,28),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.7,toneMapped:false,depthWrite:false}));disc.position.y=.01;g.add(disc);
-    const rg=new THREE.Mesh(new THREE.RingGeometry(r,r+(city?.05:.035),28),new THREE.MeshBasicMaterial({color:city?0xf2c14e:0xffffff,side:THREE.DoubleSide,toneMapped:false,depthWrite:false}));rg.rotation.x=-Math.PI/2;rg.position.y=.022;g.add(rg);
+    const k=city?.37:.29;sp.scale.set(k,k,1);sp.position.set(0,city?.72:.52,0);g.add(sp);
+    const r=city?.4:.21,disc=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.008,28),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.35,toneMapped:false,depthWrite:false}));disc.position.y=.01;g.add(disc);
+    const rg=new THREE.Mesh(new THREE.RingGeometry(r,r+(city?.03:.022),28),new THREE.MeshBasicMaterial({color:city?0xf2c14e:0xffffff,side:THREE.DoubleSide,toneMapped:false,depthWrite:false}));rg.rotation.x=-Math.PI/2;rg.position.y=.022;g.add(rg);
   }
 const STYB=(()=>{
 const MM={},mat=c=>MM[c]||(MM[c]=flatMat(c,.9)),mt=m=>(typeof m==='object'&&m)?m:mat(m);
@@ -977,31 +977,27 @@ function TIMB(g,x0,x1,y,h,z,c){B(g,.1,h,.09,c,x0,y,z);B(g,.1,h,.09,c,x1,y,z);B(g
   const w=x1-x0,len=Math.hypot(w,h);BR(g,len,.09,.085,c,(x0+x1)/2,y+h/2-.045,z+.004,Math.atan2(h,w));}
 /* ===================== PUEBLOS ===================== */
 const H={};
-H.en=(g,col)=>{const R=roofMat(col);
-  B(g,3.3,.2,2.5,STM,0,0,0);B(g,1.0,.1,.4,STM,0,.2,1.33);
-  B(g,3,1.05,2.2,PLA,0,.2,0);
-  for(const z of[1.11,-1.11])TIMB(g,-1.35,1.35,.2,1.05,z,TIM);
-  B(g,.1,1.05,2.24,TIM,-1.5,.2,0);B(g,.1,1.05,2.24,TIM,1.5,.2,0);
-  B(g,3.4,.16,2.6,TIM,0,1.22,0);
-  for(const[sx,sz]of[[-1.5,1.2],[1.5,1.2],[-1.5,-1.2],[1.5,-1.2]]){const br=BR(g,.34,.1,.1,TIM,sx*.93,1.1,sz,0.7);}
-  B(g,3.3,.95,2.5,PLA,0,1.38,0);
-  for(const z of[1.26,-1.26])TIMB(g,-1.5,1.5,1.38,.95,z,TIM);
-  B(g,.1,.95,2.54,TIM,-1.65,1.38,0);B(g,.1,.95,2.54,TIM,1.65,1.38,0);
-  GAB(g,2.52,.9,3.32,PLA,0,2.33,0,1);
-  for(const sx of[-1,1]){BR(g,1.5,.1,.09,TIM,sx*.62,2.72,1.26,-sx*.62);BR(g,1.5,.1,.09,TIM,sx*.62,2.72,-1.26,-sx*.62);}
-  PIT(g,3.3,2.5,1.0,R,0,2.33,0,.3,.15);
-  B(g,.62,2.1,.62,BRK,1.12,2.0,-.62);B(g,.76,.14,.76,STD,1.12,4.1,-.62);
-  for(const dz of[-.16,.16])CY(g,.12,.14,.3,8,0x6a3a28,1.12,4.24,-.62+dz);
-  SMKQ.push({x:1.12,y:4.6,z:-.62});
-  const dm=new THREE.Group();dm.position.set(-.75,2.62,.62);g.add(dm);
-  B(dm,.85,.62,.8,PLA,0,0,0);GAB(dm,.88,.5,.82,PLA,0,.62,0);PITZ(dm,.86,.8,.52,R,0,.62,0,.12,.1);
-  WIN(dm,0,.42,.42,.4,.42,0,false);
-  WIN(g,-.95,.78,1.12,.55,.5,0,true);WIN(g,.95,.78,1.12,.55,.5,0,true);
-  WIN(g,-.95,1.95,1.28,.55,.52,0,true);WIN(g,.95,1.95,1.28,.55,.52,0,true);
-  WIN(g,1.68,1.95,0,.5,.5,Math.PI/2,false);
-  DOOR(g,0,.2,1.11,.62,1.0,true);LAMP(g,-.55,.3,1.26,.95);
-  B(g,.7,.16,.22,TIM,-.95,.5,1.2);POT(g,-1.05,.66,1.2,.6);POT(g,-.82,.66,1.2,.5);
-  BARREL(g,1.52,.2,1.0);LOGS(g,-1.9,.1,-.3);BUSH(g,1.75,.05,.45,.8);BUSH(g,-1.8,.05,.9,.65);};
+H.en=(g,col)=>{const R=roofMat(col),T=0x4a3122;
+  B(g,3.2,.3,2.4,STM,0,0,0);B(g,1.0,.14,.4,STM,0,0,1.38);
+  B(g,2.9,1.45,2.1,PLA,0,.3,0);B(g,2.94,.32,2.14,STL,0,.3,0);
+  for(const z of[1.06,-1.06]){B(g,2.92,.12,.09,T,0,1.63,z);B(g,2.92,.1,.09,T,0,.62,z);for(const x of[-1.45,-.5,.5,1.45])B(g,.11,1.1,.09,T,x,.62,z);}
+  TIMB(g,-1.45,-.5,.62,1.1,-1.06,T);TIMB(g,.5,1.45,.62,1.1,-1.06,T);
+  for(const x of[-1.45,1.45]){B(g,.1,1.1,.1,T,x,.62,1.06);B(g,.1,1.1,.1,T,x,.62,-1.06);B(g,.1,.12,2.14,T,x,1.63,0);B(g,.1,1.1,.1,T,x,.62,0);}
+  GAB(g,2.2,1.3,3.0,PLA,0,1.75,0,1);
+  for(const sx of[-1,1]){B(g,.09,1.2,.12,T,sx*1.5,1.75,0);const len=Math.hypot(.55,.65);for(const s2 of[-1,1]){const o=B(g,.09,.09,len,T,sx*1.51,2.05,s2*.4);o.rotation.x=-s2*Math.atan2(.65,.55);}}
+  PIT(g,3.0,2.2,1.35,R,0,1.75,0,.3,.16);
+  B(g,.55,3.25,.55,BRK,1.78,0,-.3);B(g,.68,.14,.68,STD,1.78,3.25,-.3);for(const dz of[-.13,.13])CY(g,.1,.11,.28,8,0x6a3a28,1.78,3.39,-.3+dz);
+  SMKQ.push({x:1.78,y:3.8,z:-.3});
+  const pr=new THREE.Group();pr.position.set(0,.3,1.12);g.add(pr);
+  for(const sx of[-1,1])B(pr,.1,1.05,.1,T,sx*.42,0,.3);PITZ(pr,.95,.62,.42,R,0,1.05,.15,.1,.09);GAB(pr,.95,.4,.08,T,0,1.05,.47);
+  DOOR(g,0,.3,1.06,.58,.92,true);
+  for(const sx of[-1,1]){WIN(g,sx*1.0,1.1,1.07,.5,.48,0,true);B(g,.66,.14,.22,0x7a4c28,sx*1.0,.74,1.18);
+    for(let i=0;i<4;i++)SPH(g,.07,i%2?0xf2f0e2:0xe05a8a,sx*1.0-.22+i*.15,.94,1.2);}
+  WIN(g,1.5,1.1,.55,.45,.45,Math.PI/2,false);
+  LAMP(g,-.65,.3,1.25,.85);
+  for(let i=0;i<3;i++)B(g,.08,.5,.08,0x7a4c28,-1.95,0,.4+i*.45);for(const y of[.18,.38])B(g,.05,.06,1.0,0x8a5a30,-1.95,y,.85);
+  BARREL(g,1.95,.0,.95);B(g,.42,.42,.42,0xa06a3a,2.05,0,.35);B(g,.44,.06,.44,0x6b4426,2.05,.2,.35);
+  BUSH(g,-1.9,.02,-.6,.7);BUSH(g,-1.6,.02,1.45,.55);};
 H.es=(g,col)=>{const R=roofMat(col);
   B(g,3.4,.22,2.6,SAD,0,0,0);B(g,1.1,.11,.42,SAD,0,.22,1.42);
   B(g,3,1.55,2.2,WHT,0,.22,0);B(g,3.06,.14,2.26,SAD,0,.22,0);B(g,3.1,.12,2.3,SAD,0,1.65,0);
@@ -1047,66 +1043,47 @@ H.fr=(g,col)=>{const R=roofMat(col);
   B(g,.7,.16,.22,shutM,-1.0,.6,1.2);POT(g,-1.1,.76,1.2,.5);POT(g,-.86,.76,1.2,.45);
   LAMP(g,.72,.3,1.42,.95);BUSH(g,1.8,.05,.8,.75);BUSH(g,-1.85,.05,-.2,.6);BARREL(g,1.6,.1,-.8);};
 H.de=(g,col)=>{const R=roofMat(col),T=0x3f2a1a;
-  B(g,3.3,.3,2.5,STM,0,0,0);
-  B(g,3,1.1,2.2,PLA,0,.3,0);
-  for(const z of[1.11,-1.11]){B(g,3,.12,.09,T,0,1.28,z);B(g,3,.12,.09,T,0,.3,z);
-    for(const x of[-1.5,-.5,.5,1.5])B(g,.11,1.1,.09,T,x,.3,z);
-    for(const[a,b]of[[-1.5,-.5],[.5,1.5]]){const w=1,h=1.1,len=Math.hypot(w,h);BR(g,len,.1,.085,T,(a+b)/2,.85-.05,z+.004,Math.atan2(h,w));BR(g,len,.1,.085,T,(a+b)/2,.85-.05,z+.004,-Math.atan2(h,w));}}
-  for(const x of[-1.5,1.5]){B(g,.1,1.1,2.24,T,x,.3,0);B(g,.1,.12,2.24,T,x,1.28,0);}
-  B(g,3.45,.18,2.62,T,0,1.4,0);
-  for(const[sx,sz]of[[-1,1],[1,1],[-1,-1],[1,-1]])BR(g,.4,.12,.12,T,sx*1.42,1.26,sz*1.2,.7);
-  B(g,3.35,1.0,2.55,PLA,0,1.58,0);
-  for(const z of[1.28,-1.28]){B(g,3.35,.11,.09,T,0,2.47,z);for(const x of[-1.67,-.84,0,.84,1.67])B(g,.11,1.0,.09,T,x,1.58,z);
-    for(const s of[-1,1]){const len=Math.hypot(.84,1.0);BR(g,len,.09,.085,T,s*.42,2.08-.05,z+.004,s*Math.atan2(1.0,.84));}}
-  for(const x of[-1.67,1.67])B(g,.1,1.0,2.59,T,x,1.58,0);
-  GAB(g,2.57,1.6,3.37,PLA,0,2.58,0,1);
-  for(const sx of[-1,1]){const ang=Math.atan2(1.6,1.285),len=Math.hypot(1.285,1.6);
-    for(const s of[-1,1]){const o=B(g,.09,.1,len+.1,T,sx*1.68,3.33,s*.64);o.rotation.x=s*ang;}
-    B(g,.09,1.6,.12,T,sx*1.68,2.58,0);B(g,.09,.11,2.57,T,sx*1.68,2.58,0);
-    const w2=WIN(g,sx*1.69,3.3,0,.42,.44,sx>0?Math.PI/2:-Math.PI/2,false);}
-  PIT(g,3.35,2.57,1.72,R,0,2.58,0,.3,.15);
-  const dm=new THREE.Group();dm.position.set(.8,3.1,.72);g.add(dm);
-  B(dm,.9,.6,.7,PLA,0,0,0);GAB(dm,.92,.5,.72,PLA,0,.6,0);PITZ(dm,.9,.7,.5,R,0,.6,0,.12,.1);WIN(dm,0,.4,.38,.44,.42,0,false);
-  B(g,.56,1.5,.56,STM,-1.15,3.3,-.66);B(g,.7,.14,.7,STD,-1.15,4.8,-.66);
-  SMKQ.push({x:-1.15,y:5.1,z:-.66});
-  DOOR(g,0,.3,1.11,.68,1.05,true);
-  for(const sx of[-1,1]){const w=WIN(g,sx*1.0,.9,1.12,.5,.5,0,true);
-    for(const s of[-1,1])B(w,.12,.12,.04,lampM,s*(.25+.15),-.25,.09);}
-  WIN(g,-.84,2.2,1.29,.5,.5,0,true);WIN(g,.84,2.2,1.29,.5,.5,0,true);WIN(g,0,2.2,1.29,.45,.45,0,false);
-  WIN(g,1.72,2.2,0,.5,.5,Math.PI/2,false);
-  LOGS(g,1.72,.1,.5);LAMP(g,-.62,.3,1.3,.9);B(g,.9,.12,.3,T,1.0,.3,1.35);for(const x of[.65,1.35])B(g,.1,.3,.28,T,x,.3,1.35);
-  BUSH(g,-1.9,.05,.5,.7);PINE(g,1.95,.02,-1.0,.9);};
+  B(g,3.2,.32,2.4,STM,0,0,0);B(g,1.0,.16,.32,STL,0,0,1.34);B(g,1.0,.08,.3,STL,0,0,1.62);
+  B(g,2.9,1.5,2.1,PLA,0,.32,0);
+  for(const z of[1.06,-1.06]){B(g,2.92,.12,.09,T,0,.32,z);B(g,2.92,.12,.09,T,0,1.7,z);
+    for(const x of[-1.45,-.45,.45,1.45])B(g,.11,1.5,.09,T,x,.32,z);
+    for(const[a,b]of[[-1.45,-.45],[.45,1.45]]){if(z>0)continue;const w=1,h=1.38,len=Math.hypot(w,h);BR(g,len,.09,.085,T,(a+b)/2,1.0-.05,z-.004,Math.atan2(h,w));BR(g,len,.09,.085,T,(a+b)/2,1.0-.05,z-.004,-Math.atan2(h,w));}}
+  for(const x of[-1.45,1.45]){B(g,.1,.12,2.14,T,x,1.7,0);B(g,.1,1.5,.1,T,x,.32,0);const len=Math.hypot(1.0,1.38);
+    for(const s2 of[-1,1]){const o=B(g,.09,.09,len,T,x+(x>0?.005:-.005),1.0-.05,s2*.53);o.rotation.x=s2*Math.atan2(1.38,1.0);}}
+  GAB(g,2.2,1.75,3.0,PLA,0,1.82,0,1);
+  for(const sx of[-1,1]){B(g,.09,1.65,.12,T,sx*1.5,1.82,0);B(g,.09,.1,1.7,T,sx*1.5,2.4,0);WIN(g,sx*1.52,2.25,0,.36,.36,sx>0?Math.PI/2:-Math.PI/2,false);}
+  PIT(g,3.0,2.2,1.85,R,0,1.82,0,.3,.16);
+  const dm=new THREE.Group();dm.position.set(-.5,2.45,.55);g.add(dm);
+  B(dm,.8,.55,.6,PLA,0,0,0);GAB(dm,.82,.42,.62,PLA,0,.55,0);PITZ(dm,.82,.64,.46,R,0,.55,0,.1,.09);WIN(dm,0,.3,.31,.36,.32,0,false);
+  B(g,.5,1.9,.5,STM,.95,2.05,-.5);B(g,.62,.14,.62,STD,.95,3.95,-.5);SMKQ.push({x:.95,y:4.25,z:-.5});
+  DOOR(g,0,.32,1.06,.62,1.0,true);
+  for(const sx of[-1,1]){WIN(g,sx*.95,1.08,1.07,.48,.46,0,false);B(g,.64,.14,.22,0x7a4c28,sx*.95,.72,1.18);
+    for(let i=0;i<4;i++)SPH(g,.07,i%2?0xe04848:0x5aa03a,sx*.95-.22+i*.15,.92,1.2);}
+  LAMP(g,-.55,.32,1.24,.85);
+  for(let i=0;i<4;i++)B(g,.08,.5,.08,0x7a4c28,-2.05,0,-.4+i*.45);for(const y of[.18,.38])B(g,.05,.06,1.45,0x8a5a30,-2.05,y,.27);
+  BARREL(g,1.9,.0,.85);LOGS(g,1.55,0,-1.25);BUSH(g,-1.6,.02,1.35,.6);PINE(g,2.1,.0,-.4,.8);};
 /* ===================== CASTILLOS ===================== */
 const C={};
-C.en=(g,col)=>{const R=roofMat(col),W=5.6,D=4.2;
-  B(g,6.2,.3,4.8,STD,0,-.05,0);B(g,5.9,.12,4.5,0x8a8478,0,.25,0);
-  for(const[w,d,x,z]of[[W,.42,0,D/2-.21],[W,.42,0,-D/2+.21],[.42,D,-W/2+.21,0],[.42,D,W/2-.21,0]])B(g,w,1.45,d,STL,x,.25,z);
-  CREN(g,W,D,1.7,STL,.34,0,0,.26);
-  for(let i=0;i<4;i++){SLIT(g,-1.6+i*1.05,.9,D/2+.02,0,.45);SLIT(g,-1.6+i*1.05,.9,-D/2-.02,0,.45);}
+C.en=(g,col)=>{const R=roofMat(col),W=5.4,D=4.2;
+  B(g,6.0,.3,4.8,STD,0,-.05,0);B(g,5.7,.12,4.4,0x8a8478,0,.25,0);
+  for(const[w,d,x,z]of[[W,.42,0,D/2-.21],[W,.42,0,-D/2+.21],[.42,D,-W/2+.21,0],[.42,D,W/2-.21,0]])B(g,w,1.5,d,STL,x,.25,z);
+  CREN(g,W,D,1.75,STL,.34,0,0,.26);
   for(const[x,z]of[[-W/2,-D/2],[W/2,-D/2],[-W/2,D/2],[W/2,D/2]]){
-    B(g,1.1,2.5,1.1,STL,x,.25,z);B(g,1.24,.14,1.24,STM,x,2.62,z);CREN(g,1.24,1.24,2.76,STL,.3,x,z,.24);
-    SLIT(g,x,1.5,z+(z>0?.57:-.57),0,.4);SLIT(g,x+(x>0?.57:-.57),1.5,z,Math.PI/2,.4);
-    if(z<0)CO(g,.92,1.1,4,R,x,2.9,z,.78);}
-  const gx=0,gz=D/2;
-  for(const s of[-1,1]){CY(g,.62,.68,2.9,12,STL,s*1.15,.25,gz);CRENR(g,.66,3.2,STL,10,.24,s*1.15,gz);SLIT(g,s*1.15,1.7,gz+.6,0,.4);}
-  B(g,2.3,.9,.9,STL,0,2.2,gz);CREN(g,2.3,.9,3.15,STL,.3,0,gz,.24);
-  B(g,1.4,1.5,.3,0x241a10,0,.25,gz+.12);ARC(g,.7,.3,0x241a10,0,1.75,gz+.12);
-  for(let i=0;i<5;i++)B(g,.08,1.9,.1,IRN,-.52+i*.26,.3,gz+.24);
-  for(let i=0;i<4;i++)B(g,1.3,.07,.1,IRN,0,.55+i*.42,gz+.24);
-  for(let i=0;i<5;i++)B(g,1.3,.09,.26,0x6a4a2a,0,.02,gz+.46+i*.27);
-  for(const s of[-1,1]){CY(g,.04,.04,1.3,6,IRN,s*.66,1.9,gz+.3);}
-  B(g,2.4,2.9,2.4,STL,0,.25,-.35);B(g,2.64,.18,2.64,STM,0,3.15,-.35);
-  for(const[sx,sz]of[[-1,-1],[1,-1],[-1,1],[1,1]]){CY(g,.38,.42,.95,8,STL,sx*1.2,3.33,-.35+sz*1.2);CO(g,.52,.72,8,R,sx*1.2,4.28,-.35+sz*1.2);}
-  CREN(g,2.64,2.64,3.33,STL,.3,0,-.35,.24);
-  HIP(g,2.5,2.5,1.5,R,0,3.33,-.35,.35);
-  for(const y of[1.3,2.3]){WIN(g,0,y,.87,.44,.6,0,false);WIN(g,-.8,y,.87,.3,.5,0,false);WIN(g,.8,y,.87,.3,.5,0,false);}
-  SLIT(g,1.22,2.2,-.35,Math.PI/2,.5);SLIT(g,-1.22,2.2,-.35,Math.PI/2,.5);
-  for(const x of[-1.7,0,1.7])BANNER(g,col,x,1.62,D/2+.24,.46,1.0);
-  TORCH(g,-.95,1.76,gz+.1);TORCH(g,.95,1.76,gz+.1);
-  CY(g,.42,.46,.4,10,STM,-2.0,.37,-1.3);CY(g,.3,.3,.06,10,0x2a4a5a,-2.0,.72,-1.3);
-  for(const s of[-1,1])CY(g,.05,.05,.7,6,0x5a3f24,-2.0+s*.34,.77,-1.3);B(g,.8,.1,.3,0x5a3f24,-2.0,1.45,-1.3);
-  STAIR(g,1.9,.37,-1.9,.8,4,STM);
-  FLAG(g,col,0,4.8,-.35,1.7);};
+    CY(g,.66,.72,2.5,10,STL,x,.25,z);CY(g,.82,.78,.16,10,STM,x,2.75,z);CRENR(g,.74,2.91,STL,9,.24,x,z);
+    CO(g,.68,1.15,10,R,x,3.05,z);SPH(g,.1,goldM,x,4.22,z);SLIT(g,x,1.5,z+(z>0?.7:-.7),0,.42);}
+  const gz=D/2;
+  for(const s2 of[-1,1]){B(g,.6,2.3,.8,STL,s2*.95,.25,gz);CREN(g,.6,.8,2.55,STL,.26,s2*.95,gz,.22);}
+  B(g,1.3,.6,.8,STL,0,1.95,gz);CREN(g,1.3,.8,2.55,STL,.26,0,gz,.22);
+  B(g,1.2,1.5,.3,0x241a10,0,.25,gz+.26);ARC(g,.6,.3,0x241a10,0,1.75,gz+.26);
+  for(let i=0;i<4;i++)B(g,.08,1.85,.1,IRN,-.39+i*.26,.27,gz+.42);for(let i=0;i<4;i++)B(g,1.1,.07,.1,IRN,0,.5+i*.42,gz+.42);
+  for(let i=0;i<4;i++)B(g,1.3,.09,.26,0x6a4a2a,0,.02,gz+.56+i*.27);
+  B(g,2.5,3.7,2.5,STL,0,.25,-.3);B(g,2.72,.16,2.72,STM,0,3.95,-.3);CREN(g,2.72,2.72,4.11,STL,.3,0,-.3,.24);
+  for(const y of[1.9,3.0])WIN(g,0,y,.96,.42,.58,0,false);SLIT(g,1.27,2.6,-.3,Math.PI/2,.5);SLIT(g,-1.27,2.6,-.3,Math.PI/2,.5);
+  CY(g,.5,.55,1.1,10,STL,0,4.11,-.3);CRENR(g,.53,5.21,STL,8,.2,0,-.3);CO(g,.5,.85,10,R,0,5.35,-.3);SPH(g,.09,goldM,0,6.22,-.3);
+  for(const x of[-1.75,1.75])BANNER(g,col,x,1.62,gz+.02,.46,1.0);
+  for(const sx of[-1,1]){CY(g,.16,.1,.3,8,IRN,sx*1.55,.25,gz+.55);SPH(g,.12,lampM,sx*1.55,.62,gz+.55);}
+  BUSH(g,-2.3,.02,gz+.6,.6);BUSH(g,2.4,.02,gz+.6,.55);
+  FLAG(g,col,.0,6.3,-.3,1.1);};
 C.es=(g,col)=>{const R=roofMat(col),W=5.6,D=4.4;
   B(g,6.3,.32,5.0,SAD,0,-.06,0);
   for(const[w,d,x,z]of[[W,.46,0,D/2-.23],[W,.46,0,-D/2+.23],[.46,D,-W/2+.23,0],[.46,D,W/2-.23,0]])B(g,w,1.6,d,SAN,x,.26,z);
@@ -1167,39 +1144,27 @@ C.fr=(g,col)=>{const R=roofMat(col),W=4.6,D=3.0;
   BANNER(g,col,-1.0,2.56,D/2+.06,.44,.95);BANNER(g,col,1.0,2.56,D/2+.06,.44,.95);
   LAMP(g,-1.3,.3,D/2+1.2,.9);LAMP(g,1.3,.3,D/2+1.2,.9);
   FLAG(g,col,0,4.6,0,1.8);};
-C.de=(g,col)=>{const R=roofMat(col),T=0x3f2a1a;
-  const rk=CO(g,3.5,1.9,7,ROCK,0,-.3,0,.4);rk.scale.set(1,1,.86);
-  CY(g,2.6,3.0,.5,7,0x6f6a60,0,1.5,0).rotation.y=.4;
-  for(const[x,z,s]of[[-2.6,1.2,.8],[2.5,-1.0,.7],[-1.0,-2.4,.6]]){const r=CO(g,.7*s,.9*s,6,ROCK,x,.4,z,1.1);}
-  B(g,3.4,1.9,2.2,0xc8c1b0,.55,1.9,.25);
-  for(const z of[1.36,-.86]){B(g,3.4,.12,.09,T,.55,3.66,z);for(const x of[-1.15,-.3,.55,1.4,2.25])B(g,.11,.9,.09,T,x,2.88,z);
-    for(const s of[-1,1]){const len=Math.hypot(.85,.9);BR(g,len,.09,.085,T,.55+s*.42,3.3-.05,z+.004,s*Math.atan2(.9,.85));}}
-  B(g,3.5,.14,2.3,T,.55,2.76,.25);
-  GAB(g,2.3,1.3,3.5,0xc8c1b0,.55,3.78,.25,1);
-  PIT(g,3.5,2.3,1.5,R,.55,3.78,.25,.3,.15);
-  B(g,.5,1.3,.5,STM,1.95,5.1,-.4);B(g,.62,.14,.62,STD,1.95,6.4,-.4);
-  SMKQ.push({x:1.95,y:6.7,z:-.4});
-  const dm=new THREE.Group();dm.position.set(.3,4.3,1.0);g.add(dm);
-  B(dm,.8,.6,.7,0xc8c1b0,0,0,0);GAB(dm,.82,.5,.72,0xc8c1b0,0,.6,0);PITZ(dm,.8,.7,.5,R,0,.6,0,.12,.1);WIN(dm,0,.4,.38,.42,.42,0,false);
-  CY(g,.95,1.05,5.4,12,STL,-1.75,1.9,-.2);
-  CY(g,1.18,1.1,.3,12,STM,-1.75,7.0,-.2);
-  for(let i=0;i<10;i++){const a=i/10*6.283;B(g,.26,.3,.26,STL,-1.75+Math.cos(a)*1.06,7.3,-.2+Math.sin(a)*1.06,-a);}
-  CO(g,1.2,2.6,12,R,-1.75,7.6,-.2);CY(g,.06,.06,.4,6,IRN,-1.75,10.2,-.2);SPH(g,.13,goldM,-1.75,10.68,-.2);
-  for(const y of[3.2,4.8]){SLIT(g,-1.75,y,.84,0,.5);SLIT(g,-2.74,y,-.2,Math.PI/2,.5);}
-  WIN(g,-1.75,6.2,.9,.4,.5,0,false);
-  B(g,4.6,1.3,.42,STL,.4,1.9,1.72);
-  B(g,4.7,.3,.62,T,.4,3.2,1.78);
-  for(let i=0;i<7;i++)B(g,.12,.3,.3,T,-1.6+i*.66,2.9,1.92);
-  CREN(g,4.6,.42,3.5,STL,.3,.4,1.72,.3);
-  B(g,1.5,1.9,.5,STL,2.2,1.9,1.74);CREN(g,1.5,.5,3.8,STL,.28,2.2,1.74,.3);
-  B(g,.9,1.2,.26,0x2a1a0e,2.2,1.9,1.98);ARC(g,.45,.26,0x2a1a0e,2.2,3.1,1.98);
-  for(let i=0;i<4;i++)B(g,.08,1.3,.1,IRN,1.86+i*.23,1.95,2.1);
-  for(const s of[0,1])B(g,.9,.08,.6,0x6a4a2a,2.2,1.86,2.3+s*.5);
-  BANNER(g,col,-.4,3.36,1.95,.44,.95);BANNER(g,col,1.2,3.36,1.95,.44,.95);
-  TORCH(g,1.5,2.0,2.0);TORCH(g,2.9,2.0,2.0);
-  PINE(g,3.0,.9,1.0,1.0);PINE(g,-3.0,.5,-1.4,.85);PINE(g,.6,1.1,-1.9,.75);
-  FLAG(g,col,.55,5.28,.25,1.4);};
-
+C.de=(g,col)=>{const R=roofMat(col),T=0x3f2a1a,W=5.4,D=4.0;
+  B(g,6.0,.3,4.6,STM,0,-.05,0);
+  for(const[w,d,x,z]of[[W,.42,0,D/2-.21],[W,.42,0,-D/2+.21],[.42,D,-W/2+.21,0],[.42,D,W/2-.21,0]])B(g,w,1.5,d,STL,x,.25,z);
+  CREN(g,W,D,1.75,STL,.34,0,0,.26);
+  B(g,3.4,2.7,1.9,PLA,-.6,.25,-.5);
+  B(g,3.42,.12,.09,T,-.6,1.75,.46);B(g,3.42,.12,.09,T,-.6,2.83,.46);
+  for(const x of[-2.3,-1.45,-.6,.25,1.1])B(g,.11,1.1,.09,T,x,1.75,.46);
+  for(const x of[-1.87,-1.02,-.17,.68])WIN(g,x,2.32,.47,.36,.42,0,false);
+  GAB(g,1.9,1.45,3.4,PLA,-.6,2.95,-.5,1);PIT(g,3.4,1.9,1.55,R,-.6,2.95,-.5,.3,.16);
+  for(const sx of[-1,1])B(g,.09,1.35,.12,T,-.6+sx*1.72,2.95,-.5);
+  for(const x of[-1.45,.25]){const dm=new THREE.Group();dm.position.set(x,3.2,.05);g.add(dm);B(dm,.62,.48,.5,PLA,0,0,0);GAB(dm,.64,.36,.52,PLA,0,.48,0);PITZ(dm,.64,.54,.4,R,0,.48,0,.08,.08);WIN(dm,0,.26,.26,.28,.26,0,false);}
+  CY(g,.78,.84,3.7,12,STL,1.85,.25,.55);CY(g,.94,.9,.16,12,STM,1.85,3.95,.55);CO(g,1.04,1.7,12,R,1.85,4.11,.55);SPH(g,.11,goldM,1.85,5.84,.55);
+  WIN(g,1.85,2.7,1.38,.32,.45,0,false);SLIT(g,1.85,1.3,1.38,0,.4);
+  B(g,1.8,2.05,.72,STL,-.4,.25,D/2);CREN(g,1.8,.72,2.3,STL,.28,-.4,D/2,.22);
+  B(g,1.0,1.15,.3,0x241a10,-.4,.25,D/2+.24);ARC(g,.5,.3,0x241a10,-.4,1.4,D/2+.24);
+  for(let i=0;i<4;i++)B(g,.07,1.5,.1,IRN,-.76+i*.24,.27,D/2+.39);for(let i=0;i<3;i++)B(g,.95,.07,.1,IRN,-.4,.5+i*.4,D/2+.39);
+  for(let i=0;i<3;i++)B(g,1.2,.09,.26,0xb0a890,-.4,.0,D/2+.55+i*.27);
+  BANNER(g,col,-2.0,1.58,D/2+.02,.46,1.0);BANNER(g,col,1.0,1.58,D/2+.02,.46,1.0);
+  TORCH(g,-1.3,1.0,D/2+.4);TORCH(g,.5,1.0,D/2+.4);
+  BARREL(g,2.5,.25,D/2+.45);BARREL(g,2.1,.25,D/2+.65);PINE(g,-3.1,.0,1.2,.85);PINE(g,3.0,.0,-1.5,.8);BUSH(g,-2.6,.02,D/2+.5,.55);
+  FLAG(g,col,-.6,4.45,-.5,1.2);};
 H.def=(g,col)=>{const R=roofMat(col),T=0x5a3a22;
   B(g,3.3,.34,2.5,STM,0,0,0);for(const[x,z]of[[-1.2,1.25],[.4,1.25],[1.5,-.6],[-1.5,.3]])B(g,.42,.2,.12,STD,x,.1,z+(z>0?.02:-.02));
   B(g,1.0,.14,.42,STM,0,0,1.42);
@@ -1254,9 +1219,9 @@ const mk=(o,sc)=>{const r={};for(const k in o)r[k]=wrap(o[k],sc);return r;};
 MK.STYB=null;return {t:mk({en:H.en,es:H.es,fr:H.fr,de:H.de,def:H.def},.082),c:mk({en:C.en,es:C.es,fr:C.fr,de:C.de,def:C.def},.082)};})();
 
   MK.STYB=STYB;
-  if(!LV)chosen.forEach((c,i)=>{const p=i%4,city=i===2;
+  if(!LV)chosen.forEach((c,i)=>{const p=i%4,city=i%2===1;
     const _d=['def','en','fr','es','de'][i%5],g=city?(MK.STYB?MK.STYB.c[_d](PCOL[p]):castle(PCOL[p],p)):(MK.STYB?MK.STYB.t[_d](PCOL[p]):house(PCOL[p],p));const top=Math.max(...c.tiles.map(ti=>tiles[ti].top));
-    g.position.set(c.x,top+.03,c.z);g.rotation.y=hash2(i,3,9)*6;g.scale.setScalar(city?1.0:1.45);world.add(g);
+    g.position.set(c.x,top+.03,c.z);g.rotation.y=hash2(i,3,9)*6;g.scale.setScalar(city?1.35:1.9);world.add(g);
     buildings.push({g,p,city,tiles:c.tiles,x:c.x,z:c.z,top});
     const nb=[...c.nb].map(k=>cmap.get(k)).filter(o=>o.tiles.length>=2);const o=nb[Math.floor(hash2(i,7,2)*nb.length)%nb.length];
     if(o)mkRoad(c,o,p,PCOL[p]);
@@ -1267,7 +1232,7 @@ MK.STYB=null;return {t:mk({en:H.en,es:H.es,fr:H.fr,de:H.de,def:H.def},.082),c:mk
       const c=nearC(v.x/54,v.y/54);if(!c)continue;const p=v.b.owner,col=PCs(p),city=v.b.type==='c';
       if(cur){world.remove(cur.g);const i=buildings.indexOf(cur.rec);if(i>=0)buildings.splice(i,1);}
       const g=(city?(STYB.c[_sk]?STYB.c[_sk](col):castle(col,p%4)):(STYB.t[_sk]?STYB.t[_sk](col):house(col,p%4))),top=Math.max(...c.tiles.map(ti=>tiles[ti].top));
-      g.position.set(c.x,top+.03,c.z);g.rotation.y=hash2(v.id,3,9)*6;const s1=city?1.0:1.45;ownMark(g,col,city,(st.G.players[p]||{}).name);world.add(g);
+      g.position.set(c.x,top+.03,c.z);g.rotation.y=hash2(v.id,3,9)*6;const s1=city?1.35:1.9;ownMark(g,col,city,(st.G.players[p]||{}).name);world.add(g);
       if(first)g.scale.setScalar(s1);else popIn(g,s1);
       const rec={g,p:p%4,owner:p,city,tiles:c.tiles,x:c.x,z:c.z,top};buildings.push(rec);LB.set(v.id,{g,type:v.b.type,owner:p,rec,sk:_sk});}
     for(const e of Es){if(e.owner==null||!e.kind||LRD.has(e.id))continue;
@@ -1467,7 +1432,7 @@ MK.STYB=null;return {t:mk({en:H.en,es:H.es,fr:H.fr,de:H.de,def:H.def},.082),c:mk
 }
 
 /* ---------- cámara ---------- */
-const controls=new OrbitControls(camera,canvas);
+const controls=new OrbitControls(camera,canvas);window.__ctl=controls;
 controls.enablePan=false;controls.enableDamping=true;controls.dampingFactor=.08;controls.rotateSpeed=.6;controls.zoomSpeed=.8;controls.minPolarAngle=.35;controls.maxPolarAngle=1.18;
 controls.target.set(LV?BB.cx:(ARCH?1.75:0),0,LV?BB.cz+.1:.1);
 let fit=24;
