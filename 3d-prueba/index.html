@@ -1361,7 +1361,13 @@ MK.STYB=null;return {t:mk({en:H.en,es:H.es,fr:H.fr,de:H.de,def:H.def},.082),c:mk
     const hull=new THREE.Mesh(hullGeo(L,W,acc),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.8,side:THREE.DoubleSide}));hull.position.y=.02;g.add(hull);
     if(C0.h)hull.material.color.set(0x8a8580);
     const add=(geo,mat,x,y,z)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);g.add(o);return o;};
-    const dk=new THREE.Mesh(new THREE.BoxGeometry(L*.74,.012,W*.66),deckM);dk.position.set(-.05,.145,0);g.add(dk);
+    const dk=new THREE.Mesh(new THREE.BoxGeometry(L*.82,.012,W*.64),deckM);dk.position.set(-.09,.145,0);g.add(dk);
+    // espejo de popa: cierra el casco por detrás
+    {const tr=new THREE.Shape(),hw=W*.31;tr.moveTo(-hw*.55,-.005);tr.lineTo(hw*.55,-.005);tr.lineTo(hw,.1);tr.lineTo(hw,.185);tr.lineTo(-hw,.185);tr.lineTo(-hw,.1);tr.closePath();
+     const tg=new THREE.ExtrudeGeometry(tr,{depth:.03,bevelEnabled:false});const tm=new THREE.Mesh(tg,flatMat(C0.h?0x3a302a:0x5e3d20,.85));tm.rotation.y=-Math.PI/2;tm.position.set(-L/2+.025,.02,0);g.add(tm);
+     add(new THREE.BoxGeometry(.012,.018,W*.64),new THREE.MeshStandardMaterial({color:new THREE.Color(acc),roughness:.6}),-L/2-.008,.19,0);
+     for(const sz of[-1,1])add(new THREE.BoxGeometry(.01,.04,.045),lampB,-L/2-.008,.13,sz*.045);
+     add(new THREE.BoxGeometry(.012,.012,W*.5),new THREE.MeshStandardMaterial({color:0xe0b040,metalness:.6,roughness:.35}),-L/2-.008,.095,0);}
     // ancla dorada en la proa
     const gold=new THREE.MeshStandardMaterial({color:0xe0b040,metalness:.6,roughness:.35});
     for(const sz of[-1,1]){const an=new THREE.Group();an.position.set(.36,.1,sz*W*.36);an.rotation.y=sz>0?0:Math.PI;g.add(an);
