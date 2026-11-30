@@ -5289,12 +5289,12 @@ function showWelcome(){
 }
 
 const isCompact=()=>document.body.classList.contains('compact');
-function setCompact(on){document.body.classList.toggle('compact',!!on);if(!on)togglePside(false);try{localStorage.setItem('ta-compact',on?'1':'0');}catch(e){}try{if(G&&G.players)render();}catch(e){}showMenu();}
+function setCompact(on){document.body.classList.toggle('compact',!!on);if(!on)togglePside(false);try{localStorage.setItem('ta-fs',on?'1':'0');}catch(e){}try{if(G&&G.players){render();setTimeout(()=>{MOBZOOM_GEN=-1;fitBoardMobile();try{applyView();}catch(e){}},60);}}catch(e){}showMenu();}
 function togglePside(f){if(f!==false&&!MOBW())return;const on=f==null?!document.body.classList.contains('pside-open'):!!f;document.body.classList.toggle('pside-open',on);const b=$('#psidebtn');if(b)b.setAttribute('aria-expanded',on?'true':'false');}
 try{
-  const cv=localStorage.getItem('ta-compact');
-  const autoCompact=cv===null;
-  if(cv==='1'||autoCompact)document.body.classList.add('compact');
+  /* Pantalla completa por defecto. Se ignora la preferencia antigua 'ta-compact';
+     solo cuenta la elección hecha en Ajustes > Disposición ('ta-fs'). */
+  if(localStorage.getItem('ta-fs')!=='0')document.body.classList.add('compact');
 }catch(e){}
 let LANDM='welcome';
 function hubTile(ic,t,d,on,o){o=o||{};return `<button class="htile${o.hero?' hero':''}" onclick="${on}"${o.off?' disabled':''}><span class="hx"><i>${mi(ic)}</i></span><span class="ht"><b>${t}</b><small>${d}</small></span></button>`;}
