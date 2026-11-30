@@ -242,6 +242,7 @@ body.compact .pl .vp{font-size:20px}
 body.compact header.top{display:none}
 body.compact #mobtop{display:flex;gap:8px;position:fixed;left:10px;top:calc(10px + env(safe-area-inset-top));z-index:7}
 body.compact #mobtop .btn{min-height:40px;padding:6px 14px}
+body.compact #psidebtn{min-height:40px;min-width:40px;padding:6px 10px;font-size:18px;line-height:1}
 body.compact .app{padding-top:8px}
 body.compact #msg{padding:4px 96px 6px 78px;min-height:34px;font-size:14px;display:flex;align-items:center}
 body.compact .card.clock{display:none}
@@ -261,6 +262,8 @@ body.compact .pl .sub,body.compact .pl .tag{display:none}
   body.compact #psidebtn{display:inline-flex}
   body.compact #board{height:calc(var(--vvh,100svh) - 150px - 204px);min-height:260px;max-height:720px;display:flex;align-items:center;justify-content:center;touch-action:none!important}
   body.compact #board svg{width:100%;height:100%;max-width:100%;max-height:100%}
+  body.compact.m3d #board{display:none}
+  body.compact.m3d #v3d{height:calc(var(--vvh,100svh) - 150px - 204px);min-height:260px;max-height:720px}
   body.compact .sidecol{display:none}
   body.compact.pside-open #psidebk{display:block;position:fixed;inset:0;z-index:10;background:#000a}
   body.compact.pside-open .sidecol{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:11;max-height:70svh;max-height:70dvh;overflow-y:auto;background:#0d1a23f7;border-radius:20px 20px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -14px 34px #000c;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
@@ -855,7 +858,7 @@ details.adv[open]{padding-bottom:10px}
 <div id="modal" role="dialog" aria-modal="true"></div>
 <div id="editor" role="dialog" aria-modal="true" aria-label="Creador de mapa"></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<div id="mobtop"><button id="cmenu" class="btn primary" onclick="showMenu()" aria-label="Menú">Menú</button><button id="psidebtn" class="btn" onclick="togglePside()" aria-label="Jugadores" aria-expanded="false">Jugadores</button></div>
+<div id="mobtop"><button id="cmenu" class="btn primary" onclick="showMenu()" aria-label="Menú">Menú</button><button id="psidebtn" class="btn" onclick="togglePside()" aria-label="Jugadores" aria-expanded="false">👥</button></div>
 <div id="psidebk" onclick="togglePside(false)" aria-hidden="true"></div>
 <div id="mbar"></div>
 <div id="rpbar" role="region" aria-label="Repetición de la partida"></div>
