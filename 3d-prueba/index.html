@@ -474,10 +474,9 @@ async function buildIsland(){
     const m=new THREE.Mesh(geos[d],[tm,cm]);
     m.position.set(t.x,Y0,t.z);m.castShadow=true;m.receiveShadow=true;m.userData.tile=t;t.mesh=m;
     world.add(m);tileMeshes.push(m);
-    {const fr=new THREE.Mesh(FRAMEG||(FRAMEG=(()=>{const sh=hexShape(S*.985),ho=hexShape(S*.865);sh.holes.push(new THREE.Path(ho.getPoints()));const g=new THREE.ExtrudeGeometry(sh,{depth:.02,bevelEnabled:true,bevelThickness:.012,bevelSize:.012,bevelSegments:2});g.rotateX(-Math.PI/2);return g;})()),FRAMEM);
+    {const fr=new THREE.Mesh(FRAMEG||(FRAMEG=(()=>{const sh=hexShape(S*.985),ho=hexShape(S*.94);sh.holes.push(new THREE.Path(ho.getPoints()));const g=new THREE.ExtrudeGeometry(sh,{depth:.02,bevelEnabled:true,bevelThickness:.01,bevelSize:.008,bevelSegments:2});g.rotateX(-Math.PI/2);return g;})()),FRAMEM);
      fr.position.set(t.x,t.top-.014,t.z);fr.castShadow=fr.receiveShadow=true;world.add(fr);
-     const pad=new THREE.Mesh(PADG||(PADG=new THREE.CylinderGeometry(.41,.41,.012,40)),PADM);pad.position.set(t.x,t.top+.002,t.z);pad.receiveShadow=true;world.add(pad);
-     const rim=new THREE.Mesh(PADR||(PADR=new THREE.TorusGeometry(.41,.016,6,40)),PADRM);rim.rotation.x=Math.PI/2;rim.position.set(t.x,t.top+.008,t.z);rim.castShadow=true;world.add(rim);}
+     }
   }
   setProgress(.6,'Plantando bosques y trigales…');await sleep(10);
 
@@ -519,7 +518,7 @@ async function buildIsland(){
   const bush=(t,y,x,z,s,rand,berry)=>{put(blob,t.x+x,y+s*.55,t.z+z,s,s*.8,s,rand()*6,rand()<.5?'#5fa83a':'#6fb840');put(blob,t.x+x+s*.7,y+s*.4,t.z+z+s*.3,s*.65,s*.55,s*.65,rand()*6,'#4f9a35');
     if(berry)for(let i=0;i<4;i++){const a=rand()*6.28;put(brickI,t.x+x+Math.cos(a)*s*.7,y+s*(.5+rand()*.4),t.z+z-Math.sin(a)*s*.7,.012,.012,.012,0,'#d8343a');}};
   const tufts=(t,y,x,z,col,rand,n=3)=>{for(let i=0;i<n;i++){const a=rand()*6.28,d=rand()*.025;put(tuft,t.x+x+Math.cos(a)*d,y,t.z+z-Math.sin(a)*d,.018,.05+rand()*.04,.018,rand()*6,col,(rand()-.5)*.5,(rand()-.5)*.5);}};
-  const fillTufts=(t,y,rand,n,col,avoid)=>{let k=0,g=0;while(k<n&&g++<n*30){const a=rand()*6.28,r=.47+rand()*.3,[x,z]=P(r,a);if(hexDist(x,z)/(SQ3/2)>.86)continue;if(avoid&&avoid.some(p=>Math.hypot(p[0]-x,p[1]-z)<p[2]))continue;tufts(t,y,x,z,col,rand,2+Math.floor(rand()*2));k++;}};
+  const fillTufts=(t,y,rand,n,col,avoid)=>{let k=0,g=0;while(k<n&&g++<n*30){const a=rand()*6.28,r=.41+rand()*.4,[x,z]=P(r,a);if(hexDist(x,z)/(SQ3/2)>.9)continue;if(avoid&&avoid.some(p=>Math.hypot(p[0]-x,p[1]-z)<p[2]))continue;tufts(t,y,x,z,col,rand,2+Math.floor(rand()*2));k++;}};
   const flower=(t,y,x,z,col)=>{put(brickI,t.x+x,y+.012,t.z+z,.006,.024,.006,0,'#4f8a2a');for(let i=0;i<5;i++){const a=i/5*6.28;put(brickI,t.x+x+Math.cos(a)*.011,y+.026,t.z+z-Math.sin(a)*.011,.012,.005,.012,a,col);}put(brickI,t.x+x,y+.028,t.z+z,.008,.006,.008,0,'#f2c232');};
   const G=(t,y,x,z,ry)=>{const g=new THREE.Group();g.position.set(t.x+x,y,t.z+z);g.rotation.y=ry||0;world.add(g);return g;};
   const M=(g,geo,mat,x,y,z,rx,ry,rz)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);if(rx)o.rotation.x=rx;if(ry)o.rotation.y=ry;if(rz)o.rotation.z=rz;o.castShadow=o.receiveShadow=true;g.add(o);return o;};
@@ -570,11 +569,11 @@ async function buildIsland(){
         const e1=[cx+vx*(-w/2-.03)+ux*(d/2+.03),cz+vz*(-w/2-.03)+uz*(d/2+.03)],e2=[cx+vx*(w/2+.03)+ux*(d/2+.03),cz+vz*(w/2+.03)+uz*(d/2+.03)];
         fence(t,y,e1[0],e1[1],e2[0],e2[1],'#8a5a2e',.08);};
       plot(S6(0),.62,.32,.2);plot(S6(2),.62,.32,.2);plot(S6(4)-.15,.62,.3,.19);
-      {const [x,z]=P(.6,S6(1)+.1),g=G(t,y,x,z,0);M(g,new THREE.CylinderGeometry(.065,.09,.26,8),mWhite,0,.13,0);
+      {const [x,z]=P(.66,S6(1)+.1),g=G(t,y,x,z,0);M(g,new THREE.CylinderGeometry(.065,.09,.26,8),mWhite,0,.13,0);
         M(g,new THREE.ConeGeometry(.11,.13,8),mRed,0,.325,0);M(g,BX(.05,.07,.012),mWoodD,0,.035,.085);
         const hub=new THREE.Group();hub.position.set(0,.27,.1);g.add(hub);M(hub,new THREE.CylinderGeometry(.018,.018,.03,8),mWoodD,0,0,0,Math.PI/2);
         for(let i=0;i<4;i++){const bl=new THREE.Group();bl.rotation.z=i*Math.PI/2;hub.add(bl);M(bl,BX(.012,.2,.008),mWoodD,0,.1,.01);M(bl,BX(.05,.15,.004),FL(0xeedcb8,.9),.028,.12,.012);}
-        g.rotation.y=S6(1)+.1-Math.PI/2;g.scale.setScalar(1.35);window.__spin.push(hub);
+        g.rotation.y=S6(1)+.1;g.scale.setScalar(1.3);window.__spin.push(hub);
         for(const [dx,dz] of [[.08,-.07],[-.09,-.05]])put(boulder,t.x+x+dx,y+.01,t.z+z+dz,.02,.015,.02,rand()*6,'#9a9ea3');}
       {const a=S6(3),[x,z]=P(.6,a);for(const [dx,dy,dz] of [[0,0,0],[.1,0,0],[0,0,.1],[.1,0,.1],[.05,.075,.05]]){put(brickI,t.x+x+dx-.05,y+.037+dy,t.z+z+dz-.05,.095,.072,.095,a,'#f0bf3e');put(brickI,t.x+x+dx-.05,y+.037+dy,t.z+z+dz-.05,.097,.01,.097,a,'#b9862a');}}
       {const a=S6(5),[x,z]=P(.58,a),g=G(t,y,x,z,0);g.scale.setScalar(1.5);for(const [dx,dz,s] of [[0,0,1],[.07,.04,.7]]){M(g,new THREE.IcosahedronGeometry(.045*s,1),mSack,dx,.04*s,dz).scale.y=1.1;M(g,new THREE.CylinderGeometry(.012*s,.02*s,.03*s,6),mSack,dx,.09*s,dz);M(g,new THREE.TorusGeometry(.014*s,.004,4,8),mWoodD,dx,.082*s,dz,Math.PI/2);}}
@@ -633,7 +632,7 @@ async function buildIsland(){
   const tokPegM=new THREE.MeshStandardMaterial({color:0xe8c35a,roughness:.35,metalness:.6});
   for(const t of tiles){if(!t.num)continue;
     const hot=t.num===6||t.num===8;
-    const g=new THREE.Group();g.position.set(t.x,t.top+.02,t.z);
+    const g=new THREE.Group();g.position.set(t.x,t.top+.005,t.z);g.scale.setScalar(1.18);
     const base=new THREE.Mesh(new THREE.CylinderGeometry(.3,.32,.045,28),new THREE.MeshStandardMaterial({map:woodTex(),color:0xb99b68,roughness:.85}));base.castShadow=true;base.receiveShadow=true;g.add(base);
     const step=new THREE.Mesh(new THREE.CylinderGeometry(.272,.3,.03,28),new THREE.MeshStandardMaterial({color:0xd8c28c,roughness:.6}));step.position.y=.035;step.castShadow=true;g.add(step);
     const rim=new THREE.Mesh(new THREE.TorusGeometry(.272,.022,8,30),hot?tokRimH:tokRimM);rim.rotation.x=Math.PI/2;rim.position.y=.05;rim.castShadow=true;g.add(rim);
