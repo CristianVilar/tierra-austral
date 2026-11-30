@@ -12,23 +12,22 @@
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>Tierra Austral</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/barlow-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* Mundo único y oscuro: costa austral, mar profundo, ámbar como acento.
    Disposición: tablero a la izquierda, panel de juego a la derecha. */
 :root{
   --bg:#0d1a23; --panel:#15293a; --panel2:#1c3548; --line:#2b4659;
   --ink:#e8eef2; --muted:#8fa6b4; --accent:#f0b84a; --good:#7ed08a; --bad:#ef7b6c;
-  --font-display:'Fraunces',Georgia,serif; --font-body:'Nunito Sans',system-ui,sans-serif;
+  --font-display:'Barlow Condensed','Arial Narrow',system-ui,sans-serif; --font-body:'Barlow',system-ui,sans-serif; --font-ui:'Barlow',system-ui,sans-serif;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:radial-gradient(1200px 700px at 30% -10%,#17384b 0%,var(--bg) 60%) fixed;color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.4}
 h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance}
 .app{max-width:1280px;margin:0 auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px}
-@media(max-width:920px){.app{grid-template-columns:1fr}}
+@media(max-width:920px),(max-width:1100px) and (orientation:portrait){.app{grid-template-columns:1fr}}
 header.top{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
 header.top h1{font-size:28px;font-weight:800;letter-spacing:.2px}
 header.top p{margin:2px 0 0;color:var(--muted);font-size:13px}
@@ -50,10 +49,17 @@ header.top p{margin:2px 0 0;color:var(--muted);font-size:13px}
 .btn.primary:hover:not(:disabled){background:#ffc85c}
 .btn.on{outline:2px solid var(--accent)}
 .btn:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
-@font-face{font-family:Cinzel;font-weight:700;font-display:swap;src:url(/proto/fonts/cinzel-latin-700-normal.woff2) format('woff2')}
-@font-face{font-family:Cinzel;font-weight:900;font-display:swap;src:url(/proto/fonts/cinzel-latin-900-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:400;font-display:swap;src:url(/fonts/barlow-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:500;font-display:swap;src:url(/fonts/barlow-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:600;font-display:swap;src:url(/fonts/barlow-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:700;font-display:swap;src:url(/fonts/barlow-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:800;font-display:swap;src:url(/fonts/barlow-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:500;font-display:swap;src:url(/fonts/barlow-condensed-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:600;font-display:swap;src:url(/fonts/barlow-condensed-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:700;font-display:swap;src:url(/fonts/barlow-condensed-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:800;font-display:swap;src:url(/fonts/barlow-condensed-latin-800-normal.woff2) format('woff2')}
 /* botones con el estilo del prototipo 3D */
-.btn{background:linear-gradient(#27465f,#1b3347);border:1px solid #3b6283;color:var(--ink);border-radius:13px;font:800 13.5px/1.15 Cinzel,Georgia,serif;letter-spacing:.3px;box-shadow:0 3px 0 #0f2030,0 8px 16px #0006}
+.btn{background:linear-gradient(#27465f,#1b3347);border:1px solid #3b6283;color:var(--ink);border-radius:13px;font:700 15px/1.15 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;box-shadow:0 3px 0 #0f2030,0 8px 16px #0006}
 .btn:hover:not(:disabled){background:linear-gradient(#2f5673,#21405a)}
 .btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #0f2030}
 .btn:disabled{opacity:.5;filter:grayscale(.5) brightness(.85)}
@@ -84,7 +90,7 @@ img.ico,image.ico{filter:drop-shadow(0 2px 2px #0008)}
 .tpc{--rc:#6d7b8b;background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 30%,#10222f) 0%,#10222f 80%);border:1px solid color-mix(in srgb,var(--rc) 50%,#10222f);border-top:4px solid var(--rc);border-radius:10px;padding:6px 2px 5px;text-align:center;position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 6px 12px -8px #000c}
 .tpc.on{box-shadow:0 0 0 2px var(--rc),0 6px 12px -8px #000c;background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 55%,#10222f) 0%,#10222f 85%)}
 .tpc.off{opacity:.38}
-.tpn{font:700 20px/1 Cinzel,serif;min-height:20px;color:#fff;text-shadow:0 2px 3px #000a}
+.tpn{font:700 22px/1 'Barlow Condensed',system-ui,sans-serif;min-height:20px;color:#fff;text-shadow:0 2px 3px #000a}
 .tpl{font-size:10px;line-height:1.1;opacity:.85}
 .tpb{display:flex;gap:4px;margin-top:3px}
 .tpbtn{width:30px;height:30px;border-radius:8px;border:1px solid #0008;background:linear-gradient(180deg,#3d6a94,#274a69);color:#fff;font:700 20px/1 system-ui;cursor:pointer;touch-action:manipulation;padding:0}
@@ -118,7 +124,7 @@ img.ico,image.ico{filter:drop-shadow(0 2px 2px #0008)}
 .flash{animation:flash .5s ease-in-out 3}
 @keyframes flash{0%,100%{stroke-width:2.5;stroke:#0e1a22}50%{stroke-width:6;stroke:#fff}}
 @media(prefers-reduced-motion:reduce){.hl,.flash{animation:none}}
-#v3d{position:relative;display:none;background:#0b1620;border-radius:16px;overflow:hidden;height:clamp(430px,76svh,860px);box-shadow:0 0 0 3px #0b1a24,0 0 0 5px #8a6a3b}#v3d.on{display:block}@media(max-width:920px){#v3d{height:clamp(340px,calc(100svh - 262px),760px)}}body.m3d #board{display:none}@media(min-width:921px){body.m3d .zoomc{top:5px;right:16px}body.m3d #b3z{width:38px;height:38px;min-height:0;padding:0;display:grid;place-items:center;line-height:1}}body.m3d .zoomc .btn:not(:first-child){display:none}#v3f{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0b1620;touch-action:none}#v3s{position:absolute;inset:0;z-index:2;background:#0b1620;color:#e8eef2;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font:600 16px/1.4 system-ui,sans-serif}#v3s.off{display:none}.v3m p{font-weight:400;font-size:13px;opacity:.75;margin:8px 0 14px;word-break:break-word}.v3b{display:flex;flex-direction:column;gap:10px;align-items:center}.v3b .btn{text-decoration:none}
+#v3d{position:relative;display:none;background:#0b1620;border-radius:16px;overflow:hidden;height:clamp(430px,76svh,860px);box-shadow:0 0 0 3px #0b1a24,0 0 0 5px #8a6a3b}#v3d.on{display:block}@media(max-width:920px),(max-width:1100px) and (orientation:portrait){#v3d{height:clamp(340px,calc(100svh - 262px),760px)}}body.m3d #board{display:none}@media(min-width:921px) and (orientation:landscape),(min-width:1101px){body.m3d .zoomc{top:5px;right:16px}body.m3d #b3z{width:38px;height:38px;min-height:0;padding:0;display:grid;place-items:center;line-height:1}}body.m3d .zoomc .btn:not(:first-child){display:none}#v3f{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0b1620;touch-action:none}#v3s{position:absolute;inset:0;z-index:2;background:#0b1620;color:#e8eef2;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font:600 16px/1.4 system-ui,sans-serif}#v3s.off{display:none}.v3m p{font-weight:400;font-size:13px;opacity:.75;margin:8px 0 14px;word-break:break-word}.v3b{display:flex;flex-direction:column;gap:10px;align-items:center}.v3b .btn{text-decoration:none}
 /* ---------- Pantalla de inicio ---------- */
 .land{position:fixed;inset:0;height:var(--vvh,100%);z-index:9;display:none;--hz:56%;background:#091520;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .land.on{display:block}
@@ -156,7 +162,7 @@ body.landon{overflow:hidden}
 .landcard .field label{color:#9fb4c2}
 .landcard input[type=text]{width:100%;min-height:50px;background:#0b1b27cc;border:1px solid #ffffff2e;border-radius:12px;font-size:16px;padding:10px 14px}
 .landcard input[type=text]:focus{border-color:var(--accent);outline:none}
-.btn.gold{display:block;width:100%;min-height:54px;background:#0000;border:2px solid var(--accent);color:var(--accent);border-radius:14px;font:800 16px/1.2 Cinzel,Georgia,serif;letter-spacing:.4px;box-shadow:none}
+.btn.gold{display:block;width:100%;min-height:54px;background:#0000;border:2px solid var(--accent);color:var(--accent);border-radius:14px;font:700 18px/1.2 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;letter-spacing:.4px;box-shadow:none}
 .btn.gold:hover{background:#f0b84a1f}
 .lfine{color:#93a9b7;font-size:12.5px;text-align:center;margin:12px 0 0;line-height:1.45}
 .lerr{color:#ff9f90;font-size:13.5px;text-align:center;margin:10px 0 0;min-height:18px}
@@ -221,8 +227,8 @@ body.compact .players{grid-template-columns:repeat(2,minmax(0,1fr))}
 body.compact .players{display:grid;gap:6px}
 body.compact .pl .nm{font-size:13px}
 body.compact .players:has(.pl:nth-child(3):last-child){grid-template-columns:minmax(0,1fr)}
-@media(max-width:920px){body.compact .players:has(.pl:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:920px){body.compact .players:has(.pl:nth-child(6):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:920px),(max-width:1100px) and (orientation:portrait){body.compact .players:has(.pl:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:920px),(max-width:1100px) and (orientation:portrait){body.compact .players:has(.pl:nth-child(6):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}}
 body.compact .pl{grid-template-columns:26px minmax(0,1fr) auto;gap:6px;padding:7px 8px;min-height:46px}
 body.compact .pl .av{width:26px;height:26px;font-size:13px}
 body.compact .pl .vp{font-size:20px}
@@ -236,23 +242,318 @@ body.compact .pl .vp{font-size:20px}
 .btn.no{background:linear-gradient(#b8503f,#8d3526);color:#fff;border-color:#f0a99c}
 .tpl2{margin:6px 0 0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
 /* Disposición compacta */
-#cmenu{display:none}
+#mobtop{display:none}
+#psidebk{display:none}
 body.compact header.top{display:none}
-body.compact #cmenu{display:block;position:fixed;left:10px;top:calc(10px + env(safe-area-inset-top));z-index:7;min-height:40px;padding:6px 14px}
+body.compact #mobtop{display:flex;gap:8px;position:fixed;left:10px;top:calc(10px + env(safe-area-inset-top));z-index:7}
+body.compact #mobtop .btn{min-height:40px;padding:6px 14px}
+body.compact #psidebtn{min-height:40px;min-width:40px;padding:6px 10px;font-size:18px;line-height:1}
 body.compact .app{padding-top:8px}
 body.compact #msg{padding:4px 96px 6px 78px;min-height:34px;font-size:14px;display:flex;align-items:center}
 body.compact .card.clock{display:none}
 body.compact #sec-players h3{display:none}
 body.compact #sec-players{padding:8px}
 body.compact .pl .sub,body.compact .pl .tag{display:none}
-@media(max-width:920px){
+@media all{
+  body.compact{padding-bottom:0}
   body.compact #sec-res{display:none}
   body.compact .app{padding:6px;gap:8px}
   body.compact .boardwrap{padding:6px;border-radius:14px}
   body.compact #v3d{height:clamp(320px,calc(100svh - 230px),760px)}
   body.compact .zoomc{top:6px;right:8px}
   body.compact #msg{display:block;padding:50px 6px 4px;min-height:0}
+  /* Tablero fijo a pantalla completa: el tablero ocupa el alto disponible y la
+     página deja de hacer scroll; jugadores/recursos pasan a una hoja desplegable. */
+  body.compact #psidebtn{display:inline-flex}
+  body.compact #board{height:calc(var(--vvh,100svh) - 150px - 204px);min-height:260px;max-height:720px;display:flex;align-items:center;justify-content:center;touch-action:none!important}
+  body.compact #board svg{width:100%;height:100%;max-width:100%;max-height:100%}
+  body.compact.m3d #board{display:none}
+  body.compact .sidecol{display:block;height:0;overflow:visible}
+  body.compact .sidecol>.side{display:none}
+  body.compact.pside-open .sidecol>.side{display:flex}
+  body.compact.pside-open .sidecol{height:auto}
+  body.compact #tut{bottom:calc(var(--mbh,0px) + 8px);z-index:9}
+  body.compact.pside-open #psidebk{display:block;position:fixed;inset:0;z-index:10;background:#000a}
+  body.compact.pside-open .sidecol{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:11;max-height:70svh;max-height:70dvh;overflow-y:auto;background:#0d1a23f7;border-radius:20px 20px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -14px 34px #000c;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 }
+@media(min-width:921px) and (orientation:landscape),(min-width:1101px){#psidebtn{display:none}}
+/* Tipografía Barlow: títulos de ventanas en mayúsculas, nombres del marcador condensados */
+h2{letter-spacing:.02em}
+.mbox h2,.sheetx .shhead h2{text-transform:uppercase;letter-spacing:.03em}
+#pchips .pc small{font-family:'Barlow Condensed',system-ui,sans-serif!important;font-size:14px!important;font-weight:600!important}
+#msg{font-weight:600}
+
+
+#pchips{display:none}
+.mrn{display:none}
+.cmi{display:none}
+/* Pantalla completa en móvil (estilo proto): el tablero 2D o 3D ocupa toda la pantalla,
+   sin marco, y los controles flotan encima con fondo translúcido. */
+@media all{
+  body.compact{background:#0b1620}
+  body.compact .app{padding:0;gap:0;min-height:0}
+  body.compact .boardwrap{position:static;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+  body.compact #board{position:fixed;inset:0;height:auto!important;max-height:none;min-height:0;z-index:0;background:radial-gradient(120% 80% at 50% 45%,#17506a,#0c2c3d 70%,#0a2433)}
+  body.compact #board svg{width:100%;height:100%;max-width:none;max-height:none}
+  body.compact #v3d{position:fixed;inset:0;height:auto!important;max-height:none;min-height:0;border-radius:0;box-shadow:none;z-index:0}
+  body.compact.m3d #v3d.on{display:block}
+  /* barra superior: Menú + marcador de jugadores */
+  body.compact #mobtop{left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));align-items:stretch;gap:6px;z-index:7}
+  body.compact.m3d #mobtop{right:122px}
+  body.compact #mobtop #cmenu{flex:none;width:52px;min-height:44px;padding:2px 0;border-radius:12px;box-shadow:0 4px 14px #0008;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1}
+  body.compact #cmenu .cmi{display:block;font-size:19px;line-height:1}
+  body.compact #cmenu .cmt{font:700 10px/1.1 var(--font-ui,system-ui);letter-spacing:.02em;text-transform:none}
+  body.compact #pchips .pc{height:44px;box-sizing:border-box}
+  body.compact #psidebtn{display:none}
+  body.compact #pchips:not(:empty){display:flex;flex:1;min-width:0;gap:5px;padding:0;margin:0;border:0;background:none;cursor:pointer;font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+  #pchips .pc{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:3px 4px 4px;border-radius:12px;background:#0d1a23d9;border:1px solid #ffffff1f;border-top:3px solid var(--pc);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 4px 14px #0007;line-height:1.05}
+  #pchips .pc small{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 12px/1.2 var(--font-ui,system-ui);color:#cfdce6}
+  #pchips .pc b{font:800 20px/1 var(--font-display);color:#fff;font-variant-numeric:tabular-nums}
+  #pchips .pc b em{font:600 10px var(--font-ui,system-ui);font-style:normal;color:#9fb3c2;margin-left:2px}
+  #pchips .pc.cur{border-color:var(--pc);box-shadow:0 0 0 1px var(--pc),0 0 14px color-mix(in srgb,var(--pc) 60%,transparent),0 4px 14px #0007;background:color-mix(in srgb,var(--pc) 16%,#0d1a23e6)}
+  #pchips .pc.me small{color:#fff}
+  /* herramientas del tablero: segunda fila, a la derecha */
+  body.compact .zoomc{position:fixed;top:calc(60px + env(safe-area-inset-top));right:8px;z-index:6;gap:6px;display:none}
+  body.compact.zoomed:not(.m3d) .zoomc{display:flex}
+  body.compact .zoomc .btn:not(:last-child){display:none}
+  body.compact .zoomc .btn{width:42px;height:42px;min-height:0;border-radius:12px;background:#0d1a23d9;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 4px 14px #0007}
+  body.compact.m3d .zoomc .btn{width:50px;height:44px;font-size:15px}
+  body.compact #dicepos{position:fixed;left:8px;top:calc(60px + env(safe-area-inset-top));z-index:6}
+  body.compact.m3d #dicepos{display:none}
+  body.compact .bchips{position:fixed;left:8px;top:calc(110px + env(safe-area-inset-top));z-index:5}
+  body.compact .bchip{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  /* mensaje del turno: cápsula flotante sobre la barra inferior */
+  body.compact #msg{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--mbh,0px) + 8px);top:auto;z-index:6;width:max-content;max-width:calc(100% - 24px);min-height:0;margin:0;padding:7px 14px;border-radius:14px;background:#0d1a23d9;border:1px solid #f2c14e55;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 6px 18px #0009;text-align:center;font-size:14px;line-height:1.3;pointer-events:none}
+  body.compact #msg:empty,body.compact #msg.blank{display:none}
+  /* barra inferior translúcida, como en el proto */
+  body.compact #mbar:not(:empty){background:linear-gradient(180deg,#0b162000,#0b1620d9 26%,#0b1620f2)!important;border-top:0;padding-top:16px;backdrop-filter:none}
+  body.compact #mbar .mr{background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 26%,#132634),#0f1f2be6)!important;border-color:color-mix(in srgb,var(--rc) 45%,#ffffff14)!important;padding:5px 2px 3px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  body.compact #mbar .mrn{display:block;font:600 11px/1.1 var(--font-ui,system-ui);color:#b8c8d4;margin-top:1px}
+  body.compact #mbar .macts .btn{border-radius:14px;box-shadow:0 4px 14px #0007}
+}
+/* === Móvil v3: recursos y mensaje arriba, barra de acciones abajo, hojas para Construir/Negociar === */
+#mtopres{display:none}
+@media all{
+  body.compact #mtopres:not(:empty){display:block;position:fixed;left:8px;right:8px;top:var(--rt,58px);z-index:6}
+  #mtopres .mres{display:flex;gap:5px}
+  #mtopres .mr{flex:1 1 0;min-width:0;display:grid;grid-template-columns:auto auto;grid-template-areas:"i n" "l l";justify-content:center;align-items:center;column-gap:3px;row-gap:0;padding:4px 2px 3px;border-radius:12px;background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 30%,#132634e6),#0f1f2be6);border:1px solid color-mix(in srgb,var(--rc) 50%,#ffffff14);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 4px 14px #0007;position:relative}
+  #mtopres .mr svg{grid-area:i;width:24px;height:24px}
+  #mtopres .mr b{grid-area:n;font:800 19px/1 var(--font-display);color:#fff;font-variant-numeric:tabular-nums}
+  #mtopres .mr .mrn{grid-area:l;display:block;text-align:center;font:600 10px/1.15 var(--font-ui,system-ui);color:#b8c8d4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #mtopres .mr.z{opacity:.55}
+  #mtopres .mr .plus{position:absolute;top:-14px;left:50%;transform:translateX(-50%)}
+  #mtopres .devc{flex:0 0 auto;min-width:48px;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:4px 8px;border-radius:12px;background:linear-gradient(180deg,#3a2f12e6,#1a160be6);border:1px solid var(--gold,#f2c14e);color:var(--gold,#f2c14e);box-shadow:0 4px 14px #0007;position:relative;font-size:10px}
+  #mtopres .devc svg{width:20px;height:20px}
+  #mtopres .devc span{display:block;font:700 10px/1.1 var(--font-ui,system-ui);color:#f6e2a8}
+  #mtopres .devc b{position:absolute;top:-6px;right:-5px;min-width:18px;height:18px;border-radius:9px;background:var(--gold,#f2c14e);color:#241a05;font:800 11px/18px var(--font-ui,system-ui);text-align:center;padding:0 4px}
+  #mtopres .devc i{position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);font:800 9px var(--font-ui,system-ui);font-style:normal;background:var(--gold,#f2c14e);color:#241a05;padding:0 5px;border-radius:99px;white-space:nowrap}
+  body.compact #msg{top:var(--mt,112px);bottom:auto;font-size:14px;padding:6px 14px}
+  body.compact #dicepos{top:var(--dt,160px)}
+  body.compact #dicepos .dicecard{padding:2px 10px}
+  body.compact #dicepos .dice svg{width:28px;height:28px}
+  body.compact #dicepos .dice .sum{font-size:22px}
+  body.compact .bchips{top:var(--dt,160px);left:var(--bl,8px);right:8px;flex-wrap:wrap;justify-content:flex-end}
+  body.compact .bchip{font-size:12.5px;padding:6px 10px}
+  body.compact.zoomed:not(.m3d) .zoomc{top:calc(var(--dt,160px) + 46px)}
+  /* barra inferior: solo acciones */
+  body.compact #mbar:not(:empty){padding-top:22px}
+  body.compact #mbar .macts{display:flex;gap:8px;flex:1 0 100%}
+  body.compact #mbar .macts .btn{flex:1;min-height:56px;flex-direction:column;gap:2px;font-size:14px;padding:6px 4px}
+  body.compact #mbar .macts .btn svg{width:22px;height:22px}
+  body.compact #mbar .macts .mpri{flex:1.25;flex-direction:column;gap:2px;font-size:15px;background:linear-gradient(180deg,#f6cf62,#e2a92c);color:#241a05;border-color:#f8dc8a;box-shadow:0 0 0 1px #f2c14e55,0 6px 20px #f2c14e40}
+  body.compact #mbar .macts .mpri svg{width:24px;height:24px}
+  body.compact #mbar .macts .mpri.wait{background:#13232ff0;color:#9fb3c2;border-color:#ffffff1f;box-shadow:none;opacity:.8}
+  body.compact #mbar .macts .mpri.end{background:linear-gradient(180deg,#5fc27e,#2f8a4f);color:#fff;border-color:#9fe3b4;box-shadow:0 0 0 1px #5bbf7a55,0 6px 20px #5bbf7a40}
+  body.compact #mbar .macts .devc{flex:0 0 64px;min-height:56px;flex-direction:column;gap:2px;padding:6px 4px;border-color:var(--gold,#f2c14e);color:var(--gold,#f2c14e);background:linear-gradient(180deg,#3a2f12f0,#1a160bf0);position:relative;overflow:visible!important}
+  body.compact #mbar .macts .devc span{display:block;font-size:14px}
+  body.compact #mbar .macts .devc b{position:absolute;top:-7px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:var(--gold,#f2c14e);color:#241a05;font:800 12px/20px var(--font-ui,system-ui);text-align:center;padding:0 5px}
+  body.compact #mbar .macts .devc i{top:auto;bottom:-8px;right:auto;left:50%;transform:translateX(-50%);white-space:nowrap}
+  body.compact #mbar .macts{gap:6px}
+  body.compact #mbar .macts .btn{min-width:0;overflow:hidden}
+  body.compact #mbar .macts .btn span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  body.compact #mbar .macts .devc{overflow:visible!important}
+  body.compact #mbar .macts .devc span{overflow:visible}
+}
+@media(max-width:400px){
+  body.compact #mbar .macts .btn{font-size:12.5px;letter-spacing:0}
+  body.compact #mbar .macts .mpri{font-size:13.5px;flex:1.15}
+  body.compact #mbar .macts .devc{flex-basis:54px}
+  body.compact #mbar .macts .devc span{font-size:12px}
+}
+@media all{
+  /* hojas inferiores (Construir / Negociar) */
+  body.compact #modal.sheet{align-items:flex-end;padding:0}
+  body.compact #modal.sheet .mbox{width:100%;max-width:none;margin:0;border-radius:22px 22px 0 0;max-height:80dvh;overflow-y:auto;padding:14px 14px calc(16px + env(safe-area-inset-bottom));animation:shup .22s ease-out}
+  @keyframes shup{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+  .sheetx .shhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .sheetx .shhead h2{margin:0;font-size:24px}
+  .sheetx .shclose{width:40px;height:40px;min-height:0;padding:0;border-radius:12px;font-size:16px}
+  .sheetx .shsub{margin:4px 0 10px;color:var(--muted);font-size:13.5px}
+  .sheetx>section.card{margin:0 0 10px}
+}
+
+/* === Computador: pantalla completa estilo proto (tablero de borde a borde, controles flotantes) === */
+#pchips .pav,#pchips .pcd,#pchips .pct,#pchips .nmd{display:none}
+@media(min-width:921px) and (orientation:landscape),(min-width:1101px){
+  body.compact{--colw:300px}
+  body.compact #mobtop{left:16px;right:16px;top:12px;gap:8px}
+  body.compact.m3d #mobtop{right:130px}
+  body.compact #mobtop #cmenu{width:64px;min-height:56px;border-radius:14px}
+  body.compact #cmenu .cmi{font-size:22px}
+  body.compact #cmenu .cmt{font-size:12px}
+  body.compact #pchips:not(:empty){gap:8px;cursor:default}
+  #pchips .pc{height:auto!important;min-height:56px;flex-direction:row!important;justify-content:flex-start!important;gap:10px!important;padding:6px 12px!important;text-align:left}
+  #pchips .pav{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;font:700 14px/1 var(--font-display);font-style:normal;color:#10202b;box-shadow:inset 0 0 0 2px #ffffff40}
+  #pchips .pcm{display:flex;flex-direction:column;min-width:0;flex:1;gap:1px}
+  #pchips .pc small{font-size:16px!important;color:#fff!important}
+  #pchips .nmm{display:none}#pchips .nmd{display:inline}
+  #pchips .pcd{display:block;font:500 12px/1.25 var(--font-body);color:#9fb3c2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #pchips .pct{display:flex;gap:4px;flex-wrap:wrap}
+  #pchips .pct u{text-decoration:none;font:600 10.5px/1.5 var(--font-body);background:#ffffff14;border:1px solid #ffffff22;border-radius:99px;padding:0 7px;color:#f3dfa4}
+  #pchips .pc b{font-size:28px!important;flex:none}
+  /* columna derecha flotante: duración, dados, crónica */
+  body.compact .sidecol{display:block;position:fixed;right:16px;top:var(--rt,80px);bottom:calc(var(--mbh,90px) + 12px);width:var(--colw);height:auto;z-index:5;overflow:hidden;pointer-events:none}
+  body.compact .sidecol>.side{display:flex!important;flex-direction:column;gap:10px;height:100%;pointer-events:none}
+  body.compact .sidecol>.side>*{pointer-events:auto}
+  body.compact .side>section{display:none}
+  body.compact .side>section.clock,body.compact .side>section.dicecard,body.compact .side>#sec-log{display:block;margin:0;background:#0d1a23d9;border:1px solid #ffffff1f;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 8px 24px #0008}
+  body.compact .side>section.clock{display:flex}
+  body.compact .side>#sec-log{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+  body.compact .side>#sec-log .logf,body.compact .side>#sec-log>div:last-child{min-height:0}
+  body.compact .side>#sec-log .clog{flex:1;min-height:0;max-height:none;overflow-y:auto}
+  body.compact #tut{position:fixed;right:calc(var(--colw) + 32px);left:auto;width:340px;bottom:calc(var(--mbh,90px) + 12px);top:auto;z-index:9}
+  /* tablero y mensaje centrados en el área libre */
+  body.compact #msg{left:calc(50% - var(--colw)/2 - 8px);font-size:16px}
+  body.compact #dicepos{display:none}
+  body.compact .bchips{left:16px;right:auto;justify-content:flex-start}
+  body.compact.zoomed:not(.m3d) .zoomc{right:calc(var(--colw) + 32px);top:var(--dt,140px)}
+  /* barra inferior: recursos + cartas + acciones */
+  body.compact #mbar:not(:empty){position:fixed!important;left:16px;right:16px;bottom:14px;top:auto;margin:0;display:flex;flex-wrap:wrap!important;align-items:center;gap:10px 14px;padding:10px 14px!important;border-radius:20px;background:#0b1620e6!important;border:1px solid #ffffff22;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 12px 34px #000c;z-index:8}
+  body.compact #mbar .mres{display:flex;gap:8px;flex:none}
+  body.compact #mbar .mr{display:grid!important;grid-template-columns:auto auto;grid-template-areas:"i n" "l l";align-items:center;justify-content:center;column-gap:5px;width:84px;padding:6px 6px 4px!important;border-radius:14px!important}
+  body.compact #mbar .mr svg{grid-area:i;width:28px!important;height:28px!important}
+  body.compact #mbar .mr b{grid-area:n;font:800 24px/1 var(--font-display)!important;color:#fff}
+  body.compact #mbar .mr .mrn{grid-area:l;display:block;text-align:center;font:600 12px/1.2 var(--font-body);color:#b8c8d4}
+  body.compact #mbar .mbuild{flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:8px}
+  body.compact #mbar .mbuild .bl{min-height:44px}
+  body.compact #mbar .mbuild .ml{display:inline;font-size:13px;color:var(--muted)}
+  body.compact #mbar .macts{flex:1 1 auto!important;display:flex;gap:10px!important;margin-left:auto;justify-content:flex-end;min-width:0}
+  body.compact #mbar .macts .btn{flex:1 1 0!important;max-width:200px!important;min-height:64px!important;flex-direction:column;gap:3px;font-size:15px!important;padding:6px 10px!important;letter-spacing:.04em}
+  body.compact #mbar .macts .btn svg{width:24px;height:24px}
+  body.compact #mbar .macts .mpri{flex:1.4 1 0!important;max-width:260px!important;font-size:18px!important}
+  body.compact #mbar .macts .devc{flex:0 0 78px!important;max-width:78px!important}
+  /* ventanas Construir/Negociar centradas */
+  body.compact #modal.sheet{align-items:center;padding:20px}
+  body.compact #modal.sheet .mbox{width:min(640px,100%);border-radius:22px;max-height:84vh;padding:20px 22px}
+}
+/* Computador, ajuste 2: tablero centrado en el primer tercio, Menú sobre la columna,
+   tarjetas de jugadores más angostas, barra inferior compacta y cartas siempre visibles */
+@media(min-width:921px) and (orientation:landscape),(min-width:1101px){
+  body.compact{--bcx:calc((100vw - var(--colw) - 32px)/2)}
+  body.compact #mobtop{right:calc(var(--colw) + 32px)}
+  body.compact.m3d #mobtop{right:calc(var(--colw) + 32px + 124px)}
+  body.compact #mobtop #cmenu{position:fixed;top:12px;right:16px;width:var(--colw);min-height:52px;flex-direction:row;gap:10px;justify-content:center}
+  body.compact #cmenu .cmi{font-size:22px}
+  body.compact #cmenu .cmt{font-size:17px;letter-spacing:.06em;text-transform:uppercase}
+  body.compact #pchips:not(:empty){justify-content:flex-start}
+  #pchips .pc{flex:0 1 290px!important;max-width:290px}
+  body.compact .sidecol{top:76px}
+  body.compact .side>section.clock{order:1}
+  body.compact .side>section.dicecard{order:2}
+  body.compact .side>#sec-log{order:3}
+  body.compact .side>#sec-dev{order:4;display:block;flex:0 1 auto;max-height:42%;overflow-y:auto;margin:0;background:#0d1a23d9;border:1px solid #f2c14e55;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 8px 24px #0008}
+  body.compact .side>#sec-dev .dev{padding:8px}
+  /* 3D: el visor se desplaza para que la isla quede centrada en el primer tercio */
+  body.compact #v3d{left:calc(2*var(--bcx) - 100vw);right:0}
+  body.compact #msg{left:var(--bcx)}
+  body.compact #mbar:not(:empty){left:calc((100vw - var(--colw) - 32px)/2);right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100vw - var(--colw) - 48px);flex-wrap:nowrap!important;gap:8px!important;padding:8px 10px!important}
+  body.compact #mbar .mres{gap:6px}
+  body.compact #mbar .mr{width:72px}
+  body.compact #mbar .mr b{font-size:21px!important}
+  body.compact #mbar .macts{flex:0 0 auto!important;gap:8px!important;margin-left:6px}
+  body.compact #mbar .macts .btn{flex:0 0 150px!important;max-width:150px!important;min-height:58px!important}
+  body.compact #mbar .macts .mpri{flex:0 0 190px!important;max-width:190px!important}
+  body.compact #mbar .macts .devc{display:none!important}
+  body.compact #mbar .mbuild .ml{display:none}
+}
+@media(min-width:921px) and (max-width:1560px) and (orientation:landscape){
+  body.compact{--colw:270px}
+  body.compact #mbar .mr{width:58px;grid-template-columns:auto;grid-template-areas:"i" "n" "l"!important;row-gap:1px;padding:4px 3px!important}
+  body.compact #mbar .mr svg{width:22px!important;height:22px!important;justify-self:center}
+  body.compact #mbar .mr b{font-size:18px!important;text-align:center}
+  body.compact #mbar .mr .mrn{font-size:10.5px}
+  body.compact #mbar .mbuild .bl{min-height:40px;padding:0 8px;font-size:13px}
+  body.compact #mbar .macts .btn{flex:0 0 112px!important;max-width:112px!important;font-size:13.5px!important;min-height:56px!important}
+  body.compact #mbar .macts .mpri{flex:0 0 140px!important;max-width:140px!important;font-size:16px!important}
+}
+/* Computador, ajuste 3 */
+@media(min-width:921px) and (orientation:landscape),(min-width:1101px){
+  body.compact #pchips:not(:empty){justify-content:center}
+  #pchips .pc{flex:1 1 0!important;max-width:330px}
+  body.compact.m3d #mobtop{right:calc(var(--colw) + 32px + 152px)}
+  body.compact .side>#sec-log{flex:1 1 40%}
+  body.compact .side>#sec-dev{flex:0 0 auto;max-height:46%;min-height:170px}
+  body.compact .side>#sec-dev .devs{display:flex;flex-direction:column;gap:6px}
+  body.compact .side>#sec-dev .dev small{font-size:12.5px;line-height:1.3}
+  body.compact .side>#sec-dev .dev b{font-size:15px}
+  #pchips .pctm{display:flex;align-items:center;gap:6px;margin-top:2px;font:600 11.5px/1 var(--font-body);color:#9fb3c2}
+  #pchips .pctm em{font-style:normal;min-width:38px}
+  #pchips .pctm>span{flex:1;height:5px;border-radius:3px;background:#0008;overflow:hidden}
+  #pchips .pctm i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f0b84a,#ffe08a);transition:width .25s linear}
+  #pchips .pctm.on em{color:#ffe08a;font-weight:800}
+  #pchips .pctm.low em{color:#ff8a7a}#pchips .pctm.low i{background:#e5533d}
+}
+@media(max-width:920px),(max-width:1100px) and (orientation:portrait){
+  #pchips .pctm{display:block;position:absolute;left:6px;right:6px;bottom:3px;height:3px}
+  #pchips .pctm em{display:none}
+  #pchips .pctm>span{display:block;height:3px;border-radius:2px;overflow:hidden;background:#0006}
+  #pchips .pctm i{display:block;height:100%;width:0;background:#ffe08a}
+  #pchips .pctm.low i{background:#e5533d}
+  #pchips .pc{position:relative}
+}
+/* Ventanas Construir / Negociar: costos, requisitos y subtítulos más legibles */
+.sheetx .bbtn{min-height:96px;gap:4px;padding:10px 8px}
+.sheetx .bbtn .bic .mi{width:30px;height:30px}
+.sheetx .bbtn>span:nth-child(2){font-size:16px}
+.sheetx .bbtn small{font-size:15px}
+.sheetx .bbtn .cost{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;font-size:14px;font-weight:700;color:#d6e2ea;letter-spacing:0;text-transform:none}
+.sheetx .bbtn .cost .ci{display:inline-flex;align-items:center;gap:1px;font-size:14px}
+.sheetx .bbtn .cost .ico{width:24px!important;height:24px!important}
+.sheetx .need{font-size:14px;margin-top:6px;display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap}
+.sheetx .need .ico{width:22px!important;height:22px!important}
+.sheetx .need .ci{display:inline-flex;align-items:center;font-weight:700}
+.sheetx .bw{display:flex;flex-direction:column}
+/* ajuste 4: tarjetas uniformes, columna sin sombras */
+#pchips .pc{border-top:1px solid #ffffff1f!important}
+#pchips .pc.cur{border-color:var(--pc)!important}
+@media(min-width:921px) and (orientation:landscape),(min-width:1101px){
+  body.compact .side>section.clock,body.compact .side>section.dicecard,body.compact .side>#sec-log,body.compact .side>#sec-dev{box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#0d1a23f0!important}
+  body.compact .sidecol,body.compact .sidecol>.side{box-shadow:none!important;background:none!important;border:0!important}
+}
+/* ajuste 5: tarjetas de jugadores más legibles */
+@media(min-width:921px) and (orientation:landscape),(min-width:1101px){
+  #pchips .pc{max-width:360px;padding:8px 12px!important;align-items:center}
+  #pchips .pc small{font-size:17px!important}
+  #pchips .pcd{display:flex!important;flex-wrap:wrap;gap:1px 10px;white-space:normal!important;overflow:visible!important;font:500 13.5px/1.35 var(--font-body)!important;color:#c3d2dc!important}
+  #pchips .pct u{display:inline-flex;align-items:center;gap:4px;font:700 12px/1.6 var(--font-body)!important;padding:0 8px 0 6px!important;background:#f2c14e22!important;border-color:#f2c14e66!important}
+  #pchips .pct u .mi{width:14px;height:14px;color:#f2c14e}
+  #pchips .pctm{font-size:12.5px!important}
+  #pchips .pc b{font-size:30px!important}
+}
+@media(min-width:921px) and (max-width:1560px) and (orientation:landscape){
+  #pchips .pc{padding:6px 10px!important;gap:8px!important}
+  #pchips .pav{width:26px!important;height:26px!important;font-size:12px!important}
+  #pchips .pc small{font-size:15px!important}
+  #pchips .pcd{font-size:12px!important;gap:0 7px!important;line-height:1.3!important}
+  #pchips .pct u{white-space:nowrap;font-size:11px!important;padding:0 6px 0 4px!important}
+  #pchips .pct u .mi{width:12px;height:12px}
+  #pchips .pc b{font-size:24px!important}
+}
+/* íconos en botones de construcción y negocios */
+.bbtn .bic{display:flex;justify-content:center;margin-bottom:2px}
+.bbtn .bic .mi{width:24px;height:24px;color:var(--accent)}
+.bbtn:disabled .bic .mi{opacity:.55}
+
 /* Menú principal (pantalla completa) */
 .landin.hubm{display:block;max-width:1060px;padding:clamp(14px,3vh,34px) clamp(12px,4vw,40px) 40px}
 .hubpanel{background:#0c1c2bd9;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid #ffffff24;border-radius:26px;padding:clamp(16px,2.6vw,32px);box-shadow:0 24px 60px #00000080}
@@ -400,7 +701,7 @@ select,input[type=text],input[type=email],input[type=number]{background:var(--pa
 #tut p{margin:0 0 10px;color:#d8e3ea;font-size:14px}
 #tut .tn{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
 #tut .tw{font-size:12.5px;color:var(--accent);margin-bottom:8px}
-@media(max-width:920px){#tut{position:fixed;left:8px;right:8px;bottom:8px;top:auto}}
+@media(max-width:920px),(max-width:1100px) and (orientation:portrait){#tut{position:fixed;left:8px;right:8px;bottom:8px;top:auto}}
 .zoomc{position:absolute;right:20px;top:8px;display:flex;gap:6px;z-index:2}
 #dicepos{display:none}
 @keyframes bumpk{0%{transform:scale(1)}35%{transform:scale(1.28);filter:brightness(1.5)}100%{transform:scale(1)}}
@@ -467,7 +768,7 @@ body.th-dusk #sea stop:nth-child(1){stop-color:#cf7d63}body.th-dusk #sea stop:nt
   .bb{min-height:42px;padding:8px 12px}
   .need{font-size:12.5px}
 }
-@media(max-width:920px){
+@media(max-width:920px),(max-width:1100px) and (orientation:portrait){
   .app{padding:10px;gap:10px}
   header.top h1{font-size:23px}
   header.top p{font-size:12px}
@@ -583,7 +884,7 @@ button[onclick="uiRoll()"]:not(:disabled){animation:rollpulse 1.6s ease-in-out i
 /* accesibilidad: letra grande y alto contraste */
 body.a-big header.top,body.a-big .side,body.a-big #modal .mbox,body.a-big #mbar,body.a-big #chatpanel,body.a-big #tut{zoom:1.22}
 body.a-big #mbar{zoom:1.12}
-@media(max-width:920px){body.a-big{padding-bottom:250px}}
+@media(max-width:920px),(max-width:1100px) and (orientation:portrait){body.a-big{padding-bottom:250px}}
 body.a-big .btn{min-height:44px}
 body.a-hc{--bg:#000;--panel:#0a1218;--panel2:#16232d;--line:#cfe0ea;--ink:#fff;--muted:#e3edf3;--accent:#ffd34d;--good:#8dff9d;--bad:#ff9a8c}
 body.a-hc,html:has(body.a-hc){background:#000!important}
@@ -649,6 +950,60 @@ body.a-hc small,body.a-hc .muted{color:#e3edf3!important}
  .h2tabs button .mi{width:22px;height:22px}
  .h2tabs button[aria-current="page"]{color:var(--gold)}
 }
+
+/* --- menú simplificado (ronda 4) --- */
+.hub2 .h2me{background:#ffffff0a;border:1px solid #ffffff1f;border-radius:16px;padding:8px 16px 8px 10px;color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-height:60px;transition:border-color .15s,background .15s}
+.hub2 .h2me:hover{border-color:var(--gold);background:#ffffff12}.hub2 .h2me:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.h2grid{align-items:start}
+.h2hero{flex-direction:column;align-items:stretch;justify-content:flex-end;padding:0;min-height:0}
+.h2herotx{padding:30px 26px 22px;max-width:480px}
+.h2modes2{position:relative;z-index:2;display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:8px;align-items:stretch;padding:12px;background:#08151fd9;border-top:1px solid #f2c14e33;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.h2ml{align-self:center;font:800 11px var(--font-body);letter-spacing:.14em;text-transform:uppercase;color:#e9b95a;writing-mode:vertical-rl;transform:rotate(180deg);padding:0 2px}
+.h2mode,.h2net,.h2row{display:flex;align-items:center;gap:10px;text-align:left;color:var(--ink);font:inherit;cursor:pointer;border:1px solid #ffffff1a;transition:border-color .15s,background .15s,transform .15s}
+.h2mode{background:#ffffff0a;border-radius:14px;padding:10px;min-height:64px}
+.h2mode .hx{width:40px;height:46px}.h2mode .mi{width:18px;height:18px}
+.h2mode .ht b{font-size:15px}.h2mode .ht small{font-size:12px;line-height:1.3}
+.h2mode:hover,.h2net:hover,.h2row:hover{border-color:var(--gold);background:#ffffff14}
+.h2mode:hover .hx,.h2net:hover .hx,.h2row:hover .hx{background:linear-gradient(165deg,#fff0c4,#e0952c)}
+.h2mode:focus-visible,.h2net:focus-visible,.h2row:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.h2net{width:100%;background:linear-gradient(160deg,#173247d9,#0f2231d9);border-radius:18px;padding:14px 16px;min-height:84px;gap:15px}
+.h2net .hx{width:52px;height:59px}
+.h2net .ht{flex:1;min-width:0}
+.h2go{display:inline-flex;align-items:center;gap:4px;flex:none;font:700 14px var(--font-body);color:var(--gold);padding:8px 12px;border:1px solid #f2c14e66;border-radius:10px}
+.h2go .mi{width:16px;height:16px}
+.h2rows{display:flex;flex-direction:column;background:#ffffff08;border:1px solid #ffffff1a;border-radius:16px;overflow:hidden}
+.h2row{background:transparent;border:0;border-top:1px solid #ffffff14;border-radius:0;padding:10px 14px;min-height:64px;gap:12px}
+.h2row:first-child{border-top:0}
+.h2row .hx{width:38px;height:44px}.h2row .hx .mi{width:18px;height:18px}
+.h2row .ht{flex:1;min-width:0}.h2row .ht b{font-size:15.5px}.h2row .ht small{font-size:12.5px}
+.h2row>.mi{width:18px;height:18px;flex:none;opacity:.5;transform:rotate(-90deg)}.h2go .mi{transform:rotate(-90deg)}
+.hub2 .h2prog>.h2rows+.hsec,.hub2 .h2play>.h2hero+.hsec{margin-top:22px}
+.h2foot{justify-content:flex-end}
+.hub2 .ht{display:flex;flex-direction:column;gap:2px}
+@media(max-width:1200px) and (min-width:721px){.h2modes2{grid-template-columns:repeat(3,minmax(0,1fr))}.h2ml{display:none}.h2mode{flex-direction:column;align-items:flex-start;gap:6px}}
+@media(max-width:720px){
+ .h2me{padding:6px 10px 6px 6px!important;min-height:52px!important}
+ .h2herotx{padding:20px 18px 16px}
+ .h2modes2{grid-template-columns:repeat(3,minmax(0,1fr));padding:10px;gap:6px}
+ .h2ml{display:none}
+ .h2mode{flex-direction:column;align-items:center;text-align:center;gap:4px;padding:10px 4px;min-height:0}
+ .h2mode .ht small{display:none}.h2mode .ht b{font-size:13.5px}
+ .h2net{padding:12px;gap:12px}.h2go{display:none}
+ .hub2[data-tab="play"] .h2prog{display:none}
+}
+
+/* --- cabecera (ronda 5) --- */
+.hub2 .h2logo{width:clamp(220px,34vw,400px)}
+.h2side{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.h2sr{display:flex;align-items:center;gap:12px}
+.h2login{white-space:nowrap}
+.h2note{padding:9px 16px;border-radius:12px;background:#2a2410;border:1px solid #f2c14e55;color:#f4e3b5;font-size:14px}.h2note b{color:var(--gold)}
+.hub2>.h2guest{display:none}
+@media(max-width:720px){
+ .hub2 .h2logo{width:120px}
+ .h2side{align-items:flex-end}.h2login,.h2note{display:none}
+ .hub2>.h2guest{display:flex}
+}
 /* --- ajustes --- */
 .stabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:6px 0 4px;overflow-x:auto}
 .stabs button{min-height:44px;padding:0 14px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);font:700 14px var(--font-body);cursor:pointer;white-space:nowrap}
@@ -675,19 +1030,19 @@ details.adv[open] summary .advchev{transform:rotate(180deg)}
 details.adv[open]{padding-bottom:10px}
 /* --- tratos como tarjeta lateral --- */
 .trcard{display:none}
-@media(min-width:921px){
+@media(min-width:921px) and (orientation:landscape),(min-width:1101px){
  #modal.open:has(.trcard){background:transparent;align-items:flex-end;justify-content:flex-end;padding:24px;pointer-events:none}
  #modal.open:has(.trcard) .mbox{pointer-events:auto;max-width:400px;border:2px solid var(--gold);box-shadow:0 20px 50px #000c}
 }
-@media(max-width:920px){
+@media(max-width:920px),(max-width:1100px) and (orientation:portrait){
  #modal.open:has(.trcard){align-items:flex-end}
  #modal.open:has(.trcard) .mbox{border-radius:20px 20px 0 0;border-top:2px solid var(--gold)}
 }
 /* --- barra de acciones en partida --- */
 #mbar .macts{display:flex;gap:8px;flex:1 0 100%}
 #mbar .macts .btn{flex:1}
-@media(max-width:920px){#mbar .macts{gap:6px}#mbar .macts .btn{flex-direction:column;gap:2px;font-size:11.5px;min-height:54px;padding:4px 2px;min-width:0;letter-spacing:0}#mbar .macts .btn .mi{width:20px;height:20px}}
-@media(min-width:921px){
+@media(max-width:920px),(max-width:1100px) and (orientation:portrait){#mbar .macts{gap:6px}#mbar .macts .btn{flex-direction:column;gap:2px;font-size:11.5px;min-height:54px;padding:4px 2px;min-width:0;letter-spacing:0}#mbar .macts .btn .mi{width:20px;height:20px}}
+@media(min-width:921px) and (orientation:landscape),(min-width:1101px){
  #mbar:not(:empty){display:flex;align-items:center;gap:10px;flex-wrap:nowrap;margin-top:10px;position:sticky;bottom:10px;z-index:6;box-shadow:0 12px 30px #000b;padding:8px 10px;background:#0d1a23;border:1px solid var(--line);border-radius:14px}
  #mbar .mbuild .ml{display:none}
  #mbar .macts .btn{min-height:42px;padding:0 12px;font-size:13px}
@@ -725,7 +1080,7 @@ details.adv[open]{padding-bottom:10px}
 .hub2 .h2play>.hsec,.hub2 .h2prog>.hsec{margin-top:0}
 .h2modes{flex:1;grid-auto-rows:1fr;margin-top:0}
 .hub2 .h2hero+.hsec{margin-top:18px}
-@media(min-width:921px) and (max-width:1250px){#mbar:not(:empty){flex-wrap:wrap!important;position:static}#mbar .macts{flex:1 0 100%!important}#mbar .macts .btn{max-width:none}}
+@media(min-width:921px) and (max-width:1250px) and (orientation:landscape){#mbar:not(:empty){flex-wrap:wrap!important;position:static}#mbar .macts{flex:1 0 100%!important}#mbar .macts .btn{max-width:none}}
 .h2list{flex:1}.h2list .htile{flex:1}
 .hxst{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
 .hxn{display:grid;place-items:center;width:64px;height:72px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--gold);position:relative}
@@ -743,7 +1098,7 @@ details.adv[open]{padding-bottom:10px}
 .rules .costs .rq{background:#ffffff0d;border:1px solid var(--line);border-radius:99px;padding:3px 9px 3px 5px}
 .field .inl{display:flex!important;align-items:center;justify-content:flex-start!important;gap:10px;min-height:44px;width:auto!important;text-align:left}
 .field .inl input{width:22px!important;height:22px!important;min-height:0!important;flex:none;margin:0;padding:0}
-@media(min-width:921px){
+@media(min-width:921px) and (orientation:landscape),(min-width:1101px){
  #mbar:not(:empty){flex-wrap:nowrap}
  #mbar .mres{flex:none;gap:4px}#mbar .mr{padding:2px 7px 2px 3px}#mbar .mr svg{width:22px;height:22px}#mbar .mr b{font-size:15px}
  #mbar .macts{flex:1 1 auto;min-width:0;margin-left:0;justify-content:flex-end;gap:6px}
@@ -772,7 +1127,7 @@ details.adv[open]{padding-bottom:10px}
 .acts{margin:0 0 10px;color:var(--muted);font-size:13.5px}
 .actb{width:100%;min-height:52px!important;font-size:16px}
 .acts2{display:grid;grid-template-columns:1fr 1.3fr;gap:8px}.acts2 .btn{min-height:50px}
-@media(max-width:920px){#sec-act{display:none}}
+@media(max-width:920px),(max-width:1100px) and (orientation:portrait){#sec-act{display:none}}
 .logf{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
 .logf button{min-height:32px;padding:0 11px;border-radius:99px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);font:700 12px var(--font-body);cursor:pointer}
 .logf button.on{border-color:var(--gold);color:var(--gold);background:#2a2410}
@@ -785,7 +1140,7 @@ details.adv[open]{padding-bottom:10px}
 .bchip.btnc{cursor:pointer}.bchip.btnc.on{border-color:var(--gold);color:var(--gold)}
 .phl circle{animation:phl 1.6s ease-in-out infinite}
 @keyframes phl{50%{stroke-opacity:.35}}
-@media(min-width:921px){#mbar .mbuild{display:none}body:has(#sec-act) #sec-turn .row>.btn:nth-child(-n+2){display:none}}
+@media(min-width:921px) and (orientation:landscape),(min-width:1101px){#mbar .mbuild{display:none}body:has(#sec-act) #sec-turn .row>.btn:nth-child(-n+2){display:none}}
 
 @media(prefers-reduced-motion:reduce){.phl circle{animation:none}}
 
@@ -797,12 +1152,12 @@ details.adv[open]{padding-bottom:10px}
 .clog .lroll .lrn{color:#1b1b1b}.clog .lroll .lrn.seven{background:#b42318;color:#fff;border-color:#7a1810}
 .lroll small{display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle}.pip{display:block}
 #mbar .devc{flex:none!important;position:relative;gap:6px;overflow:visible!important;max-width:none!important}
-@media(min-width:921px){#mbar .devc span{display:none}#mbar .devc{padding:0 10px!important}}
+@media(min-width:921px) and (orientation:landscape),(min-width:1101px){#mbar .devc span{display:none}#mbar .devc{padding:0 10px!important}}
 #mbar .devc b{font:800 15px var(--font-display);color:var(--gold)}
 #mbar .devc i{position:absolute;top:-8px;right:-6px;font:800 10px var(--font-body);font-style:normal;background:var(--gold);color:var(--gold-ink);padding:1px 6px;border-radius:99px}
 #mbar .devc.nw{border-color:var(--gold);animation:devp 1.4s ease-in-out 3}
 @keyframes devp{50%{box-shadow:0 0 0 5px #f2c14e40}}
-@media(max-width:920px){#mbar .devc{flex-direction:column;gap:0;min-height:54px;font-size:11.5px;padding:2px 8px}#mbar .devc b{font-size:13px}#mbar .devc span{display:none}}
+@media(max-width:920px),(max-width:1100px) and (orientation:portrait){#mbar .devc{flex-direction:column;gap:0;min-height:54px;font-size:11.5px;padding:2px 8px}#mbar .devc b{font-size:13px}#mbar .devc span{display:none}}
 </style>
 </head>
 <body>
@@ -842,7 +1197,9 @@ details.adv[open]{padding-bottom:10px}
 <div id="modal" role="dialog" aria-modal="true"></div>
 <div id="editor" role="dialog" aria-modal="true" aria-label="Creador de mapa"></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<button id="cmenu" class="btn primary" onclick="showMenu()" aria-label="Menú">Menú</button>
+<div id="mobtop"><button id="cmenu" class="btn primary" onclick="showMenu()" aria-label="Menú"><b class="cmi" aria-hidden="true">☰</b><span class="cmt">Menú</span></button><button id="pchips" type="button" onclick="togglePside()" aria-label="Ver jugadores y puntos"></button><button id="psidebtn" class="btn" onclick="togglePside()" aria-label="Jugadores" aria-expanded="false">👥</button></div>
+<div id="psidebk" onclick="togglePside(false)" aria-hidden="true"></div>
+<div id="mtopres" aria-label="Tus recursos"></div>
 <div id="mbar"></div>
 <div id="rpbar" role="region" aria-label="Repetición de la partida"></div>
 
@@ -874,7 +1231,7 @@ const HR=COARSE?15:11,HW=COARSE?18:11;
 const BOTNAMES=['Nahuel','Aylén','Quillén','Millaray','Rayén','Lautaro'];
 const COST={ship:{wood:1,wool:1},road:{wood:1,brick:1},settle:{wood:1,brick:1,wool:1,grain:1},city:{grain:2,ore:3},dev:{wool:1,grain:1,ore:1}};
 const DEVN={knight:'Guardia',road:'Senderos libres',plenty:'Cosecha',monopoly:'Acaparador',vp:'Hito'};
-const DEVD={knight:'Mueve el puma y roba una carta. Suma a Guardia mayor.',road:'Construye 2 senderos gratis.',plenty:'Toma 2 recursos del banco.',monopoly:'Elige un recurso: todos te entregan los que tengan.',vp:'Vale 1 punto. Se mantiene oculto.'};
+const DEVD={knight:'Mueve el ladrón y roba una carta. Suma a Guardia mayor.',road:'Construye 2 senderos gratis.',plenty:'Toma 2 recursos del banco.',monopoly:'Elige un recurso: todos te entregan los que tengan.',vp:'Vale 1 punto. Se mantiene oculto.'};
 const DEVI={knight:'shield',road:'route',plenty:'wheat',monopoly:'coins',vp:'star'};
 const devIcon=t=>`<span class="devi t-${t}">${mi(DEVI[t]||'list')}</span>`;
 
@@ -1156,7 +1513,7 @@ const hexCenter=(q,r)=>({x:S*SQ*(q+r/2),y:S*1.5*r});
 const corner=(c,i)=>{const a=Math.PI/180*(60*i-30);return{x:c.x+S*Math.cos(a),y:c.y+S*Math.sin(a)};};
 const hexDist=(a,b)=>(Math.abs(a.q-b.q)+Math.abs(a.r-b.r)+Math.abs(a.q+a.r-b.q-b.r))/2;
 const pipsOfNum=n=>6-Math.abs(7-n);
-let H=[],V=[],E=[],PORTS=[],SEAH=[],VB=[-310,-285,620,570],DISTISL=[];
+let H=[],V=[],E=[],PORTS=[],SEAH=[],VB=[-310,-285,620,570],DISTISL=[],BOARD_GEN=0;
 let NMAIN=19,BIG=false;
 const HINV_S={wood:4,brick:3,wool:4,grain:4,ore:3,desert:1},HINV_B={wood:8,brick:6,wool:7,grain:7,ore:6,desert:3};
 const NINV_S={2:1,3:2,4:2,5:2,6:2,8:2,9:2,10:2,11:2,12:1},NINV_B={2:2,3:3,4:4,5:4,6:4,8:4,9:4,10:4,11:3,12:2};
@@ -1331,6 +1688,7 @@ function genBoard(o){
   }else VB=[-310,-285,620,570];
   if(o.wild){const c=shuffle(H.filter(h=>h.id<NMAIN&&h.type!=='desert'));c.slice(0,3).forEach(h=>{h.wild=true;});}
   H.forEach(h=>{h.art=hexArt(h);});
+  ZOOM.s=1;ZOOM.cx=ZOOM.cy=null;ZOOM.fit=0;ZOOM.bb=null;BOARD_GEN++;
 }
 
 /* ---------- arte de terrenos (SVG en código, sin imágenes externas) ---------- */
@@ -1474,7 +1832,7 @@ function assignFac(cfg){
   return out;
 }
 const PERSN={com:'Comerciante',agr:'Agresivo',con:'Constructor'};
-const PERSD={com:'Hace más ofertas y busca puertos.',agr:'Usa el puma y las Guardias contra el líder.',con:'Prioriza senderos y el Sendero más largo.'};
+const PERSD={com:'Hace más ofertas y busca puertos.',agr:'Usa el ladrón y las Guardias contra el líder.',con:'Prioriza senderos y el Sendero más largo.'};
 const pers=pid=>(G.rules.pers&&G.pers)?G.pers[pid]:null;
 function assignPers(){const ks=shuffle(Object.keys(PERSN));return G.players.map((p,i)=>isBot(p.id)?ks[i%3]:null);}
 function guardBonus(pid){if(fac(pid)==='gua'){const n=randFromBank(pid,1);if(n)say(`${pn(pid)} (Guardianes) recibe 1 carta del banco por su Guardia.`);}}
@@ -1504,7 +1862,7 @@ function checkMissions(){
   });
 }
 const UPGN={
-  mur:{n:'Murallas',cost:{brick:2,ore:2,grain:1},d:'Tus edificios producen aunque el puma esté encima y nadie puede robarte con él.'},
+  mur:{n:'Murallas',cost:{brick:2,ore:2,grain:1},d:'Tus edificios producen aunque el ladrón esté encima y nadie puede robarte con él.'},
   alm:{n:'Almacén',cost:{wood:2,brick:1,wool:1},d:'Con un 7 solo descartas si tienes más de 11 cartas.'},
   mer:{n:'Mercado',cost:{wool:2,grain:1,ore:1},d:'El banco te cobra 1 carta menos por cambio (mínimo 2).'}
 };
@@ -1579,7 +1937,7 @@ const EVN=[
   {id:'impuesto',n:'Impuesto del gremio',inst:1,d:()=>'Quien tenga más de 5 cartas entrega 1 al banco.'},
   {id:'ayuda',n:'Ayuda comunal',inst:1,d:()=>'Quien va último en puntos recibe 2 cartas del banco.'},
   {id:'festival',n:'Festival',inst:1,d:()=>'Todos reciben 1 carta al azar del banco.'},
-  {id:'puma',n:'El puma deambula',inst:1,d:()=>'El puma se mueve solo a otro hexágono.'}
+  {id:'puma',n:'El ladrón deambula',inst:1,d:()=>'El ladrón se mueve solo a otro hexágono.'}
 ];
 const EVW=[
   {id:'helada',n:'Helada',pick:1,dur:2,d:r=>`Una helada deja sin producir a los hexágonos de ${RNAME[r]} durante 2 rondas.`},
@@ -1619,7 +1977,7 @@ function triggerEvent(){
       G.players.forEach((p,i)=>randFromBank(i,1));
     }else if(e.id==='puma'){
       const hs=H.filter(h=>h.id!==G.robber),h=hs[rnd(hs.length)];setRobber(h.id);sfx('thud',.6);
-      say(`El puma se muda a ${TNAME[h.type]}${h.num?' '+h.num:''}.`);
+      say(`El ladrón se muda a ${TNAME[h.type]}${h.num?' '+h.num:''}.`);
     }
   }else G.ev.push({id:e.id,res,until:G.turn+G.n*(e.dur||1),name:e.n,desc});
 }
@@ -1837,7 +2195,7 @@ function discardRandom(pid,n){
   say(`${p.name} descarta ${n} cartas.`);
 }
 async function resolveSeven(mode){ // 'human' | 'bot' | 'auto'
-  say('¡Sale 7! El puma entra en acción.');sfx('seven');
+  say('¡Sale 7! El ladrón entra en acción.');sfx('seven');
   if(G.rules.discard){
     setPaused(true);
     try{
@@ -1852,7 +2210,7 @@ async function resolveSeven(mode){ // 'human' | 'bot' | 'auto'
     }finally{setPaused(false);}
   }
   render();G.resume='main';
-  if(mode==='human'){G.phase='robber';G.mode='robber';G.msg='Mueve el puma: toca un hexágono.';render();return;}
+  if(mode==='human'){G.phase='robber';G.mode='robber';G.msg='Mueve el ladrón: toca un hexágono.';render();return;}
   await sl(450);
   if(mode==='bot')botMoveRobber(G.cur);else moveRobberRandom(G.cur);
   G.phase='main';render();
@@ -1865,7 +2223,7 @@ function moveRobberRandom(pid){
 function setRobber(hid){const o=H[G.robber];if(o&&!G.hidden){G.pumaPrev=pumaPos(o);G.pumaAt=Date.now();}G.robber=hid;}
 function moveRobber(pid,hid){
   setRobber(hid);sfx('thud',isBot(pid)?.55:1);
-  say(`${pn(pid)} mueve el puma a ${TNAME[H[hid].type]}${H[hid].num?' '+H[hid].num:''}.`);
+  say(`${pn(pid)} mueve el ladrón a ${TNAME[H[hid].type]}${H[hid].num?' '+H[hid].num:''}.`);
   const vs=new Set();
   for(const vid of H[hid].v){const b=V[vid].b;if(b&&b.owner!==pid&&!(G.teams&&teamOf(b.owner)===teamOf(pid))&&total(G.players[b.owner])>0&&!hasUpg(b.owner,'mur'))vs.add(b.owner);}
   return [...vs];
@@ -1956,6 +2314,11 @@ function updateClocks(){
       tb.style.width=Math.min(100,100*left/(G.turnLimit*1000))+'%';
     }else{tt.textContent='Límite '+G.limits[p.id]+' s';tt.className='tt';tb.style.width='0';}
   }
+  if(G.rules&&G.rules.timer)document.querySelectorAll('#pchips .pctm').forEach(el=>{
+    const id=+el.dataset.tp,t=el.querySelector('em'),b=el.querySelector('i');if(!t||!b)return;
+    if(id===G.cur&&G.timerOn&&!G.over){const left=G.paused?G.pauseLeft:G.turnEnd-Date.now();t.textContent=fmt(Math.max(0,left))+(G.paused?' (pausa)':'');el.classList.toggle('low',left<10000);el.classList.add('on');b.style.width=Math.max(0,Math.min(100,100*left/(G.turnLimit*1000)))+'%';}
+    else{t.textContent=G.limits?G.limits[id]+' s':'';el.classList.remove('on','low');b.style.width='0';}
+  });
   const d=$('#dsc-t');if(d&&G.dsc&&G.dsc.end)d.textContent='Tiempo restante: '+fmt(G.dsc.end-Date.now());
 }
 function autoPlenty(pid){
@@ -2049,7 +2412,7 @@ function uiPlayDev(i){
   say(`${p.name} juega ${DEVN[c.t]}.`);sfx(c.t==='knight'?'award':'magic');
   if(c.t==='knight'){
     p.knights++;updateAwards();guardBonus(G.cur);
-    G.resume=G.phase;G.phase='robber';G.mode='robber';G.msg='Mueve el puma: toca un hexágono.';render();checkWin();
+    G.resume=G.phase;G.phase='robber';G.mode='robber';G.msg='Mueve el ladrón: toca un hexágono.';render();checkWin();
   }else if(c.t==='road'){
     G.freeLeft=Math.min(2,p.left.road);G.resume=G.phase;
     if(!G.freeLeft||!legalRoads(G.cur).length){G.msg='No puedes construir senderos.';render();return;}
@@ -2588,24 +2951,31 @@ function dieSVG(n,i=0){
   return `<svg class="die${roll?' roll':''}" ${roll?`style="animation-delay:${(i*.09-el/1000).toFixed(2)}s"`:''} viewBox="0 0 40 40" role="img" aria-label="${n}"><rect x="2" y="2" width="36" height="36" rx="8" fill="#f4efe2"/>${pos.map(([x,y])=>`<circle cx="${x*10}" cy="${y*10}" r="3.6" fill="#1a1a1a"/>`).join('')}</svg>`;
 }
 const pumaPos=h=>({x:h.x+(h.type==='desert'?0:25),y:h.y+(h.type==='desert'?-16:-6)});
+const MOBW=()=>!!(window.matchMedia&&matchMedia('(max-width:920px),(max-width:1100px) and (orientation:portrait)').matches);
+const FB=()=>document.body.classList.contains('compact');
+const MOB=()=>FB()&&MOBW();
+const ZMIN=()=>FB()?(ZOOM.fit||1):1;
+const ZOOMED=()=>FB()&&ZOOM.s>(ZOOM.fit||1)*1.03;
+function zoomSnap(){if(FB()&&ZOOM.fit&&ZOOM.s<=ZOOM.fit*1.03){ZOOM.s=ZOOM.fit;ZOOM.cx=ZOOM.fcx;ZOOM.cy=ZOOM.fcy;}}
 function viewBoxStr(){
-  const [x,y,w,h]=VB,z=ZOOM.s;if(z<=1)return VB.join(' ');
+  const [x,y,w,h]=VB,z=ZOOM.s,fb=FB();if(z<=1&&!fb)return VB.join(' ');
   const ww=w/z,hh=h/z;
-  const cx=Math.min(x+w-ww/2,Math.max(x+ww/2,ZOOM.cx==null?x+w/2:ZOOM.cx)),cy=Math.min(y+h-hh/2,Math.max(y+hh/2,ZOOM.cy==null?y+h/2:ZOOM.cy));
+  const bb=ZOOM.bb||[x,y,x+w,y+h];const cx=fb?Math.min(bb[2],Math.max(bb[0],ZOOM.cx==null?x+w/2:ZOOM.cx)):Math.min(x+w-ww/2,Math.max(x+ww/2,ZOOM.cx==null?x+w/2:ZOOM.cx)),cy=fb?Math.min(bb[3],Math.max(bb[1],ZOOM.cy==null?y+h/2:ZOOM.cy)):Math.min(y+h-hh/2,Math.max(y+hh/2,ZOOM.cy==null?y+h/2:ZOOM.cy));
   ZOOM.cx=cx;ZOOM.cy=cy;return [cx-ww/2,cy-hh/2,ww,hh].map(n=>+n.toFixed(2)).join(' ');
 }
 function applyView(){
+  document.body.classList.toggle('zoomed',ZOOMED());
   const svg=$('#board svg');if(svg)svg.setAttribute('viewBox',viewBoxStr());
   $('#board').style.touchAction=ZOOM.s>1?'none':'pan-y';
 }
-function zoomBy(f){ZOOM.s=Math.min(4,Math.max(1,ZOOM.s*f));if(ZOOM.s<=1.001){ZOOM.s=1;ZOOM.cx=ZOOM.cy=null;}applyView();}
-function zoomReset(){ZOOM.s=1;ZOOM.cx=ZOOM.cy=null;applyView();}
+function zoomBy(f){ZOOM.s=Math.min(4,Math.max(ZMIN(),ZOOM.s*f));if(!FB()&&ZOOM.s<=1.001){ZOOM.s=1;ZOOM.cx=ZOOM.cy=null;}zoomSnap();applyView();}
+function zoomReset(){if(FB()){if(ZOOM.fit){ZOOM.s=ZOOM.fit;ZOOM.cx=ZOOM.fcx;ZOOM.cy=ZOOM.fcy;applyView();}else{MOBZOOM_GEN=-1;fitBoardMobile();}return;}ZOOM.s=1;ZOOM.cx=ZOOM.cy=null;applyView();}
 const hexTxt=h=>`${TNAME[h.type]}${h.num?' '+h.num:''}`;
 function hlA(k,id){
   let x,y,lab;
   if(k==='v'){const v=V[id];x=v.x;y=v.y;lab=(G.mode==='build-city'?'Pueblo para ampliar':'Intersección')+' junto a '+v.hexes.map(i=>hexTxt(H[i])).join(', ')+(v.port?` (puerto ${v.port==='any'?'3:1':'2:1 de '+RNAME[v.port]})`:'');}
   else if(k==='e'){const e=E[id],a=V[e.a],b=V[e.b];x=(a.x+b.x)/2;y=(a.y+b.y)/2;const hs=[...new Set([...a.hexes,...b.hexes])];lab=(G.mode==='build-ship'?'Arista de mar para barco':'Sendero')+(hs.length?' cerca de '+hs.map(i=>hexTxt(H[i])).join(', '):' en el mar');}
-  else{const h=H[id];x=h.x;y=h.y;lab='Mover el puma a '+hexTxt(h);}
+  else{const h=H[id];x=h.x;y=h.y;lab='Mover el ladrón a '+hexTxt(h);}
   return `tabindex="0" role="button" aria-label="${lab}" data-x="${x.toFixed(1)}" data-y="${y.toFixed(1)}"`;
 }
 function shipSVG(a,b,c){
@@ -2623,11 +2993,11 @@ function oldDecor(x0,y0,w,h){
   const ink='#4a3320',k=(a,b)=>`${(x0+w*a).toFixed(0)},${(y0+h*b).toFixed(0)}`;
   const rose=(cx,cy,r)=>{let t=`<g transform="translate(${cx},${cy})" fill="none" stroke="${ink}" stroke-width="1.4" opacity=".85"><circle r="${r}"/><circle r="${r*.78}" stroke-width=".8"/>`;
     for(let i=0;i<8;i++){const a=i*Math.PI/4,l=i%2?r*.62:r*.98,w2=i%2?r*.12:r*.16,ca=Math.cos(a),sa=Math.sin(a);t+=`<polygon points="${(ca*l).toFixed(1)},${(sa*l).toFixed(1)} ${(-sa*w2).toFixed(1)},${(ca*w2).toFixed(1)} 0,0" fill="${i%2?'#e8d8a8':ink}" stroke-width=".9"/><polygon points="${(ca*l).toFixed(1)},${(sa*l).toFixed(1)} ${(sa*w2).toFixed(1)},${(-ca*w2).toFixed(1)} 0,0" fill="${i%2?ink:'#e8d8a8'}" fill-opacity=".8" stroke-width=".9"/>`;}
-    return t+`<text y="${-r-5}" text-anchor="middle" font-size="${r*.3}" font-weight="800" fill="${ink}" stroke="none" font-family="Fraunces,serif">N</text></g>`;};
+    return t+`<text y="${-r-5}" text-anchor="middle" font-size="${r*.3}" font-weight="800" fill="${ink}" stroke="none" font-family="Barlow Condensed,sans-serif">N</text></g>`;};
   const ship=(x,y,sc,fl)=>`<g transform="translate(${x},${y}) scale(${fl*sc},${sc})" fill="#f1e4bd" stroke="${ink}" stroke-width="1.5" stroke-linejoin="round"><path d="M-16 0H16L11 8H-11Z" fill="#8a5a2c"/><line x1="0" y1="0" x2="0" y2="-26"/><path d="M0 -25Q14 -17 12 -4H0Z"/><path d="M0 -22Q-10 -15 -9 -4H0Z"/><path d="M-20 11q5 -4 10 0t10 0t10 0t10 0" fill="none" stroke-opacity=".7"/></g>`;
   const serp=(x,y,sc)=>`<g transform="translate(${x},${y}) scale(${sc})" fill="#cdbf8f" stroke="${ink}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M-46 8q10 -26 22 0q10 -26 22 0q8 -22 18 -6l6 -16q4 -6 10 -2l-4 8l8 4l-8 2q-6 14 -12 14q-8 -14 -18 0q-12 -16 -22 0q-10 -12 -16 0z"/><circle cx="28" cy="-12" r="1.5" fill="${ink}"/><path d="M-56 16q8 -4 14 0t14 0t14 0t14 0" fill="none" stroke-opacity=".7"/></g>`;
-  const cart=`<g transform="translate(${(x0+12).toFixed(0)},${(y0+12).toFixed(0)})"><rect width="170" height="42" rx="6" fill="#efe2b8" stroke="${ink}" stroke-width="2"/><rect x="4" y="4" width="162" height="34" rx="3" fill="none" stroke="${ink}" stroke-width=".8"/><text x="85" y="20" text-anchor="middle" font-size="15" font-weight="800" fill="${ink}" font-family="Fraunces,serif" textLength="146" lengthAdjust="spacingAndGlyphs">TIERRA AUSTRAL</text><text x="85" y="33" text-anchor="middle" font-size="8.5" font-weight="700" fill="${ink}" font-family="Nunito Sans,sans-serif" textLength="140" lengthAdjust="spacingAndGlyphs">CARTA DE NAVEGACIÓN</text></g>`;
-  const scale=`<g transform="translate(${(x0+w-196).toFixed(0)},${(y0+h-26).toFixed(0)})" stroke="${ink}" stroke-width="1.6" fill="none"><line x1="0" y1="0" x2="150" y2="0"/><line x1="0" y1="-5" x2="0" y2="5"/><line x1="50" y1="-4" x2="50" y2="4"/><line x1="100" y1="-4" x2="100" y2="4"/><line x1="150" y1="-5" x2="150" y2="5"/><text x="75" y="17" text-anchor="middle" font-size="10" font-weight="700" fill="${ink}" stroke="none" font-family="Nunito Sans,sans-serif" letter-spacing="1.5">LEGUAS</text></g>`;
+  const cart=`<g transform="translate(${(x0+12).toFixed(0)},${(y0+12).toFixed(0)})"><rect width="170" height="42" rx="6" fill="#efe2b8" stroke="${ink}" stroke-width="2"/><rect x="4" y="4" width="162" height="34" rx="3" fill="none" stroke="${ink}" stroke-width=".8"/><text x="85" y="20" text-anchor="middle" font-size="15" font-weight="800" fill="${ink}" font-family="Barlow Condensed,sans-serif" textLength="146" lengthAdjust="spacingAndGlyphs">TIERRA AUSTRAL</text><text x="85" y="33" text-anchor="middle" font-size="8.5" font-weight="700" fill="${ink}" font-family="Barlow,sans-serif" textLength="140" lengthAdjust="spacingAndGlyphs">CARTA DE NAVEGACIÓN</text></g>`;
+  const scale=`<g transform="translate(${(x0+w-196).toFixed(0)},${(y0+h-26).toFixed(0)})" stroke="${ink}" stroke-width="1.6" fill="none"><line x1="0" y1="0" x2="150" y2="0"/><line x1="0" y1="-5" x2="0" y2="5"/><line x1="50" y1="-4" x2="50" y2="4"/><line x1="100" y1="-4" x2="100" y2="4"/><line x1="150" y1="-5" x2="150" y2="5"/><text x="75" y="17" text-anchor="middle" font-size="10" font-weight="700" fill="${ink}" stroke="none" font-family="Barlow,sans-serif" letter-spacing="1.5">LEGUAS</text></g>`;
   return `<g pointer-events="none">${cart}${rose(x0+w-62,y0+66,38)}${ship(x0+58,y0+h-52,.9,1)}${ship(x0+w-96,y0+h*.52,.7,-1)}${serp(x0+w*.2,y0+h*.9,.8)}${scale}</g>`;
 }
 function boardSVG(){
@@ -2645,7 +3015,7 @@ function boardSVG(){
    ${Object.keys(GR).map(k=>`<radialGradient id="g-${k}" cx="50%" cy="42%" r="70%"><stop offset="0" stop-color="${GR[k][0]}"/><stop offset="1" stop-color="${GR[k][1]}"/></radialGradient>`).join('')}
    ${H.map(h=>`<clipPath id="c${h.id}"><polygon points="${h.v.map(i=>(V[i].x-h.x).toFixed(1)+','+(V[i].y-h.y).toFixed(1)).join(' ')}"/></clipPath>`).join('')}
   </defs>
-  <rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" rx="26" fill="url(#sea)"/><rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" rx="26" fill="url(#waves)"/>`;
+  ${FB()?`<rect x="${VB[0]-4000}" y="${VB[1]-4000}" width="${VB[2]+8000}" height="${VB[3]+8000}" fill="${OLD?'#cdb47c':'#15506a'}"/><rect x="${VB[0]-4000}" y="${VB[1]-4000}" width="${VB[2]+8000}" height="${VB[3]+8000}" fill="url(#waves)"/>`:`<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" rx="26" fill="url(#sea)"/><rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" rx="26" fill="url(#waves)"/>`}`;
   if(OLD)s+=`<rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}" rx="26" filter="url(#paper)"/>`+oldDecor(VB[0],VB[1],VB[2],VB[3]);
   // aguas someras y playa
   for(const h of H){const pts=h.v.map(i=>V[i].x+','+V[i].y).join(' ');s+=OLD?`<polygon points="${pts}" fill="#b9cfc0" stroke="#b9cfc0" stroke-opacity=".5" stroke-width="40" stroke-linejoin="round" filter="url(#rough)"/>`:`<polygon points="${pts}" fill="#4fb0c4" stroke="#4fb0c4" stroke-opacity=".28" stroke-width="46" stroke-linejoin="round"/>`;}
@@ -2666,15 +3036,15 @@ function boardSVG(){
     <g filter="url(#sh)">${pt.type==='any'
       ?`<circle cx="${px}" cy="${py}" r="20" fill="#f3e6bf" stroke="#7a5a2f" stroke-width="3"/><circle cx="${px}" cy="${py}" r="16.5" fill="none" stroke="#7a5a2f" stroke-opacity=".35" stroke-width="1"/>`
       :`<circle cx="${px}" cy="${py}" r="21" fill="#16222c" stroke="${RCOL[pt.type]}" stroke-width="4"/><circle cx="${px}" cy="${py}" r="18.4" fill="none" stroke="#f3e6bf" stroke-opacity=".8" stroke-width="1"/>`}</g>`;
-    if(pt.type==='any')s+=`<text x="${px}" y="${py+6}" text-anchor="middle" font-size="17" font-weight="900" fill="#2a1a08" font-family="Nunito Sans,sans-serif">3:1</text>`;
-    else s+=icon(pt.type,17,`x="${px-8.5}" y="${py-16}"`)+`<text x="${px}" y="${py+14}" text-anchor="middle" font-size="11" font-weight="900" fill="#fbf1d2" font-family="Nunito Sans,sans-serif">2:1</text>`;
+    if(pt.type==='any')s+=`<text x="${px}" y="${py+6}" text-anchor="middle" font-size="17" font-weight="900" fill="#2a1a08" font-family="Barlow,sans-serif">3:1</text>`;
+    else s+=icon(pt.type,17,`x="${px-8.5}" y="${py-16}"`)+`<text x="${px}" y="${py+14}" text-anchor="middle" font-size="11" font-weight="900" fill="#fbf1d2" font-family="Barlow,sans-serif">2:1</text>`;
   }
   // hexágonos con escena
   const rv=G.revealAt&&Date.now()-G.revealAt<2800,rvt=rv?(Date.now()-G.revealAt)/1000:0;
   for(const h of H){
     const pts=h.v.map(i=>V[i].x+','+V[i].y).join(' ');
     if(G.hidden){
-      s+=`<polygon points="${pts}" fill="url(#g-fog)" stroke="#16262e" stroke-width="2.4" stroke-linejoin="round"/><polygon points="${h.v.map(i=>(h.x+(V[i].x-h.x)*.9).toFixed(1)+','+(h.y+(V[i].y-h.y)*.9).toFixed(1)).join(' ')}" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="1.4" stroke-dasharray="5 5"/><text x="${h.x}" y="${h.y+13}" text-anchor="middle" font-size="38" font-weight="800" font-family="Fraunces,serif" fill="#fff" fill-opacity=".45" pointer-events="none">?</text>`;
+      s+=`<polygon points="${pts}" fill="url(#g-fog)" stroke="#16262e" stroke-width="2.4" stroke-linejoin="round"/><polygon points="${h.v.map(i=>(h.x+(V[i].x-h.x)*.9).toFixed(1)+','+(h.y+(V[i].y-h.y)*.9).toFixed(1)).join(' ')}" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="1.4" stroke-dasharray="5 5"/><text x="${h.x}" y="${h.y+13}" text-anchor="middle" font-size="38" font-weight="800" font-family="Barlow Condensed,sans-serif" fill="#fff" fill-opacity=".45" pointer-events="none">?</text>`;
       continue;
     }
     const fl=G.flash&&h.num===G.flash&&h.id!==G.robber?' class="flash"':'';
@@ -2685,18 +3055,18 @@ function boardSVG(){
     <polygon points="${pts}" fill="none"${fl} stroke="#16262e" stroke-width="2.4" stroke-linejoin="round" pointer-events="none"/>`;
     if(h.type!=='desert'){
       const red=h.num===6||h.num===8;
-      s+=`<g pointer-events="none" filter="url(#sh)"><circle cx="${h.x}" cy="${h.y+1}" r="17" fill="url(#tok)" stroke="#8a7440" stroke-width="1.4"/></g><g pointer-events="none"><text x="${h.x}" y="${h.y+7}" text-anchor="middle" font-size="19" font-weight="800" font-family="Fraunces,serif" fill="${red?'#c4271b':'#26211a'}">${h.num}</text>`;
+      s+=`<g pointer-events="none" filter="url(#sh)"><circle cx="${h.x}" cy="${h.y+1}" r="17" fill="url(#tok)" stroke="#8a7440" stroke-width="1.4"/></g><g pointer-events="none"><text x="${h.x}" y="${h.y+7}" text-anchor="middle" font-size="19" font-weight="800" font-family="Barlow Condensed,sans-serif" fill="${red?'#c4271b':'#26211a'}">${h.num}</text>`;
       const n=pipsOfNum(h.num);
       for(let i=0;i<n;i++)s+=`<circle cx="${h.x+(i-(n-1)/2)*4.6}" cy="${h.y+14}" r="1.5" fill="${red?'#c4271b':'#3a3226'}"/>`;
       s+='</g>';
     }else{
-      s+=`<text x="${h.x}" y="${h.y+26}" text-anchor="middle" font-size="10" font-weight="800" fill="#6e5c2e" pointer-events="none" font-family="Nunito Sans,sans-serif" letter-spacing="1.5">PAMPA</text>`;
+      s+=`<text x="${h.x}" y="${h.y+26}" text-anchor="middle" font-size="10" font-weight="800" fill="#6e5c2e" pointer-events="none" font-family="Barlow,sans-serif" letter-spacing="1.5">PAMPA</text>`;
     }
     if(h.wild)s+=`<polygon points="${h.v.map(i=>(h.x+(V[i].x-h.x)*.86).toFixed(1)+','+(h.y+(V[i].y-h.y)*.86).toFixed(1)).join(' ')}" fill="none" stroke="#ffd34d" stroke-width="3" stroke-dasharray="8 5" stroke-linejoin="round" pointer-events="none"/><text x="${h.x}" y="${h.y-24}" text-anchor="middle" font-size="14" fill="#ffd34d" stroke="#10181e" stroke-width="2.2" paint-order="stroke" pointer-events="none">✦</text>`;
     s+=evMark(h);
     if(rv)s+='</g>';
   }
-  // puma
+  // ladrón
   const rb=H[G.robber];
   if(rb&&!G.hidden){
     const pp=pumaPos(rb),el=G.pumaAt?(Date.now()-G.pumaAt)/1000:99;
@@ -2705,7 +3075,7 @@ function boardSVG(){
       walk=`<animateTransform attributeName="transform" type="translate" from="${(G.pumaPrev.x-pp.x).toFixed(1)} ${(G.pumaPrev.y-pp.y).toFixed(1)}" to="0 0" dur=".9s" begin="${(-el).toFixed(2)}s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".4 0 .2 1"/>`;
       hop=`<animateTransform attributeName="transform" type="translate" values="0 0;0 -7;0 0;0 -7;0 0;0 -7;0 0" dur=".9s" begin="${(-el).toFixed(2)}s" fill="freeze"/>`;
     }
-    s+=`<g pointer-events="none" filter="url(#sh)" transform="translate(${pp.x},${pp.y})"><g>${walk}<g>${hop}<path d="M-9 14 Q-10 4 -5 1 L-7 -6 L-3 -4 Q0 -6 3 -4 L7 -6 L5 1 Q10 4 9 14 Z" fill="#1a1a20" stroke="#f0f4f7" stroke-width="1.5" stroke-linejoin="round"/><circle cx="-2.6" cy="-0.4" r="1" fill="#ffd34d"/><circle cx="2.6" cy="-0.4" r="1" fill="#ffd34d"/></g></g></g>`;
+    s+=`<g pointer-events="none" filter="url(#sh)" transform="translate(${pp.x},${pp.y})"><g>${walk}<g>${hop}${ROBSKIN==='puma'?'<path d="M-9 14 Q-10 4 -5 1 L-7 -6 L-3 -4 Q0 -6 3 -4 L7 -6 L5 1 Q10 4 9 14 Z" fill="#1a1a20" stroke="#f0f4f7" stroke-width="1.5" stroke-linejoin="round"/><circle cx="-2.6" cy="-0.4" r="1" fill="#ffd34d"/><circle cx="2.6" cy="-0.4" r="1" fill="#ffd34d"/>':'<path d="M-7.5 15 L-7.5 5 Q-7.5 1.5 -4 1.5 L4 1.5 Q7.5 1.5 7.5 5 L7.5 15 Z" fill="#1a1c21" stroke="#f0f4f7" stroke-width="1.4" stroke-linejoin="round"/><path d="M-7 6h14M-7 10h14" stroke="#f0eadb" stroke-width="2"/><circle cx="0" cy="-4" r="5.6" fill="#e0aa80" stroke="#f0f4f7" stroke-width="1.2"/><rect x="-5.6" y="-5.4" width="11.2" height="2.8" rx="1.2" fill="#121317"/><circle cx="-2.3" cy="-4" r=".9" fill="#fff"/><circle cx="2.3" cy="-4" r=".9" fill="#fff"/><path d="M-5.7 -6.4 Q0 -13 5.7 -6.4 Z" fill="#121317" stroke="#f0f4f7" stroke-width="1"/><path d="M-5.5 -7.2h11" stroke="#c23a2c" stroke-width="1.6"/><circle cx="0" cy="-11.4" r="1.5" fill="#c23a2c"/>'}</g></g></g>`;
   }
   // resaltados
   const m=G.mode,pid=G.cur;
@@ -2738,7 +3108,7 @@ function boardSVG(){
       <rect x="-2" y="1.5" width="4.4" height="6.5" rx="1" fill="${dk}"/><rect x="4" y="0.5" width="3" height="3" fill="#ffe9a8"/>`;
     s+=`<g transform="translate(${v.x},${v.y})" filter="url(#sh)" pointer-events="none"><g${fvA(v.id)}>${g}</g>${CBP.on?`<circle cx="0" cy="${v.b.type==='c'?-26:-20}" r="7" fill="#fff" stroke="#10181e" stroke-width="1.6"/><text x="0" y="${v.b.type==='c'?-22.6:-16.6}" text-anchor="middle" font-size="10" font-weight="800" fill="#10181e">${SYM[v.b.owner]}</text>`:''}</g>${fvRing(v)}`;
   }
-  // resaltado del puma
+  // resaltado del ladrón
   if(humanTurn()&&m==='robber')for(const h of H)if(h.id!==G.robber){
     s+=`<polygon class="hl" points="${h.v.map(i=>V[i].x+','+V[i].y).join(' ')}" fill="#fff" fill-opacity=".24" stroke="#fff" stroke-width="3" stroke-linejoin="round" data-k="h" data-id="${h.id}" ${hlA('h',h.id)} style="cursor:pointer"/>`;
   }
@@ -2755,7 +3125,11 @@ function renderBoard(){
   if(key){const [k,id]=key.split('|'),f=b.querySelector(`[data-k="${k}"][data-id="${id}"][tabindex]`)||b.querySelector('[tabindex]');if(f)try{f.focus({preventScroll:true});}catch(e){}}
   b.style.touchAction=ZOOM.s>1?'none':'pan-y';
 }
-function renderMbar(){const el=$('#mbar');if(!el)return;el.innerHTML=mbarHTML();const a=el.querySelector('.macts');if(a)a.insertAdjacentHTML('afterbegin',devChip());}
+function renderMbar(){const el=$('#mbar');if(!el)return;el.innerHTML=mbarHTML();const a=el.querySelector('.macts');
+  const top=$('#mtopres');
+  if(top&&MOB()){top.innerHTML='';const r=el.querySelector('.mres');if(r)top.appendChild(r);if(a)a.insertAdjacentHTML('afterbegin',devChip());}
+  else{if(top)top.innerHTML='';if(a)a.insertAdjacentHTML('afterbegin',devChip());}
+}
 let LASTRES=null;
 function bumpRes(){
   try{
@@ -2763,7 +3137,7 @@ function bumpRes(){
     const now=RES.map(r=>hu.res[r]);
     if(LASTRES&&!RM()){
       now.forEach((n,i)=>{if(n>LASTRES[i]){
-        const els=[document.querySelectorAll('#mbar .mr')[i],document.querySelector('#sec-res .chip[data-r="'+RES[i]+'"]')];
+        const els=[document.querySelectorAll('.mres .mr')[i],document.querySelector('#sec-res .chip[data-r="'+RES[i]+'"]')];
         els.forEach(e=>{if(!e)return;e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump');
           const d=document.createElement('i');d.className='plus';d.textContent='+'+(n-LASTRES[i]);e.appendChild(d);setTimeout(()=>d.remove(),1300);});
       }});
@@ -2774,7 +3148,7 @@ function bumpRes(){
 function mbarHTML(){
   if(G.cfg.humanSeat<0||G.phase==='idle'||G.over||!G.players.length)return '';
   const hu=G.players[HS()];
-  const mres=hu?`<div class="mres" role="group" aria-label="Tus recursos">${RES.map(r=>`<span class="mr${hu.res[r]?'':' z'}" style="--rc:${RCOL[r]}" title="${RFULL[r]}">${icon(r,30)}<b>${hu.res[r]}</b></span>`).join('')}</div>`:'';
+  const mres=hu?`<div class="mres" role="group" aria-label="Tus recursos">${RES.map(r=>`<span class="mr${hu.res[r]?'':' z'}" style="--rc:${RCOL[r]}" title="${RFULL[r]}">${icon(r,30)}<b>${hu.res[r]}</b><small class="mrn">${RNAME[r]}</small></span>`).join('')}</div>`:'';
   let mbld='';
   if(hu&&humanTurn()&&canMain()){
     const pid=HS(),o=[];
@@ -2785,8 +3159,16 @@ function mbarHTML(){
     const dev=G.rules.dev&&G.deck.length&&canPay(hu,COST.dev);
     if(o.length||dev)mbld=`<div class="mbuild" role="group" aria-label="Puedes construir"><span class="ml">Puedes:</span>${o.map(([m,l])=>`<button class="btn bl${G.mode===m?' on':''}" onclick="setMode('${m}')">${l}</button>`).join('')}${dev?'<button class="btn bl" onclick="uiBuyDev()">Carta</button>':''}</div>`;
   }
-  const trd=G.rules.trade?'openTrade()':'openBank()';
-  return mres+mbld+`<div class="macts"><button class="btn" onclick="document.querySelector('#sec-build').scrollIntoView({behavior:'smooth',block:'center'})">${mi('hammer')}<span>Construir</span></button><button class="btn" ${canMain()?'':'disabled'} onclick="${trd}">${mi('swap')}<span>Comerciar</span></button><button class="btn primary" ${humanTurn()&&G.phase==='roll'?'':'disabled'} onclick="uiRoll()">${mi('dice')}<span>Tirar dados</span></button><button class="btn gold2" ${canMain()?'':'disabled'} onclick="uiEnd()">${mi('play')}<span>Terminar</span></button></div>`;
+  const trd='uiTradeMenu()';
+  if(FB()){
+    const my=humanTurn(),roll=my&&G.phase==='roll',end=canMain();
+    let pri;
+    if(roll)pri=`<button class="btn primary mpri" onclick="uiRoll()">${mi('dice')}<span>Tirar dados</span></button>`;
+    else if(end)pri=`<button class="btn primary mpri end" onclick="uiEnd()" aria-label="Terminar turno">${mi('play')}<span>Terminar</span></button>`;
+    else pri=`<button class="btn mpri wait" disabled>${mi('dice')}<span>${my?(String(G.phase).startsWith('setup')?'Colocando':'En curso'):'Esperando'}</span></button>`;
+    return mres+mbld+`<div class="macts"><button class="btn" ${G.phase==='idle'?'disabled':''} onclick="uiBuildMenu()">${mi('hammer')}<span>Construir</span></button><button class="btn" ${canMain()?'':'disabled'} onclick="${trd}">${mi('swap')}<span>Negociar</span></button>${pri}</div>`;
+  }
+  return mres+mbld+`<div class="macts"><button class="btn" onclick="uiBuildMenu()">${mi('hammer')}<span>Construir</span></button><button class="btn" ${canMain()?'':'disabled'} onclick="${trd}">${mi('swap')}<span>Comerciar</span></button><button class="btn primary" ${humanTurn()&&G.phase==='roll'?'':'disabled'} onclick="uiRoll()">${mi('dice')}<span>Tirar dados</span></button><button class="btn gold2" ${canMain()?'':'disabled'} onclick="uiEnd()">${mi('play')}<span>Terminar</span></button></div>`;
 }
 /* ¿qué me falta para construir? */
 function needFor(kind){
@@ -2852,23 +3234,25 @@ function sideHTML(){
     const ht=humanTurn(),main=canMain();
     const can=(c,left)=>main&&canPay(hu,c)&&left>0;
     const costIcons=c=>Object.keys(c).map(r=>`<span class="ci">${c[r]>1?c[r]:''}${icon(r,13)}</span>`).join('');
-    const bb=(label,cls,dis,fn,cost,title,hint)=>`<div class="bw"><button class="btn bbtn ${cls}" ${dis?'disabled':''} onclick="${fn}" title="${title}"><span>${label}</span><span class="cost">${cost}</span></button>${hint?`<div class="need ${hint.ok?'ok':'no'}">${hint.html}</div>`:''}</div>`;
+    const bb=(label,cls,dis,fn,cost,title,hint,ic)=>`<div class="bw"><button class="btn bbtn ${cls}" ${dis?'disabled':''} onclick="${fn}" title="${title}">${ic?`<span class="bic">${mi(ic)}</span>`:''}<span>${label}</span><span class="cost">${cost}</span></button>${hint?`<div class="need ${hint.ok?'ok':'no'}">${hint.html}</div>`:''}</div>`;
     const rc=costOf('road',HS());
     h+=`<section class="card" id="sec-turn"><h3>Turno</h3>
-      <div class="row"><button class="btn primary" ${ht&&G.phase==='roll'?'':'disabled'} onclick="uiRoll()">Tirar dados</button><button class="btn" ${main?'':'disabled'} onclick="uiEnd()">Terminar turno</button><button class="btn" ${main&&G.undo?'':'disabled'} onclick="uiUndo()" title="Deshace tu última construcción, mientras no hayas comerciado, comprado cartas ni movido al puma">Deshacer</button></div><div class="row" style="margin-top:8px"><button class="btn" onclick="saveGame(true)" title="Guarda la partida en este navegador">Guardar partida</button></div></section>
+      <div class="row"><button class="btn primary" ${ht&&G.phase==='roll'?'':'disabled'} onclick="uiRoll()">Tirar dados</button><button class="btn" ${main?'':'disabled'} onclick="uiEnd()">Terminar turno</button><button class="btn" ${main&&G.undo?'':'disabled'} onclick="uiUndo()" title="Deshace tu última construcción, mientras no hayas comerciado, comprado cartas ni movido al ladrón">Deshacer</button></div><div class="row" style="margin-top:8px"><button class="btn" onclick="saveGame(true)" title="Guarda la partida en este navegador">Guardar partida</button></div></section>
     <section class="card" id="sec-build"><h3>Construcción</h3>
       <div class="row g3">
-        ${bb(`Sendero <small>(${hu.left.road})</small>`,G.mode==='build-road'?'on':'',!(can(rc,hu.left.road)&&legalRoads(HS()).length),"setMode('build-road')",costIcons(rc),'1 Barraca + 1 Adobe',needFor('road'))}
-        ${bb(`Pueblo <small>(${hu.left.settle})</small>`,G.mode==='build-settle'?'on':'',!(can(COST.settle,hu.left.settle)&&legalSettle(HS(),false).length),"setMode('build-settle')",costIcons(COST.settle),'Barraca, Adobe, Lana, Trigo',needFor('settle'))}
-        ${bb(`Castillo <small>(${hu.left.city})</small>`,G.mode==='build-city'?'on':'',!(can(COST.city,hu.left.city)&&myVerts(HS(),'s').length),"setMode('build-city')",costIcons(COST.city),'2 Trigo + 3 Metal',needFor('city'))}
-        ${G.rules.expansion?bb(`Barco <small>(${hu.left.ship})</small>`,G.mode==='build-ship'?'on':'',!(can(COST.ship,hu.left.ship)&&legalRoads(HS(),undefined,'ship').length),"setMode('build-ship')",costIcons(COST.ship),'1 Barraca + 1 Lana',needFor('ship')):''}
+        ${bb(`Sendero <small>(${hu.left.road})</small>`,G.mode==='build-road'?'on':'',!(can(rc,hu.left.road)&&legalRoads(HS()).length),"setMode('build-road')",costIcons(rc),'1 Barraca + 1 Adobe',needFor('road'),'route')}
+        ${bb(`Pueblo <small>(${hu.left.settle})</small>`,G.mode==='build-settle'?'on':'',!(can(COST.settle,hu.left.settle)&&legalSettle(HS(),false).length),"setMode('build-settle')",costIcons(COST.settle),'Barraca, Adobe, Lana, Trigo',needFor('settle'),'home')}
+        ${bb(`Castillo <small>(${hu.left.city})</small>`,G.mode==='build-city'?'on':'',!(can(COST.city,hu.left.city)&&myVerts(HS(),'s').length),"setMode('build-city')",costIcons(COST.city),'2 Trigo + 3 Metal',needFor('city'),'castle')}
+        ${G.rules.expansion?bb(`Barco <small>(${hu.left.ship})</small>`,G.mode==='build-ship'?'on':'',!(can(COST.ship,hu.left.ship)&&legalRoads(HS(),undefined,'ship').length),"setMode('build-ship')",costIcons(COST.ship),'1 Barraca + 1 Lana',needFor('ship'),'ship'):''}
       </div></section>
     <section class="card" id="sec-biz"><h3>Negocios</h3>
-      <div class="row g3">${G.rules.dev?bb(`Comprar carta <small>(${G.deck.length})</small>`,'',!(main&&canPay(hu,COST.dev)&&G.deck.length),'uiBuyDev()',costIcons(COST.dev),'Lana, Trigo, Metal',needFor('dev')):''}${bb('Banco','',!main,'openBank()','<span class="ci">'+Math.min(...RES.map(r=>ratio(HS(),r)))+':1</span>','Cambia cartas con el banco',needFor('bank'))}${G.rules.trade?bb('Trato','',!main,'openTrade()','<span class="ci">jugadores</span>','Propón un trato a los rivales',needFor('trade')):''}${G.rules.auc?bb('Subasta','',!main||!G.auc,'openAuction()',`<span class="ci">${G.auc?(G.auc.bids[HS()]||0)+' carta(s)':'—'}</span>`,'Tu oferta por el lote de la ronda',null):''}${G.rules.upg?bb('Mejoras','',!main,'openUpg()','<span class="ci">castillo</span>','Murallas, Almacén y Mercado',null):''}</div></section>`;
+      <div class="row g3">${G.rules.dev?bb(`Comprar carta <small>(${G.deck.length})</small>`,'',!(main&&canPay(hu,COST.dev)&&G.deck.length),'uiBuyDev()',costIcons(COST.dev),'Lana, Trigo, Metal',needFor('dev'),'card'):''}${bb('Banco','',!main,'openBank()','<span class="ci">'+Math.min(...RES.map(r=>ratio(HS(),r)))+':1</span>','Cambia cartas con el banco',needFor('bank'),'coins')}${G.rules.trade?bb('Trato','',!main,'openTrade()','<span class="ci">jugadores</span>','Propón un trato a los rivales',needFor('trade'),'handshake'):''}${G.rules.auc?bb('Subasta','',!main||!G.auc,'openAuction()',`<span class="ci">${G.auc?(G.auc.bids[HS()]||0)+' carta(s)':'—'}</span>`,'Tu oferta por el lote de la ronda',null):''}${G.rules.upg?bb('Mejoras','',!main,'openUpg()','<span class="ci">castillo</span>','Murallas, Almacén y Mercado',null):''}</div></section>`;
     if(hu.dev.length){
       h+=`<section class="card" id="sec-dev"><h3>Tus cartas de desarrollo</h3><div class="devs">${hu.dev.map((c,i)=>{
         const playable=c.t!=='vp'&&c.turn!==G.turn&&!G.devPlayed&&(canMain()||(humanTurn()&&G.phase==='roll'));
         return `<div class="dev">${devIcon(c.t)}<div><b>${DEVN[c.t]}</b><small>${c.t!=='vp'&&c.turn===G.turn?'Comprada este turno. ':''}${DEVD[c.t]}</small></div>${c.t==='vp'?'<span class="tag">+1</span>':`<button class="btn" ${playable?'':'disabled'} onclick="uiPlayDev(${i})">Jugar</button>`}</div>`;}).join('')}</div></section>`;
+    }else if(G.rules.dev&&FB()&&!MOBW()){
+      h+=`<section class="card devempty" id="sec-dev"><h3>Tus cartas de desarrollo</h3><p style="margin:0;color:var(--muted);font-size:13px">Aún no tienes cartas. Cómpralas desde Negociar y aparecerán aquí.</p></section>`;
     }
   }else if(G.cfg.humanSeat===-1&&!idle){
     h+=`<section class="card"><h3>Modo espectador</h3><p style="margin:0;color:var(--muted)">Observas una partida entre rivales controlados por la IA.</p></section>`;
@@ -2902,7 +3286,7 @@ function ui3d(){
   }
   return o;
 }
-function push3d(){const f=$('#v3f');if(!f||!f.contentWindow)return;try{f.contentWindow.postMessage({t:'state',ser:ser(),ui:ui3d()},location.origin);}catch(e){}}
+function push3d(){const f=$('#v3f');if(!f||!f.contentWindow)return;try{f.contentWindow.postMessage({t:'state',ser:ser(),ui:ui3d()},location.origin);}catch(e){}pad3d();}
 function sync3d(){
   if(!G.players||!G.players.length||!H.length)return;
   const open=$('#v3d').classList.contains('on'),gap=open?110:450;
@@ -2927,6 +3311,7 @@ function open3d(on){
 let T3=null,E3='',R3=false;
 function view3d(){try{return localStorage.getItem('ta-view')==='3d';}catch(e){return false;}}
 function auto3d(){if(view3d()&&NET.role!=='guest'&&!G.hidden&&!$('#v3d').classList.contains('on'))setTimeout(()=>open3d(true),350);}
+function toggleView3d(){const on=!($('#v3d')&&$('#v3d').classList.contains('on'));try{localStorage.setItem('ta-view',on?'3d':'2d');}catch(e){}landHide();open3d(on);}
 function setView(v){try{localStorage.setItem('ta-view',v);}catch(e){}if(v==='3d')open3d(true);else if($('#v3d').classList.contains('on'))open3d(false);showMenu();}
 const ALLOW3D=['uiRoll','uiEnd','uiBuyDev','setMode','onBoard','openBank','openTrade','openUpg','showMenu'];
 addEventListener('message',e=>{
@@ -2940,10 +3325,91 @@ addEventListener('message',e=>{
     setTimeout(push3d,30);
   }
 });
-function render(){if(NET.role==='guest')return;NETH.touch();try{sync3d();}catch(e){}musicRefresh();renderBoard();$('#side').innerHTML=actHTML()+sideHTML();moveDev();placeDice();$('#msg').textContent=G.msg||' ';updateClocks();tutHL();renderMbar();bumpRes();}
+function render(){if(NET.role==='guest')return;NETH.touch();try{sync3d();}catch(e){}musicRefresh();renderBoard();$('#side').innerHTML=actHTML()+sideHTML();moveDev();placeDice();$('#msg').textContent=G.msg||' ';$('#msg').classList.toggle('blank',!G.msg);updateClocks();tutHL();renderMbar();renderChips();refreshBizSheet();bumpRes();fitBoardMobile();}
+function renderChips(){const el=$('#pchips');if(!el)return;if(!G.players||!G.players.length||G.phase==='idle'){el.innerHTML='';return;}const hs=G.cfg.humanSeat;el.innerHTML=G.players.map(p=>{const mine=hs>=0&&p.id===hs,pts=mine?vp(p.id,true):vp(p.id,false),cur=p.id===G.cur&&!G.over;const ln=G.lens?G.lens[p.id]:0,tags=[G.lr===p.id?mi('route')+'Sendero más largo':'',G.la===p.id?mi('shield')+'Guardia mayor':''].filter(Boolean);return `<span class="pc${cur?' cur':''}${mine?' me':''}" style="--pc:${p.color}"><i class="pav" style="background:${p.color}">${esc(p.name[0].toUpperCase())}</i><span class="pcm"><small><span class="nmm">${esc(mine?'Tú':p.name)}</span><span class="nmd">${esc(p.name)}${mine?' (tú)':''}</span></small><span class="pcd"><span>${total(p)} cartas</span><span>${p.dev.length} desarr.</span><span>${p.knights} guardias</span>${ln?`<span>sendero ${ln}</span>`:''}</span>${tags.length?`<span class="pct">${tags.map(t=>`<u>${t}</u>`).join('')}</span>`:''}${G.rules.timer?`<span class="pctm" data-tp="${p.id}"><em></em><span><i></i></span></span>`:''}</span><b>${pts}<em>pts</em></b></span>`;}).join('');}
+function bizSheetHTML(){
+  const t=document.createElement('div');t.innerHTML=sideHTML();
+  const biz=t.querySelector('#sec-biz'),dev=t.querySelector('#sec-dev');
+  if(biz){const h=biz.querySelector('h3');if(h)h.remove();}
+  return `<div class="bizsheet sheetx"><div class="shhead"><h2>Negociar</h2><button class="btn shclose" onclick="closeModal()" aria-label="Cerrar">✕</button></div><p class="shsub">Cambia con el banco, propón un trato o compra una carta de desarrollo.</p>${biz?biz.outerHTML:''}${dev?dev.outerHTML:`<p class="bizno" style="color:var(--muted);font-size:13px;margin:10px 2px 0">Aún no tienes cartas de desarrollo. Las que compres aparecerán aquí y en el botón «Cartas» de la barra inferior.</p>`}</div>`;
+}
+function openBizSheet(){openModal(bizSheetHTML());$('#modal').classList.add('sheet');}
+function refreshBizSheet(){const m=$('#modal');if(!m||!m.classList.contains('open'))return;const b=m.querySelector('.bizsheet');if(!b)return;const box=b.parentElement;if(box)box.innerHTML=bizSheetHTML();}
+function uiTradeMenu(){if(FB()){openBizSheet();return;}const trd=G.rules.trade?openTrade:openBank;trd();}
+function uiDevMenu(){if(FB()){openBizSheet();return;}const d=document.getElementById('sec-dev');if(d)d.scrollIntoView({behavior:'smooth',block:'center'});}
+function buildSheetHTML(){
+  const t=document.createElement('div');t.innerHTML=sideHTML();
+  const b=t.querySelector('#sec-build');if(b){const h=b.querySelector('h3');if(h)h.remove();}
+  return `<div class="buildsheet sheetx" onclick="const x=event.target.closest('button');if(x&&!x.disabled&&!x.classList.contains('shclose'))setTimeout(closeModal,0)"><div class="shhead"><h2>Construir</h2><button class="btn shclose" onclick="closeModal()" aria-label="Cerrar">✕</button></div><p class="shsub">Elige qué construir y luego toca el lugar en el tablero.</p>${b?b.outerHTML:'<p class="shsub">Ahora no puedes construir.</p>'}</div>`;
+}
+function uiBuildMenu(){if(FB()){openModal(buildSheetHTML());$('#modal').classList.add('sheet');return;}const s=$('#sec-build');if(s)s.scrollIntoView({behavior:'smooth',block:'center'});}
+let MOBZOOM_GEN=-1;
+/* Pantalla completa en móvil: el tablero (2D o 3D) ocupa toda la pantalla, sin marco,
+   y los controles flotan encima. Aquí se miden los controles para encuadrar la isla
+   en el hueco libre entre la barra superior y la inferior. */
+function hudBox(){
+  const H0=window.innerHeight,mb=$('#mbar'),ms=$('#msg');
+  let top=0;
+  ['#mobtop','#mtopres','#msg','.zoomc'].forEach(q=>{const e=$(q);if(!e)return;const r=e.getBoundingClientRect();if(r.height&&r.bottom<H0/2)top=Math.max(top,r.bottom);});
+  const mbr=mb&&mb.innerHTML?mb.getBoundingClientRect():null;
+  let bot=mbr&&mbr.height?mbr.top:H0;
+  const mr=ms&&ms.textContent.trim()&&getComputedStyle(ms).display!=='none'?ms.getBoundingClientRect():null;
+  if(mr&&mr.height&&mr.top>H0/2)bot=Math.min(bot,mr.top);
+  let right=window.innerWidth;
+  if(!MOBW()){const sc=document.querySelector('.sidecol');if(sc){const r=sc.getBoundingClientRect();if(r.width&&r.height)right=r.left;}}
+  return {top:top+6,bot:bot-6,mbh:mbr&&mbr.height?H0-mbr.top:0,right};
+}
+function layoutHud(){
+  const R=document.documentElement.style;
+  if(!FB()){['--rt','--mt','--dt','--bl'].forEach(v=>R.removeProperty(v));return;}
+  const mt=$('#mobtop'),tr=$('#mtopres'),ms=$('#msg');
+  let y=(mt?mt.getBoundingClientRect().bottom:0)+6;R.setProperty('--rt',y+'px');
+  if(tr&&tr.innerHTML){y=tr.getBoundingClientRect().bottom+6;}R.setProperty('--mt',y+'px');
+  if(ms&&!ms.classList.contains('blank')&&ms.textContent.trim()){const r=ms.getBoundingClientRect();if(r.height)y=r.bottom+6;}
+  R.setProperty('--dt',y+'px');
+  const d=$('#dicepos'),dr=d?d.getBoundingClientRect():null;R.setProperty('--bl',(dr&&dr.width?dr.right+6:8)+'px');
+}
+try{const _ro=new ResizeObserver(()=>{try{layoutHud();pad3d();}catch(e){}});window.addEventListener('DOMContentLoaded',()=>{const m=$('#mobtop');if(m)_ro.observe(m);const t=$('#mtopres');if(t)_ro.observe(t);});if(document.readyState!=='loading')setTimeout(()=>{const m=$('#mobtop');if(m)_ro.observe(m);const t=$('#mtopres');if(t)_ro.observe(t);},0);}catch(e){}
+function pad3d(){
+  const f=$('#v3f');if(!f||!f.contentWindow)return;
+  const on=FB();let top=0,bottom=0;
+  let right=0;if(on){const h=hudBox();top=Math.round(h.top);bottom=Math.round(window.innerHeight-h.bot);right=Math.round(window.innerWidth-h.right);}
+  try{f.contentWindow.postMessage({t:'pad',on,top,bottom,right,desk:on&&!MOBW(),rob:ROBSKIN,marks:MARKS},location.origin);}catch(e){}
+}
+function fitBoardMobile(){
+  try{
+    const b=$('#board');if(!b)return;
+    if(!FB()){b.style.height='';document.documentElement.style.removeProperty('--mbh');layoutHud();return;}
+    b.style.height='';
+    layoutHud();
+    const hb=hudBox();
+    document.documentElement.style.setProperty('--mbh',hb.mbh+'px');
+    pad3d();
+    if(document.body.classList.contains('m3d'))return;
+    if(MOBZOOM_GEN!==BOARD_GEN&&H.length){
+      const r=b.getBoundingClientRect(),W=r.width||innerWidth,HS0=r.height||innerHeight;
+      if(W<50||HS0<50)return;
+      MOBZOOM_GEN=BOARD_GEN;
+      let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+      for(const h of H)for(const i of h.v){const v=V[i];if(!v)continue;x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);y0=Math.min(y0,v.y);y1=Math.max(y1,v.y);}
+      if(x0<x1){
+        const m=52;x0-=m;x1+=m;y0-=m;y1+=m;
+        const cx=(x0+x1)/2,cy=(y0+y1)/2,cw=x1-x0,ch=y1-y0,[,,VW,VH]=VB;
+        const mt=$('#mobtop'),mtb=mt?mt.getBoundingClientRect().bottom:0,mbx=$('#mbar'),xtra=mbx&&mbx.innerHTML&&!mbx.querySelector('.mbuild')?56:0,top=(MOBW()?Math.max(hb.top+50,mtb+150):Math.max(hb.top+40,mtb+70))-r.top,bot=hb.bot-xtra-r.top,Hs=Math.max(120,bot-top);
+        const Rx=Math.min(W,hb.right-r.left),cX=Rx/2,half=Math.min(cX-12,Rx-cX-12);let k=Math.min(2*half/cw,Hs/ch);
+        const base=Math.min(W/VW,HS0/VH);
+        let sc=Math.max(.35,Math.min(4,k/base));k=sc*base;
+        ZOOM.s=sc;ZOOM.fit=sc;ZOOM.cx=cx-(cX-W/2)/k;ZOOM.cy=cy-((top+bot)/2-HS0/2)/k;ZOOM.fcx=ZOOM.cx;ZOOM.fcy=ZOOM.cy;ZOOM.bb=[Math.min(x0,ZOOM.cx),Math.min(y0,ZOOM.cy),Math.max(x1,ZOOM.cx),Math.max(y1,ZOOM.cy)];
+        applyView();
+      }
+    }
+  }catch(e){}
+}
+window.addEventListener('resize',()=>{MOBZOOM_GEN=-1;fitBoardMobile();});
+window.addEventListener('orientationchange',()=>setTimeout(()=>{MOBZOOM_GEN=-1;fitBoardMobile();},300));
 
 /* ===================== Modales ===================== */
-function openModal(html,wide){const m=$('#modal');m.innerHTML=`<div class="mbox${wide?' wide':''}">${html}</div>`;m.classList.add('open');NETH.modalOpen();}
+function openModal(html,wide){try{if(document.body.classList.contains('pside-open'))togglePside(false);}catch(e){}const m=$('#modal');m.classList.remove('sheet');m.innerHTML=`<div class="mbox${wide?' wide':''}">${html}</div>`;m.classList.add('open');NETH.modalOpen();}
 function closeModal(){const m=$('#modal');m.classList.remove('open','remote','kb');m.style.top=m.style.bottom=m.style.height='';m.innerHTML='';NETH.modalClose();}
 function costRow(label,c){return `<span class="cl">${label}</span><span class="rqs">${Object.keys(c).map(r=>`<span class="rq">${icon(r,16)}<span>${RNAME[r]}</span><b>×${c[r]}</b></span>`).join('')}</span>`;}
 function showRules(){
@@ -2951,11 +3417,11 @@ function showRules(){
   openModal(`<div class="rules"><h2>Reglas y costos</h2>${activeRulesHTML()}
   <h3>Objetivo</h3><p>Llega a <b>${T} puntos</b> durante tu turno. Pueblo 1, castillo 2, Sendero más largo 2, Guardia mayor 2, Hito 1${G.rules.expansion?', Explorador 1':''}.</p>
   <h3>Tu turno</h3><ul><li>Tira los dados: los hexágonos con ese número producen para quien tenga un pueblo (1) o castillo (2) en sus esquinas.</li><li>Comercia con el banco o con otros jugadores (los rivales también te pueden proponer tratos).</li><li>Construye y compra cartas. Luego termina el turno. Bajo cada botón de construcción ves qué te falta.</li></ul>
-  <h3>El 7 y el puma</h3><p>Con un 7 nadie produce. Quien tenga más de 7 cartas descarta la mitad. Luego mueves el puma a otro hexágono (lo bloquea) y robas una carta a un jugador vecino.</p>
+  <h3>El 7 y el ladrón</h3><p>Con un 7 nadie produce. Quien tenga más de 7 cartas descarta la mitad. Luego mueves el ladrón a otro hexágono (lo bloquea) y robas una carta a un jugador vecino.</p>
   <h3>Construcción</h3><div class="costs">${costRow('Sendero',COST.road)}${costRow('Pueblo',COST.settle)}${costRow('Castillo',COST.city)}${costRow('Carta',COST.dev)}${G.rules.expansion?costRow('Barco',COST.ship):''}</div>
   <p style="margin-top:8px">Un pueblo exige dejar al menos 2 senderos de distancia al pueblo o castillo más cercano y debe conectar con tu red de senderos. Un castillo mejora un pueblo tuyo.</p>
   <h3>Banco y puertos</h3><p>4:1 por defecto, 3:1 con un puerto general y 2:1 con el puerto del recurso, si tienes un pueblo o castillo en él.</p>
-  <h3>Cartas de desarrollo</h3><ul><li>Una por turno, y no la que compraste ese mismo turno.</li><li>${DEVN.knight}: mueve el puma. Con 3 o más tienes Guardia mayor (hay que superar al actual).</li><li>${DEVN.road}, ${DEVN.plenty}, ${DEVN.monopoly} y ${DEVN.vp}.</li></ul>
+  <h3>Cartas de desarrollo</h3><ul><li>Una por turno, y no la que compraste ese mismo turno.</li><li>${DEVN.knight}: mueve el ladrón. Con 3 o más tienes Guardia mayor (hay que superar al actual).</li><li>${DEVN.road}, ${DEVN.plenty}, ${DEVN.monopoly} y ${DEVN.vp}.</li></ul>
   <h3>Sendero más largo</h3><p>Ruta continua de 5 o más senderos${G.rules.expansion?' (los barcos cuentan; sendero y barco solo se unen en un pueblo tuyo)':''}. Un pueblo rival en medio la corta.</p>
   ${variantRulesHTML()}
   <div class="mact"><button class="btn primary" onclick="closeModal()">Entendido</button></div></div>`);
@@ -2999,7 +3465,7 @@ const MAPDESC={
   valley:'Un valle: bosque a la izquierda, arcilla a la derecha, minas en los bordes y praderas en la franja central. Los recursos se reparten por zonas, así que conviene comerciar.',
   fiords:'Costa rica en minas y arcilla, y un centro fértil de lana y trigo. Los mejores terrenos de piedra y arcilla están en la orilla, junto a los puertos.',
   archipelago:'Los terrenos se agrupan en «islas» del mismo recurso, separadas por estrechos desérticos. Cada isla tiene mucho de una cosa: los puertos y el comercio mandan.',
-  volcano:'Un volcán dormido (desierto) en el centro rodeado de minas y arcilla. Fuera, bosque, lana y trigo. El puma empieza en la cima.',
+  volcano:'Un volcán dormido (desierto) en el centro rodeado de minas y arcilla. Fuera, bosque, lana y trigo. El ladrón empieza en la cima.',
   ridge:'Una cordillera cruza el mapa en diagonal con piedra y arcilla; a cada lado quedan bosques y praderas.',
   pampa:'Casi todo es trigo y lana; bosque, arcilla y piedra escasean. Premia a quien negocia bien y usa puertos.',
   drought:'Tres desiertos y menos recursos: partidas más tensas, donde cada hexágono productivo importa.'
@@ -3037,9 +3503,9 @@ function showStart(){
    <label class="chk"><input id="r-obj" type="checkbox"><span><b>Misiones secretas</b><small>Cada jugador recibe una misión oculta (por ejemplo, «ten un puerto y un Sendero de 4»). Cumplirla da 2 puntos secretos.</small></span></label>
    <label class="chk"><input id="r-fac" type="checkbox"><span><b>Facciones</b><small>Cada jugador es un pueblo con una habilidad única. Tu pueblo: <select id="c-fac" aria-label="Tu facción"><option value="rand">Al azar</option>${FACK.map(k=>`<option value="${k}">${FACN[k].n}</option>`).join('')}</select></small></span></label>
    <label class="chk"><input id="r-auc" type="checkbox"><span><b>Subasta por ronda</b><small>Cada ronda sale un lote (3 cartas de un recurso, 1 de cada uno de 3 recursos o una carta de desarrollo). Ofertas a sobre cerrado con cartas de tu mano.</small></span></label>
-   <label class="chk"><input id="r-upg" type="checkbox"><span><b>Mejoras de ciudad</b><small>Con un castillo puedes comprar Murallas (el puma no te bloquea ni te roba), Almacén (descartas solo con más de 11 cartas) y Mercado (el banco te cobra 1 menos).</small></span></label>
+   <label class="chk"><input id="r-upg" type="checkbox"><span><b>Mejoras de ciudad</b><small>Con un castillo puedes comprar Murallas (el ladrón no te bloquea ni te roba), Almacén (descartas solo con más de 11 cartas) y Mercado (el banco te cobra 1 menos).</small></span></label>
    <label class="chk"><input id="r-wild" type="checkbox"><span><b>Tierras salvajes</b><small>Tres hexágonos con marco dorado rinden el doble, pero las fieras se llevan 1 carta a quien cosecha allí.</small></span></label>
-   <label class="chk"><input id="r-pers" type="checkbox"><span><b>Rivales con personalidad</b><small>Cada rival es Comerciante, Agresivo (usa el puma y las Guardias contra el líder) o Constructor (prioriza senderos).</small></span></label>
+   <label class="chk"><input id="r-pers" type="checkbox"><span><b>Rivales con personalidad</b><small>Cada rival es Comerciante, Agresivo (usa el ladrón y las Guardias contra el líder) o Constructor (prioriza senderos).</small></span></label>
    <label class="chk"><input id="r-teams" type="checkbox"><span><b>Equipos 2 contra 2</b><small>Solo con 4 jugadores: te juntas con quien juega frente a ti. Sus puntos se suman y ganan al llegar a 1,6 veces la meta. No se puede robar al compañero.</small></span></label>
    <label class="chk"><input id="r-nop" type="checkbox"><span><b>Sin puertos</b><small>El mar no tiene puertos: el banco cobra siempre 4:1.</small></span></label>
    <h3 class="rh">Reglas de la partida</h3>
@@ -3049,9 +3515,9 @@ function showStart(){
    <label class="chk"><input id="r-trd" type="checkbox" checked><span><b>Comercio entre jugadores</b><small>Proponer tratos a los rivales y recibir los suyos (el banco siempre está disponible).</small></span></label>
    <label class="chk"><input id="r-dev" type="checkbox" checked><span><b>Cartas de desarrollo</b><small>Comprar y jugar Guardias, Cosecha, Acaparador, Senderos libres e Hitos.</small></span></label>
    <label class="chk"><input id="r-bon" type="checkbox" checked><span><b>Bonos de Sendero más largo y Guardia mayor</b><small>2 puntos cada uno.</small></span></label>
-   <label class="chk"><input id="r-ev" type="checkbox"><span><b>Eventos (opcional)</b><small>Cada <select id="r-evn" aria-label="Frecuencia de eventos">${num(1,6,3)}</select> ronda(s) ocurre algo inesperado: sequía, cosecha abundante, mercado favorable, impuesto del gremio, ayuda comunal, festival, obras públicas, temporal o un puma que deambula.</small></span></label>
+   <label class="chk"><input id="r-ev" type="checkbox"><span><b>Eventos (opcional)</b><small>Cada <select id="r-evn" aria-label="Frecuencia de eventos">${num(1,6,3)}</select> ronda(s) ocurre algo inesperado: sequía, cosecha abundante, mercado favorable, impuesto del gremio, ayuda comunal, festival, obras públicas, temporal o un ladrón que deambula.</small></span></label>
    <label class="chk"><input id="r-wx" type="checkbox"><span><b>Clima extendido (activa los eventos)</b><small>Suma Helada (un recurso no produce 2 rondas), Crecida (un recurso produce el doble) y Ventisca (sin puertos por una ronda) al conjunto de eventos.</small></span></label>
-   <label class="chk"><input id="r-tm" type="checkbox" onchange="toggleTm()"><span><b>Límite de tiempo por turno</b><small>Si el jugador no termina a tiempo, su turno acaba solo. Si ni siquiera había tirado los dados, se tiran por él, y si sale 7 el puma cae al azar.</small></span></label>
+   <label class="chk"><input id="r-tm" type="checkbox" onchange="toggleTm()"><span><b>Límite de tiempo por turno</b><small>Si el jugador no termina a tiempo, su turno acaba solo. Si ni siquiera había tirado los dados, se tiran por él, y si sale 7 el ladrón cae al azar.</small></span></label>
    <div id="tm-box" style="display:none;margin:2px 0 6px 28px">
     <div class="trow"><span>Tiempo por jugador (15 a 80 s, de 5 en 5)</span><select id="tm-all" onchange="tmAll(this.value)" aria-label="Igualar tiempos"><option value="">Igualar a…</option>${TMOPT.map(t=>`<option value="${t}">${t} s</option>`).join('')}</select></div>
     <div id="tm-rows"></div>
@@ -3102,7 +3568,7 @@ function activeRulesHTML(){
   li.push(r.trade?'Comercio entre jugadores activado (los rivales también te hacen ofertas).':'Solo se comercia con el banco.');
   li.push(r.dev?'Cartas de desarrollo activadas.':'Sin cartas de desarrollo.');
   li.push(r.bonus?'Bonos de Sendero más largo y Guardia mayor activados.':'Sin bonos de Sendero más largo ni Guardia mayor.');
-  if(r.events)li.push(`Eventos: cada ${r.evEvery} ronda(s) ocurre uno. Duran una ronda los que cambian reglas: Sequía, Cosecha abundante, Mercado favorable, Obras públicas${r.expansion?', Temporal':''}; el resto actúa al instante: Impuesto del gremio, Ayuda comunal, Festival y El puma deambula.`);
+  if(r.events)li.push(`Eventos: cada ${r.evEvery} ronda(s) ocurre uno. Duran una ronda los que cambian reglas: Sequía, Cosecha abundante, Mercado favorable, Obras públicas${r.expansion?', Temporal':''}; el resto actúa al instante: Impuesto del gremio, Ayuda comunal, Festival y El ladrón deambula.`);
   if(r.fac)li.push('Facciones: cada jugador es un pueblo con una habilidad única ('+G.players.map(p=>`${p.name}: ${FACN[G.fac[p.id]].n}`).join('; ')+').');
   if(r.obj)li.push('Misiones secretas: cada jugador tiene una misión oculta que da +2 puntos secretos al cumplirla.');
   if(r.auc)li.push('Subasta: en cada ronda hay un lote que se reparte con ofertas a sobre cerrado (cartas de tu mano).');
@@ -3219,11 +3685,11 @@ function tutSteps(){
     {t:'Ahora un sendero',p:'Coloca un sendero junto a tu pueblo. Los senderos te permiten expandirte hacia nuevas intersecciones.',hl:'#board',wait:'road'},
     {t:'Tu segundo pueblo',p:hid?'Cuando termine la colocación se revela el mapa y recibes recursos del segundo pueblo.':'Los rivales ya colocaron. Pon tu segundo pueblo: recibirás una carta por cada terreno que lo rodea.',hl:'#board',wait:'settle'},
     {t:'Otro sendero',p:'Une tu segundo pueblo con un sendero. Después empieza la partida.',hl:'#board',wait:'road'},
-    {t:'Tira los dados',p:'Al inicio de tu turno tiras los dados. Los hexágonos con ese número producen para quien tenga pueblos o castillos pegados a ellos.',hl:(innerWidth>920?'#sec-act':'#sec-turn'),wait:'roll',tour:1},
-    {t:'Producción',p:'Mira tus recursos: si un hexágono tuyo salió, recibiste cartas (1 por pueblo, 2 por castillo). Con un 7 nadie produce y se mueve el puma.',hl:'#sec-res'},
+    {t:'Tira los dados',p:'Al inicio de tu turno tiras los dados. Los hexágonos con ese número producen para quien tenga pueblos o castillos pegados a ellos.',hl:(!MOBW()?'#sec-act':'#sec-turn'),wait:'roll',tour:1},
+    {t:'Producción',p:'Mira tus recursos: si un hexágono tuyo salió, recibiste cartas (1 por pueblo, 2 por castillo). Con un 7 nadie produce y se mueve el ladrón.',hl:'#sec-res'},
     {t:'Construir y qué te falta',p:'Bajo cada botón ves qué te falta para construir (por ejemplo «Te falta: 1 Adobe»), y a veces cómo cubrirlo con el banco. Cuando dice «Listo para construir», púlsalo y toca el tablero.',hl:'#sec-build',tour:1},
     {t:'Negocios',p:'Compra cartas de desarrollo, cambia con el banco o propón un trato a los rivales. Ellos también te harán ofertas: tendrás unos segundos para aceptar o rechazar.',hl:'#sec-biz',tour:1},
-    {t:'Termina tu turno',p:'Cuando no quieras hacer más, pulsa «Terminar turno».',hl:(innerWidth>920?'#sec-act':'#sec-turn'),wait:'end'},
+    {t:'Termina tu turno',p:'Cuando no quieras hacer más, pulsa «Terminar turno».',hl:(!MOBW()?'#sec-act':'#sec-turn'),wait:'end'},
     {t:'Lo que sigue',p:`Suma puntos con pueblos (1), castillos (2), Sendero más largo (2), Guardia mayor (2) y cartas Hito (1) hasta llegar a ${T}.${G.rules.expansion?' Los barcos te llevan a la isla lejana: el primero en fundar allí gana 1 punto.':''}${G.rules.events?' Ojo con los eventos: aparecen arriba en el panel.':''} ¡Suerte!`,hl:'#sec-players',tour:1}
   ];
   return st;
@@ -3343,7 +3809,7 @@ function drawEditor(){
     if(cell.type&&cell.type!=='desert')svg+=icon(cell.type,26,`x="${c.x-13}" y="${c.y-34}" pointer-events="none"`);
     else if(cell.type==='desert')svg+=`<text x="${c.x}" y="${c.y+4}" text-anchor="middle" font-size="11" font-weight="800" fill="#6e5c2e" letter-spacing="1.5" pointer-events="none">PAMPA</text>`;
     else svg+=`<text x="${c.x}" y="${c.y+8}" text-anchor="middle" font-size="24" font-weight="800" fill="#fff" fill-opacity=".4" pointer-events="none">?</text>`;
-    if(cell.num)svg+=`<circle cx="${c.x}" cy="${c.y+14}" r="15" fill="#f6ecd0" stroke="#8a7440" stroke-width="1.3" pointer-events="none"/><text x="${c.x}" y="${c.y+20}" text-anchor="middle" font-size="17" font-weight="800" font-family="Fraunces,serif" fill="${red?'#c4271b':'#26211a'}" pointer-events="none">${cell.num}</text>`;
+    if(cell.num)svg+=`<circle cx="${c.x}" cy="${c.y+14}" r="15" fill="#f6ecd0" stroke="#8a7440" stroke-width="1.3" pointer-events="none"/><text x="${c.x}" y="${c.y+20}" text-anchor="middle" font-size="17" font-weight="800" font-family="Barlow Condensed,sans-serif" fill="${red?'#c4271b':'#26211a'}" pointer-events="none">${cell.num}</text>`;
     svg+='</g>';
   });
   svg+='</svg>';
@@ -3381,11 +3847,11 @@ function drawEditor(){
     const p=PT.get(e.pointerId);if(!p)return;
     p.x=e.clientX;p.y=e.clientY;
     if(PT.size===2&&pinch){
-      const [a,c]=[...PT.values()];ZOOM.s=Math.min(4,Math.max(1,pinch.s*Math.hypot(a.x-c.x,a.y-c.y)/pinch.d));
-      if(ZOOM.s<=1.001){ZOOM.s=1;ZOOM.cx=ZOOM.cy=null;}
-      applyView();return;
+      const [a,c]=[...PT.values()];ZOOM.s=Math.min(4,Math.max(ZMIN(),pinch.s*Math.hypot(a.x-c.x,a.y-c.y)/pinch.d));
+      if(!FB()&&ZOOM.s<=1.001){ZOOM.s=1;ZOOM.cx=ZOOM.cy=null;}
+      zoomSnap();applyView();return;
     }
-    if(ZOOM.s>1&&PT.size===1&&lastPan){
+    if((FB()?ZOOMED():ZOOM.s>1)&&PT.size===1&&lastPan){
       const dx=e.clientX-lastPan.x,dy=e.clientY-lastPan.y;
       if(Math.hypot(dx,dy)>4||dragMoved){
         dragMoved=true;
@@ -3709,7 +4175,11 @@ const MI={
  route:'<circle cx="6" cy="6" r="2.2"/><circle cx="18" cy="18" r="2.2"/><path d="M7.6 7.6C11 11 13 13 16.4 16.4"/>',
  wheat:'<path d="M12 2v20"/><path d="M12 6 9 8M12 6l3 2M12 10 9 12M12 10l3 2M12 14 9 16M12 14l3 2"/>',
  coins:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',
- star:'<path d="M12 2l2.9 6.2 6.8.6-5.1 4.6 1.5 6.7L12 16.9 5.9 20.1l1.5-6.7L2.3 8.8l6.8-.6z"/>'};
+ star:'<path d="M12 2l2.9 6.2 6.8.6-5.1 4.6 1.5 6.7L12 16.9 5.9 20.1l1.5-6.7L2.3 8.8l6.8-.6z"/>',
+ castle:'<path d="M3 21V9h3V6h3v3h2V4h2v5h2V6h3v3h3v12z"/><path d="M10 21v-5a2 2 0 0 1 4 0v5"/>',
+ ship:'<path d="M3 17h18l-2.5 4h-13z"/><path d="M12 3v14"/><path d="M12 4l6 9h-6"/><path d="M11 7l-5 6h5"/>',
+ card:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v0"/><path d="M12 8l1.5 3 3 .4-2.2 2.1.5 3L12 15l-2.8 1.5.5-3-2.2-2.1 3-.4z"/>',
+ handshake:'<path d="M2 11l4-4 4 2 3-2 5 1 4 3"/><path d="M6 7v6l5 5a1.5 1.5 0 0 0 2-2"/><path d="M13 16l1 1a1.5 1.5 0 0 0 2-2l-1-1"/><path d="M15 14l1 1a1.5 1.5 0 0 0 2-2l-4-4"/><path d="M22 10l-4 4"/>'};
 const mi=n=>`<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">${MI[n]||''}</svg>`;
 const THEMES=[['coast','Costa','linear-gradient(135deg,#2a7893,#0c2c3d)'],['forest','Bosque','linear-gradient(135deg,#3f9a78,#0d3327)'],['snow','Nevado','linear-gradient(135deg,#a6d4ee,#27536f)'],['dusk','Atardecer','linear-gradient(135deg,#cf7d63,#2e2040)']];
 let THEME='coast';try{THEME=localStorage.getItem('ta-theme')||'coast';}catch(e){}
@@ -3725,6 +4195,8 @@ const LOGON={es:'Tierra Austral',en:'Southern Land',pt:'Terra Austral'};
 function logoSrc(){return LANG==='en'?'/assets/logo-en.png?v=1':LANG==='pt'?'/assets/logo-pt.png?v=1':'/assets/logo.png?v=1';}
 function logoAlt(){return LOGON[LANG]||LOGON.es;}
 function syncLogoImgs(){document.querySelectorAll('img[data-logo]').forEach(im=>{const s=logoSrc();if(im.getAttribute('src')!==s)im.setAttribute('src',s);im.setAttribute('alt',logoAlt());});}
+var MARKS=true;try{if(localStorage.getItem('ta-marks')==='0')MARKS=false;}catch(e){}
+var ROBSKIN='thief';try{if(localStorage.getItem('ta-rob')==='puma')ROBSKIN='puma';}catch(e){}
 const TR={ex:{en:{},pt:{}},map:{en:{},pt:{}},re:{en:null,pt:null},cache:{en:new Map(),pt:new Map()},ready:false};
 /*I18N_BEGIN*/
 const I18N_RAW=`(Cosechadores) recibe 1 Trigo de consuelo.|(Harvesters) receive 1 consolation Grain.|(Colhedores) recebe 1 Trigo de consolo.
@@ -3870,7 +4342,7 @@ Comprar y jugar Guardias, Cosecha, Acaparador, Senderos libres e Hitos.|Buy and 
 Compraste:|You bought:|Você comprou:
 Con el modo daltonismo activado se usan colores especiales y esta elección no se aplica.|With color blind mode on, special colors are used and this choice does not apply.|Com o modo daltonismo ativado são usadas cores especiais e esta escolha não se aplica.
 Con un 7 nadie descarta cartas.|On a 7 nobody discards cards.|Com um 7 ninguém descarta cartas.
-Con un 7 nadie produce. Quien tenga más de 7 cartas descarta la mitad. Luego mueves el puma a otro hexágono (lo bloquea) y robas una carta a un jugador vecino.|On a 7 nobody produces. Anyone with more than 7 cards discards half. Then you move the puma to another hex (it blocks it) and steal a card from a neighboring player.|Com um 7 ninguém produz. Quem tiver mais de 7 cartas descarta metade. Depois você move o puma para outro hexágono (ele o bloqueia) e rouba uma carta de um jogador vizinho.
+Con un 7 nadie produce. Quien tenga más de 7 cartas descarta la mitad. Luego mueves el ladrón a otro hexágono (lo bloquea) y robas una carta a un jugador vecino.|On a 7 nobody produces. Anyone with more than 7 cards discards half. Then you move the thief to another hex (it blocks it) and steal a card from a neighboring player.|Com um 7 ninguém produz. Quem tiver mais de 7 cartas descarta metade. Depois você move o ladrão para outro hexágono (ele o bloqueia) e rouba uma carta de um jogador vizinho.
 Con un 7 solo descartas si tienes más de 11 cartas.|On a 7 you only discard if you have more than 11 cards.|Com um 7 você só descarta se tiver mais de 11 cartas.
 Con un 7, quien tenga 8 o más cartas descarta la mitad y elige cuáles.|On a 7, anyone with 8 or more cards discards half and chooses which.|Com um 7, quem tiver 8 ou mais cartas descarta metade e escolhe quais.
 Configurar e iniciar|Set up and start|Configurar e iniciar
@@ -3907,7 +4379,7 @@ Debes descartar cartas: elige cuáles.|You must discard cards: choose which.|Voc
 Descartar con un 7|Discard on a 7|Descartar com um 7
 Descartar|Discard|Descartar
 Desde ese turno no volvió a ir por detrás.|From that turn on they never fell behind again.|A partir desse turno nunca mais ficou atrás.
-Deshace tu última construcción, mientras no hayas comerciado, comprado cartas ni movido al puma|Undo your last build, as long as you haven't traded, bought cards or moved the puma|Desfaz sua última construção, desde que não tenha negociado, comprado cartas nem movido o puma
+Deshace tu última construcción, mientras no hayas comerciado, comprado cartas ni movido al ladrón|Undo your last build, as long as you haven't traded, bought cards or moved the thief|Desfaz sua última construção, desde que não tenha negociado, comprado cartas nem movido o ladrão
 Deshacer|Undo|Desfazer
 Deshaces tu última construcción.|You undo your last build.|Você desfaz sua última construção.
 Deshiciste tu última construcción.|You undid your last build.|Você desfez sua última construção.
@@ -3916,7 +4388,7 @@ Disposición fija y amable, igual en todas las partidas: buena producción cerca
 Doble vida|Double life|Vida dupla
 Domador de rivales|Rival tamer|Domador de rivais
 Duración|Duration|Duração
-El 7 y el puma|The 7 and the puma|O 7 e o puma
+El 7 y el ladrón|The 7 and the thief|O 7 e o ladrão
 El anfitrión no responde. Revisa el código.|The host is not responding. Check the code.|O anfitrião não responde. Verifique o código.
 El anfitrión te sacó de esta sala.|The host removed you from this room.|O anfitrião tirou você desta sala.
 El anfitrión te sacó de la sala.|The host removed you from the room.|O anfitrião tirou você da sala.
@@ -3927,9 +4399,9 @@ El mar no tiene puertos: el banco cobra siempre 4:1.|The sea has no ports: the b
 El mazo está vacío|The deck is empty|O baralho está vazio
 El mismo mapa para todos hoy (|The same map for everyone today (|O mesmo mapa para todos hoje (
 El primer asentamiento|The first settlement|O primeiro assentamento
-El puma deambula|The puma roams|O puma vagueia
-El puma se muda a|The puma moves to|O puma se muda para
-El puma se mueve solo a otro hexágono.|The puma moves on its own to another hex.|O puma se move sozinho para outro hexágono.
+El ladrón deambula|The thief roams|O ladrão vagueia
+El ladrón se muda a|The thief moves to|O ladrão se muda para
+El ladrón se mueve solo a otro hexágono.|The thief moves on its own to another hex.|O ladrão se move sozinho para outro hexágono.
 Elige 2 recursos del banco (|Choose 2 resources from the bank (|Escolha 2 recursos do banco (
 Elige cómo se ve el tablero y tu color. Se guarda en este dispositivo.|Choose how the board looks and your color. Saved on this device.|Escolha a aparência do tabuleiro e sua cor. Fica salvo neste dispositivo.
 Elige dónde colocar el sendero.|Choose where to place the trail.|Escolha onde colocar a trilha.
@@ -4059,10 +4531,10 @@ Misión secreta|Secret mission|Missão secreta
 Modo daltonismo|Color blind mode|Modo daltonismo
 Modo espectador|Spectator mode|Modo espectador
 Momento decisivo · turno|Decisive moment · turn|Momento decisivo · turno
-Mover el puma a|Move the puma to|Mover o puma para
+Mover el ladrón a|Move the thief to|Mover o ladrão para
 Muestra el botón 💬 y los mensajes de la sala.|Shows the 💬 button and the room messages.|Mostra o botão 💬 e as mensagens da sala.
-Mueve el puma y roba una carta. Suma a Guardia mayor.|Move the puma and steal a card. Counts toward Largest Guard.|Mova o puma e roube uma carta. Conta para a Maior Guarda.
-Mueve el puma: toca un hexágono.|Move the puma: tap a hex.|Mova o puma: toque em um hexágono.
+Mueve el ladrón y roba una carta. Suma a Guardia mayor.|Move the thief and steal a card. Counts toward Largest Guard.|Mova o ladrão e roube uma carta. Conta para a Maior Guarda.
+Mueve el ladrón: toca un hexágono.|Move the thief: tap a hex.|Mova o ladrão: toque em um hexágono.
 Multijugador en línea|Online multiplayer|Multijogador online
 Más allá del estrecho|Beyond the strait|Além do estreito
 Música: no|Music: off|Música: não
@@ -4208,7 +4680,7 @@ Senderos libres|Free Trails|Trilhas livres
 Sequía (tres desiertos, recursos escasos)|Drought (three deserts, scarce resources)|Seca (três desertos, recursos escassos)
 Sequía|Drought|Seca
 Serás el anfitrión: eliges reglas y rivales, y recibes un código.|You will be the host: you choose rules and rivals, and get a code.|Você será o anfitrião: escolhe regras e rivais e recebe um código.
-Si el jugador no termina a tiempo, su turno acaba solo. Si ni siquiera había tirado los dados, se tiran por él, y si sale 7 el puma cae al azar.|If the player does not finish in time, their turn ends by itself. If they had not even rolled, the dice are rolled for them, and on a 7 the puma lands at random.|Se o jogador não terminar a tempo, o turno acaba sozinho. Se nem tinha jogado os dados, eles são jogados por ele, e se sair 7 o puma cai ao acaso.
+Si el jugador no termina a tiempo, su turno acaba solo. Si ni siquiera había tirado los dados, se tiran por él, y si sale 7 el ladrón cae al azar.|If the player does not finish in time, their turn ends by itself. If they had not even rolled, the dice are rolled for them, and on a 7 the thief lands at random.|Se o jogador não terminar a tempo, o turno acaba sozinho. Se nem tinha jogado os dados, eles são jogados por ele, e se sair 7 o ladrão cai ao acaso.
 Si sales, un rival de la IA jugará por tu asiento.|If you leave, an AI rival will play your seat.|Se você sair, um rival da IA jogará pelo seu assento.
 Si una tirada no te da nada, recibes 1 Trigo del banco.|If a roll gives you nothing, you get 1 Grain from the bank.|Se uma jogada não lhe der nada, você recebe 1 Trigo do banco.
 Sin bonos de Sendero más largo ni Guardia mayor.|No Longest Trail or Largest Guard bonuses.|Sem bônus de Trilha mais longa nem Maior Guarda.
@@ -4286,7 +4758,7 @@ Turno siguiente|Next turn|Próximo turno
 Turno|Turn|Turno
 Turnos máximos|Maximum turns|Turnos máximos
 Tus cartas de desarrollo|Your development cards|Suas cartas de desenvolvimento
-Tus edificios producen aunque el puma esté encima y nadie puede robarte con él.|Your buildings produce even with the puma on top and nobody can steal from you with it.|Suas construções produzem mesmo com o puma em cima e ninguém pode roubar de você com ele.
+Tus edificios producen aunque el ladrón esté encima y nadie puede robarte con él.|Your buildings produce even with the thief on top and nobody can steal from you with it.|Suas construções produzem mesmo com o ladrão em cima e ninguém pode roubar de você com ele.
 Tus recursos|Your resources|Seus recursos
 Tus senderos cuestan solo 1 Barraca.|Your trails cost only 1 Lumber.|Suas trilhas custam só 1 Madeira.
 Tus victorias – las suyas|Your wins – theirs|Suas vitórias – as deles
@@ -4299,14 +4771,14 @@ Tú tienes una copia de la partida: puedes tomar el mando para que el juego cont
 Un evento o fenómeno climático cada ronda: heladas, crecidas y ventiscas. Llega a 8 puntos.|An event or weather phenomenon every round: frosts, floods and blizzards. Reach 8 points.|Um evento ou fenômeno climático a cada rodada: geadas, cheias e nevascas. Chegue a 8 pontos.
 Un pueblo exige dejar al menos 2 senderos de distancia al pueblo o castillo más cercano y debe conectar con tu red de senderos. Un castillo mejora un pueblo tuyo.|A village requires at least 2 trails of distance from the nearest village or castle and must connect to your trail network. A castle upgrades one of your villages.|Um povoado exige pelo menos 2 trilhas de distância do povoado ou castelo mais próximo e deve se conectar à sua rede de trilhas. Um castelo melhora um povoado seu.
 Un valle: bosque a la izquierda, arcilla a la derecha, minas en los bordes y praderas en la franja central. Los recursos se reparten por zonas, así que conviene comerciar.|A valley: forest on the left, clay on the right, mines at the edges and meadows in the central strip. Resources are split by zone, so trading pays off.|Um vale: floresta à esquerda, argila à direita, minas nas bordas e pradarias na faixa central. Os recursos se dividem por zonas, então vale a pena negociar.
-Un volcán dormido (desierto) en el centro rodeado de minas y arcilla. Fuera, bosque, lana y trigo. El puma empieza en la cima.|A dormant volcano (desert) in the center surrounded by mines and clay. Outside, forest, wool and grain. The puma starts on the summit.|Um vulcão adormecido (deserto) no centro cercado de minas e argila. Fora, floresta, lã e trigo. O puma começa no topo.
+Un volcán dormido (desierto) en el centro rodeado de minas y arcilla. Fuera, bosque, lana y trigo. El ladrón empieza en la cima.|A dormant volcano (desert) in the center surrounded by mines and clay. Outside, forest, wool and grain. The thief starts on the summit.|Um vulcão adormecido (deserto) no centro cercado de minas e argila. Fora, floresta, lã e trigo. O ladrão começa no topo.
 Una helada deja sin producir a los hexágonos de|A frost stops the hexes of|Uma geada impede de produzir os hexágonos de
 Una partida corta contra rivales fáciles, acompañada paso a paso.|A short game against easy rivals, guided step by step.|Uma partida curta contra rivais fáceis, acompanhada passo a passo.
 Una por turno, y no la que compraste ese mismo turno.|One per turn, and not the one you bought that same turn.|Uma por turno, e não a que você comprou nesse mesmo turno.
 Una tarjeta te explica paso a paso tus primeras jugadas. Puedes cerrarla cuando quieras y reabrirla con el botón «Tutorial».|A card walks you through your first moves step by step. You can close it whenever you want and reopen it with the "Tutorial" button.|Um cartão explica passo a passo suas primeiras jogadas. Você pode fechá-lo quando quiser e reabri-lo com o botão «Tutorial».
 Une tu segundo pueblo con un sendero. Después empieza la partida.|Connect your second village with a trail. Then the game starts.|Ligue seu segundo povoado com uma trilha. Depois a partida começa.
 Unirse|Join|Entrar
-Usa el puma y las Guardias contra el líder.|Uses the puma and Guards against the leader.|Usa o puma e as Guardas contra o líder.
+Usa el ladrón y las Guardias contra el líder.|Uses the thief and Guards against the leader.|Usa o ladrão e as Guardas contra o líder.
 Usar este mapa|Use this map|Usar este mapa
 Vale 1 punto. Se mantiene oculto.|Worth 1 point. Stays hidden.|Vale 1 ponto. Permanece oculto.
 Valle (bosques y minas a los lados)|Valley (forests and mines on the sides)|Vale (florestas e minas nos lados)
@@ -4382,7 +4854,7 @@ mejora su ciudad:|upgrades their city:|melhora sua cidade:
 mejoró su ciudad:|upgraded their city:|melhorou sua cidade:
 menos|fewer|menos
 meta|goal|meta
-mueve el puma a|moves the puma to|move o puma para
+mueve el ladrón a|moves the thief to|move o ladrão para
 no producen durante esta ronda.|do not produce this round.|não produzem nesta rodada.
 no tiene|has none|não tem
 paga 1|pays 1|paga 1
@@ -4403,7 +4875,7 @@ rechaza el trato de|declines the deal from|recusa o acordo de
 rechaza el trato.|declines the deal.|recusa o acordo.
 recibe:|receives:|recebe:
 recibe|receives|recebe
-ronda(s) ocurre algo inesperado: sequía, cosecha abundante, mercado favorable, impuesto del gremio, ayuda comunal, festival, obras públicas, temporal o un puma que deambula.|round(s) something unexpected happens: drought, bountiful harvest, favorable market, guild tax, community aid, festival, public works, storm or a roaming puma.|rodada(s) acontece algo inesperado: seca, colheita abundante, mercado favorável, imposto da guilda, ajuda comunitária, festival, obras públicas, temporal ou um puma vagueando.
+ronda(s) ocurre algo inesperado: sequía, cosecha abundante, mercado favorable, impuesto del gremio, ayuda comunal, festival, obras públicas, temporal o un ladrón que deambula.|round(s) something unexpected happens: drought, bountiful harvest, favorable market, guild tax, community aid, festival, public works, storm or a roaming thief.|rodada(s) acontece algo inesperado: seca, colheita abundante, mercado favorável, imposto da guilda, ajuda comunitária, festival, obras públicas, temporal ou um ladrão vagueando.
 ronda(s) ocurre uno. Duran una ronda los que cambian reglas: Sequía, Cosecha abundante, Mercado favorable, Obras públicas|round(s) one happens. Those that change rules last one round: Drought, Bountiful harvest, Favorable market, Public works|rodada(s) ocorre um. Duram uma rodada os que mudam regras: Seca, Colheita abundante, Mercado favorável, Obras públicas
 rondas ·|rounds ·|rodadas ·
 rondas|rounds|rodadas
@@ -4430,7 +4902,7 @@ y pasó de|and went from|e passou de
 ¡Ganó tu equipo!|Your team won!|Sua equipe venceu!
 ¡Misión completada!|Mission complete!|Missão completa!
 ¡Misión cumplida! «|Mission accomplished! «|Missão cumprida! «
-¡Sale 7! El puma entra en acción.|A 7! The puma springs into action.|Saiu 7! O puma entra em ação.
+¡Sale 7! El ladrón entra en acción.|A 7! The thief springs into action.|Saiu 7! O ladrão entra em ação.
 ¡Salió 7! Descarta|A 7 came up! Discard|Saiu 7! Descarte
 ¡Suerte!|Good luck!|Boa sorte!
 · Guardias|· Guards|· Guardas
@@ -4450,7 +4922,7 @@ Comercio entre jugadores activado (los rivales también te hacen ofertas).|Tradi
 Sin límite de tiempo por turno.|No time limit per turn.|Sem limite de tempo por turno.
 Rivales:|Rivals:|Rivais:
 Comercia con el banco o con otros jugadores (los rivales también te pueden proponer tratos).|Trade with the bank or with other players (rivals can also propose deals to you).|Negocie com o banco ou com outros jogadores (os rivais também podem propor acordos a você).
-Guardia: mueve el puma. Con 3 o más tienes Guardia mayor (hay que superar al actual).|Guard: moves the puma. With 3 or more you hold Largest Guard (you must beat the current holder).|Guarda: move o puma. Com 3 ou mais você tem a Maior Guarda (é preciso superar o atual).
+Guardia: mueve el ladrón. Con 3 o más tienes Guardia mayor (hay que superar al actual).|Guard: moves the thief. With 3 or more you hold Largest Guard (you must beat the current holder).|Guarda: move o ladrão. Com 3 ou mais você tem a Maior Guarda (é preciso superar o atual).
 Senderos libres, Cosecha, Acaparador y Hito.|Free Trails, Harvest, Hoarder and Milestone.|Trilhas livres, Colheita, Acumulador e Marco.
 Fácil se distrae y regala tratos; difícil planifica y bloquea al líder.|Easy gets distracted and gives away deals; hard plans ahead and blocks the leader.|Fácil se distrai e dá acordos de graça; difícil planeja e bloqueia o líder.
 Fáciles|Easy|Fáceis
@@ -4460,8 +4932,8 @@ Difícil|Hard|Difícil
 Una isla extra al otro lado de un estrecho. Se llega con barcos (1 Barraca + 1 Lana) y el primero en fundar allí gana 1 punto (Explorador). Los barcos cuentan para el Sendero más largo.|An extra island across a strait. You reach it with ships (1 Lumber + 1 Wool) and the first to found a village there gets 1 point (Explorer). Ships count toward the Longest Trail.|Uma ilha extra do outro lado de um estreito. Chega-se com barcos (1 Madeira + 1 Lã) e o primeiro a fundar lá ganha 1 ponto (Explorador). Os barcos contam para a Trilha mais longa.
 Cada jugador recibe una misión oculta (por ejemplo, «ten un puerto y un Sendero de 4»). Cumplirla da 2 puntos secretos.|Each player gets a hidden mission (for example, "have a port and a Trail of 4"). Completing it gives 2 secret points.|Cada jogador recebe uma missão oculta (por exemplo, «tenha um porto e uma Trilha de 4»). Cumpri-la dá 2 pontos secretos.
 Cada ronda sale un lote (3 cartas de un recurso, 1 de cada uno de 3 recursos o una carta de desarrollo). Ofertas a sobre cerrado con cartas de tu mano.|Each round a lot comes up (3 cards of one resource, 1 of each of 3 resources or a development card). Sealed-envelope bids with cards from your hand.|A cada rodada sai um lote (3 cartas de um recurso, 1 de cada um de 3 recursos ou uma carta de desenvolvimento). Ofertas em envelope fechado com cartas da sua mão.
-Con un castillo puedes comprar Murallas (el puma no te bloquea ni te roba), Almacén (descartas solo con más de 11 cartas) y Mercado (el banco te cobra 1 menos).|With a castle you can buy Walls (the puma does not block or rob you), Warehouse (you discard only with more than 11 cards) and Market (the bank charges you 1 less).|Com um castelo você pode comprar Muralhas (o puma não bloqueia nem rouba você), Armazém (você descarta só com mais de 11 cartas) e Mercado (o banco cobra 1 a menos).
-Cada rival es Comerciante, Agresivo (usa el puma y las Guardias contra el líder) o Constructor (prioriza senderos).|Each rival is a Trader, Aggressive (uses the puma and Guards against the leader) or a Builder (prioritizes trails).|Cada rival é Comerciante, Agressivo (usa o puma e as Guardas contra o líder) ou Construtor (prioriza trilhas).
+Con un castillo puedes comprar Murallas (el ladrón no te bloquea ni te roba), Almacén (descartas solo con más de 11 cartas) y Mercado (el banco te cobra 1 menos).|With a castle you can buy Walls (the thief does not block or rob you), Warehouse (you discard only with more than 11 cards) and Market (the bank charges you 1 less).|Com um castelo você pode comprar Muralhas (o ladrão não bloqueia nem rouba você), Armazém (você descarta só com mais de 11 cartas) e Mercado (o banco cobra 1 a menos).
+Cada rival es Comerciante, Agresivo (usa el ladrón y las Guardias contra el líder) o Constructor (prioriza senderos).|Each rival is a Trader, Aggressive (uses the thief and Guards against the leader) or a Builder (prioritizes trails).|Cada rival é Comerciante, Agressivo (usa o ladrão e as Guardas contra o líder) ou Construtor (prioriza trilhas).
 (de 3 a 12). Sin importar cuántos turnos se hayan jugado.|(from 3 to 12). Regardless of how many turns have been played.|(de 3 a 12). Independentemente de quantos turnos foram jogados.
 Proponer tratos a los rivales y recibir los suyos (el banco siempre está disponible).|Propose deals to rivals and receive theirs (the bank is always available).|Propor acordos aos rivais e receber os deles (o banco está sempre disponível).
 Dificultad de|Difficulty of|Dificuldade de
@@ -4512,8 +4984,8 @@ Murallas|Walls|Muralhas
 Almacén|Warehouse|Armazém
 Mercado|Market|Mercado
 Explorador|Explorer|Explorador
-puma|puma|puma
-Puma|Puma|Puma
+ladrón|thief|ladrão
+Ladrón|Thief|Ladrão
 hexágonos|hexes|hexágonos
 hexágono|hex|hexágono
 Hexágono|Hex|Hexágono
@@ -4791,7 +5263,7 @@ Coloca tu sendero|Place your trail|Posicione sua trilha
 Elige un borde junto al pueblo que acabas de fundar.|Choose an edge next to the village you just founded.|Escolha uma aresta ao lado da vila que você acabou de fundar.
 Tu turno|Your turn|Sua vez
 Tira los dados para ver qué se produce.|Roll the dice to see what's produced.|Jogue os dados para ver o que é produzido.
-Mueve el puma|Move the puma|Mova o puma
+Mueve el ladrón|Move the thief|Mova o ladrão
 Elige un hexágono para bloquearlo.|Choose a hex to block it.|Escolha um hexágono para bloqueá-lo.
 Elige dónde fundar|Choose where to found|Escolha onde fundar
 Elige dónde va el sendero|Choose where the trail goes|Escolha onde vai a trilha
@@ -4828,14 +5300,15 @@ const TRRULES={
   pt:[[/(\d+) de (\d+)/g,'$1 de $2'],[/\b(Madeira|Argila|Lã|Trigo|Minério|carta|cartas) de ([A-ZÁÉÍÓÚ])/g,'$1 de $2'],[/ y (?=[a-z])/g,' e ']]
 };
 function trStr(s){
-  if(LANG==='es'||!s||!/\p{L}/u.test(s))return s;
+  if(!s||!/\p{L}/u.test(s))return s;
+  if(LANG==='es')return robTxt(s);
   trBuild();const c=TR.cache[LANG],h=c.get(s);if(h!==undefined)return h;
   const m=TR.map[LANG];let out;
   const t=s.trim();
   if(m[t]!==undefined)out=s.replace(t,()=>m[t]);
   else if(TR.ex[LANG][t]!==undefined)out=s.replace(t,()=>TR.ex[LANG][t]);
   else{out=s.replace(TR.re[LANG],k=>m[k]);for(const r of TRRULES[LANG])out=out.replace(r[0],r[1]);}
-  if(c.size>4000)c.clear();c.set(s,out);return out;
+  out=robTxt(out);if(c.size>4000)c.clear();c.set(s,out);return out;
 }
 const TRATTR=['title','aria-label','placeholder','alt'];
 function trNode(n){
@@ -4859,7 +5332,7 @@ function trNode(n){
 }
 let TRBUSY=false;
 const TROBS=new MutationObserver(ms=>{
-  if(LANG==='es'&&!TR.dirty)return;
+  if(LANG==='es'&&!TR.dirty&&ROBSKIN!=='puma')return;
   if(TRBUSY)return;TRBUSY=true;
   try{for(const m of ms){
     if(m.type==='characterData')trNode(m.target);
@@ -4922,10 +5395,20 @@ function persHTML(){
    <p style="color:var(--muted);font-size:13px">${CBP.on?'Con el modo daltonismo activado se usan colores especiales y esta elección no se aplica. ':''}En una sala en línea, los colores de los jugadores los define el anfitrión; el tema del tablero lo eliges cada uno.</p>
    <div class="mact"><button class="btn primary" onclick="mback()">Listo</button></div>`);
 }
+function robTxt(s){
+  if(ROBSKIN!=='puma'||!s)return s;
+  return s.replace(/(?<![\p{L}])(L|l)adr(ón|on|ão)(?![\p{L}])/gu,(m,c)=>c==='L'?'Puma':'puma').replace(/(?<![\p{L}])(T|t)hief(?![\p{L}])/gu,(m,c)=>c==='T'?'Puma':'puma');
+}
+function setRobSkin(k){ROBSKIN=k==='puma'?'puma':'thief';try{localStorage.setItem('ta-rob',ROBSKIN);}catch(e){}
+  TR.dirty=true;try{for(const l in TR.cache)TR.cache[l].clear&&TR.cache[l].clear();}catch(e){}
+  try{trAll();}catch(e){}try{if(G&&G.players)render();}catch(e){}try{pad3d();}catch(e){}}
+function setMarks(on){MARKS=!!on;try{localStorage.setItem('ta-marks',MARKS?'1':'0');}catch(e){}try{pad3d();}catch(e){}showSettings('look');}
 function persTab(){
   let h=persHTML();
   h=h.replace(/^<h2>Personalizar<\/h2><p>[\s\S]*?<\/p>/,'').replace(/<h3>Idioma<\/h3>[\s\S]*?(?=<h3>Tema del tablero)/,'').replace(/<div class="mact">[\s\S]*$/,'');
-  return `<div class="spers">${h}</div>`;
+  const rs=`<h3>Ficha del ladrón</h3><p style="color:var(--muted);font-size:13px;margin:0 0 8px">Cambia solo el aspecto y el nombre; cumple la misma función en el juego.</p><div class="seg" role="group"><button class="${ROBSKIN==='thief'?'on':''}" onclick="setRobSkin('thief');showSettings('look')">Ladrón</button><button class="${ROBSKIN==='puma'?'on':''}" onclick="setRobSkin('puma');showSettings('look')">Puma</button></div>`;
+  const mk=`<h3>Iniciales sobre pueblos y castillos</h3><p style="color:var(--muted);font-size:13px;margin:0 0 8px">Muestra la inicial de cada jugador encima de sus construcciones en la vista 3D.</p><div class="seg" role="group"><button class="${MARKS?'on':''}" onclick="setMarks(true)">Sí</button><button class="${!MARKS?'on':''}" onclick="setMarks(false)">No</button></div>`;
+  return `<div class="spers">${rs}${mk}${h}</div>`;
 }
 const NAMEMAX=14;const cleanName=v=>String(v==null?'':v).replace(/[<>&"']/g,'').replace(/\s+/g,' ').trim().slice(0,NAMEMAX);
 let PNAME='',DEFER_INSTALL=null;
@@ -4983,8 +5466,13 @@ function showWelcome(){
 }
 
 const isCompact=()=>document.body.classList.contains('compact');
-function setCompact(on){document.body.classList.toggle('compact',!!on);try{localStorage.setItem('ta-compact',on?'1':'0');}catch(e){}try{if(G&&G.players)render();}catch(e){}showMenu();}
-try{if(localStorage.getItem('ta-compact')==='1')document.body.classList.add('compact');}catch(e){}
+function setCompact(on){document.body.classList.toggle('compact',!!on);if(!on)togglePside(false);try{localStorage.setItem('ta-fs',on?'1':'0');}catch(e){}try{if(G&&G.players){render();setTimeout(()=>{MOBZOOM_GEN=-1;fitBoardMobile();try{applyView();}catch(e){}},60);}}catch(e){}showMenu();}
+function togglePside(f){if(f!==false&&!MOBW())return;const on=f==null?!document.body.classList.contains('pside-open'):!!f;document.body.classList.toggle('pside-open',on);const b=$('#psidebtn');if(b)b.setAttribute('aria-expanded',on?'true':'false');}
+try{
+  /* Pantalla completa por defecto. Se ignora la preferencia antigua 'ta-compact';
+     solo cuenta la elección hecha en Ajustes > Disposición ('ta-fs'). */
+  if(localStorage.getItem('ta-fs')!=='0')document.body.classList.add('compact');
+}catch(e){}
 let LANDM='welcome';
 function hubTile(ic,t,d,on,o){o=o||{};return `<button class="htile${o.hero?' hero':''}" onclick="${on}"${o.off?' disabled':''}><span class="hx"><i>${mi(ic)}</i></span><span class="ht"><b>${t}</b><small>${d}</small></span></button>`;}
 function inGame(){return !!(G&&G.phase&&G.phase!=='idle'&&!G.over);}
@@ -6215,7 +6703,7 @@ if(LANG!=='es'){TR.dirty=true;trAll();}
 /* teclado en pantalla: el cuadro sube y el campo se queda a la vista (no se mueve ni se corta) */
 (function(){
   const vv=window.visualViewport;
-  const fit=()=>{const m=document.getElementById('modal');if(!m)return;document.documentElement.style.setProperty('--vvh',(vv?vv.height:innerHeight)+'px');if(vv&&m.classList.contains('kb')){m.style.top=vv.offsetTop+'px';m.style.bottom='auto';m.style.height=vv.height+'px';}};
+  const fit=()=>{const m=document.getElementById('modal');if(!m)return;document.documentElement.style.setProperty('--vvh',(vv?vv.height:innerHeight)+'px');if(vv&&m.classList.contains('kb')){m.style.top=vv.offsetTop+'px';m.style.bottom='auto';m.style.height=vv.height+'px';}try{fitBoardMobile();}catch(e){}};
   const isF=e=>e&&e.matches&&e.matches('input,textarea,select');
   document.addEventListener('focusin',e=>{const m=document.getElementById('modal');if(!m||!m.classList.contains('open')||!isF(e.target)||!m.contains(e.target))return;m.classList.add('kb');fit();setTimeout(()=>{fit();try{e.target.scrollIntoView({block:'center'});}catch(_){}},250);});
   document.addEventListener('focusout',e=>{const m=document.getElementById('modal');if(!m||!isF(e.target))return;setTimeout(()=>{if(isF(document.activeElement)&&m.contains(document.activeElement))return;m.classList.remove('kb');m.style.top=m.style.bottom=m.style.height='';},120);});
@@ -6243,6 +6731,8 @@ function drawMapPrev(){
 }
 
 function moveDev(){const d=document.getElementById('sec-dev'),t=document.getElementById('sec-turn');if(d&&t&&t.nextElementSibling!==d)t.after(d);}
+function h2mode(ic,t,d,on){return `<button class="h2mode" onclick="${on}"><span class="hx"><i>${mi(ic)}</i></span><span class="ht"><b>${t}</b><small>${d}</small></span></button>`;}
+function h2row(ic,t,d,on){return `<button class="h2row" onclick="${on}"><span class="hx"><i>${mi(ic)}</i></span><span class="ht"><b>${t}</b><small>${d}</small></span>${mi('chev')}</button>`;}
 function hexStat(v,l){return `<div class="hxst"><span class="hxn"><b>${v}</b></span><small>${l}</small></div>`;}
 /* ===================== PRUEBA DE DISEÑO: menú, ajustes, nivel y escenario ===================== */
 const SCN=[['clasica','Clásica','10 puntos, sin variantes'],['rapida','Rápida','6 puntos y rivales veloces'],['estrategia','Estrategia','Misiones, facciones y mejoras'],['caos','Caos','Eventos, clima, subasta y tierras salvajes']];
@@ -6290,9 +6780,7 @@ function showMenu(){
   li.innerHTML=`<div class="hub2" data-tab="${HUBTAB}">
    <header class="h2top">
     <img class="h2logo" data-logo="1" src="${logoSrc()}" width="760" height="253" alt="${logoAlt()}">
-    <div class="h2me">${avatarHTML(46)}<div class="h2mi"><b>${PNAME?esc(PNAME):'Jugador'}</b><span class="h2lv">Nivel ${L.lv}</span><span class="h2bar" title="${L.max?'Nivel máximo alcanzado':L.left+' de experiencia para el nivel '+(L.lv+1)}"><i style="width:${L.pct}%"></i></span></div>
-     <button class="btn h2ic" onclick="showWelcome()" aria-label="Cambiar nombre" title="Cambiar nombre">${mi('users')}</button>
-     <button class="btn h2ic" onclick="showSettings('board')" aria-label="Ajustes" title="Ajustes">${mi('gear')}</button></div>
+    <div class="h2side"><div class="h2sr"><button class="h2me" onclick="showSettings('acct')" title="Nombre, cuenta e idioma">${avatarHTML(46)}<span class="h2mi"><b>${PNAME?esc(PNAME):'Jugador'}</b><span class="h2lv">Nivel ${L.lv}</span><span class="h2bar" title="${L.max?'Nivel máximo alcanzado':L.left+' de experiencia para el nivel '+(L.lv+1)}"><i style="width:${L.pct}%"></i></span></span></button>${u?'':`<button class="btn h2login" onclick="showLogin()">Iniciar sesión</button>`}</div>${u?'':`<div class="h2note"><b>Modo invitado.</b> Tu progreso queda solo en este dispositivo.</div>`}</div>
    </header>
    ${u?'':`<div class="h2guest"><span><b>Modo invitado.</b> Tu progreso queda solo en este dispositivo.</span><button class="btn" onclick="showLogin()">Iniciar sesión</button></div>`}
    <div class="h2grid">
@@ -6302,29 +6790,35 @@ function showMenu(){
       <div class="h2heroimg" aria-hidden="true">${miniBoard()}</div>
       <div class="h2herotx"><span class="h2chip">${inGame()?'En curso':sv?'Guardada':'Partida rápida'}</span>
        <h2>${inGame()||sv?'Sigue donde quedaste':'Funda tu colonia'}</h2>
-       <p>${sv?`Turno ${sv.turn} · ${esc(sv.names.join(', '))} · ${fmtDate(sv.at)}`:'Elige un escenario, tus rivales y la dificultad en una sola pantalla.'}</p>
-       <div class="h2cta">${inGame()?`<button class="btn primary big" onclick="landHide()">${mi('play')}<span>Continuar</span></button><button class="btn big" onclick="showStart()">Nueva partida</button>`:sv?`<button class="btn primary big" onclick="resumeGame()">${mi('play')}<span>Continuar</span></button><button class="btn big" onclick="showStart()">Nueva partida</button>`:`<button class="btn primary big" onclick="showStart()">${mi('play')}<span>Jugar ahora</span></button>`}</div>
+       <p>${inGame()?`Turno ${G.turn||1} · la partida queda en pausa mientras estás en el menú.`:sv?`Turno ${sv.turn} · ${esc(sv.names.join(', '))} · ${fmtDate(sv.at)}`:'Elige un escenario, tus rivales y la dificultad en una sola pantalla.'}</p>
+       <div class="h2cta">${inGame()?`<button class="btn primary big" onclick="landHide()">${mi('play')}<span>Continuar</span></button><button class="btn big" onclick="toggleView3d()">${mi('palette')}<span>${$('#v3d')&&$('#v3d').classList.contains('on')?'Ver en 2D':'Ver en 3D'}</span></button><button class="btn big" onclick="showStart()">Nueva partida</button>`:sv?`<button class="btn primary big" onclick="resumeGame()">${mi('play')}<span>Continuar</span></button><button class="btn big" onclick="showStart()">Nueva partida</button>`:`<button class="btn primary big" onclick="showStart()">${mi('play')}<span>Jugar ahora</span></button>`}</div>
+      </div>
+      <div class="h2modes2" role="group" aria-label="Otros modos de juego">
+       <span class="h2ml">Otros modos</span>
+       ${h2mode('flag','Campaña',`${campDone()} de ${CAMP.length} misiones`,'showCampaign()')}
+       ${h2mode('cal','Partida diaria',dd?(dd.won?`Ganada en ${dd.rounds} rondas`:'Jugada hoy'):'El mapa del día','startDaily()')}
+       ${h2mode('book','Tutorial','Aprende en 10 min','playTutorial()')}
       </div>
      </div>
-     <h3 class="hsec">Modos de juego</h3>
-     <div class="h2modes">
-      ${hubTile('flag','Campaña',`${campDone()} de ${CAMP.length} misiones`,'showCampaign()')}
-      ${hubTile('cal','Partida diaria',dd?(dd.won?`Ganada en ${dd.rounds} rondas`:'Jugada hoy'):'El mapa del día','startDaily()')}
-      ${hubTile('users','En línea',u?'Sala con código, hasta 6':'Requiere cuenta','showNetMenu()')}
-      ${hubTile('book','Tutorial guiado','Aprende en una partida corta','playTutorial()')}
-     </div>
+     <h3 class="hsec">Multijugador</h3>
+     <button class="h2net" onclick="showNetMenu()"><span class="hx"><i>${mi('users')}</i></span><span class="ht"><b>Multijugador en línea</b><small>${u?'Crea una sala o únete con un código · hasta 6 jugadores':'Juega con amigos en salas con código · requiere cuenta'}</small></span><span class="h2go">${u?'Entrar':'Iniciar sesión'}${mi('chev')}</span></button>
     </section>
     <aside class="h2prog">
      <h3 class="hsec">Tu progreso</h3>
      <div class="h2stat">${hexStat(st.games,'Partidas')}${hexStat(st.wins,'Victorias')}${hexStat(ACH.filter(a=>st.ach[a.id]).length+'/'+ACH.length,'Logros')}</div>
-     <div class="h2list">
-      ${hubTile('users','Perfil y marcador','Contra tus amigos','showProfile()')}
-      ${hubTile('trophy','Estadísticas y logros','Récords y medallas','showStats()')}
-      ${hubTile('list','Reglas y costos','Referencia rápida','showRules()')}
+     <div class="h2rows">
+      ${h2row('users','Perfil y marcador','Contra tus amigos','showProfile()')}
+      ${h2row('trophy','Estadísticas y logros','Récords y medallas','showStats()')}
+      ${h2row('list','Reglas y costos','Referencia rápida','showRules()')}
+     </div>
+     <h3 class="hsec">Configuración</h3>
+     <div class="h2rows">
+      ${h2row('gear','Ajustes','Tablero, apariencia, sonido, idioma y cuenta',"showSettings('board')")}
+      ${isStandalone()?'':h2row('install','Instalar app','Juega a pantalla completa y sin conexión','installApp()')}
      </div>
     </aside>
    </div>
-   <div class="h2foot">${isStandalone()?'':`<button class="btn" onclick="installApp()">${mi('install')}<span>Instalar app</span></button>`}<span>v${APPVER}</span></div>
+   <div class="h2foot"><span>v${APPVER}</span></div>
   </div>
   <nav class="h2tabs" aria-label="Secciones">${tabB('play','home','Jugar',"hubTab('play')")}${tabB('prog','trophy','Progreso',"hubTab('prog')")}${tabB('net','users','En línea','showNetMenu()')}${tabB('set','gear','Ajustes',"showSettings('board')")}</nav>`;
   l.scrollTop=0;
@@ -6342,9 +6836,9 @@ function showSettings(tab){
     +row('Estilo del mapa 2D','Clásico o mapa antiguo de navegante.',seg([['Clásico',MAPSKIN!=='old',"setX('board',()=>setSkin(''))"],['Antiguo',MAPSKIN==='old',"setX('board',()=>setSkin('old'))"]]))
     +row('Tema, color, pueblos y castillos','Están en la pestaña Apariencia.',`<button class="btn" onclick="showSettings('look')">Ir a Apariencia</button>`);
   if(tab==='look')body=persTab();
-  if(tab==='layout')body=row('Disposición en partida','Completa muestra encabezado y paneles; compacta agranda el tablero.',seg([['Completa',!isCompact(),"setX('layout',()=>setCompact(false))"],['Compacta',isCompact(),"setX('layout',()=>setCompact(true))"]]));
+  if(tab==='layout')body=row('Disposición en partida','Pantalla completa: el tablero ocupa toda la pantalla con los controles encima. Clásica: encabezado y paneles al costado.',seg([['Pantalla completa',isCompact(),"setX('layout',()=>setCompact(true))"],['Clásica',!isCompact(),"setX('layout',()=>setCompact(false))"]]))+row('Modo daltonismo','Colores y símbolos pensados para distinguirse sin depender del color.',seg([['Sí',CBP.on,"setPalette(true);showSettings('layout')"],['No',!CBP.on,"setPalette(false);showSettings('layout')"]]));
   if(tab==='sound')body=row('Efectos de sonido','Dados, construcciones y tratos.',seg([['Sí',SND.on,"if(!SND.on)toggleSound();showSettings('sound')"],['No',!SND.on,"if(SND.on)toggleSound();showSettings('sound')"]]))
-    +row('Música','Música ambiente durante la partida.',seg([['Sí',MUS.on,"if(!MUS.on)toggleMusic();showSettings('sound')"],['No',!MUS.on,"if(MUS.on)toggleMusic();showSettings('sound')"]]));
+    +row('Volumen de efectos','',`<input type="range" min="0" max="100" value="${Math.round((SND.vol??.6)*100)}" oninput="setVol(this.value)" style="width:160px">`)+row('Música','Música ambiente durante la partida.',seg([['Sí',MUS.on,"if(!MUS.on)toggleMusic();showSettings('sound')"],['No',!MUS.on,"if(MUS.on)toggleMusic();showSettings('sound')"]]))+row('Volumen de música','',`<input type="range" min="0" max="100" value="${Math.round((MUS.vol??.35)*100)}" oninput="setMVol(this.value)" style="width:160px">`);
   if(tab==='acct')body=row('Idioma','Textos del juego.',`<div class="seg">${Object.keys(LANGS).map(k=>`<button class="${k===LANG?'on':''}" onclick="SETTAB='acct';setLang('${k}');showMenu()">${LANGS[k]}</button>`).join('')}</div>`)
     +row('Nombre','Cómo te ven los demás (máx. 14 caracteres).',`<button class="btn" onclick="SETTAB=null;showWelcome()">Cambiar nombre</button>`)
     +row('Cuenta',AUTH.user?esc(AUTH.user.email||'Conectado'):'Modo invitado: el progreso queda en este dispositivo.',AUTH.user?`<button class="btn" onclick="SETTAB=null;showAccount()">Cuenta</button>`:`<button class="btn primary" onclick="SETTAB=null;showLogin()">Iniciar sesión</button>`);
@@ -6377,7 +6871,7 @@ function actHTML(){
 var LOGF;
 function LOGCf(){return [['all','Todo'],['dice','Dados'],['trade','Tratos'],['build','Obras'],['card','Cartas']];}
 function logCat(l){l=String(l);
-  if(/tira los dados|puma|descarta|nadie recibe|recibe:|recibe \d|fieras|Evento/.test(l))return 'dice';
+  if(/tira los dados|ladrón|descarta|nadie recibe|recibe:|recibe \d|fieras|Evento/.test(l))return 'dice';
   if(/trato|contraof|propone|banco|subasta|cambia/.test(l))return 'trade';
   if(/funda|castillo|ciudad|isla lejana|Sendero más largo/.test(l))return 'build';
   if(/carta|juega|Guardia|Cosecha|Acaparador|Misión/.test(l))return 'card';
@@ -6400,7 +6894,7 @@ function devChip(){
   if(!G||!G.players||!G.players.length||G.cfg.humanSeat<0||!G.rules.dev)return '';
   const hu=G.players[G.cfg.humanSeat];if(!hu||!hu.dev||!hu.dev.length)return '';
   const nw=hu.dev.some(c=>c.turn===G.turn&&G.cur===G.cfg.humanSeat);
-  return `<button class="btn devc${nw?' nw':''}" onclick="const d=document.getElementById('sec-dev');if(d)d.scrollIntoView({behavior:'smooth',block:'center'})" aria-label="Tus cartas de desarrollo: ${hu.dev.length}">${mi('list')}<span>Cartas</span><b>${hu.dev.length}</b>${nw?'<i>Nueva</i>':''}</button>`;
+  return `<button class="btn devc${nw?' nw':''}" onclick="uiDevMenu()" aria-label="Tus cartas de desarrollo: ${hu.dev.length}">${mi('list')}<span>Cartas</span><b>${hu.dev.length}</b>${nw?'<i>Nueva</i>':''}</button>`;
 }
 /* --- ayudas del tablero: lugares disponibles y puertos --- */
 var SHOWPORTS=false;
