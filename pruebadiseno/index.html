@@ -13,16 +13,15 @@
 <link rel="icon" type="image/png" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>[Prueba] Tierra Austral</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="/pruebadiseno/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/pruebadiseno/fonts/barlow-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* Mundo único y oscuro: costa austral, mar profundo, ámbar como acento.
    Disposición: tablero a la izquierda, panel de juego a la derecha. */
 :root{
   --bg:#0d1a23; --panel:#15293a; --panel2:#1c3548; --line:#2b4659;
   --ink:#e8eef2; --muted:#8fa6b4; --accent:#f0b84a; --good:#7ed08a; --bad:#ef7b6c;
-  --font-display:'Fraunces',Georgia,serif; --font-body:'Nunito Sans',system-ui,sans-serif;
+  --font-display:'Barlow Condensed','Arial Narrow',system-ui,sans-serif; --font-body:'Barlow',system-ui,sans-serif; --font-ui:'Barlow',system-ui,sans-serif;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -51,10 +50,17 @@ header.top p{margin:2px 0 0;color:var(--muted);font-size:13px}
 .btn.primary:hover:not(:disabled){background:#ffc85c}
 .btn.on{outline:2px solid var(--accent)}
 .btn:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
-@font-face{font-family:Cinzel;font-weight:700;font-display:swap;src:url(/proto/fonts/cinzel-latin-700-normal.woff2) format('woff2')}
-@font-face{font-family:Cinzel;font-weight:900;font-display:swap;src:url(/proto/fonts/cinzel-latin-900-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:400;font-display:swap;src:url(/pruebadiseno/fonts/barlow-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:500;font-display:swap;src:url(/pruebadiseno/fonts/barlow-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:600;font-display:swap;src:url(/pruebadiseno/fonts/barlow-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:700;font-display:swap;src:url(/pruebadiseno/fonts/barlow-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:800;font-display:swap;src:url(/pruebadiseno/fonts/barlow-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:500;font-display:swap;src:url(/pruebadiseno/fonts/barlow-condensed-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:600;font-display:swap;src:url(/pruebadiseno/fonts/barlow-condensed-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:700;font-display:swap;src:url(/pruebadiseno/fonts/barlow-condensed-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:800;font-display:swap;src:url(/pruebadiseno/fonts/barlow-condensed-latin-800-normal.woff2) format('woff2')}
 /* botones con el estilo del prototipo 3D */
-.btn{background:linear-gradient(#27465f,#1b3347);border:1px solid #3b6283;color:var(--ink);border-radius:13px;font:800 13.5px/1.15 Cinzel,Georgia,serif;letter-spacing:.3px;box-shadow:0 3px 0 #0f2030,0 8px 16px #0006}
+.btn{background:linear-gradient(#27465f,#1b3347);border:1px solid #3b6283;color:var(--ink);border-radius:13px;font:700 15px/1.15 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;box-shadow:0 3px 0 #0f2030,0 8px 16px #0006}
 .btn:hover:not(:disabled){background:linear-gradient(#2f5673,#21405a)}
 .btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #0f2030}
 .btn:disabled{opacity:.5;filter:grayscale(.5) brightness(.85)}
@@ -85,7 +91,7 @@ img.ico,image.ico{filter:drop-shadow(0 2px 2px #0008)}
 .tpc{--rc:#6d7b8b;background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 30%,#10222f) 0%,#10222f 80%);border:1px solid color-mix(in srgb,var(--rc) 50%,#10222f);border-top:4px solid var(--rc);border-radius:10px;padding:6px 2px 5px;text-align:center;position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 6px 12px -8px #000c}
 .tpc.on{box-shadow:0 0 0 2px var(--rc),0 6px 12px -8px #000c;background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 55%,#10222f) 0%,#10222f 85%)}
 .tpc.off{opacity:.38}
-.tpn{font:700 20px/1 Cinzel,serif;min-height:20px;color:#fff;text-shadow:0 2px 3px #000a}
+.tpn{font:700 22px/1 'Barlow Condensed',system-ui,sans-serif;min-height:20px;color:#fff;text-shadow:0 2px 3px #000a}
 .tpl{font-size:10px;line-height:1.1;opacity:.85}
 .tpb{display:flex;gap:4px;margin-top:3px}
 .tpbtn{width:30px;height:30px;border-radius:8px;border:1px solid #0008;background:linear-gradient(180deg,#3d6a94,#274a69);color:#fff;font:700 20px/1 system-ui;cursor:pointer;touch-action:manipulation;padding:0}
@@ -157,7 +163,7 @@ body.landon{overflow:hidden}
 .landcard .field label{color:#9fb4c2}
 .landcard input[type=text]{width:100%;min-height:50px;background:#0b1b27cc;border:1px solid #ffffff2e;border-radius:12px;font-size:16px;padding:10px 14px}
 .landcard input[type=text]:focus{border-color:var(--accent);outline:none}
-.btn.gold{display:block;width:100%;min-height:54px;background:#0000;border:2px solid var(--accent);color:var(--accent);border-radius:14px;font:800 16px/1.2 Cinzel,Georgia,serif;letter-spacing:.4px;box-shadow:none}
+.btn.gold{display:block;width:100%;min-height:54px;background:#0000;border:2px solid var(--accent);color:var(--accent);border-radius:14px;font:700 18px/1.2 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;letter-spacing:.4px;box-shadow:none}
 .btn.gold:hover{background:#f0b84a1f}
 .lfine{color:#93a9b7;font-size:12.5px;text-align:center;margin:12px 0 0;line-height:1.45}
 .lerr{color:#ff9f90;font-size:13.5px;text-align:center;margin:10px 0 0;min-height:18px}
@@ -272,6 +278,12 @@ body.compact .pl .sub,body.compact .pl .tag{display:none}
   body.compact.pside-open .sidecol{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:11;max-height:70svh;max-height:70dvh;overflow-y:auto;background:#0d1a23f7;border-radius:20px 20px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -14px 34px #000c;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 }
 @media(min-width:921px){#psidebtn{display:none}}
+/* Tipografía Barlow: títulos de ventanas en mayúsculas, nombres del marcador condensados */
+h2{letter-spacing:.02em}
+.mbox h2,.sheetx .shhead h2{text-transform:uppercase;letter-spacing:.03em}
+#pchips .pc small{font-family:'Barlow Condensed',system-ui,sans-serif!important;font-size:14px!important;font-weight:600!important}
+#msg{font-weight:600}
+
 
 #pchips{display:none}
 .mrn{display:none}
@@ -2759,11 +2771,11 @@ function oldDecor(x0,y0,w,h){
   const ink='#4a3320',k=(a,b)=>`${(x0+w*a).toFixed(0)},${(y0+h*b).toFixed(0)}`;
   const rose=(cx,cy,r)=>{let t=`<g transform="translate(${cx},${cy})" fill="none" stroke="${ink}" stroke-width="1.4" opacity=".85"><circle r="${r}"/><circle r="${r*.78}" stroke-width=".8"/>`;
     for(let i=0;i<8;i++){const a=i*Math.PI/4,l=i%2?r*.62:r*.98,w2=i%2?r*.12:r*.16,ca=Math.cos(a),sa=Math.sin(a);t+=`<polygon points="${(ca*l).toFixed(1)},${(sa*l).toFixed(1)} ${(-sa*w2).toFixed(1)},${(ca*w2).toFixed(1)} 0,0" fill="${i%2?'#e8d8a8':ink}" stroke-width=".9"/><polygon points="${(ca*l).toFixed(1)},${(sa*l).toFixed(1)} ${(sa*w2).toFixed(1)},${(-ca*w2).toFixed(1)} 0,0" fill="${i%2?ink:'#e8d8a8'}" fill-opacity=".8" stroke-width=".9"/>`;}
-    return t+`<text y="${-r-5}" text-anchor="middle" font-size="${r*.3}" font-weight="800" fill="${ink}" stroke="none" font-family="Fraunces,serif">N</text></g>`;};
+    return t+`<text y="${-r-5}" text-anchor="middle" font-size="${r*.3}" font-weight="800" fill="${ink}" stroke="none" font-family="Barlow Condensed,sans-serif">N</text></g>`;};
   const ship=(x,y,sc,fl)=>`<g transform="translate(${x},${y}) scale(${fl*sc},${sc})" fill="#f1e4bd" stroke="${ink}" stroke-width="1.5" stroke-linejoin="round"><path d="M-16 0H16L11 8H-11Z" fill="#8a5a2c"/><line x1="0" y1="0" x2="0" y2="-26"/><path d="M0 -25Q14 -17 12 -4H0Z"/><path d="M0 -22Q-10 -15 -9 -4H0Z"/><path d="M-20 11q5 -4 10 0t10 0t10 0t10 0" fill="none" stroke-opacity=".7"/></g>`;
   const serp=(x,y,sc)=>`<g transform="translate(${x},${y}) scale(${sc})" fill="#cdbf8f" stroke="${ink}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M-46 8q10 -26 22 0q10 -26 22 0q8 -22 18 -6l6 -16q4 -6 10 -2l-4 8l8 4l-8 2q-6 14 -12 14q-8 -14 -18 0q-12 -16 -22 0q-10 -12 -16 0z"/><circle cx="28" cy="-12" r="1.5" fill="${ink}"/><path d="M-56 16q8 -4 14 0t14 0t14 0t14 0" fill="none" stroke-opacity=".7"/></g>`;
-  const cart=`<g transform="translate(${(x0+12).toFixed(0)},${(y0+12).toFixed(0)})"><rect width="170" height="42" rx="6" fill="#efe2b8" stroke="${ink}" stroke-width="2"/><rect x="4" y="4" width="162" height="34" rx="3" fill="none" stroke="${ink}" stroke-width=".8"/><text x="85" y="20" text-anchor="middle" font-size="15" font-weight="800" fill="${ink}" font-family="Fraunces,serif" textLength="146" lengthAdjust="spacingAndGlyphs">TIERRA AUSTRAL</text><text x="85" y="33" text-anchor="middle" font-size="8.5" font-weight="700" fill="${ink}" font-family="Nunito Sans,sans-serif" textLength="140" lengthAdjust="spacingAndGlyphs">CARTA DE NAVEGACIÓN</text></g>`;
-  const scale=`<g transform="translate(${(x0+w-196).toFixed(0)},${(y0+h-26).toFixed(0)})" stroke="${ink}" stroke-width="1.6" fill="none"><line x1="0" y1="0" x2="150" y2="0"/><line x1="0" y1="-5" x2="0" y2="5"/><line x1="50" y1="-4" x2="50" y2="4"/><line x1="100" y1="-4" x2="100" y2="4"/><line x1="150" y1="-5" x2="150" y2="5"/><text x="75" y="17" text-anchor="middle" font-size="10" font-weight="700" fill="${ink}" stroke="none" font-family="Nunito Sans,sans-serif" letter-spacing="1.5">LEGUAS</text></g>`;
+  const cart=`<g transform="translate(${(x0+12).toFixed(0)},${(y0+12).toFixed(0)})"><rect width="170" height="42" rx="6" fill="#efe2b8" stroke="${ink}" stroke-width="2"/><rect x="4" y="4" width="162" height="34" rx="3" fill="none" stroke="${ink}" stroke-width=".8"/><text x="85" y="20" text-anchor="middle" font-size="15" font-weight="800" fill="${ink}" font-family="Barlow Condensed,sans-serif" textLength="146" lengthAdjust="spacingAndGlyphs">TIERRA AUSTRAL</text><text x="85" y="33" text-anchor="middle" font-size="8.5" font-weight="700" fill="${ink}" font-family="Barlow,sans-serif" textLength="140" lengthAdjust="spacingAndGlyphs">CARTA DE NAVEGACIÓN</text></g>`;
+  const scale=`<g transform="translate(${(x0+w-196).toFixed(0)},${(y0+h-26).toFixed(0)})" stroke="${ink}" stroke-width="1.6" fill="none"><line x1="0" y1="0" x2="150" y2="0"/><line x1="0" y1="-5" x2="0" y2="5"/><line x1="50" y1="-4" x2="50" y2="4"/><line x1="100" y1="-4" x2="100" y2="4"/><line x1="150" y1="-5" x2="150" y2="5"/><text x="75" y="17" text-anchor="middle" font-size="10" font-weight="700" fill="${ink}" stroke="none" font-family="Barlow,sans-serif" letter-spacing="1.5">LEGUAS</text></g>`;
   return `<g pointer-events="none">${cart}${rose(x0+w-62,y0+66,38)}${ship(x0+58,y0+h-52,.9,1)}${ship(x0+w-96,y0+h*.52,.7,-1)}${serp(x0+w*.2,y0+h*.9,.8)}${scale}</g>`;
 }
 function boardSVG(){
@@ -2802,15 +2814,15 @@ function boardSVG(){
     <g filter="url(#sh)">${pt.type==='any'
       ?`<circle cx="${px}" cy="${py}" r="20" fill="#f3e6bf" stroke="#7a5a2f" stroke-width="3"/><circle cx="${px}" cy="${py}" r="16.5" fill="none" stroke="#7a5a2f" stroke-opacity=".35" stroke-width="1"/>`
       :`<circle cx="${px}" cy="${py}" r="21" fill="#16222c" stroke="${RCOL[pt.type]}" stroke-width="4"/><circle cx="${px}" cy="${py}" r="18.4" fill="none" stroke="#f3e6bf" stroke-opacity=".8" stroke-width="1"/>`}</g>`;
-    if(pt.type==='any')s+=`<text x="${px}" y="${py+6}" text-anchor="middle" font-size="17" font-weight="900" fill="#2a1a08" font-family="Nunito Sans,sans-serif">3:1</text>`;
-    else s+=icon(pt.type,17,`x="${px-8.5}" y="${py-16}"`)+`<text x="${px}" y="${py+14}" text-anchor="middle" font-size="11" font-weight="900" fill="#fbf1d2" font-family="Nunito Sans,sans-serif">2:1</text>`;
+    if(pt.type==='any')s+=`<text x="${px}" y="${py+6}" text-anchor="middle" font-size="17" font-weight="900" fill="#2a1a08" font-family="Barlow,sans-serif">3:1</text>`;
+    else s+=icon(pt.type,17,`x="${px-8.5}" y="${py-16}"`)+`<text x="${px}" y="${py+14}" text-anchor="middle" font-size="11" font-weight="900" fill="#fbf1d2" font-family="Barlow,sans-serif">2:1</text>`;
   }
   // hexágonos con escena
   const rv=G.revealAt&&Date.now()-G.revealAt<2800,rvt=rv?(Date.now()-G.revealAt)/1000:0;
   for(const h of H){
     const pts=h.v.map(i=>V[i].x+','+V[i].y).join(' ');
     if(G.hidden){
-      s+=`<polygon points="${pts}" fill="url(#g-fog)" stroke="#16262e" stroke-width="2.4" stroke-linejoin="round"/><polygon points="${h.v.map(i=>(h.x+(V[i].x-h.x)*.9).toFixed(1)+','+(h.y+(V[i].y-h.y)*.9).toFixed(1)).join(' ')}" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="1.4" stroke-dasharray="5 5"/><text x="${h.x}" y="${h.y+13}" text-anchor="middle" font-size="38" font-weight="800" font-family="Fraunces,serif" fill="#fff" fill-opacity=".45" pointer-events="none">?</text>`;
+      s+=`<polygon points="${pts}" fill="url(#g-fog)" stroke="#16262e" stroke-width="2.4" stroke-linejoin="round"/><polygon points="${h.v.map(i=>(h.x+(V[i].x-h.x)*.9).toFixed(1)+','+(h.y+(V[i].y-h.y)*.9).toFixed(1)).join(' ')}" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="1.4" stroke-dasharray="5 5"/><text x="${h.x}" y="${h.y+13}" text-anchor="middle" font-size="38" font-weight="800" font-family="Barlow Condensed,sans-serif" fill="#fff" fill-opacity=".45" pointer-events="none">?</text>`;
       continue;
     }
     const fl=G.flash&&h.num===G.flash&&h.id!==G.robber?' class="flash"':'';
@@ -2821,12 +2833,12 @@ function boardSVG(){
     <polygon points="${pts}" fill="none"${fl} stroke="#16262e" stroke-width="2.4" stroke-linejoin="round" pointer-events="none"/>`;
     if(h.type!=='desert'){
       const red=h.num===6||h.num===8;
-      s+=`<g pointer-events="none" filter="url(#sh)"><circle cx="${h.x}" cy="${h.y+1}" r="17" fill="url(#tok)" stroke="#8a7440" stroke-width="1.4"/></g><g pointer-events="none"><text x="${h.x}" y="${h.y+7}" text-anchor="middle" font-size="19" font-weight="800" font-family="Fraunces,serif" fill="${red?'#c4271b':'#26211a'}">${h.num}</text>`;
+      s+=`<g pointer-events="none" filter="url(#sh)"><circle cx="${h.x}" cy="${h.y+1}" r="17" fill="url(#tok)" stroke="#8a7440" stroke-width="1.4"/></g><g pointer-events="none"><text x="${h.x}" y="${h.y+7}" text-anchor="middle" font-size="19" font-weight="800" font-family="Barlow Condensed,sans-serif" fill="${red?'#c4271b':'#26211a'}">${h.num}</text>`;
       const n=pipsOfNum(h.num);
       for(let i=0;i<n;i++)s+=`<circle cx="${h.x+(i-(n-1)/2)*4.6}" cy="${h.y+14}" r="1.5" fill="${red?'#c4271b':'#3a3226'}"/>`;
       s+='</g>';
     }else{
-      s+=`<text x="${h.x}" y="${h.y+26}" text-anchor="middle" font-size="10" font-weight="800" fill="#6e5c2e" pointer-events="none" font-family="Nunito Sans,sans-serif" letter-spacing="1.5">PAMPA</text>`;
+      s+=`<text x="${h.x}" y="${h.y+26}" text-anchor="middle" font-size="10" font-weight="800" fill="#6e5c2e" pointer-events="none" font-family="Barlow,sans-serif" letter-spacing="1.5">PAMPA</text>`;
     }
     if(h.wild)s+=`<polygon points="${h.v.map(i=>(h.x+(V[i].x-h.x)*.86).toFixed(1)+','+(h.y+(V[i].y-h.y)*.86).toFixed(1)).join(' ')}" fill="none" stroke="#ffd34d" stroke-width="3" stroke-dasharray="8 5" stroke-linejoin="round" pointer-events="none"/><text x="${h.x}" y="${h.y-24}" text-anchor="middle" font-size="14" fill="#ffd34d" stroke="#10181e" stroke-width="2.2" paint-order="stroke" pointer-events="none">✦</text>`;
     s+=evMark(h);
@@ -3570,7 +3582,7 @@ function drawEditor(){
     if(cell.type&&cell.type!=='desert')svg+=icon(cell.type,26,`x="${c.x-13}" y="${c.y-34}" pointer-events="none"`);
     else if(cell.type==='desert')svg+=`<text x="${c.x}" y="${c.y+4}" text-anchor="middle" font-size="11" font-weight="800" fill="#6e5c2e" letter-spacing="1.5" pointer-events="none">PAMPA</text>`;
     else svg+=`<text x="${c.x}" y="${c.y+8}" text-anchor="middle" font-size="24" font-weight="800" fill="#fff" fill-opacity=".4" pointer-events="none">?</text>`;
-    if(cell.num)svg+=`<circle cx="${c.x}" cy="${c.y+14}" r="15" fill="#f6ecd0" stroke="#8a7440" stroke-width="1.3" pointer-events="none"/><text x="${c.x}" y="${c.y+20}" text-anchor="middle" font-size="17" font-weight="800" font-family="Fraunces,serif" fill="${red?'#c4271b':'#26211a'}" pointer-events="none">${cell.num}</text>`;
+    if(cell.num)svg+=`<circle cx="${c.x}" cy="${c.y+14}" r="15" fill="#f6ecd0" stroke="#8a7440" stroke-width="1.3" pointer-events="none"/><text x="${c.x}" y="${c.y+20}" text-anchor="middle" font-size="17" font-weight="800" font-family="Barlow Condensed,sans-serif" fill="${red?'#c4271b':'#26211a'}" pointer-events="none">${cell.num}</text>`;
     svg+='</g>';
   });
   svg+='</svg>';
