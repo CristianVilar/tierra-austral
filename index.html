@@ -1369,9 +1369,10 @@ function setPalette(on,quiet){
   const b=$('#cbbtn');if(b){b.textContent=CBP.on?'Daltonismo: sí':'Daltonismo: no';b.setAttribute('aria-pressed',CBP.on?'true':'false');b.classList.toggle('on',CBP.on);}
   if(!quiet&&G&&G.players&&G.players.length)render();
 }
-/* ---- efectos producidos (assets/sfx, generados con tools/sfxgen.py: síntesis física offline, sala y masterización).
+/* ---- efectos (assets/sfx2): grabaciones CC0 de Kenney elegidas por el autor (tools/sfxkenney.py) y, para el resto,
+   los producidos con tools/sfxgen.py (síntesis física offline, sala y masterización).
    Se cargan tras el primer toque; si alguno no llega, suena la síntesis en vivo de más abajo. ---- */
-const SFXF={tick:[3,"wav"],beep:[2,"wav"],dice:[4],road:[2],settle:[1],city:[1],collect:[2],card:[3],coin:[3],seven:[1],thud:[2],steal:[1],magic:[1],turn:[1],award:[1],win:[1],lose:[1],event:[1],splash:[1],deny:[1]};
+const SFXF={dice:[1],coin:[1],card:[1],collect:[2],road:[3],settle:[1],thud:[1],steal:[1],seven:[1],turn:[1],magic:[1],tick:[1,"wav"],splash:[1],beep:[2,"wav"],city:[1],award:[1],win:[1],lose:[1],event:[1],deny:[1]};
 const SFXVAR={dice:.05,card:.07,coin:.04,thud:.05,road:.04,tick:.06,beep:.04,collect:.02,steal:.03,splash:.04,deny:.02,settle:.015};
 const SFXV={tick:.9};
 const SFXB={},SFXLAST={};let SFXLOAD=false;
@@ -1379,7 +1380,7 @@ function sfxLoad(c){
   if(SFXLOAD||!c||!window.fetch)return;SFXLOAD=true;
   const dec=ab=>new Promise((res,rej)=>{try{const pr=c.decodeAudioData(ab,res,rej);if(pr&&pr.then)pr.then(res,rej);}catch(e){rej(e);}});
   for(const k in SFXF){const n=SFXF[k][0],ext=SFXF[k][1]||'mp3';SFXB[k]=[];
-    for(let i=0;i<n;i++)fetch(`/assets/sfx/${k}${i?'-'+(i+1):''}.${ext}?v=1`).then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(dec).then(b=>{if(b)SFXB[k].push(b);}).catch(()=>{});}
+    for(let i=0;i<n;i++)fetch(`/assets/sfx2/${k}${i?'-'+(i+1):''}.${ext}?v=3`).then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(dec).then(b=>{if(b)SFXB[k].push(b);}).catch(()=>{});}
 }
 function sfxPlay(c,name,vol){
   const L=SFXB[name];if(!L||!L.length)return false;
