@@ -2566,10 +2566,10 @@ function humanTradeModal(o){
     // editor de contraoferta: c.give = lo que entregas tú, c.get = lo que pides
     const edit=c=>{
       G.dsc.end=Date.now()+60000;
-      const adj=(w,r,d)=>{const m=c[w],o2=w==='give'?c.get:c.give;let n=(m[r]||0)+d;n=Math.max(0,Math.min(n,9,(w==='give'?me:other).res[r]));if(n){m[r]=n;delete o2[r];}else delete m[r];edit(c);};
-      const row=w=>{const p=w==='give'?me:other,m=c[w];
-        return `<div class="tpgrid">${RES.map(r=>{const n=m[r]||0,own=p.res[r],blocked=!!(w==='give'?c.get:c.give)[r];
-          return `<div class="tpc ${n?'on':''} ${blocked?'off':''}" style="--rc:${RCOL[r]}">${icon(r,30)}<span class="tpn">${n||''}</span><span class="tpl">${RNAME[r]} (${own})</span><div class="tpb"><button class="tpbtn" data-w="${w}" data-r="${r}" data-d="-1" ${n<=0?'disabled':''} aria-label="Menos">−</button><button class="tpbtn" data-w="${w}" data-r="${r}" data-d="1" ${(n>=own||n>=9||blocked)?'disabled':''} aria-label="Más">+</button></div></div>`;}).join('')}</div>`;};
+      const adj=(w,r,d)=>{const m=c[w],o2=w==='give'?c.get:c.give;let n=(m[r]||0)+d;n=Math.max(0,Math.min(n,9,w==='give'?me.res[r]:9));if(n){m[r]=n;delete o2[r];}else delete m[r];edit(c);};
+      const row=w=>{const m=c[w];
+        return `<div class="tpgrid">${RES.map(r=>{const n=m[r]||0,own=w==='give'?me.res[r]:9,blocked=!!(w==='give'?c.get:c.give)[r];
+          return `<div class="tpc ${n?'on':''} ${blocked?'off':''}" style="--rc:${RCOL[r]}">${icon(r,30)}<span class="tpn">${n||''}</span><span class="tpl">${RNAME[r]}${w==='give'?` (${own})`:''}</span><div class="tpb"><button class="tpbtn" data-w="${w}" data-r="${r}" data-d="-1" ${n<=0?'disabled':''} aria-label="Menos">−</button><button class="tpbtn" data-w="${w}" data-r="${r}" data-d="1" ${(n>=own||n>=9||blocked)?'disabled':''} aria-label="Más">+</button></div></div>`;}).join('')}</div>`;};
       const ok=RES.some(r=>c.give[r])&&RES.some(r=>c.get[r]);
       openModal(`<div class="trcard"></div><h2>Contraoferta a ${esc(pn(o.from))}</h2><p>Cambia lo que entregas o lo que pides y envíalo.</p>
         <div class="field"><label>Entregas</label>${row('give')}</div><div class="tpsw">⇅</div><div class="field"><label>Pides</label>${row('get')}</div>
@@ -2577,7 +2577,9 @@ function humanTradeModal(o){
         <div class="mact"><button class="btn" id="ct-back">Volver</button><button class="btn primary" id="ct-send" ${ok?'':'disabled'}>Enviar contraoferta</button></div>`);
       document.querySelectorAll('#modal .tpbtn').forEach(b=>b.onclick=()=>adj(b.dataset.w,b.dataset.r,+b.dataset.d));
       $('#ct-back').onclick=show;
-      $('#ct-send').onclick=()=>{const c2={from:o.to,to:o.from,give:{...c.give},get:{...c.get}};if(!tradeValid(c2))return;G.cnt=c2;done(false);};
+      $('#ct-send').onclick=()=>{const c2={from:o.to,to:o.from,give:{...c.give},get:{...c.get}};
+        // se valida solo tu lado: lo que el rival tenga se sabe cuando responde
+        if(!RES.every(r=>me.res[r]>=(c2.give[r]||0))||!RES.some(r=>c2.give[r])||!RES.some(r=>c2.get[r]))return;G.cnt=c2;done(false);};
       updateClocks();
     };
     show();
@@ -2669,7 +2671,8 @@ async function propose(){
         const c=G.cnt;G.cnt=null;
         if(c.from===pid&&c.to===me){
           say(`${pn(pid)} contraofrece: ${offerTxt(c)}.`);render();
-          if(tradeValid(c)&&await counterModal(c,o,me)){applyTrade(c);say(`${mp.name} acepta la contraoferta de ${pn(pid)}.`);sfx('coin');G.msg=`Trato cerrado con ${pn(pid)}.`;G.busy=false;render();return;}
+          if(!tradeValid(c)){say(`${mp.name} no tiene lo que pide la contraoferta de ${pn(pid)} (${resTxt(c.get)}).`);render();continue;}
+          if(await counterModal(c,o,me)){applyTrade(c);say(`${mp.name} acepta la contraoferta de ${pn(pid)}.`);sfx('coin');G.msg=`Trato cerrado con ${pn(pid)}.`;G.busy=false;render();return;}
           say(`${mp.name} rechaza la contraoferta de ${pn(pid)}.`);render();continue;
         }
       }
@@ -2936,7 +2939,8 @@ async function botOffer(pid){
     say(`${p.name} propone a ${q.name}: ${offerTxt(o)}.`);render();
     if(await askTrade(o)){applyTrade(o);say(`${q.name} acepta el trato de ${p.name}.`);sfx('coin',.7);render();return true;}
     if(G.cnt){const c=G.cnt;G.cnt=null;say(`${q.name} contraoferta a ${p.name}: ${offerTxt(c)}.`);render();await sl(650);
-      if(tradeValid(c)&&botDecides(pid,c)){applyTrade(c);say(`${p.name} acepta la contraoferta de ${q.name}.`);sfx('coin',.7);render();return true;}
+      if(!tradeValid(c)){say(`${p.name} no tiene lo que pide la contraoferta de ${q.name} (${resTxt(c.get)}).`);render();continue;}
+      if(botDecides(pid,c)){applyTrade(c);say(`${p.name} acepta la contraoferta de ${q.name}.`);sfx('coin',.7);render();return true;}
       say(`${p.name} rechaza la contraoferta de ${q.name}.`);render();continue;}
     say(`${q.name} rechaza el trato de ${p.name}.`);if(seatKind(q.id)!=='bot')G.refused[q.id]=1;render();
   }
