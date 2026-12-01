@@ -3,8 +3,9 @@ Efectos de sonido de Tierra Austral
 Grabaciones: Kenney Vleugels (www.kenney.nl) — packs Casino Audio, RPG Audio, Impact Sounds,
 Foley Sounds y Music Jingles. Licencia Creative Commons Zero (CC0 1.0): dominio público, uso libre
 también comercial, sin atribución obligatoria. https://creativecommons.org/publicdomain/zero/1.0/
-Usadas en: dados, monedas, carta, recibir recursos, sendero, pueblo, castillo, robo, turno y carta de desarrollo.
+Usadas en: dados, monedas, carta, recibir recursos, sendero, pueblo, mover el ladrón, robo, sale 7,
+turno, carta de desarrollo, clic en botones y barco al agua.
 
-Resto de efectos (siete/ladrón, golpe, premio, victoria, derrota, evento, rechazo, clic, salpicadura):
+Resto de efectos (castillo, premio, victoria, derrota, evento del mapa, acción no permitida):
 producción propia con tools/sfxgen.py.
 Mezcla y edición: tools/sfxkenney.py (fuentes en tools/kenney-src).

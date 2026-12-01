@@ -1373,7 +1373,7 @@ function setPalette(on,quiet){
 /* ---- efectos (assets/sfx2): grabaciones CC0 de Kenney elegidas por el autor (tools/sfxkenney.py) y, para el resto,
    los producidos con tools/sfxgen.py (síntesis física offline, sala y masterización).
    Se cargan tras el primer toque; si alguno no llega, suena la síntesis en vivo de más abajo. ---- */
-const SFXF={dice:[4],coin:[1],card:[4],collect:[2],road:[3],settle:[3],city:[3],steal:[3],turn:[1],magic:[1],tick:[3,"wav"],beep:[2,"wav"],seven:[1],thud:[2],award:[1],win:[1],lose:[1],event:[1],splash:[1],deny:[1]};
+const SFXF={dice:[1],coin:[1],card:[1],collect:[2],road:[3],settle:[1],thud:[1],steal:[1],seven:[1],turn:[1],magic:[1],tick:[1,"wav"],splash:[1],beep:[2,"wav"],city:[1],award:[1],win:[1],lose:[1],event:[1],deny:[1]};
 const SFXVAR={dice:.05,card:.07,coin:.04,thud:.05,road:.04,tick:.06,beep:.04,collect:.02,steal:.03,splash:.04,deny:.02,settle:.015};
 const SFXV={tick:.9};
 const SFXB={},SFXLAST={};let SFXLOAD=false;
@@ -1381,7 +1381,7 @@ function sfxLoad(c){
   if(SFXLOAD||!c||!window.fetch)return;SFXLOAD=true;
   const dec=ab=>new Promise((res,rej)=>{try{const pr=c.decodeAudioData(ab,res,rej);if(pr&&pr.then)pr.then(res,rej);}catch(e){rej(e);}});
   for(const k in SFXF){const n=SFXF[k][0],ext=SFXF[k][1]||'mp3';SFXB[k]=[];
-    for(let i=0;i<n;i++)fetch(`/assets/sfx2/${k}${i?'-'+(i+1):''}.${ext}?v=2`).then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(dec).then(b=>{if(b)SFXB[k].push(b);}).catch(()=>{});}
+    for(let i=0;i<n;i++)fetch(`/assets/sfx2/${k}${i?'-'+(i+1):''}.${ext}?v=3`).then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(dec).then(b=>{if(b)SFXB[k].push(b);}).catch(()=>{});}
 }
 function sfxPlay(c,name,vol){
   const L=SFXB[name];if(!L||!L.length)return false;

@@ -58,14 +58,18 @@ def master(x, target):
     return x * (lim / pk) if pk > lim else x
 
 
-def write(name, x, stereo):
+def write(name, x, stereo, as_wav=False):
     tmp = '/tmp/_sfx2.wav'
     d = x if stereo else x.mean(1, keepdims=True)
     with wave.open(tmp, 'wb') as w:
         w.setnchannels(2 if stereo else 1); w.setsampwidth(2); w.setframerate(SR)
         w.writeframes((np.clip(d, -1, 1) * 32767).astype('<i2').tobytes())
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', tmp, '-c:a', 'libmp3lame',
-                    '-b:a', '112k' if stereo else '80k', os.path.join(OUT, name + '.mp3')], check=True)
+    if as_wav:
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', tmp, '-ar', '22050', '-ac', '1', '-sample_fmt', 's16',
+                        os.path.join(OUT, name + '.wav')], check=True)
+    else:
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', tmp, '-c:a', 'libmp3lame',
+                        '-b:a', '112k' if stereo else '80k', os.path.join(OUT, name + '.mp3')], check=True)
     os.remove(tmp)
 
 
@@ -88,29 +92,34 @@ def martilleo(lights, medium):
                 (f'impactWood_light_00{lights[2]}.ogg', .34, .9), (f'impactWood_medium_00{medium}.ogg', .55, 1)])
 
 
-# clave: (objetivo de volumen, estéreo, [variantes])
+# clave: (objetivo de volumen, estéreo, [variantes]) — elección del autor en el comparador ampliado (1 dic 2026)
 SPEC = {
-    'dice': (-17, True, [lambda: dice(3, 1), lambda: dice(1, 3), lambda: dice(2, 2), lambda: dice(3, 3)]),
-    'coin': (-20, False, [lambda: mix([('handleCoins.ogg', 0, 1)])]),
-    'card': (-21, False, [lambda i=i: mix([(f'card-place-{i}.ogg', 0, 1)]) for i in (1, 2, 3, 4)]),
-    'collect': (-19, False, [lambda i=i: mix([(f'cards-pack-take-out-{i}.ogg', 0, 1)]) for i in (1, 2)]),
+    'dice': (-17, True, [lambda: mix([('dice-throw-3.ogg', .41, 1)])]),                       # Puñado 3
+    'coin': (-20, False, [lambda: mix([('handleCoins.ogg', 0, 1)])]),                          # se mantiene
+    'card': (-21, False, [lambda: mix([('card-place-4.ogg', 0, 1)])]),                         # Dejar una carta 4
+    'collect': (-19, False, [lambda i=i: mix([(f'cards-pack-take-out-{i}.ogg', 0, 1)]) for i in (1, 2)]),  # se mantiene
     'road': (-19, False, [lambda a=a, b=b: mix([(f'impactWood_light_00{a}.ogg', 0, 1), (f'impactWood_light_00{b}.ogg', .12, .85)])
-                          for a, b in ((3, 0), (1, 2), (4, 0))]),
-    'settle': (-17, False, [lambda: martilleo((0, 2, 1), 0), lambda: martilleo((1, 0, 3), 1), lambda: martilleo((2, 4, 0), 2)]),
-    'city': (-16, True, [lambda s=s: mix([(f'stoneHit{s}.ogg', 0, 1), ('jingles_STEEL02.ogg', .3, .7)]) for s in (5, 3, 2)]),
-    'steal': (-19, False, [lambda w=w: mix([(f'woosh{w}.ogg', 0, 1), ('handleCoins2.ogg', .25, .6)]) for w in (7, 5, 8)]),
-    'turn': (-20, True, [lambda: mix([('jingles_SAX16.ogg', 0, 1)])]),
-    'magic': (-18, True, [lambda: mix([('jingles_PIZZI15.ogg', 0, 1)])]),
+                          for a, b in ((3, 0), (1, 2), (4, 0))]),                              # se mantiene
+    'settle': (-17, False, [lambda: martilleo((3, 1, 4), 3)]),                                  # Martilleo 4
+    'thud': (-18, False, [lambda: mix([('setDown1.ogg', 0, 1)])]),                               # Apoyar
+    'steal': (-19, False, [lambda: mix([('woosh5.ogg', 0, 1), ('handleCoins2.ogg', .25, .6)])]),  # Silbido 5 + monedas
+    'seven': (-16, True, [lambda: mix([('jingles_PIZZI07.ogg', 0, 1)])]),                      # Pizzicato 07
+    'turn': (-20, True, [lambda: mix([('jingles_STEEL16.ogg', 0, 1)])]),                       # Steel drum 16
+    'magic': (-18, True, [lambda: mix([('jingles_PIZZI15.ogg', 0, 1)])]),                      # se mantiene
+    'tick': (-28, False, [lambda: mix([('switch25.ogg', 0, 1)])]),                              # Interruptor suave
+    'splash': (-18, False, [lambda: mix([('sinkWater3.ogg', 0, 1)])]),                         # Agua
 }
+WAV = {'tick'}  # clics: WAV sin compresión, sin retardo al reproducir
 
 if __name__ == '__main__':
+    shutil.rmtree(OUT, ignore_errors=True)
     os.makedirs(OUT, exist_ok=True)
     old = json.load(open(os.path.join(OLD, 'manifest.json')))
     man = {}
     for key, (target, stereo, variants) in SPEC.items():
         for i, fn in enumerate(variants):
-            write(key if i == 0 else f'{key}-{i + 1}', master(fn(), target), stereo)
-        man[key] = {'n': len(variants), 'ext': 'mp3'}
+            write(key if i == 0 else f'{key}-{i + 1}', master(fn(), target), stereo, key in WAV)
+        man[key] = {'n': len(variants), 'ext': 'wav' if key in WAV else 'mp3'}
         print(f'{key:8s} {len(variants)} variantes (Kenney CC0)')
     for key, v in old.items():  # el resto sigue con los efectos sintetizados
         if key in SPEC:
