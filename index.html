@@ -5918,6 +5918,11 @@ let NETT={
     const r=await fetch(this.url+'/rest/v1/ta_rooms?pub=eq.true&status=eq.lobby&updated_at=gt.'+encodeURIComponent(since)+'&select=code,host_name,n,mx&order=updated_at.desc&limit=20',{headers:this.H()});
     if(!r.ok)throw new Error('list');return r.json();
   },
+  touch(code){try{fetch(this.url+'/rest/v1/rpc/ta_room_touch',{method:'POST',headers:this.H(),body:JSON.stringify({p_code:code})}).catch(()=>{});}catch(e){}},
+  async info(code){ // null si la sala ya no existe en el servidor
+    const r=await fetch(this.url+'/rest/v1/ta_rooms?code=eq.'+encodeURIComponent(code)+'&select=status',{headers:this.H()});
+    if(!r.ok)throw new Error('info');const j=await r.json();return j[0]||null;
+  },
   setStatus(code,status){try{fetch(this.url+'/rest/v1/ta_rooms?code=eq.'+encodeURIComponent(code),{method:'PATCH',headers:this.H(),body:JSON.stringify({status,updated_at:new Date().toISOString()})});}catch(e){}},
   async open(code,onMsg){
     if(!AUTH.token())throw new Error('auth');
@@ -6238,6 +6243,7 @@ function netHostBeat(){
   netSend(stl.length||NET.stale.length?{t:'hb',st:stl}:{t:'hb'});NET.stale=stl;netStaleShow(stl);
   const now=Date.now();
   if(NET.pub&&NET.lobby&&!NET.started&&now-NET.lpt>30000)netListPush();
+  if(now-(NET.tpt||0)>60000&&NETT.touch){NET.tpt=now;NETT.touch(NET.code);}
   for(const r of NET.roster){
     if(r.seat===NET.hs)continue;
     if(r.spec&&now-(NET.seen[r.id]||0)>NET.offMs){NET.roster=NET.roster.filter(x=>x.id!==r.id);netLobbyCast();continue;}
@@ -6291,6 +6297,7 @@ async function netBecomeHost(sn,myId,name){
 async function netResume(){
   let sn=null;try{sn=JSON.parse(localStorage.getItem(NETSAVE)||'null');}catch(e){}
   if(!sn||!sn.code){showNetMenu(null,null,'No hay una sala guardada.');return;}
+  if(!(await netSaveCheck(sn.code))){showNetMenu(null,null,'Esa sala ya se cerró porque no quedaba nadie conectado.');return;}
   const hid=(sn.roster.find(r=>r.seat===sn.hs)||{}).id;
   await netBecomeHost(sn,hid,netName()||'Anfitrión');
 }
@@ -6494,7 +6501,7 @@ async function netGuestHandle(m){
 function closeLocalModal(){const m=$('#modal');m.classList.remove('open','remote');m.innerHTML='';}
 function netLeave(silent){
   if(NET.role==='guest')netSend({t:'leave',id:NET.id});
-  if(NET.role==='host'){netSend({t:'bye'});NETT.setStatus(NET.code,'ended');}
+  if(NET.role==='host'){netSend({t:'bye'});NETT.setStatus(NET.code,'ended');try{localStorage.removeItem(NETSAVE);}catch(e){}NET.tpt=0;}
   clearInterval(NET.hb);clearInterval(NET.hello);
   {const tp=NET.tp;setTimeout(()=>{try{if(tp)tp.close();}catch(e){}},NET.cx||NET.hpriv?400:0);} // da tiempo a que salga el mensaje cifrado de despedida
   const wasGuestPlaying=NET.role==='guest'&&NET.started;
@@ -6521,6 +6528,14 @@ function showNetMenu(code,saved,err){
    <div class="field netjoin"><label for="n-code">Código de una sala</label><div class="row"><input id="n-code" maxlength="8" value="${esc(code||'')}" placeholder="ABCDE" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn gold2" onclick="netJoin($('#n-code').value,$('#n-name').value)">Unirse</button></div></div>
    <div class="mact"><button class="btn" onclick="showMenu()">Volver</button></div></div>`,true);
   if(saved&&code&&!err){netJoin(code,nm,saved);}
+  // «Reanudar» solo si la sala sigue viva en el servidor (se cierra sola cuando no queda nadie)
+  if(si)netSaveCheck(si.code).then(ok=>{if(ok)return;const t=document.querySelector('#modal [onclick="netResume()"]');if(t)t.remove();});
+}
+async function netSaveCheck(code){
+  if(!NETT.info)return true;
+  try{const r=await NETT.info(code);if(r&&r.status!=='ended')return true;}catch(e){return true;} // sin red: no se descarta
+  try{const o=JSON.parse(localStorage.getItem(NETSAVE)||'null');if(o&&o.code===code)localStorage.removeItem(NETSAVE);}catch(e){}
+  return false;
 }
 const netLink=()=>{try{return location.origin+location.pathname+'?sala='+NET.code;}catch(e){return NET.code;}};
 function netShare(){
