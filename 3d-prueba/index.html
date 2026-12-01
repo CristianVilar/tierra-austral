@@ -1257,9 +1257,12 @@ MK.STYB=null;return {t:mk({en:H.en,es:H.es,fr:H.fr,de:H.de,def:H.def},.082),c:mk
       if(first)g.scale.setScalar(s1);else popIn(g,s1);
       const rec={g,p:p%4,owner:p,city,tiles:c.tiles,x:c.x,z:c.z,top};buildings.push(rec);LB.set(v.id,{g,type:v.b.type,owner:p,rec,sk:_sk});}
     for(const e of Es){if(e.owner==null||!e.kind||LRD.has(e.id))continue;
-      const va=Vs[e.a],vb=Vs[e.b],ca=nearC(va.x/54,va.y/54),cb=nearC(vb.x/54,vb.y/54);if(!ca||!cb)continue;const col=PCs(e.owner);let g;
+      const va=Vs[e.a],vb=Vs[e.b];let ca=nearC(va.x/54,va.y/54),cb=nearC(vb.x/54,vb.y/54);
+      // un barco puede tener un extremo en mar abierto (sin esquina de tierra cerca): se usa la posición exacta del tablero
+      if(e.kind==='ship'){ca=ca||{x:va.x/54,z:va.y/54};cb=cb||{x:vb.x/54,z:vb.y/54};}
+      if(!ca||!cb)continue;const col=PCs(e.owner);let g;
       if(e.kind==='ship'){const A=[ca.x,ca.z],B=[cb.x,cb.z],bt=makeBoat(col,1.0,.34,false,(((st.G.players[e.owner]||{}).sty)||{}).t);bt.scale.setScalar(.8);bt.position.set((A[0]+B[0])/2,0,(A[1]+B[1])/2);bt.rotation.y=Math.atan2(-(B[1]-A[1]),B[0]-A[0]);
-        bt.userData={base:bt.position.clone(),ph:e.id*1.3,ry:bt.rotation.y};world.add(bt);moored.push(bt);g=bt;}
+        bt.userData={base:bt.position.clone(),ph:e.id*1.3,ry:bt.rotation.y,player:true};if(MESA)bt.userData.base.y=SHIPY_MESA;world.add(bt);moored.push(bt);g=bt;}
       else{g=mkRoad(ca,cb,e.owner,col);}
       if(!first&&e.kind!=='ship'){const s0=g.scale.clone();g.scale.set(.01,.01,.01);tween(.5,u=>g.scale.setScalar(Math.max(.01,u)),()=>g.scale.set(1,1,1));}
       LRD.set(e.id,{g});}
@@ -1941,12 +1944,14 @@ function mz_buildMesa(){
   mesaLamp=new THREE.PointLight(0xffc27a,0,60,1.4);mesaLamp.position.set(x0-4,4.2,z0-3);g.add(mesaLamp);
   g.visible=false;scene.add(g);return g;
 }
+const SHIPY_MESA=Y0+.1+BEV+.005; // superficie de las fichas de mar de la mesa
 function mz_setMesa(on){
   if(on&&!mesaGrp){try{mesaGrp=mz_buildMesa();}catch(e){console.error(e);on=false;}}
   MESA=!!on;
   water.visible=!MESA;sky.visible=!MESA;scene.background=MESA?MESACOL:null;
   for(const b of boats)b.visible=!MESA;for(const w of wakes)w.visible=!MESA;for(const f of shoreFoam)f.visible=!MESA;
-  if(typeof moored!=='undefined')for(const m of moored)if(m&&m.visible!==undefined)m.visible=!MESA;
+  // los barcos de los jugadores siguen visibles en la mesa (apoyados sobre las fichas de mar); los decorativos se ocultan
+  if(typeof moored!=='undefined')for(const m of moored)if(m&&m.visible!==undefined){if(m.userData&&m.userData.player){m.visible=true;m.userData.base.y=MESA?SHIPY_MESA:0;}else m.visible=!MESA;}
   if(mesaGrp){mesaGrp.visible=MESA;if(mesaLamp)mesaLamp.intensity=MESA?55:0;}
   document.querySelectorAll('#env button').forEach(b=>b.classList.toggle('on',b.dataset.v===(MESA?'mesa':'mar')));
   try{localStorage.setItem('ta3d-env',MESA?'mesa':'mar');}catch(e){}
