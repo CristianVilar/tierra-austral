@@ -1651,18 +1651,18 @@ function balanceNumbers(hs){
 function genBoard(o){
   o=o||{};
   BIG=!!o.big;NMAIN=BIG?37:19;
-  const mode=o.mode||'balanced',exp=!!o.expansion&&!BIG;
+  const mode=o.mode||'balanced',exp=!!o.expansion;
   const lay=layoutMain(mode,o.custom);
   H=lay.map(x=>({...x,...hexCenter(x.q,x.r),v:[]}));
   SEAH=[];DISTISL=[];
   if(exp){
-    // isla lejana: 5 hexágonos desde un punto del anillo 4 (queda un solo hexágono de mar de estrecho)
-    const ring4=[];for(let q=-6;q<=6;q++)for(let r=-6;r<=6;r++)if(hexDist({q,r},{q:0,r:0})===4)ring4.push([q,r]);
+    // isla lejana: 5 hexágonos (7 en el mapa grande) desde un punto a dos anillos de la costa (queda un solo hexágono de mar de estrecho)
+    const MR=BIG?3:2,IR=MR+2,NI=BIG?7:5,ring4=[];for(let q=-IR;q<=IR;q++)for(let r=-IR;r<=IR;r++)if(hexDist({q,r},{q:0,r:0})===IR)ring4.push([q,r]);
     const seed=ring4[rnd(ring4.length)],isl=[{q:seed[0],r:seed[1]}];
-    for(let k=0;k<400&&isl.length<5;k++){
+    for(let k=0;k<600&&isl.length<NI;k++){
       const b=isl[rnd(isl.length)],d=[[1,0],[-1,0],[0,1],[0,-1],[1,-1],[-1,1]][rnd(6)],c={q:b.q+d[0],r:b.r+d[1]};
       const dist=hexDist(c,{q:0,r:0});
-      if(dist<4||dist>6||isl.some(x=>x.q===c.q&&x.r===c.r))continue;
+      if(dist<IR||dist>IR+2||isl.some(x=>x.q===c.q&&x.r===c.r))continue;
       isl.push(c);
     }
     const ty=shuffle(RES);
@@ -1677,7 +1677,7 @@ function genBoard(o){
     // mar: anillo 3 y vecinos de la isla (solo para la geometría de senderos y barcos)
     const have=new Set(H.map(h=>h.q+','+h.r)),sea=new Map();
     const addSea=(q,r)=>{const k=q+','+r;if(have.has(k)||sea.has(k))return;sea.set(k,{q,r,...hexCenter(q,r),sea:true,v:[]});};
-    for(let q=-8;q<=8;q++)for(let r=-8;r<=8;r++)if(hexDist({q,r},{q:0,r:0})===3)addSea(q,r);
+    for(let q=-9;q<=9;q++)for(let r=-9;r<=9;r++)if(hexDist({q,r},{q:0,r:0})===MR+1)addSea(q,r);
     for(const h of ih)for(const d of [[1,0],[-1,0],[0,1],[0,-1],[1,-1],[-1,1]])addSea(h.q+d[0],h.r+d[1]);
     SEAH=[...sea.values()];
   }
@@ -1820,12 +1820,12 @@ function newGame(cfg){
      rules:{...DEFR,...(cfg.rules||{})},limits:[],tok:0,timerOn:false,paused:false,pauseLeft:0,pend:null,t0:null,tEnd:null,winners:null,dsc:null,forcing:false,beep:null,
      hist:[],key:[],rollAt:0,pumaPrev:null,pumaAt:0,
      map:cfg.map||'balanced',hidden:false,pendStart:[],ev:[],evLast:null,explorer:null,diff:(cfg.diff||[]).slice(),revealAt:0,tradeAsk:null};
-  G.rules.target=Math.min(12,Math.max(3,+G.rules.target||10));
-  if(cfg.seed!=null)RNG=mulberry(cfg.seed);
+    if(cfg.seed!=null)RNG=mulberry(cfg.seed);
   const nb=cfg.bots;
   const hn=(cfg.humanNames&&cfg.humanNames.length>1)?cfg.humanNames.length:1;
   G.n=cfg.spectate?nb:nb+hn;
-  G.big=G.n>4;if(G.big){G.rules.expansion=false;}
+  G.big=G.n>4||!!G.rules.bigMap;
+  G.rules.target=Math.min(G.big?15:12,Math.max(3,+G.rules.target||10));
   G.teams=!!(G.rules.teams&&G.n===4);
   genBoard({mode:G.map,custom:cfg.custom,expansion:G.rules.expansion,wild:G.rules.wild,noPorts:G.rules.noPorts,big:G.big});
   G.hidden=G.map==='blind';
@@ -3961,8 +3961,18 @@ const CAMP3=[
   {n:'Alianza de los fiordos',d:'Equipos 2 contra 2 con facciones y rivales difíciles con personalidad. Lleguen a 15 entre los dos.',map:'fiords',bots:3,diff:['hard','normal','hard'],rules:{target:9,teams:true,fac:true,pers:true}},
   {n:'Cabo de Hornos',d:'Sin puertos, junto al volcán y con todas las variantes contra tres rivales difíciles. Llega a 11 puntos.',map:'volcano',bots:3,diff:['hard','hard','hard'],rules:{target:11,noPorts:true,expansion:true,events:true,wx:true,evEvery:2,fac:true,obj:true,auc:true,upg:true,wild:true,pers:true}}
 ];
-const CAMP=CAMP1.concat(CAMP2,CAMP3);
-const CAMPCH=[{n:'Capítulo I · Costa remota',from:0,to:CAMP1.length},{n:'Capítulo II · Tierras del sur',from:CAMP1.length,to:CAMP1.length+CAMP2.length},{n:'Capítulo III · Rumbo al Cabo',from:CAMP1.length+CAMP2.length,to:CAMP.length,req:CAMP1.length-1,lockTxt:'Se desbloquea al completar el capítulo I.'}];
+const CAMP4=[
+  {n:'Mesa llena',d:'Seis jugadores en el mapa grande: más vecinos y menos espacio. Cuatro rivales fáciles y uno normal. Llega a 10 puntos.',map:'balanced',bots:5,diff:['easy','easy','normal','easy','easy'],rules:{target:10}},
+  {n:'Tierra de sobra',d:'Solo cuatro jugadores en el mapa de seis: hay espacio para todos, pero la meta sube. Llega a 13 puntos.',map:'balanced',bots:3,diff:['normal','normal','normal'],rules:{target:13,bigMap:true}},
+  {n:'La segunda isla',d:'Seis jugadores y una isla lejana de siete terrenos que se alcanza en barco. El primero en fundar allí suma 1 punto. Llega a 11 puntos.',map:'balanced',bots:5,diff:['normal','easy','normal','easy','normal'],rules:{target:11,expansion:true}},
+  {n:'Pampa abarrotada',d:'Seis jugadores en una pampa de trigo y lana, con subastas. Negocia o quédate atrás. Llega a 10 puntos.',map:'pampa',bots:5,diff:['normal','normal','normal','normal','normal'],rules:{target:10,auc:true}},
+  {n:'Gran alianza',d:'Equipos 2 contra 2 en el mapa de seis jugadores, con la isla lejana. Lleguen a 20 entre los dos.',map:'balanced',bots:3,diff:['hard','normal','hard'],rules:{target:12,teams:true,bigMap:true,expansion:true}},
+  {n:'Cordón de volcanes',d:'Seis jugadores junto al volcán, con clima cada dos rondas y mejoras de ciudad. Llega a 11 puntos.',map:'volcano',bots:5,diff:['hard','normal','hard','normal','hard'],rules:{target:11,events:true,wx:true,evEvery:2,upg:true}},
+  {n:'El gran confín',d:'Seis jugadores, isla lejana y todas las variantes contra cinco rivales difíciles. Llega a 12 puntos.',map:'balanced',bots:5,diff:['hard','hard','hard','hard','hard'],rules:{target:12,expansion:true,events:true,wx:true,evEvery:2,fac:true,obj:true,auc:true,upg:true,wild:true,pers:true}}
+];
+
+const CAMP=CAMP1.concat(CAMP2,CAMP3,CAMP4);
+const CAMPCH=[{n:'Capítulo I · Costa remota',from:0,to:CAMP1.length},{n:'Capítulo II · Tierras del sur',from:CAMP1.length,to:CAMP1.length+CAMP2.length},{n:'Capítulo III · Rumbo al Cabo',from:CAMP1.length+CAMP2.length,to:CAMP1.length+CAMP2.length+CAMP3.length,req:CAMP1.length-1,lockTxt:'Se desbloquea al completar el capítulo I.'},{n:'Capítulo IV · Gran Austral',from:CAMP1.length+CAMP2.length+CAMP3.length,to:CAMP.length,req:CAMP1.length-1,lockTxt:'Se desbloquea al completar el capítulo I.'}];
 function loadCamp(){const c=LS.get('ta-camp',{})||{};return{done:c.done||[],best:c.best||[]};}
 const campDone=()=>{const c=loadCamp();return CAMP.filter((m,i)=>c.done[i]).length;};
 /* Una misión se abre al ganar la anterior; el capítulo III se abre al terminar el capítulo I (en paralelo con el II). */
@@ -3976,7 +3986,7 @@ function showCampaign(){
   const c=loadCamp();
   const row=(m,i)=>{const open=campOpen(i,c),done=c.done[i];
     return `<div class="cmp ${open?'':'lock'}"><span class="num">${i+1}</span><div><b>${m.n}</b><small>${m.d}</small></div><div>${done?`<span class="tag">✓ ${c.best[i]} rondas</span>`:''}<button class="btn ${open&&!done?'primary':''}" ${open?'':'disabled'} onclick="startCampaign(${i})">${done?'Repetir':(open?'Jugar':'Bloqueada')}</button></div></div>`;};
-  openModal(`<h2>Campaña</h2><p>Veintiuna misiones en tres capítulos. Gana cada una para desbloquear la siguiente.</p>${CAMPCH.map(ch=>{
+  openModal(`<h2>Campaña</h2><p>Veintiocho misiones en cuatro capítulos. Gana cada una para desbloquear la siguiente.</p>${CAMPCH.map(ch=>{
     const n=CAMP.slice(ch.from,ch.to).filter((m,k)=>c.done[ch.from+k]).length;
     return `<h3 class="chh">${ch.n}<span>${n} de ${ch.to-ch.from}</span></h3>${ch.lockTxt&&!campOpen(ch.from,c)?`<p class="chlock">${ch.lockTxt}</p>`:''}${CAMP.slice(ch.from,ch.to).map((m,k)=>row(m,ch.from+k)).join('')}`;}).join('')}
    <div class="mact"><button class="btn primary" onclick="showMenu()">Volver</button></div>`,true);
@@ -4014,6 +4024,7 @@ const ACH=[
   {id:'daily',n:'Constante',d:'Gana la partida diaria.',chk:c=>c.won&&c.daily},
   {id:'camp',n:'Campeón de la campaña',d:'Completa las 6 misiones del capítulo I.',chk:()=>{const c=loadCamp();return CAMP1.every((m,i)=>c.done[i]);}},
   {id:'camp2',n:'Leyenda austral',d:'Completa las 8 misiones del capítulo II.',chk:()=>{const c=loadCamp();return CAMP2.every((m,i)=>c.done[CAMP1.length+i]);}},
+  {id:'camp4',n:'Señor de la mesa larga',d:'Completa las 7 misiones del capítulo IV.',chk:()=>{const c=loadCamp();const o=CAMP1.length+CAMP2.length+CAMP3.length;return CAMP4.every((m,i)=>c.done[o+i]);}},
   {id:'camp3',n:'Doblador del Cabo',d:'Completa las 7 misiones del capítulo III.',chk:()=>{const c=loadCamp();const o=CAMP1.length+CAMP2.length;return CAMP3.every((m,i)=>c.done[o+i]);}}
 ];
 function loadStats(){
@@ -4300,8 +4311,26 @@ Disposición: compacta|Layout: compact|Disposição: compacta
 Disposición: completa|Layout: full|Disposição: completa
 Tablero más grande, jugadores en una fila y sin barra superior. Toca para volver a la disposición completa.|Bigger board, players in one row and no top bar. Tap to go back to the full layout.|Tabuleiro maior, jogadores em uma linha e sem barra superior. Toque para voltar ao layout completo.
 Toca para una disposición compacta: tablero más grande, jugadores en una fila y sin barra superior.|Tap for a compact layout: bigger board, players in one row and no top bar.|Toque para um layout compacto: tabuleiro maior, jogadores em uma linha e sem barra superior.
-Veintiuna misiones en tres capítulos. Gana cada una para desbloquear la siguiente.|Twenty-one missions in three chapters. Win each one to unlock the next.|Vinte e uma missões em três capítulos. Vença cada uma para desbloquear a seguinte.
-Veintiuna misiones en tres capítulos. Completadas:|Twenty-one missions in three chapters. Completed:|Vinte e uma missões em três capítulos. Concluídas:
+Veintiocho misiones en cuatro capítulos. Gana cada una para desbloquear la siguiente.|Twenty-eight missions in four chapters. Win each one to unlock the next.|Vinte e oito missões em quatro capítulos. Vença cada uma para desbloquear a seguinte.
+Veintiocho misiones en cuatro capítulos. Completadas:|Twenty-eight missions in four chapters. Completed:|Vinte e oito missões em quatro capítulos. Concluídas:
+Capítulo IV · Gran Austral|Chapter IV · Great Austral|Capítulo IV · Grande Austral
+Señor de la mesa larga|Lord of the long table|Senhor da mesa longa
+Completa las 7 misiones del capítulo IV.|Complete the 7 missions of chapter IV.|Complete as 7 missões do capítulo IV.
+Mesa llena|Full table|Mesa cheia
+Seis jugadores en el mapa grande: más vecinos y menos espacio. Cuatro rivales fáciles y uno normal. Llega a 10 puntos.|Six players on the big map: more neighbors and less room. Four easy rivals and one normal. Reach 10 points.|Seis jogadores no mapa grande: mais vizinhos e menos espaço. Quatro rivais fáceis e um normal. Chegue a 10 pontos.
+Tierra de sobra|Land to spare|Terra de sobra
+Solo cuatro jugadores en el mapa de seis: hay espacio para todos, pero la meta sube. Llega a 13 puntos.|Only four players on the six-player map: room for everyone, but the goal goes up. Reach 13 points.|Só quatro jogadores no mapa de seis: há espaço para todos, mas a meta sobe. Chegue a 13 pontos.
+La segunda isla|The second island|A segunda ilha
+Seis jugadores y una isla lejana de siete terrenos que se alcanza en barco. El primero en fundar allí suma 1 punto. Llega a 11 puntos.|Six players and a distant seven-tile island reached by ship. The first to settle there gets 1 point. Reach 11 points.|Seis jogadores e uma ilha distante de sete terrenos alcançada de barco. O primeiro a fundar lá ganha 1 ponto. Chegue a 11 pontos.
+Pampa abarrotada|Crowded pampa|Pampa lotado
+Seis jugadores en una pampa de trigo y lana, con subastas. Negocia o quédate atrás. Llega a 10 puntos.|Six players on a pampa of grain and wool, with auctions. Trade or fall behind. Reach 10 points.|Seis jogadores num pampa de trigo e lã, com leilões. Negocie ou fique para trás. Chegue a 10 pontos.
+Gran alianza|Grand alliance|Grande aliança
+Equipos 2 contra 2 en el mapa de seis jugadores, con la isla lejana. Lleguen a 20 entre los dos.|2 vs 2 teams on the six-player map, with the distant island. Reach 20 together.|Equipes 2 contra 2 no mapa de seis jogadores, com a ilha distante. Cheguem a 20 juntos.
+Cordón de volcanes|Volcano chain|Cordão de vulcões
+Seis jugadores junto al volcán, con clima cada dos rondas y mejoras de ciudad. Llega a 11 puntos.|Six players beside the volcano, with weather every two rounds and city upgrades. Reach 11 points.|Seis jogadores junto ao vulcão, com clima a cada duas rodadas e melhorias de cidade. Chegue a 11 pontos.
+El gran confín|The great edge|O grande confim
+Seis jugadores, isla lejana y todas las variantes contra cinco rivales difíciles. Llega a 12 puntos.|Six players, distant island and every variant against five hard rivals. Reach 12 points.|Seis jogadores, ilha distante e todas as variantes contra cinco rivais difíceis. Chegue a 12 pontos.
+
 Capítulo III · Rumbo al Cabo|Chapter III · Bound for the Cape|Capítulo III · Rumo ao Cabo
 Se desbloquea al completar el capítulo I.|Unlocks when you complete chapter I.|Desbloqueia ao completar o capítulo I.
 Doblador del Cabo|Cape rounder|Dobrador do Cabo
@@ -5519,7 +5548,7 @@ function showMenu(){
    <h3 class="hsec">Jugar</h3>
    <div class="hgrid">
     ${hubTile('bolt','Partida rápida','Elige rivales, mapa, reglas y variantes: misiones secretas, facciones, subasta, mejoras, tierras salvajes y más.','showStart()')}
-    ${hubTile('flag','Campaña',`Veintiuna misiones en tres capítulos. Completadas: ${campDone()} de ${CAMP.length}.`,'showCampaign()')}
+    ${hubTile('flag','Campaña',`Veintiocho misiones en cuatro capítulos. Completadas: ${campDone()} de ${CAMP.length}.`,'showCampaign()')}
     ${hubTile('cal','Partida diaria',`El mismo mapa para todos hoy (${dk}). ${dd?(dd.won?`Ganada en ${dd.rounds} rondas.`:'Ya la jugaste, sin victoria.'):'Aún no la juegas.'}`,'startDaily()')}
     ${hubTile('users','Multijugador en línea','Crea una sala con código y juega a distancia con amigos, en web o en el teléfono.'+(AUTH.user?'':' Requiere cuenta.'),'showNetMenu()')}
     ${hubTile('book','Tutorial guiado','Una partida corta contra rivales fáciles, acompañada paso a paso.','playTutorial()')}
