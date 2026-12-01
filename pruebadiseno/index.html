@@ -871,10 +871,6 @@ button[onclick="uiRoll()"]:not(:disabled){animation:rollpulse 1.6s ease-in-out i
 .ac{background:var(--panel2);border-radius:10px;padding:8px 10px;opacity:.55;border:1px solid transparent}
 .ac.on{opacity:1;border-color:var(--accent)}
 .ac small{display:block;color:var(--muted);font-size:12px}
-#rpbar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:none;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--accent);border-radius:14px;padding:10px 12px;z-index:12;width:min(94vw,720px);flex-wrap:wrap;box-shadow:0 10px 30px #000a}
-#rpbar.on{display:flex}
-#rpbar input[type=range]{flex:1 1 160px;accent-color:var(--accent)}
-#rpbar .lbl{flex:1 1 100%;font-size:13px;color:var(--ink)}
 .newach{margin-top:12px}
 @keyframes bpop{0%{transform:scale(.15) translateY(-18px);opacity:0}55%{transform:scale(1.2) translateY(2px);opacity:1}78%{transform:scale(.93)}100%{transform:scale(1);opacity:1}}
 @keyframes bring{0%{transform:scale(.4);opacity:.95}100%{transform:scale(3);opacity:0}}
@@ -1205,7 +1201,6 @@ details.adv[open]{padding-bottom:10px}
 <div id="psidebk" onclick="togglePside(false)" aria-hidden="true"></div>
 <div id="mtopres" aria-label="Tus recursos"></div>
 <div id="mbar"></div>
-<div id="rpbar" role="region" aria-label="Repetición de la partida"></div>
 
 <script>
 /* ===================== Datos base ===================== */
@@ -1815,7 +1810,7 @@ function newGame(cfg){
   G.obj=G.rules.obj?shuffle(MIS).slice(0,G.n).map(m=>({id:m.id,done:false})):null;
   G.upg=G.rules.upg?G.players.map(()=>({})):null;
   G.pers=G.rules.pers?assignPers():null;
-  G.auc=null;G.aucWins=0;G.tr=0;G.undo=null;G.frames=[];G.fresh=null;G.camp=cfg.camp==null?null:cfg.camp;G.daily=cfg.daily||null;G.abid=0;
+  G.auc=null;G.aucWins=0;G.tr=0;G.undo=null;G.fresh=null;G.camp=cfg.camp==null?null:cfg.camp;G.daily=cfg.daily||null;G.abid=0;
   RNG=Math.random;
   SPEED=cfg.speed??1;
 }
@@ -2000,7 +1995,6 @@ function snap(){
   if(!G.hist||!G.players.length)return;
   const row={t:G.turn,vp:G.players.map(p=>vp(p.id,true))},l=G.hist[G.hist.length-1];
   if(l&&l.t===row.t)G.hist[G.hist.length-1]=row;else G.hist.push(row);
-  if(G.frames){const f=frameNow(),lf=G.frames[G.frames.length-1];if(lf&&lf.t===f.t)G.frames[G.frames.length-1]=f;else G.frames.push(f);}
 }
 function vp(pid,hidden=true){
   let s=0;
@@ -3666,7 +3660,7 @@ function showWin(limit){
    <div class="legend">${G.players.map(p=>`<span><span style="color:${PCOL[p.id]};font-weight:800">${SYM[p.id]}</span> ${p.name} · ${lastRow?lastRow.vp[p.id]:vp(p.id)} pts</span>`).join('')}</div>
    <h3 class="rh">Recursos producidos con los dados</h3>${prodHTML()}
    ${awardsHTML()}
-   ${extra}<div class="mact"><button class="btn primary" onclick="showMenu()">Jugar otra vez</button><button class="btn" onclick="replayStart()">Ver repetición</button><button class="btn" onclick="closeModal()">Ver tablero</button></div>`,true);
+   ${extra}<div class="mact"><button class="btn primary" onclick="showMenu()">Jugar otra vez</button><button class="btn" onclick="closeModal()">Ver tablero</button></div>`,true);
 }
 let dragMoved=false;
 $('#board').addEventListener('click',e=>{
@@ -3992,7 +3986,7 @@ function recordEnd(){
 }
 function endExtras(){
   try{if(NET.role==='host'&&!G.netRec){G.netRec=true;recordNet(netRes(NET.hs));}}catch(e){}
-  try{localStorage.removeItem(SAVEKEY);localStorage.setItem(LASTKEY,ser());}catch(e){}
+  try{localStorage.removeItem(SAVEKEY);localStorage.removeItem(LASTKEY);}catch(e){}
   const fresh=recordEnd();let h='';
   if(G.misMsg===undefined&&G.obj){
     h+=`<div class="evchip newach"><b>Misiones secretas</b><small>${G.players.map(p=>{const o=G.obj[p.id],m=MIS.find(x=>x.id===o.id);return `${p.name}: «${m.t}» ${o.done?'✓ cumplida (+'+MISPTS+')':'✗ sin cumplir'}`;}).join('<br>')}</small></div>`;
@@ -4109,46 +4103,6 @@ function uiUndo(){
   say('Deshaces tu última construcción.');sfx('card');render();
 }
 
-/* ===================== Repetición ===================== */
-const RP={on:false,i:0,play:false,t:null,saved:null};
-function frameNow(){
-  return{t:G.turn,cur:G.cur,b:V.filter(v=>v.b).map(v=>[v.id,v.b.owner,v.b.type]),r:E.filter(e=>e.owner!==null).map(e=>[e.id,e.owner,e.kind]),rob:G.robber,vp:G.players.map(p=>vp(p.id,true))};
-}
-function replayStart(){
-  if(!G.over||!G.frames||G.frames.length<2){showToast('Repetición','No hay suficientes turnos para reproducir.');return;}
-  closeModal();
-  RP.saved={Vb:V.map(v=>v.b),Eo:E.map(e=>[e.owner,e.kind]),rob:G.robber};
-  RP.on=true;RP.i=0;RP.play=true;
-  clearInterval(RP.t);RP.t=setInterval(replayTick,900);
-  const el=$('#rpbar');
-  el.innerHTML=`<div class="lbl" id="rp-lbl" aria-live="polite"></div><button class="btn" onclick="replayGo(0)" aria-label="Al inicio">⏮</button><button class="btn" onclick="replayGo(RP.i-1)" aria-label="Turno anterior">◀</button><button class="btn primary" id="rp-play" onclick="replayToggle()">Pausa</button><button class="btn" onclick="replayGo(RP.i+1)" aria-label="Turno siguiente">▶</button><button class="btn" onclick="replayGo(G.frames.length-1)" aria-label="Al final">⏭</button><input id="rp-rng" type="range" min="0" max="${G.frames.length-1}" value="0" oninput="replayGo(+this.value)" aria-label="Turno de la repetición"><button class="btn" onclick="replayStop()">Cerrar</button>`;
-  el.classList.add('on');
-  replayApply();
-}
-function replayApply(){
-  const f=G.frames[RP.i];if(!f)return;
-  V.forEach(v=>{v.b=null;});f.b.forEach(([id,o,t])=>{V[id].b={owner:o,type:t};});
-  E.forEach(e=>{e.owner=null;e.kind=null;});f.r.forEach(([id,o,k])=>{E[id].owner=o;E[id].kind=k;});
-  G.robber=f.rob;G.pumaPrev=null;G.fresh=null;
-  renderBoard();
-  const l=$('#rp-lbl'),r=$('#rp-rng'),p=$('#rp-play');
-  if(l)l.textContent=(f.t===0?'Inicio (colocación de pueblos)':`Turno ${f.t} · jugó ${G.players[f.cur]?G.players[f.cur].name:''}`)+' · '+f.vp.map((v,i)=>`${SYM[i]} ${G.players[i].name} ${v}`).join(' · ');
-  if(r)r.value=RP.i;
-  if(p)p.textContent=RP.play?'Pausa':'Reproducir';
-}
-function replayTick(){if(!RP.play)return;if(RP.i>=G.frames.length-1){RP.play=false;replayApply();return;}RP.i++;replayApply();}
-function replayGo(i){RP.play=false;RP.i=Math.max(0,Math.min(G.frames.length-1,i));replayApply();}
-function replayToggle(){if(RP.i>=G.frames.length-1)RP.i=0;RP.play=!RP.play;replayApply();}
-function replayStop(){
-  clearInterval(RP.t);RP.t=null;RP.on=false;RP.play=false;
-  if(RP.saved){V.forEach((v,i)=>{v.b=RP.saved.Vb[i];});E.forEach((e,i)=>{e.owner=RP.saved.Eo[i][0];e.kind=RP.saved.Eo[i][1];});G.robber=RP.saved.rob;RP.saved=null;}
-  G.pumaPrev=null;const el=$('#rpbar');el.classList.remove('on');el.innerHTML='';render();
-}
-function replayLast(){
-  const t=LS.raw(LASTKEY);if(!t)return;
-  try{loadSerial(t);}catch(e){showToast('No se pudo cargar','La repetición está dañada.');return;}
-  G.over=true;closeModal();render();replayStart();
-}
 
 /* ===================== Menú principal ===================== */
 function playTutorial(){
@@ -4161,7 +4115,6 @@ const MI={
  flag:'<path d="M4 22V4"/><path d="M4 4h13l-2 4 2 4H4"/>',
  cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
  trophy:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
- replay:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 8v4l3 2"/>',
  book:'<path d="M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"/>',
  list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
  users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
@@ -4483,7 +4436,6 @@ La Pampa no lleva número.|The Pampa has no number.|O Pampa não leva número.
 La copia de la partida está dañada.|The game copy is damaged.|A cópia da partida está danificada.
 La gran final|The grand finale|A grande final
 La partida guardada está dañada.|The saved game is damaged.|A partida salva está danificada.
-La repetición está dañada.|The replay is damaged.|A repetição está danificada.
 La sala continúa con un nuevo anfitrión. Puedes volver a entrar con el mismo código desde «Multijugador en línea».|The room continues with a new host. You can rejoin with the same code from "Online multiplayer".|A sala continua com um novo anfitrião. Você pode voltar a entrar com o mesmo código em «Multijogador online».
 La sala está llena.|The room is full.|A sala está cheia.
 La sala ya tiene demasiados espectadores.|The room already has too many spectators.|A sala já tem espectadores demais.
@@ -4527,7 +4479,6 @@ Mercaderes del Estrecho|Strait Merchants|Mercadores do Estreito
 Mercado favorable|Favorable market|Mercado favorável
 Meta de solo 5 puntos, misiones secretas y un rival difícil.|A goal of only 5 points, secret missions and one hard rival.|Meta de apenas 5 pontos, missões secretas e um rival difícil.
 Mira las partidas públicas en espera y únete sin código.|See the public games waiting and join without a code.|Veja as partidas públicas em espera e entre sem código.
-Mira turno a turno la última partida terminada.|Watch the last finished game turn by turn.|Veja turno a turno a última partida terminada.
 Misiones secretas: cada jugador tiene una misión oculta que da +2 puntos secretos al cumplirla.|Secret missions: each player has a hidden mission that gives +2 secret points when completed.|Missões secretas: cada jogador tem uma missão oculta que dá +2 pontos secretos ao cumpri-la.
 Misiones secretas|Secret missions|Missões secretas
 Misión cumplida|Mission complete|Missão cumprida
@@ -4554,7 +4505,6 @@ Negocios|Business|Negócios
 Ningún evento activo.|No active event.|Nenhum evento ativo.
 No existe una sala abierta con ese código.|There is no open room with that code.|Não existe sala aberta com esse código.
 No hay dónde construir|There is nowhere to build|Não há onde construir
-No hay suficientes turnos para reproducir.|Not enough turns to replay.|Não há turnos suficientes para reproduzir.
 No hay una sala guardada.|There is no saved room.|Não há sala salva.
 No puedes construir senderos.|You cannot build trails.|Você não pode construir trilhas.
 No se pudo abrir la sala en tiempo real.|The room could not be opened in real time.|Não foi possível abrir a sala em tempo real.
@@ -4654,8 +4604,6 @@ Las partidas se abren con el tablero en 3D. Toca para volver al 2D.|Games open w
 Las partidas se abren con el tablero 2D. Toca para jugar en 3D (beta).|Games open with the 2D board. Tap to play in 3D (beta).|As partidas abrem com o tabuleiro 2D. Toque para jogar em 3D (beta).
 Vista 3D|3D view|Vista 3D
 Rellenar al azar|Fill randomly|Preencher ao acaso
-Repetición de la partida|Game replay|Repetição da partida
-Repetición|Replay|Repetição
 Rey del camino|King of the road|Rei da estrada
 Ritmo de los rivales|Rival pace|Ritmo dos rivais
 Rivales con personalidad:|Rivals with personality:|Rivais com personalidade:
@@ -4756,7 +4704,6 @@ Tu segundo pueblo|Your second village|Seu segundo povoado
 Tu turno: tira los dados.|Your turn: roll the dice.|Sua vez: jogue os dados.
 Tu turno|Your turn|Sua vez
 Turno anterior|Previous turn|Turno anterior
-Turno de la repetición|Replay turn|Turno da repetição
 Turno de|Turn of|Turno de
 Turno siguiente|Next turn|Próximo turno
 Turno|Turn|Turno
@@ -4787,7 +4734,6 @@ Usar este mapa|Use this map|Usar este mapa
 Vale 1 punto. Se mantiene oculto.|Worth 1 point. Stays hidden.|Vale 1 ponto. Permanece oculto.
 Valle (bosques y minas a los lados)|Valley (forests and mines on the sides)|Vale (florestas e minas nos lados)
 Variantes|Variants|Variantes
-Ver repetición|Watch replay|Ver repetição
 Ver tablero|View board|Ver tabuleiro
 Victoria más rápida|Fastest victory|Vitória mais rápida
 Victorias (|Wins (|Vitórias (
@@ -5504,7 +5450,6 @@ function showMenu(){
    <div class="hgrid">
     ${hubTile('users','Perfil y marcador','Tu nombre y cómo vas contra tus amigos en las partidas en línea.','showProfile()')}
     ${hubTile('trophy','Estadísticas y logros',`${st.games} partidas, ${st.wins} victorias, ${ACH.filter(a=>st.ach[a.id]).length} de ${ACH.length} logros.`,'showStats()')}
-    ${hubTile('replay','Repetición',last?'Mira turno a turno la última partida terminada.':'Aparece al terminar tu primera partida.','replayLast()',{off:!last})}
    </div>
    <h3 class="hsec">Ajustes y ayuda</h3>
    <div class="hgrid">
