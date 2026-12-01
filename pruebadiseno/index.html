@@ -535,6 +535,25 @@ h2{letter-spacing:.02em}
 .sheetx .need .ico{width:22px!important;height:22px!important}
 .sheetx .need .ci{display:inline-flex;align-items:center;font-weight:700}
 .sheetx .bw{display:flex;flex-direction:column}
+/* tarjetas de jugadores angostas (5–6 jugadores, sobre todo en 3D): nombre arriba a lo ancho, datos en columna y puntos a la derecha */
+@media(min-width:921px) and (orientation:landscape),(min-width:1101px){
+  #pchips.tight .pc{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"av nm nm" "st st pt" "tg tg tg" "tm tm tm";align-items:center;align-content:start;column-gap:6px!important;row-gap:3px;padding:7px 9px 8px!important;min-height:0}
+  #pchips.tight .pcm{display:contents}
+  #pchips.tight .pav{grid-area:av;width:24px!important;height:24px!important;font-size:12px!important}
+  #pchips.tight .pc small{grid-area:nm;font-size:15px!important;line-height:1.15}
+  #pchips.tight .pcd{grid-area:st;flex-direction:column;flex-wrap:nowrap!important;gap:0!important;font-size:12px!important;line-height:1.3!important;min-width:0}
+  #pchips.tight .pcd>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #pchips.tight .pc b{grid-area:pt;align-self:end;font-size:26px!important;line-height:1;text-align:right}
+  #pchips.tight .pc b em{display:block;margin:2px 0 0;font-size:10px;text-align:right}
+  #pchips.tight .pct{grid-area:tg;min-width:0}
+  #pchips.tight .pct u{max-width:100%;overflow:hidden;gap:3px!important;font-size:10.5px!important;padding:0 5px 0 3px!important}
+  #pchips.tight .pctm{grid-area:tm;min-width:0}
+  #pchips.tight .pc small{padding-bottom:2px}
+  /* muy angostas (pantallas chicas): sin avatar; el color del jugador queda en el borde izquierdo */
+  #pchips.tight.tiny .pc{grid-template-areas:"nm nm nm" "st st pt" "tg tg tg" "tm tm tm";border-left:3px solid var(--pc)!important;padding-left:7px!important}
+  #pchips.tight.tiny .pav{display:none!important}
+  #pchips.tight.tiny .pc b{font-size:22px!important}
+}
 /* ajuste 4: tarjetas uniformes, columna sin sombras */
 #pchips .pc{border-top:1px solid #ffffff1f!important}
 #pchips .pc.cur{border-color:var(--pc)!important}
@@ -3367,7 +3386,11 @@ addEventListener('message',e=>{
   }
 });
 function render(){if(NET.role==='guest')return;NETH.touch();try{sync3d();}catch(e){}musicRefresh();renderBoard();$('#side').innerHTML=actHTML()+sideHTML();moveDev();placeDice();$('#msg').textContent=G.msg||' ';$('#msg').classList.toggle('blank',!G.msg);updateClocks();tutHL();renderMbar();renderChips();refreshBizSheet();bumpRes();fitBoardMobile();}
-function renderChips(){const el=$('#pchips');if(!el)return;if(!G.players||!G.players.length||G.phase==='idle'){el.innerHTML='';return;}const hs=G.cfg.humanSeat;el.innerHTML=G.players.map(p=>{const mine=hs>=0&&p.id===hs,pts=mine?vp(p.id,true):vp(p.id,false),cur=p.id===G.cur&&!G.over;const ln=G.lens?G.lens[p.id]:0,tags=[G.lr===p.id?mi('route')+'Sendero más largo':'',G.la===p.id?mi('shield')+'Guardia mayor':''].filter(Boolean);return `<span class="pc${cur?' cur':''}${mine?' me':''}" style="--pc:${p.color}"><i class="pav" style="background:${p.color}">${esc(p.name[0].toUpperCase())}</i><span class="pcm"><small><span class="nmm">${esc(mine?'Tú':p.name)}</span><span class="nmd">${esc(p.name)}${mine?' (tú)':''}</span></small><span class="pcd"><span>${total(p)} cartas</span><span>${p.dev.length} desarr.</span><span>${p.knights} guardias</span>${ln?`<span>sendero ${ln}</span>`:''}</span>${tags.length?`<span class="pct">${tags.map(t=>`<u>${t}</u>`).join('')}</span>`:''}${G.rules.timer?`<span class="pctm" data-tp="${p.id}"><em></em><span><i></i></span></span>`:''}</span><b>${pts}<em>pts</em></b></span>`;}).join('');}
+function renderChips(){const el=$('#pchips');if(!el)return;if(!G.players||!G.players.length||G.phase==='idle'){el.innerHTML='';return;}const hs=G.cfg.humanSeat;el.innerHTML=G.players.map(p=>{const mine=hs>=0&&p.id===hs,pts=mine?vp(p.id,true):vp(p.id,false),cur=p.id===G.cur&&!G.over;const ln=G.lens?G.lens[p.id]:0,tags=[G.lr===p.id?mi('route')+'Sendero más largo':'',G.la===p.id?mi('shield')+'Guardia mayor':''].filter(Boolean);return `<span class="pc${cur?' cur':''}${mine?' me':''}" style="--pc:${p.color}"><i class="pav" style="background:${p.color}">${esc(p.name[0].toUpperCase())}</i><span class="pcm"><small><span class="nmm">${esc(mine?'Tú':p.name)}</span><span class="nmd">${esc(p.name)}${mine?' (tú)':''}</span></small><span class="pcd"><span>${total(p)} cartas</span><span>${p.dev.length} desarr.</span><span>${p.knights} guardias</span>${ln?`<span>sendero ${ln}</span>`:''}</span>${tags.length?`<span class="pct">${tags.map(t=>`<u>${t}</u>`).join('')}</span>`:''}${G.rules.timer?`<span class="pctm" data-tp="${p.id}"><em></em><span><i></i></span></span>`:''}</span><b>${pts}<em>pts</em></b></span>`;}).join('');chipFit();}
+/* con muchas tarjetas angostas se usa la disposición en dos filas (.tight); se recalcula al cambiar el ancho */
+function chipFit(){const el=$('#pchips');if(!el)return;const n=el.children.length;if(!n){el.classList.remove('tight','tiny');return;}
+  const gap=parseFloat(getComputedStyle(el).columnGap)||8,per=(el.clientWidth-gap*(n-1))/n;el.classList.toggle('tight',per>0&&per<190);el.classList.toggle('tiny',per>0&&per<112);
+  if(!chipFit.ro&&window.ResizeObserver){chipFit.ro=new ResizeObserver(()=>chipFit());chipFit.ro.observe(el);}}
 function bizSheetHTML(){
   const t=document.createElement('div');t.innerHTML=sideHTML();
   const biz=t.querySelector('#sec-biz'),dev=t.querySelector('#sec-dev');

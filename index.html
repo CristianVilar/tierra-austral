@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d1a23">
 <meta name="mobile-web-app-capable" content="yes">
@@ -534,6 +535,25 @@ h2{letter-spacing:.02em}
 .sheetx .need .ico{width:22px!important;height:22px!important}
 .sheetx .need .ci{display:inline-flex;align-items:center;font-weight:700}
 .sheetx .bw{display:flex;flex-direction:column}
+/* tarjetas de jugadores angostas (5–6 jugadores, sobre todo en 3D): nombre arriba a lo ancho, datos en columna y puntos a la derecha */
+@media(min-width:921px) and (orientation:landscape),(min-width:1101px){
+  #pchips.tight .pc{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"av nm nm" "st st pt" "tg tg tg" "tm tm tm";align-items:center;align-content:start;column-gap:6px!important;row-gap:3px;padding:7px 9px 8px!important;min-height:0}
+  #pchips.tight .pcm{display:contents}
+  #pchips.tight .pav{grid-area:av;width:24px!important;height:24px!important;font-size:12px!important}
+  #pchips.tight .pc small{grid-area:nm;font-size:15px!important;line-height:1.15}
+  #pchips.tight .pcd{grid-area:st;flex-direction:column;flex-wrap:nowrap!important;gap:0!important;font-size:12px!important;line-height:1.3!important;min-width:0}
+  #pchips.tight .pcd>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #pchips.tight .pc b{grid-area:pt;align-self:end;font-size:26px!important;line-height:1;text-align:right}
+  #pchips.tight .pc b em{display:block;margin:2px 0 0;font-size:10px;text-align:right}
+  #pchips.tight .pct{grid-area:tg;min-width:0}
+  #pchips.tight .pct u{max-width:100%;overflow:hidden;gap:3px!important;font-size:10.5px!important;padding:0 5px 0 3px!important}
+  #pchips.tight .pctm{grid-area:tm;min-width:0}
+  #pchips.tight .pc small{padding-bottom:2px}
+  /* muy angostas (pantallas chicas): sin avatar; el color del jugador queda en el borde izquierdo */
+  #pchips.tight.tiny .pc{grid-template-areas:"nm nm nm" "st st pt" "tg tg tg" "tm tm tm";border-left:3px solid var(--pc)!important;padding-left:7px!important}
+  #pchips.tight.tiny .pav{display:none!important}
+  #pchips.tight.tiny .pc b{font-size:22px!important}
+}
 /* ajuste 4: tarjetas uniformes, columna sin sombras */
 #pchips .pc{border-top:1px solid #ffffff1f!important}
 #pchips .pc.cur{border-color:var(--pc)!important}
@@ -847,6 +867,7 @@ body.th-dusk #sea stop:nth-child(1){stop-color:#cf7d63}body.th-dusk #sea stop:nt
 button[onclick="uiRoll()"]:not(:disabled){animation:rollpulse 1.6s ease-in-out infinite}
 @keyframes rollpulse{0%,100%{box-shadow:0 0 0 0 #f0b84a00}50%{box-shadow:0 0 0 4px #f0b84a66,0 0 18px #f0b84a80}}
 @media(prefers-reduced-motion:reduce){button[onclick="uiRoll()"]:not(:disabled){animation:none;box-shadow:0 0 0 3px #f0b84a99}}
+.chlock{margin:-2px 0 8px;font-size:12.5px;color:var(--muted);font-style:italic}
 .chh{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 6px;font:800 13px var(--font-body);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}.chh span{color:var(--muted);font-weight:700;letter-spacing:.04em;text-transform:none}
 .mcard{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:13px 15px;color:var(--ink);font:inherit;cursor:pointer;min-height:82px;transition:border-color .15s,transform .08s}
 .mcard b{font:800 17px var(--font-display);display:flex;align-items:center;gap:9px}
@@ -1649,18 +1670,18 @@ function balanceNumbers(hs){
 function genBoard(o){
   o=o||{};
   BIG=!!o.big;NMAIN=BIG?37:19;
-  const mode=o.mode||'balanced',exp=!!o.expansion&&!BIG;
+  const mode=o.mode||'balanced',exp=!!o.expansion;
   const lay=layoutMain(mode,o.custom);
   H=lay.map(x=>({...x,...hexCenter(x.q,x.r),v:[]}));
   SEAH=[];DISTISL=[];
   if(exp){
-    // isla lejana: 5 hexágonos desde un punto del anillo 4 (queda un solo hexágono de mar de estrecho)
-    const ring4=[];for(let q=-6;q<=6;q++)for(let r=-6;r<=6;r++)if(hexDist({q,r},{q:0,r:0})===4)ring4.push([q,r]);
+    // isla lejana: 5 hexágonos (7 en el mapa grande) desde un punto a dos anillos de la costa (queda un solo hexágono de mar de estrecho)
+    const MR=BIG?3:2,IR=MR+2,NI=BIG?7:5,ring4=[];for(let q=-IR;q<=IR;q++)for(let r=-IR;r<=IR;r++)if(hexDist({q,r},{q:0,r:0})===IR)ring4.push([q,r]);
     const seed=ring4[rnd(ring4.length)],isl=[{q:seed[0],r:seed[1]}];
-    for(let k=0;k<400&&isl.length<5;k++){
+    for(let k=0;k<600&&isl.length<NI;k++){
       const b=isl[rnd(isl.length)],d=[[1,0],[-1,0],[0,1],[0,-1],[1,-1],[-1,1]][rnd(6)],c={q:b.q+d[0],r:b.r+d[1]};
       const dist=hexDist(c,{q:0,r:0});
-      if(dist<4||dist>6||isl.some(x=>x.q===c.q&&x.r===c.r))continue;
+      if(dist<IR||dist>IR+2||isl.some(x=>x.q===c.q&&x.r===c.r))continue;
       isl.push(c);
     }
     const ty=shuffle(RES);
@@ -1675,7 +1696,7 @@ function genBoard(o){
     // mar: anillo 3 y vecinos de la isla (solo para la geometría de senderos y barcos)
     const have=new Set(H.map(h=>h.q+','+h.r)),sea=new Map();
     const addSea=(q,r)=>{const k=q+','+r;if(have.has(k)||sea.has(k))return;sea.set(k,{q,r,...hexCenter(q,r),sea:true,v:[]});};
-    for(let q=-8;q<=8;q++)for(let r=-8;r<=8;r++)if(hexDist({q,r},{q:0,r:0})===3)addSea(q,r);
+    for(let q=-9;q<=9;q++)for(let r=-9;r<=9;r++)if(hexDist({q,r},{q:0,r:0})===MR+1)addSea(q,r);
     for(const h of ih)for(const d of [[1,0],[-1,0],[0,1],[0,-1],[1,-1],[-1,1]])addSea(h.q+d[0],h.r+d[1]);
     SEAH=[...sea.values()];
   }
@@ -1818,12 +1839,12 @@ function newGame(cfg){
      rules:{...DEFR,...(cfg.rules||{})},limits:[],tok:0,timerOn:false,paused:false,pauseLeft:0,pend:null,t0:null,tEnd:null,winners:null,dsc:null,forcing:false,beep:null,
      hist:[],key:[],rollAt:0,pumaPrev:null,pumaAt:0,
      map:cfg.map||'balanced',hidden:false,pendStart:[],ev:[],evLast:null,explorer:null,diff:(cfg.diff||[]).slice(),revealAt:0,tradeAsk:null};
-  G.rules.target=Math.min(12,Math.max(3,+G.rules.target||10));
-  if(cfg.seed!=null)RNG=mulberry(cfg.seed);
+    if(cfg.seed!=null)RNG=mulberry(cfg.seed);
   const nb=cfg.bots;
   const hn=(cfg.humanNames&&cfg.humanNames.length>1)?cfg.humanNames.length:1;
   G.n=cfg.spectate?nb:nb+hn;
-  G.big=G.n>4;if(G.big){G.rules.expansion=false;}
+  G.big=G.n>4||!!G.rules.bigMap;
+  G.rules.target=Math.min(G.big?15:12,Math.max(3,+G.rules.target||10));
   G.teams=!!(G.rules.teams&&G.n===4);
   genBoard({mode:G.map,custom:cfg.custom,expansion:G.rules.expansion,wild:G.rules.wild,noPorts:G.rules.noPorts,big:G.big});
   G.hidden=G.map==='blind';
@@ -3365,7 +3386,11 @@ addEventListener('message',e=>{
   }
 });
 function render(){if(NET.role==='guest')return;NETH.touch();try{sync3d();}catch(e){}musicRefresh();renderBoard();$('#side').innerHTML=actHTML()+sideHTML();moveDev();placeDice();$('#msg').textContent=G.msg||' ';$('#msg').classList.toggle('blank',!G.msg);updateClocks();tutHL();renderMbar();renderChips();refreshBizSheet();bumpRes();fitBoardMobile();}
-function renderChips(){const el=$('#pchips');if(!el)return;if(!G.players||!G.players.length||G.phase==='idle'){el.innerHTML='';return;}const hs=G.cfg.humanSeat;el.innerHTML=G.players.map(p=>{const mine=hs>=0&&p.id===hs,pts=mine?vp(p.id,true):vp(p.id,false),cur=p.id===G.cur&&!G.over;const ln=G.lens?G.lens[p.id]:0,tags=[G.lr===p.id?mi('route')+'Sendero más largo':'',G.la===p.id?mi('shield')+'Guardia mayor':''].filter(Boolean);return `<span class="pc${cur?' cur':''}${mine?' me':''}" style="--pc:${p.color}"><i class="pav" style="background:${p.color}">${esc(p.name[0].toUpperCase())}</i><span class="pcm"><small><span class="nmm">${esc(mine?'Tú':p.name)}</span><span class="nmd">${esc(p.name)}${mine?' (tú)':''}</span></small><span class="pcd"><span>${total(p)} cartas</span><span>${p.dev.length} desarr.</span><span>${p.knights} guardias</span>${ln?`<span>sendero ${ln}</span>`:''}</span>${tags.length?`<span class="pct">${tags.map(t=>`<u>${t}</u>`).join('')}</span>`:''}${G.rules.timer?`<span class="pctm" data-tp="${p.id}"><em></em><span><i></i></span></span>`:''}</span><b>${pts}<em>pts</em></b></span>`;}).join('');}
+function renderChips(){const el=$('#pchips');if(!el)return;if(!G.players||!G.players.length||G.phase==='idle'){el.innerHTML='';return;}const hs=G.cfg.humanSeat;el.innerHTML=G.players.map(p=>{const mine=hs>=0&&p.id===hs,pts=mine?vp(p.id,true):vp(p.id,false),cur=p.id===G.cur&&!G.over;const ln=G.lens?G.lens[p.id]:0,tags=[G.lr===p.id?mi('route')+'Sendero más largo':'',G.la===p.id?mi('shield')+'Guardia mayor':''].filter(Boolean);return `<span class="pc${cur?' cur':''}${mine?' me':''}" style="--pc:${p.color}"><i class="pav" style="background:${p.color}">${esc(p.name[0].toUpperCase())}</i><span class="pcm"><small><span class="nmm">${esc(mine?'Tú':p.name)}</span><span class="nmd">${esc(p.name)}${mine?' (tú)':''}</span></small><span class="pcd"><span>${total(p)} cartas</span><span>${p.dev.length} desarr.</span><span>${p.knights} guardias</span>${ln?`<span>sendero ${ln}</span>`:''}</span>${tags.length?`<span class="pct">${tags.map(t=>`<u>${t}</u>`).join('')}</span>`:''}${G.rules.timer?`<span class="pctm" data-tp="${p.id}"><em></em><span><i></i></span></span>`:''}</span><b>${pts}<em>pts</em></b></span>`;}).join('');chipFit();}
+/* con muchas tarjetas angostas se usa la disposición en dos filas (.tight); se recalcula al cambiar el ancho */
+function chipFit(){const el=$('#pchips');if(!el)return;const n=el.children.length;if(!n){el.classList.remove('tight','tiny');return;}
+  const gap=parseFloat(getComputedStyle(el).columnGap)||8,per=(el.clientWidth-gap*(n-1))/n;el.classList.toggle('tight',per>0&&per<190);el.classList.toggle('tiny',per>0&&per<112);
+  if(!chipFit.ro&&window.ResizeObserver){chipFit.ro=new ResizeObserver(()=>chipFit());chipFit.ro.observe(el);}}
 function bizSheetHTML(){
   const t=document.createElement('div');t.innerHTML=sideHTML();
   const biz=t.querySelector('#sec-biz'),dev=t.querySelector('#sec-dev');
@@ -3950,21 +3975,43 @@ const CAMP2=[
   {n:'Contrarreloj austral',d:'Solo 30 turnos: gana quien tenga más puntos al final. Misiones secretas y un rival difícil.',map:'balanced',bots:3,diff:['hard','normal','normal'],rules:{target:12,turnLimit:true,maxTurns:30,obj:true}},
   {n:'El último confín',d:'Mapa con revelación tardía y todas las variantes contra tres rivales difíciles. Llega a 12 puntos.',map:'blind',bots:3,diff:['hard','hard','hard'],rules:{target:12,expansion:true,events:true,wx:true,evEvery:2,fac:true,obj:true,auc:true,upg:true,wild:true,pers:true}}
 ];
-const CAMP=CAMP1.concat(CAMP2);
-const CAMPCH=[{n:'Capítulo I · Costa remota',from:0,to:CAMP1.length},{n:'Capítulo II · Tierras del sur',from:CAMP1.length,to:CAMP.length}];
+const CAMP3=[
+  {n:'El valle escondido',d:'Bosque a un lado, arcilla al otro y minas en los bordes: reparte bien tus colonias. Dos rivales fáciles. Llega a 7 puntos.',map:'valley',bots:2,diff:['easy','easy'],rules:{target:7}},
+  {n:'Juntos al timón',d:'Equipos 2 contra 2: juegas junto a quien está frente a ti y suman sus puntos. Lleguen a 13 entre los dos.',map:'balanced',bots:3,diff:['easy','normal','easy'],rules:{target:8,teams:true}},
+  {n:'Sin mazo',d:'No hay cartas de desarrollo: sin Guardias ni puntos ocultos, solo construir y comerciar. Llega a 8 puntos.',map:'classic',bots:3,diff:['normal','normal','normal'],rules:{target:8,dev:false}},
+  {n:'Cada isla por su cuenta',d:'Islas de un solo recurso y nadie comercia con nadie: solo el banco y los puertos. Llega a 8 puntos.',map:'archipelago',bots:3,diff:['normal','normal','hard'],rules:{target:8,trade:false}},
+  {n:'Invierno sin títulos',d:'Sin Sendero más largo ni Guardia mayor, con clima cada dos rondas y mejoras de ciudad. Llega a 8 puntos.',map:'ridge',bots:3,diff:['normal','hard','normal'],rules:{target:8,bonus:false,events:true,wx:true,evEvery:2,upg:true}},
+  {n:'Alianza de los fiordos',d:'Equipos 2 contra 2 con facciones y rivales difíciles con personalidad. Lleguen a 15 entre los dos.',map:'fiords',bots:3,diff:['hard','normal','hard'],rules:{target:9,teams:true,fac:true,pers:true}},
+  {n:'Cabo de Hornos',d:'Sin puertos, junto al volcán y con todas las variantes contra tres rivales difíciles. Llega a 11 puntos.',map:'volcano',bots:3,diff:['hard','hard','hard'],rules:{target:11,noPorts:true,expansion:true,events:true,wx:true,evEvery:2,fac:true,obj:true,auc:true,upg:true,wild:true,pers:true}}
+];
+const CAMP4=[
+  {n:'Mesa llena',d:'Seis jugadores en el mapa grande: más vecinos y menos espacio. Cuatro rivales fáciles y uno normal. Llega a 10 puntos.',map:'balanced',bots:5,diff:['easy','easy','normal','easy','easy'],rules:{target:10}},
+  {n:'Tierra de sobra',d:'Solo cuatro jugadores en el mapa de seis: hay espacio para todos, pero la meta sube. Llega a 13 puntos.',map:'balanced',bots:3,diff:['normal','normal','normal'],rules:{target:13,bigMap:true}},
+  {n:'La segunda isla',d:'Seis jugadores y una isla lejana de siete terrenos que se alcanza en barco. El primero en fundar allí suma 1 punto. Llega a 11 puntos.',map:'balanced',bots:5,diff:['normal','easy','normal','easy','normal'],rules:{target:11,expansion:true}},
+  {n:'Pampa abarrotada',d:'Seis jugadores en una pampa de trigo y lana, con subastas. Negocia o quédate atrás. Llega a 10 puntos.',map:'pampa',bots:5,diff:['normal','normal','normal','normal','normal'],rules:{target:10,auc:true}},
+  {n:'Gran alianza',d:'Equipos 2 contra 2 en el mapa de seis jugadores, con la isla lejana. Lleguen a 20 entre los dos.',map:'balanced',bots:3,diff:['hard','normal','hard'],rules:{target:12,teams:true,bigMap:true,expansion:true}},
+  {n:'Cordón de volcanes',d:'Seis jugadores junto al volcán, con clima cada dos rondas y mejoras de ciudad. Llega a 11 puntos.',map:'volcano',bots:5,diff:['hard','normal','hard','normal','hard'],rules:{target:11,events:true,wx:true,evEvery:2,upg:true}},
+  {n:'El gran confín',d:'Seis jugadores, isla lejana y todas las variantes contra cinco rivales difíciles. Llega a 12 puntos.',map:'balanced',bots:5,diff:['hard','hard','hard','hard','hard'],rules:{target:12,expansion:true,events:true,wx:true,evEvery:2,fac:true,obj:true,auc:true,upg:true,wild:true,pers:true}}
+];
+
+const CAMP=CAMP1.concat(CAMP2,CAMP3,CAMP4);
+const CAMPCH=[{n:'Capítulo I · Costa remota',from:0,to:CAMP1.length},{n:'Capítulo II · Tierras del sur',from:CAMP1.length,to:CAMP1.length+CAMP2.length},{n:'Capítulo III · Rumbo al Cabo',from:CAMP1.length+CAMP2.length,to:CAMP1.length+CAMP2.length+CAMP3.length,req:CAMP1.length-1,lockTxt:'Se desbloquea al completar el capítulo I.'},{n:'Capítulo IV · Gran Austral',from:CAMP1.length+CAMP2.length+CAMP3.length,to:CAMP.length,req:CAMP1.length-1,lockTxt:'Se desbloquea al completar el capítulo I.'}];
 function loadCamp(){const c=LS.get('ta-camp',{})||{};return{done:c.done||[],best:c.best||[]};}
 const campDone=()=>{const c=loadCamp();return CAMP.filter((m,i)=>c.done[i]).length;};
+/* Una misión se abre al ganar la anterior; el capítulo III se abre al terminar el capítulo I (en paralelo con el II). */
+function campOpen(i,c){if(i===0||c.done[i-1])return true;const ch=CAMPCH.find(x=>x.from===i);return !!(ch&&ch.req!=null&&c.done[ch.req]);}
+const campWon=()=>!!(G.winners&&G.winners.includes(0)&&(G.winners.length===1||(G.teams&&G.winners.length===2)));
 function startCampaign(i){
-  const m=CAMP[i],c=loadCamp();if(!m||(i>0&&!c.done[i-1]))return;
+  const m=CAMP[i],c=loadCamp();if(!m||!campOpen(i,c))return;
   launch({name:'Tú',bots:m.bots,speed:1,spectate:false,map:m.map||'balanced',rules:{...m.rules},diff:['normal',...m.diff],camp:i});
 }
 function showCampaign(){
   const c=loadCamp();
-  const row=(m,i)=>{const open=i===0||c.done[i-1],done=c.done[i];
+  const row=(m,i)=>{const open=campOpen(i,c),done=c.done[i];
     return `<div class="cmp ${open?'':'lock'}"><span class="num">${i+1}</span><div><b>${m.n}</b><small>${m.d}</small></div><div>${done?`<span class="tag">✓ ${c.best[i]} rondas</span>`:''}<button class="btn ${open&&!done?'primary':''}" ${open?'':'disabled'} onclick="startCampaign(${i})">${done?'Repetir':(open?'Jugar':'Bloqueada')}</button></div></div>`;};
-  openModal(`<h2>Campaña</h2><p>Catorce misiones en dos capítulos. Gana cada una para desbloquear la siguiente.</p>${CAMPCH.map(ch=>{
+  openModal(`<h2>Campaña</h2><p>Veintiocho misiones en cuatro capítulos. Gana cada una para desbloquear la siguiente.</p>${CAMPCH.map(ch=>{
     const n=CAMP.slice(ch.from,ch.to).filter((m,k)=>c.done[ch.from+k]).length;
-    return `<h3 class="chh">${ch.n}<span>${n} de ${ch.to-ch.from}</span></h3>${CAMP.slice(ch.from,ch.to).map((m,k)=>row(m,ch.from+k)).join('')}`;}).join('')}
+    return `<h3 class="chh">${ch.n}<span>${n} de ${ch.to-ch.from}</span></h3>${ch.lockTxt&&!campOpen(ch.from,c)?`<p class="chlock">${ch.lockTxt}</p>`:''}${CAMP.slice(ch.from,ch.to).map((m,k)=>row(m,ch.from+k)).join('')}`;}).join('')}
    <div class="mact"><button class="btn primary" onclick="showMenu()">Volver</button></div>`,true);
 }
 
@@ -3999,7 +4046,9 @@ const ACH=[
   {id:'auc',n:'Subastador',d:'Gana 3 subastas en una partida.',chk:c=>c.aucWins>=3},
   {id:'daily',n:'Constante',d:'Gana la partida diaria.',chk:c=>c.won&&c.daily},
   {id:'camp',n:'Campeón de la campaña',d:'Completa las 6 misiones del capítulo I.',chk:()=>{const c=loadCamp();return CAMP1.every((m,i)=>c.done[i]);}},
-  {id:'camp2',n:'Leyenda austral',d:'Completa las 8 misiones del capítulo II.',chk:()=>campDone()>=CAMP.length}
+  {id:'camp2',n:'Leyenda austral',d:'Completa las 8 misiones del capítulo II.',chk:()=>{const c=loadCamp();return CAMP2.every((m,i)=>c.done[CAMP1.length+i]);}},
+  {id:'camp4',n:'Señor de la mesa larga',d:'Completa las 7 misiones del capítulo IV.',chk:()=>{const c=loadCamp();const o=CAMP1.length+CAMP2.length+CAMP3.length;return CAMP4.every((m,i)=>c.done[o+i]);}},
+  {id:'camp3',n:'Doblador del Cabo',d:'Completa las 7 misiones del capítulo III.',chk:()=>{const c=loadCamp();const o=CAMP1.length+CAMP2.length;return CAMP3.every((m,i)=>c.done[o+i]);}}
 ];
 function loadStats(){
   const b={games:0,wins:0,streak:0,best:0,fast:0,by:{easy:[0,0],normal:[0,0],hard:[0,0],mix:[0,0]},ach:{}},o=LS.get('ta-stats',{})||{};
@@ -4012,7 +4061,7 @@ function recordEnd(){
   const ds=G.players.filter(p=>isBot(p.id)).map(p=>diff(p.id)),dk=ds.every(d=>d===ds[0])?ds[0]:'mix';
   st.games++;st.by[dk][0]++;
   if(won){st.wins++;st.by[dk][1]++;st.streak++;st.best=Math.max(st.best,st.streak);st.fast=st.fast?Math.min(st.fast,rounds):rounds;}else st.streak=0;
-  if(G.camp!=null&&won){const c=loadCamp();c.done[G.camp]=true;c.best[G.camp]=c.best[G.camp]?Math.min(c.best[G.camp],rounds):rounds;LS.set('ta-camp',c);}
+  if(G.camp!=null&&campWon()){const c=loadCamp();c.done[G.camp]=true;c.best[G.camp]=c.best[G.camp]?Math.min(c.best[G.camp],rounds):rounds;LS.set('ta-camp',c);}
   if(G.daily){
     const d=LS.get('ta-daily',{})||{},prev=d[G.daily],cur={won,turns:G.turn,vp:vp(HS()),rounds};
     if(!prev||(won&&(!prev.won||cur.turns<prev.turns)))d[G.daily]=cur;
@@ -4034,7 +4083,7 @@ function endExtras(){
   }
   if(fresh.length)h+=`<div class="evchip newach"><b>${fresh.length>1?'Logros desbloqueados':'Logro desbloqueado'}</b><small>${fresh.map(a=>`★ ${a.n}: ${a.d}`).join('<br>')}</small></div>`;
   if(G.camp!=null&&G.cfg.humanSeat===0){
-    const won=!!(G.winners&&G.winners.length===1&&G.winners[0]===0),nx=G.camp+1<CAMP.length;
+    const won=campWon(),nx=G.camp+1<CAMP.length;
     h+=`<div class="evchip newach"><b>Campaña · misión ${G.camp+1}: ${CAMP[G.camp].n}</b><small>${won?'¡Misión completada!':'No se completó.'}</small><div class="mact" style="margin-top:6px">${won&&nx?`<button class="btn primary" onclick="startCampaign(${G.camp+1})">Siguiente misión</button>`:''}${won&&!nx?'<span class="tag">¡Campaña completa!</span>':''}${won?'':`<button class="btn" onclick="startCampaign(${G.camp})">Reintentar</button>`}</div></div>`;
   }
   if(G.daily&&G.cfg.humanSeat===0)h+=`<div class="evchip newach"><b>Partida diaria · ${G.daily}</b><small>El mapa de hoy es el mismo para todos.</small><div class="mact" style="margin-top:6px"><button class="btn" onclick="copyDaily()">Copiar resultado</button></div></div>`;
@@ -4285,6 +4334,44 @@ Disposición: compacta|Layout: compact|Disposição: compacta
 Disposición: completa|Layout: full|Disposição: completa
 Tablero más grande, jugadores en una fila y sin barra superior. Toca para volver a la disposición completa.|Bigger board, players in one row and no top bar. Tap to go back to the full layout.|Tabuleiro maior, jogadores em uma linha e sem barra superior. Toque para voltar ao layout completo.
 Toca para una disposición compacta: tablero más grande, jugadores en una fila y sin barra superior.|Tap for a compact layout: bigger board, players in one row and no top bar.|Toque para um layout compacto: tabuleiro maior, jogadores em uma linha e sem barra superior.
+Veintiocho misiones en cuatro capítulos. Gana cada una para desbloquear la siguiente.|Twenty-eight missions in four chapters. Win each one to unlock the next.|Vinte e oito missões em quatro capítulos. Vença cada uma para desbloquear a seguinte.
+Veintiocho misiones en cuatro capítulos. Completadas:|Twenty-eight missions in four chapters. Completed:|Vinte e oito missões em quatro capítulos. Concluídas:
+Capítulo IV · Gran Austral|Chapter IV · Great Austral|Capítulo IV · Grande Austral
+Señor de la mesa larga|Lord of the long table|Senhor da mesa longa
+Completa las 7 misiones del capítulo IV.|Complete the 7 missions of chapter IV.|Complete as 7 missões do capítulo IV.
+Mesa llena|Full table|Mesa cheia
+Seis jugadores en el mapa grande: más vecinos y menos espacio. Cuatro rivales fáciles y uno normal. Llega a 10 puntos.|Six players on the big map: more neighbors and less room. Four easy rivals and one normal. Reach 10 points.|Seis jogadores no mapa grande: mais vizinhos e menos espaço. Quatro rivais fáceis e um normal. Chegue a 10 pontos.
+Tierra de sobra|Land to spare|Terra de sobra
+Solo cuatro jugadores en el mapa de seis: hay espacio para todos, pero la meta sube. Llega a 13 puntos.|Only four players on the six-player map: room for everyone, but the goal goes up. Reach 13 points.|Só quatro jogadores no mapa de seis: há espaço para todos, mas a meta sobe. Chegue a 13 pontos.
+La segunda isla|The second island|A segunda ilha
+Seis jugadores y una isla lejana de siete terrenos que se alcanza en barco. El primero en fundar allí suma 1 punto. Llega a 11 puntos.|Six players and a distant seven-tile island reached by ship. The first to settle there gets 1 point. Reach 11 points.|Seis jogadores e uma ilha distante de sete terrenos alcançada de barco. O primeiro a fundar lá ganha 1 ponto. Chegue a 11 pontos.
+Pampa abarrotada|Crowded pampa|Pampa lotado
+Seis jugadores en una pampa de trigo y lana, con subastas. Negocia o quédate atrás. Llega a 10 puntos.|Six players on a pampa of grain and wool, with auctions. Trade or fall behind. Reach 10 points.|Seis jogadores num pampa de trigo e lã, com leilões. Negocie ou fique para trás. Chegue a 10 pontos.
+Gran alianza|Grand alliance|Grande aliança
+Equipos 2 contra 2 en el mapa de seis jugadores, con la isla lejana. Lleguen a 20 entre los dos.|2 vs 2 teams on the six-player map, with the distant island. Reach 20 together.|Equipes 2 contra 2 no mapa de seis jogadores, com a ilha distante. Cheguem a 20 juntos.
+Cordón de volcanes|Volcano chain|Cordão de vulcões
+Seis jugadores junto al volcán, con clima cada dos rondas y mejoras de ciudad. Llega a 11 puntos.|Six players beside the volcano, with weather every two rounds and city upgrades. Reach 11 points.|Seis jogadores junto ao vulcão, com clima a cada duas rodadas e melhorias de cidade. Chegue a 11 pontos.
+El gran confín|The great edge|O grande confim
+Seis jugadores, isla lejana y todas las variantes contra cinco rivales difíciles. Llega a 12 puntos.|Six players, distant island and every variant against five hard rivals. Reach 12 points.|Seis jogadores, ilha distante e todas as variantes contra cinco rivais difíceis. Chegue a 12 pontos.
+
+Capítulo III · Rumbo al Cabo|Chapter III · Bound for the Cape|Capítulo III · Rumo ao Cabo
+Se desbloquea al completar el capítulo I.|Unlocks when you complete chapter I.|Desbloqueia ao completar o capítulo I.
+Doblador del Cabo|Cape rounder|Dobrador do Cabo
+Completa las 7 misiones del capítulo III.|Complete the 7 missions of chapter III.|Complete as 7 missões do capítulo III.
+El valle escondido|The hidden valley|O vale escondido
+Bosque a un lado, arcilla al otro y minas en los bordes: reparte bien tus colonias. Dos rivales fáciles. Llega a 7 puntos.|Forest on one side, clay on the other and mines at the edges: spread your settlements well. Two easy rivals. Reach 7 points.|Floresta de um lado, argila do outro e minas nas bordas: distribua bem suas colônias. Dois rivais fáceis. Chegue a 7 pontos.
+Juntos al timón|Together at the helm|Juntos ao leme
+Equipos 2 contra 2: juegas junto a quien está frente a ti y suman sus puntos. Lleguen a 13 entre los dos.|2 vs 2 teams: you play with whoever sits across from you and your points add up. Reach 13 together.|Equipes 2 contra 2: você joga com quem está à sua frente e os pontos se somam. Cheguem a 13 juntos.
+Sin mazo|No deck|Sem baralho
+No hay cartas de desarrollo: sin Guardias ni puntos ocultos, solo construir y comerciar. Llega a 8 puntos.|No development cards: no Guards and no hidden points, just build and trade. Reach 8 points.|Sem cartas de desenvolvimento: sem Guardas nem pontos ocultos, só construir e negociar. Chegue a 8 pontos.
+Cada isla por su cuenta|Every island for itself|Cada ilha por si
+Islas de un solo recurso y nadie comercia con nadie: solo el banco y los puertos. Llega a 8 puntos.|Single-resource islands and nobody trades with anyone: only the bank and the harbors. Reach 8 points.|Ilhas de um só recurso e ninguém negocia com ninguém: só o banco e os portos. Chegue a 8 pontos.
+Invierno sin títulos|Winter without titles|Inverno sem títulos
+Sin Sendero más largo ni Guardia mayor, con clima cada dos rondas y mejoras de ciudad. Llega a 8 puntos.|No Longest Trail or Largest Guard, with weather every two rounds and city upgrades. Reach 8 points.|Sem Trilha mais longa nem Maior Guarda, com clima a cada duas rodadas e melhorias de cidade. Chegue a 8 pontos.
+Alianza de los fiordos|Alliance of the fjords|Aliança dos fiordes
+Equipos 2 contra 2 con facciones y rivales difíciles con personalidad. Lleguen a 15 entre los dos.|2 vs 2 teams with factions and hard rivals with personality. Reach 15 together.|Equipes 2 contra 2 com facções e rivais difíceis com personalidade. Cheguem a 15 juntos.
+Cabo de Hornos|Cape Horn|Cabo Horn
+Sin puertos, junto al volcán y con todas las variantes contra tres rivales difíciles. Llega a 11 puntos.|No harbors, beside the volcano and with every variant against three hard rivals. Reach 11 points.|Sem portos, junto ao vulcão e com todas as variantes contra três rivais difíceis. Chegue a 11 pontos.
 Catorce misiones en dos capítulos. Gana cada una para desbloquear la siguiente.|Fourteen missions in two chapters. Win each one to unlock the next.|Catorze missões em dois capítulos. Vença cada uma para desbloquear a próxima.
 Catorce misiones en dos capítulos. Completadas:|Fourteen missions in two chapters. Completed:|Catorze missões em dois capítulos. Concluídas:
 Capítulo I · Costa remota|Chapter I · Remote coast|Capítulo I · Costa remota
@@ -5484,7 +5571,7 @@ function showMenu(){
    <h3 class="hsec">Jugar</h3>
    <div class="hgrid">
     ${hubTile('bolt','Partida rápida','Elige rivales, mapa, reglas y variantes: misiones secretas, facciones, subasta, mejoras, tierras salvajes y más.','showStart()')}
-    ${hubTile('flag','Campaña',`Catorce misiones en dos capítulos. Completadas: ${campDone()} de ${CAMP.length}.`,'showCampaign()')}
+    ${hubTile('flag','Campaña',`Veintiocho misiones en cuatro capítulos. Completadas: ${campDone()} de ${CAMP.length}.`,'showCampaign()')}
     ${hubTile('cal','Partida diaria',`El mismo mapa para todos hoy (${dk}). ${dd?(dd.won?`Ganada en ${dd.rounds} rondas.`:'Ya la jugaste, sin victoria.'):'Aún no la juegas.'}`,'startDaily()')}
     ${hubTile('users','Multijugador en línea','Crea una sala con código y juega a distancia con amigos, en web o en el teléfono.'+(AUTH.user?'':' Requiere cuenta.'),'showNetMenu()')}
     ${hubTile('book','Tutorial guiado','Una partida corta contra rivales fáciles, acompañada paso a paso.','playTutorial()')}
