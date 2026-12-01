@@ -1370,6 +1370,32 @@ function setPalette(on,quiet){
   const b=$('#cbbtn');if(b){b.textContent=CBP.on?'Daltonismo: sí':'Daltonismo: no';b.setAttribute('aria-pressed',CBP.on?'true':'false');b.classList.toggle('on',CBP.on);}
   if(!quiet&&G&&G.players&&G.players.length)render();
 }
+/* ---- efectos producidos (assets/sfx, generados con tools/sfxgen.py: síntesis física offline, sala y masterización).
+   Se cargan tras el primer toque; si alguno no llega, suena la síntesis en vivo de más abajo. ---- */
+const SFXF={tick:[3,"wav"],beep:[2,"wav"],dice:[4],road:[2],settle:[1],city:[1],collect:[2],card:[3],coin:[3],seven:[1],thud:[2],steal:[1],magic:[1],turn:[1],award:[1],win:[1],lose:[1],event:[1],splash:[1],deny:[1]};
+const SFXVAR={dice:.05,card:.07,coin:.04,thud:.05,road:.04,tick:.06,beep:.04,collect:.02,steal:.03,splash:.04,deny:.02,settle:.015};
+const SFXV={tick:.9};
+const SFXB={},SFXLAST={};let SFXLOAD=false;
+function sfxLoad(c){
+  if(SFXLOAD||!c||!window.fetch)return;SFXLOAD=true;
+  const dec=ab=>new Promise((res,rej)=>{try{const pr=c.decodeAudioData(ab,res,rej);if(pr&&pr.then)pr.then(res,rej);}catch(e){rej(e);}});
+  for(const k in SFXF){const n=SFXF[k][0],ext=SFXF[k][1]||'mp3';SFXB[k]=[];
+    for(let i=0;i<n;i++)fetch(`/assets/sfx/${k}${i?'-'+(i+1):''}.${ext}?v=1`).then(r=>r.ok?r.arrayBuffer():Promise.reject(r.status)).then(dec).then(b=>{if(b)SFXB[k].push(b);}).catch(()=>{});}
+}
+function sfxPlay(c,name,vol){
+  const L=SFXB[name];if(!L||!L.length)return false;
+  let i=Math.floor(Math.random()*L.length);if(L.length>1&&i===SFXLAST[name])i=(i+1)%L.length;SFXLAST[name]=i;
+  try{
+    const s=c.createBufferSource(),g=c.createGain(),va=SFXVAR[name]||0;
+    s.buffer=L[i];if(va)s.playbackRate.value=1+(Math.random()*2-1)*va;
+    g.gain.value=Math.max(0,vol*(SFXV[name]||1)*(va?1+(Math.random()*2-1)*.1:1));
+    s.connect(g);g.connect(SND.bus||SND.master);
+    // en 3D los dados vuelan más antes de tocar la mesa: el golpe se retrasa para coincidir
+    const dl=name==='dice'&&document.body.classList.contains('m3d')?.36:0;
+    s.start(c.currentTime+.004+dl);
+    return true;
+  }catch(e){return false;}
+}
 /* ---- motor de efectos: síntesis modal (madera, metal, campana), metales, ruido filtrado y reverberación ---- */
 function sndInit(c){
   SND.ctx=c;SND.master=c.createGain();SND.master.gain.value=SND.vol*.8;
@@ -1384,6 +1410,7 @@ function sndInit(c){
     const cv=c.createConvolver();cv.buffer=ir;const wet=c.createGain();wet.gain.value=.22;
     SND.rev=c.createGain();SND.rev.connect(cv);cv.connect(wet);wet.connect(SND.master);
   }catch(e){SND.rev=null;}
+  sfxLoad(c);
 }
 function sOut(g,rev){g.connect(SND.bus||SND.master);if(rev&&SND.rev){const s=SND.ctx.createGain();s.gain.value=rev;g.connect(s);s.connect(SND.rev);}}
 function tone(c,t,f,d,o={}){
@@ -1491,6 +1518,7 @@ const SFXG={steal:2.2,splash:2.2,thud:1.9,card:1.8,coin:1.5,tick:2,beep:2.6,coll
 function sfx(name,vol=1){
   NETH.sfx(name,vol);
   const c=audio();if(!c||!SFX[name])return;
+  if(sfxPlay(c,name,vol))return;
   SND.v=vol*(SFXG[name]||1);
   try{SFX[name](c,c.currentTime+.01);}catch(e){}
 }
