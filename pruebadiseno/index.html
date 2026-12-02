@@ -5218,6 +5218,8 @@ Como invitado tu progreso queda solo en este dispositivo y no puedes jugar en l�
 Tu cuenta|Your account|Sua conta
 Ajustes|Settings|Ajustes
 Modo invitado|Guest mode|Modo convidado
+Sesión cerrada|Signed out|Sessão encerrada
+Vuelve a iniciar sesión para subir el avance de este dispositivo a tu cuenta.|Sign in again to upload this device's progress to your account.|Entre de novo para enviar o progresso deste dispositivo à sua conta.
 Tu progreso solo está en este dispositivo y no puedes jugar en línea.|Your progress is only on this device and you cannot play online.|Seu progresso está só neste dispositivo e você não pode jogar online.
 Iniciar sesión o crear cuenta|Sign in or create an account|Entrar ou criar conta
 Iniciar sesión|Sign in|Entrar
@@ -5790,7 +5792,7 @@ const AUTH={
   async signOut(){
     const ok=await CLOUD.flush(true);
     if(!ok&&!confirm('No se pudieron guardar los últimos cambios en la nube. Si sales ahora se perderán. ¿Salir igual?'))return false;
-    try{const sb=await this.client();await sb.auth.signOut();}catch(e){}
+    try{const sb=await this.client();await sb.auth.signOut({scope:'local'});}catch(e){}
     this.setSession(null);this.pulledFor=null;CLOUD.wipe();this.refreshUI();return true;
   },
   async remove(){
@@ -5807,9 +5809,35 @@ const CLOUD={
   uid(){return AUTH.user&&AUTH.user.id||null;},
   ts(){try{return JSON.parse(localStorage.getItem('ta-syncts')||'{}')||{};}catch(e){return {};}},
   setTs(g,t){const o=this.ts();o[g]=t;try{localStorage.setItem('ta-syncts',JSON.stringify(o));}catch(e){}},
+  /* pend: cambios aún no subidos (sobrevive a cerrar la app o a perder la sesión); base: lo último que coincidió con la nube */
+  J(k,d){try{return JSON.parse(localStorage.getItem(k)||'null')||d;}catch(e){return d;}},
+  pend(){return this.J('ta-syncpend',{});},
+  setPend(g,on){const o=this.pend();if(on)o[g]=1;else delete o[g];try{localStorage.setItem('ta-syncpend',JSON.stringify(o));}catch(e){}},
+  base(){return this.J('ta-syncbase',{});},
+  setBase(g,v){const o=this.base();o[g]=v;try{localStorage.setItem('ta-syncbase',JSON.stringify(o));}catch(e){}},
+  linked(){try{return localStorage.getItem('ta-uid');}catch(e){return null;}},
   mark(k){
-    const g=SYNCK[k];if(!g||this.applying||!this.uid())return;
-    this.dirty.add(g);this.setTs(g,Date.now());clearTimeout(this.tm);this.tm=setTimeout(()=>this.flush(),2500);
+    const g=SYNCK[k];if(!g||this.applying)return;
+    if(!this.uid()){if(this.linked())this.setPend(g,true);return;}
+    this.setPend(g,true);this.dirty.add(g);this.setTs(g,Date.now());clearTimeout(this.tm);this.tm=setTimeout(()=>this.flush(),2500);
+  },
+  /* contadores: lo que se jugó en este dispositivo desde la última sincronización */
+  delta(g,l,b){
+    const n=(a,c)=>Math.max(0,(+a||0)-(+c||0));l=l||{};b=b||{};
+    if(g==='stats'){const r=Object.assign({},l);r.games=n(l.games,b.games);r.wins=n(l.wins,b.wins);r.by={};
+      for(const k in (l.by||{})){const a=l.by[k]||[0,0],c=(b.by||{})[k]||[0,0];r.by[k]=[n(a[0],c[0]),n(a[1],c[1])];}
+      if(l.net){const a=l.net,c=b.net||[0,0];r.net=[n(a[0],c[0]),n(a[1],c[1])];}return r;}
+    if(g==='friends'){const r={};for(const k in l){const a=l[k]||{},c=b[k]||{};r[k]=Object.assign({},a);['g','w','l'].forEach(f=>{r[k][f]=n(a[f],c[f]);});}return r;}
+    return l;
+  },
+  /* sin base conocida: se queda con el mayor de cada contador (no duplica ni pierde lo del otro lado) */
+  maxMerge(g,l,c){
+    const m=(a,b)=>Math.max(+a||0,+b||0);
+    if(g==='stats'){const r=this.merge(g,l,c);r.games=m(l.games,c.games);r.wins=m(l.wins,c.wins);r.by={};
+      const ks=new Set([...Object.keys(l.by||{}),...Object.keys(c.by||{})]);ks.forEach(k=>{const a=(l.by||{})[k]||[0,0],b=(c.by||{})[k]||[0,0];r.by[k]=[m(a[0],b[0]),m(a[1],b[1])];});
+      if(l.net||c.net){const a=l.net||[0,0],b=c.net||[0,0];r.net=[m(a[0],b[0]),m(a[1],b[1])];}return r;}
+    if(g==='friends'){const r=Object.assign({},c);for(const k in l){const a=l[k]||{},b=r[k]||{};const o=Object.assign({},a,b);['g','w','l'].forEach(f=>{o[f]=m(a[f],b[f]);});r[k]=o;}return r;}
+    return this.merge(g,l,c);
   },
   read(g){
     const L=(k,d)=>LS.get(k,d);
@@ -5862,7 +5890,7 @@ const CLOUD={
   },
   wipe(){
     this.applying=true;
-    try{['ta-stats','ta-camp','ta-daily','ta-friends',SAVEKEY,LASTKEY,'ta-name','ta-mycol','ta-sty','ta-syncts','ta-uid'].forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});}finally{this.applying=false;}
+    try{['ta-stats','ta-camp','ta-daily','ta-friends',SAVEKEY,LASTKEY,'ta-name','ta-mycol','ta-sty','ta-syncts','ta-uid','ta-syncpend','ta-syncbase'].forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});}finally{this.applying=false;}
     this.dirty.clear();clearTimeout(this.tm);PNAME='';MYCOL=0;STYS={};try{applySty();}catch(e){}
   },
   async flush(force){
@@ -5875,7 +5903,7 @@ const CLOUD={
       for(const g of keys){const v=await this.pack(g);if(v===null)del.push(g);else rows.push({user_id:this.uid(),k:g,v,updated_at:now});}
       if(rows.length){const r=await sb.from('ta_user_data').upsert(rows,{onConflict:'user_id,k'});if(r.error)throw r.error;}
       if(del.length){const r=await sb.from('ta_user_data').delete().in('k',del);if(r.error)throw r.error;}
-      const t=Date.now();keys.forEach(g=>this.setTs(g,t));this.err=false;
+      const t=Date.now();keys.forEach(g=>{this.setTs(g,t);if(!this.dirty.has(g))this.setPend(g,false);if(g==='stats'||g==='friends')this.setBase(g,this.read(g));});this.err=false;
       return true;
     }catch(e){
       keys.forEach(g=>this.dirty.add(g));this.err=true;
@@ -5894,14 +5922,22 @@ const CLOUD={
       this.applying=true;
       try{
         if(linked&&linked!==uid){this.wipe();this.applying=true;linked=null;}
-        const first=!linked,ts=this.ts();
+        const first=!linked,ts=this.ts(),pend=this.pend(),base=this.base();
         for(const g of SYNCG){
           const cl=cloud[g]?await this.unpack(g,cloud[g].v):null,loc=this.read(g);
           if(cl==null){if(!this.empty(loc))this.dirty.add(g);continue;}
-          if(first){const m=this.merge(g,loc,cl);this.write(g,m);if(JSON.stringify(m)!==JSON.stringify(cl))this.dirty.add(g);}
+          if(first){const m=this.merge(g,loc,cl);this.write(g,m);if(JSON.stringify(m)!==JSON.stringify(cl))this.dirty.add(g);else if(g==='stats'||g==='friends')this.setBase(g,m);}
+          else if(g==='camp'||g==='daily'){
+            /* la campaña y la partida diaria solo avanzan: se unen los dos lados, nunca se pisa uno con el otro */
+            const m=this.merge(g,loc,cl);this.write(g,m);if(JSON.stringify(m)!==JSON.stringify(cl))this.dirty.add(g);
+          }
+          else if((g==='stats'||g==='friends')&&(pend[g]||!(g in base))&&!this.empty(loc)){
+            const m=(g in base)?this.merge(g,this.delta(g,loc,base[g]),cl):this.maxMerge(g,loc,cl);
+            this.write(g,m);if(JSON.stringify(m)!==JSON.stringify(cl))this.dirty.add(g);else{this.setPend(g,false);this.setBase(g,m);}
+          }
           else{
             const ct=Date.parse(cloud[g].updated_at)||0,lt=+ts[g]||0;
-            if(ct>lt){this.write(g,cl);this.setTs(g,ct);}else if(lt>ct&&!this.empty(loc))this.dirty.add(g);
+            if(ct>lt){this.write(g,cl);this.setTs(g,ct);if(g==='stats'||g==='friends')this.setBase(g,cl);}else if(lt>ct&&!this.empty(loc))this.dirty.add(g);
           }
         }
         try{localStorage.setItem('ta-uid',uid);}catch(e){}
@@ -5924,6 +5960,7 @@ window.addEventListener('online',()=>{if(CLOUD.uid()){CLOUD.flush();CLOUD.pull(t
 
 function acctHTML(){
   const u=AUTH.user;
+  if(!u&&CLOUD.linked())return `<div class="acct" id="acct"><div><b>Sesión cerrada</b><small>Vuelve a iniciar sesión para subir el avance de este dispositivo a tu cuenta.</small></div><button class="btn primary" onclick="showLogin()">Iniciar sesión</button></div>`;
   if(!u)return `<div class="acct" id="acct"><div><b>Modo invitado</b><small>Tu progreso solo está en este dispositivo y no puedes jugar en línea.</small></div><button class="btn primary" onclick="showLogin()">Iniciar sesión</button></div>`;
   return `<div class="acct on" id="acct"><div><b>${netEsc(u.email||'Cuenta')}</b><small>${CLOUD.err?'Sin sincronizar: se reintentará solo.':'Tu progreso se guarda en tu cuenta.'}</small></div><button class="btn" onclick="showAccount()">Cuenta</button></div>`;
 }
