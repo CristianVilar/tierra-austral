@@ -25,3 +25,9 @@ Receta usada con Gótico (`got`) y Futurista (`fut`). Repetir para cada skin nue
 
 Si el modelo no tiene techo clásico (p. ej. futurista), el color del jugador va en lo que hace de techo:
 cúpulas, cabezas de torre, marquesinas y acentos.
+
+## Ladrón
+El ladrón del tablero 3D sale de `tools/ladron/ladron.js` (copia del «Ladrón encapuchado v2» del taller).
+`build.py` lo expone como `MK.ROB()` (alto ≈ 0,55 en el tablero, detalle D:2) y reemplaza al ladrón dibujado a mano,
+que queda solo como respaldo si el modelo fallara. Para actualizarlo: copiar el código nuevo del taller a ese archivo
+y volver a correr `build.py`. La ficha «Puma» de Ajustes sigue funcionando igual.

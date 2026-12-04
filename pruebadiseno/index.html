@@ -424,7 +424,7 @@ h2{letter-spacing:.02em}
   #pchips .pct u{text-decoration:none;font:600 10.5px/1.5 var(--font-body);background:#ffffff14;border:1px solid #ffffff22;border-radius:99px;padding:0 7px;color:#f3dfa4}
   #pchips .pc b{font-size:28px!important;flex:none}
   /* columna derecha flotante: duración, dados, crónica */
-  body.compact .sidecol{display:block;position:fixed;right:16px;top:var(--rt,80px);bottom:calc(var(--mbh,90px) + 12px);width:var(--colw);height:auto;z-index:5;overflow:hidden;pointer-events:none}
+  body.compact .sidecol{display:block;position:fixed;right:16px;top:var(--rt,80px);bottom:var(--sbot,calc(var(--mbh,90px) + 12px));width:var(--colw);height:auto;z-index:5;overflow:hidden;pointer-events:none}
   body.compact .sidecol>.side{display:flex!important;flex-direction:column;gap:10px;height:100%;pointer-events:none}
   body.compact .sidecol>.side>*{pointer-events:auto}
   body.compact .side>section{display:none}
@@ -503,8 +503,10 @@ h2{letter-spacing:.02em}
   body.compact #pchips:not(:empty){justify-content:center}
   #pchips .pc{flex:1 1 0!important;max-width:330px}
   body.compact.m3d #mobtop{right:calc(var(--colw) + 32px + 152px)}
-  body.compact .side>#sec-log{flex:1 1 40%}
-  body.compact .side>#sec-dev{flex:0 0 auto;max-height:46%;min-height:170px}
+  /* columna derecha en notebook: la Crónica nunca se aplasta; las cartas ceden alto y hacen scroll */
+  body.compact .side>#sec-log{flex:1 1 40%;min-height:150px;overflow:hidden}
+  body.compact .side>#sec-dev{flex:0 1 auto;max-height:40%;min-height:0}
+  body.compact .side>#sec-dev:not(.devempty){min-height:120px}
   body.compact .side>#sec-dev .devs{display:flex;flex-direction:column;gap:6px}
   body.compact .side>#sec-dev .dev small{font-size:12.5px;line-height:1.3}
   body.compact .side>#sec-dev .dev b{font-size:15px}
@@ -3429,13 +3431,16 @@ function hudBox(){
 }
 function layoutHud(){
   const R=document.documentElement.style;
-  if(!FB()){['--rt','--mt','--dt','--bl'].forEach(v=>R.removeProperty(v));return;}
+  if(!FB()){['--rt','--mt','--dt','--bl','--sbot'].forEach(v=>R.removeProperty(v));return;}
   const mt=$('#mobtop'),tr=$('#mtopres'),ms=$('#msg');
   let y=(mt?mt.getBoundingClientRect().bottom:0)+6;R.setProperty('--rt',y+'px');
   if(tr&&tr.innerHTML){y=tr.getBoundingClientRect().bottom+6;}R.setProperty('--mt',y+'px');
   if(ms&&!ms.classList.contains('blank')&&ms.textContent.trim()){const r=ms.getBoundingClientRect();if(r.height)y=r.bottom+6;}
   R.setProperty('--dt',y+'px');
   const d=$('#dicepos'),dr=d?d.getBoundingClientRect():null;R.setProperty('--bl',(dr&&dr.width?dr.right+6:8)+'px');
+  /* si la barra de acciones no queda debajo de la columna derecha, la columna usa todo el alto */
+  const mb=$('#mbar'),sc=document.querySelector('.sidecol');
+  if(mb&&sc){const a=mb.getBoundingClientRect(),b=sc.getBoundingClientRect();if(a.width&&b.width&&a.right<b.left-8)R.setProperty('--sbot','12px');else R.removeProperty('--sbot');}
 }
 try{const _ro=new ResizeObserver(()=>{try{layoutHud();pad3d();}catch(e){}});window.addEventListener('DOMContentLoaded',()=>{const m=$('#mobtop');if(m)_ro.observe(m);const t=$('#mtopres');if(t)_ro.observe(t);});if(document.readyState!=='loading')setTimeout(()=>{const m=$('#mobtop');if(m)_ro.observe(m);const t=$('#mtopres');if(t)_ro.observe(t);},0);}catch(e){}
 function pad3d(){

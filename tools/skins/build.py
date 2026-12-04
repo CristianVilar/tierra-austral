@@ -10,6 +10,7 @@ taller = open('/home/claude/taller3d/index.html', encoding='utf8').read().split(
 i0 = next(i for i, l in enumerate(taller) if l.startswith('const clamp = '))
 i1 = next(i for i, l in enumerate(taller) if l.startswith('const mirror = '))
 shim = '\n'.join(taller[i0:i1 + 1])
+rob = open(tools + '/ladron/ladron.js', encoding='utf8').read()  # ladrón del Taller 3D
 parts = []
 for s in skins:
     d = f"{tools}/{s['dir']}"
@@ -23,6 +24,9 @@ snippet = ("/* ===== SKINS del Taller 3D (tools/skins) ===== */\nconst SKN=(()=>
   "  const b=new THREE.Box3().setFromObject(o);o.position.y-=b.min.y;\n"
   "  const g=new THREE.Group(),inner=new THREE.Group();inner.add(o);inner.scale.setScalar(sc);g.add(inner);\n"
   "  if(o.userData.animate)sknAnim.push({g,f:o.userData.animate});return g;};\n"
+  "MK.ROB=()=>{const o=(function(K){\n" + rob + "\n})({...KB,D:2});\n"
+  "  o.traverse(m=>{if(m.isMesh){m.castShadow=true;}});const b=new THREE.Box3().setFromObject(o);o.position.y-=b.min.y;\n"
+  "  const w=new THREE.Group();w.add(o);w.scale.setScalar(.55/Math.max(.01,b.max.y-b.min.y));return w;};\n"
   "return {" + ",\n".join(parts) + "};})();\n"
   "const sknSafe=(f,d)=>c=>{try{return f(c)}catch(e){console.error('skin',e);return wrap(d,.082)(c)}};\n/* ===== fin SKINS ===== */\n")
 html = open(html_path, encoding='utf8').read()
@@ -41,6 +45,13 @@ if 'const sknAnim=' not in html:
     html = html.replace("const portSprites=[]", "const sknAnim=[];const portSprites=[]", 1)
 if 'for(let gi=sknAnim.length' not in html:
     html = html.replace("  for(const h of smokes){", "  for(let gi=sknAnim.length-1;gi>=0;gi--){const a=sknAnim[gi];if(!a.g.parent&&a.seen){sknAnim.splice(gi,1);continue;}a.seen=a.seen||!!a.g.parent;if(a.g.parent)a.f(T);}\n  for(const h of smokes){", 1)
+MARK = '/* ladrón del Taller 3D (tools/ladron) */'
+if MARK not in html:
+    a = html.index('  // ladrón encapuchado low-poly (hoja de referencia)\n  {')
+    b = html.index('  const thiefKids=[...robber.children]')
+    old = html[a:b]
+    body = old[old.index('{') + 1: old.rstrip().rindex('}')]
+    html = html[:a] + '  ' + MARK + '\n  {let ok=false;try{if(MK.ROB){robber.add(MK.ROB());ok=true;}}catch(e){console.error(\'ladron\',e);}\n   if(!ok){' + body + '}}\n' + html[b:]
 assert 'new Function' not in html
 open(html_path, 'w', encoding='utf8').write(html)
 print('ok', html_path, len(html), [s['id'] for s in skins])
