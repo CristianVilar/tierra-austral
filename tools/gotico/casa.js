@@ -29,12 +29,12 @@ texPiedra.repeat.set(2, 2);
 // Tejas de pizarra en escama
 function tejas(girar) {
   const t = lienzo(g => {
-    g.fillStyle = '#1c2028'; g.fillRect(0, 0, 128, 128);
+    g.fillStyle = '#3a3c42'; g.fillRect(0, 0, 128, 128);
     for (let j = 0; j < 8; j++) {
       const off = (j % 2) * 8;
       for (let i = -1; i < 8; i++) {
-        const v = 60 + Math.floor(rnd() * 30);
-        g.fillStyle = `rgb(${v - 6},${v},${v + 14})`;
+        const v = 175 + Math.floor(rnd() * 45);   // escamas claras: el color del jugador las tiñe
+        g.fillStyle = `rgb(${v},${v},${v})`;
         const x = i * 16 + off, y = j * 16;
         g.beginPath();
         g.moveTo(x + 1, y); g.lineTo(x + 15, y); g.lineTo(x + 15, y + 11);
@@ -49,8 +49,10 @@ function tejas(girar) {
 
 // ===== Paleta =====
 const mPiedra = K.mat(0xd8d2dc, { r: .95 }); mPiedra.map = texPiedra;
-const mTeja = K.mat(0xc0c6d4, { r: .7 }); mTeja.map = tejas(true); mTeja.map.repeat.set(3, 3);
-const mTejaT = K.mat(0xc0c6d4, { r: .7 }); mTejaT.map = tejas(false); mTejaT.map.repeat.set(4, 2);
+const mTeja = K.mat(0x4a5060, { r: .7 }); mTeja.map = tejas(true); mTeja.map.repeat.set(3, 3);
+const mTejaT = K.mat(0x4a5060, { r: .7 }); mTejaT.map = tejas(false); mTejaT.map.repeat.set(4, 2);
+// Color de jugador (Tierra Austral): tejado y chapitel de pizarra teñidos
+group.userData.setColorJugador = (c) => { mTeja.color.set(c).multiplyScalar(.85); mTejaT.color.set(c).multiplyScalar(.85); };
 const mMoldura = K.mat(0x8c8579, { r: .9 });
 const mZocalo = K.mat(0x4b4650, { r: .95 });
 const mMadera = K.mat(0x4a2c1c, { r: .8 });

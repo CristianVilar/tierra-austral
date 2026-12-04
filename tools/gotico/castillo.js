@@ -20,7 +20,7 @@ const mBandera = K.mat('#c8202c', { r: .8, side: T.DoubleSide }); // color del j
 // Todas las banderas comparten mBandera: cambiar su color las cambia a todas.
 group.userData.materialJugador = mBandera;
 group.userData.materialVidrio = mVidrio;
-group.userData.setColorJugador = (c) => { mBandera.color.set(c); };
+group.userData.setColorJugador = (c) => { mBandera.color.set(c); mTejado.color.set(c).multiplyScalar(.75); };
 
 // ===== Utilidades =====
 // Silueta de arco ojival (equilátero): ancho w, alto total h, base en y=0

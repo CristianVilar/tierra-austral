@@ -1245,6 +1245,9 @@ const STYN={def:'Clásico',en:'Inglés',es:'Castellano',fr:'Francés',de:'Alemá
 let STYS={};try{STYS=JSON.parse(localStorage.getItem('ta-sty')||'{}')||{};}catch(e){STYS={};}
 const styOk=o=>({t:o&&STYN[o.t]?o.t:'def',c:o&&STYN[o.c]?o.c:'def'});
 const styOf=seat=>styOk(STYS[seat]);
+const styRnd=()=>!!STYS.rnd;
+function styRoll(){if(!G||!G.players)return;const ks=Object.keys(STYN);G.styR=G.players.map((p,i)=>{if(!i)return null;const k=ks[Math.floor(Math.random()*ks.length)];return {t:k,c:k};});}
+const stySeat=i=>(i>0&&styRnd()&&G&&G.styR&&G.styR[i])?styOk(G.styR[i]):styOf(i);
 let STYSEAT=0;
 let MYCOL=0;try{MYCOL=Math.max(0,Math.min(5,parseInt(localStorage.getItem('ta-mycol'))||0));}catch(e){}
 const palStd=()=>{const b=MYCOLS.map(x=>x[1]);return [b[MYCOL],...b.filter((_,i)=>i!==MYCOL)];};
@@ -1856,7 +1859,8 @@ function newGame(cfg){
   for(let i=0;i<nBots;i++)names.push(BOTNAMES[i%6]);
   if(cfg.spectate){G.cfg.humanSeat=-1;}else{G.cfg.humanSeat=0;if(hn>1){G.cfg.humans=[...Array(hn).keys()];G.cfg.net=true;}}
   G.players=names.map((name,i)=>({id:i,name,color:PCOL[i],res:{wood:0,brick:0,wool:0,grain:0,ore:0},dev:[],knights:0,left:{road:15,settle:5,city:4,ship:10}}));
-  G.players.forEach((p,i)=>{p.sty=styOf(i);});
+  G.styR=null;if(styRnd()&&!G.cfg.net)styRoll();
+  G.players.forEach((p,i)=>{p.sty=stySeat(i);});
   if(G.cfg.net&&typeof NET!=='undefined'&&NET.roster){G.players.forEach(p=>{const r=NET.roster.find(x=>!x.spec&&x.seat===p.id);p.sty=r?(r.id===NET.id?styOf(0):styOk(r.sty)):styOk(null);});}
   G.prodStat=G.players.map(()=>({wood:0,brick:0,wool:0,grain:0,ore:0}));G.thief=G.players.map(()=>({stole:0,robbed:0}));ZOOM.s=1;ZOOM.cx=null;ZOOM.cy=null;
   G.limits=(cfg.limits&&cfg.limits.length===G.n)?cfg.limits.slice():Array(G.n).fill(60);
@@ -5451,18 +5455,21 @@ function setMyColor(i){
 }
 function setSty(seat,k,v){STYS[seat]=Object.assign(styOf(seat),{[k]:v});try{localStorage.setItem('ta-sty',JSON.stringify(STYS));}catch(e){}applySty();showPersonalize();}
 function setStySeat(i){STYSEAT=i;showPersonalize();}
+function setStyRnd(v){STYS.rnd=!!v;try{localStorage.setItem('ta-sty',JSON.stringify(STYS));}catch(e){}if(v&&typeof G!=='undefined'&&G&&G.players&&!(G.cfg&&G.cfg.net)&&!G.styR)styRoll();if(v&&STYSEAT>0)STYSEAT=0;applySty();showPersonalize();}
 function applySty(){
   if(typeof G==='undefined'||!G||!G.players||!G.players.length)return;
   const net=typeof NET!=='undefined'&&NET.role;
   if(net){if(NET.role==='host'&&G.players[0])G.players[0].sty=styOf(0);if(NET.role==='guest')try{netSend({t:'sty',id:NET.id,sty:styOf(0)});}catch(e){}}
-  else G.players.forEach((p,i)=>{p.sty=styOf(i);});
+  else G.players.forEach((p,i)=>{p.sty=stySeat(i);});
   try{sync3d();}catch(e){}
 }
 function styHTML(){
   const net=typeof NET!=='undefined'&&NET.role,seat=net?0:Math.min(STYSEAT,5),o=styOf(seat);
   const row=(k,lab)=>`<div class="styr"><small style="display:block;margin:4px 0 2px;color:var(--muted)">${lab}</small><div class="thm" role="group" aria-label="${lab}">${Object.keys(STYN).map(id=>`<button class="btn${o[k]===id?' on':''}" onclick="setSty(${seat},'${k}','${id}')" aria-pressed="${o[k]===id}">${STYN[id]}</button>`).join('')}</div></div>`;
-  const tabs=net?'':`<div class="thm" role="group" aria-label="Jugador">${[0,1,2,3,4,5].map(i=>`<button class="btn${i===seat?' on':''}" onclick="setStySeat(${i})" aria-pressed="${i===seat}"><span class="sw" style="background:${PCOL[i]}"></span>${i===0?'Tú':'Jugador '+(i+1)}</button>`).join('')}</div>`;
-  return `<h3>Estilo de pueblo y castillo</h3><p style="color:var(--muted);font-size:13px;margin:0 0 6px">${net?'Tu estilo en la sala; los demás jugadores lo ven en la vista 3D.':'Elige cómo se ven los pueblos y castillos de cada jugador en la vista 3D. Los jugadores 2 a 6 son los rivales de la IA.'}</p>${tabs}<div class="stypv"><figure><img src="/assets/sty3/t-${o.t}.jpg" alt="Pueblo ${STYN[o.t]}" width="320" height="240"><figcaption>Pueblo · ${STYN[o.t]}</figcaption></figure><figure><img src="/assets/sty3/c-${o.c}.jpg" alt="Castillo ${STYN[o.c]}" width="320" height="240"><figcaption>Castillo · ${STYN[o.c]}</figcaption></figure></div>${row('t','Pueblo')}${row('c','Castillo')}`;
+  const rnd=!net&&styRnd();
+  const rrow=net?'':`<div class="styr"><small style="display:block;margin:4px 0 2px;color:var(--muted)">Rivales de la IA</small><div class="thm" role="group" aria-label="Rivales de la IA"><button class="btn${rnd?'':' on'}" onclick="setStyRnd(false)" aria-pressed="${!rnd}">Siempre los que elijo</button><button class="btn${rnd?' on':''}" onclick="setStyRnd(true)" aria-pressed="${rnd}">Al azar cada partida</button></div>${rnd?'<small style="display:block;margin:4px 0 6px;color:var(--muted)">Cada rival recibe una civilización al azar (pueblo y castillo del mismo estilo) al empezar la partida.</small>':''}</div>`;
+  const tabs=net||rnd?'':`<div class="thm" role="group" aria-label="Jugador">${[0,1,2,3,4,5].map(i=>`<button class="btn${i===seat?' on':''}" onclick="setStySeat(${i})" aria-pressed="${i===seat}"><span class="sw" style="background:${PCOL[i]}"></span>${i===0?'Tú':'Jugador '+(i+1)}</button>`).join('')}</div>`;
+  return `<h3>Estilo de pueblo y castillo</h3><p style="color:var(--muted);font-size:13px;margin:0 0 6px">${net?'Tu estilo en la sala; los demás jugadores lo ven en la vista 3D.':(styRnd()?'Elige cómo se ven tus pueblos y castillos en la vista 3D.':'Elige cómo se ven los pueblos y castillos de cada jugador en la vista 3D. Los jugadores 2 a 6 son los rivales de la IA.')}</p>${rrow}${tabs}<div class="stypv"><figure><img src="/assets/sty3/t-${o.t}.jpg" alt="Pueblo ${STYN[o.t]}" width="320" height="240"><figcaption>Pueblo · ${STYN[o.t]}</figcaption></figure><figure><img src="/assets/sty3/c-${o.c}.jpg" alt="Castillo ${STYN[o.c]}" width="320" height="240"><figcaption>Castillo · ${STYN[o.c]}</figcaption></figure></div>${row('t','Pueblo')}${row('c','Castillo')}`;
 }
 function showPersonalize(){if(SETTAB){showSettings('look');return;}openModal(persHTML());}
 function persHTML(){
