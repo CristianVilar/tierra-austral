@@ -1,0 +1,4 @@
+[
+  {"id":"got","nombre":"Gótico","dir":"gotico","escalaCastillo":0.5,"escalaCasa":0.36},
+  {"id":"fut","nombre":"Futurista","dir":"futurista","escalaCastillo":0.5,"escalaCasa":0.32}
+]

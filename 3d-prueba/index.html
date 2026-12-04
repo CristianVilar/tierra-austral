@@ -447,7 +447,7 @@ function scatter(t,n,rand,minR,maxR,sep=.17){
   return out;
 }
 let treeCone,treeTrunk,wheat,peak,snow,boulder,sheepBody,sheepHead,brickI,tuft,blob,beam,gem;
-const gotAnim=[];const portSprites=[],flags=[],portRings=[],smokes=[],shoreFoam=[],birds=[],sheepA=[],wakes=[];let sheepTick=2,nightK=0;
+const sknAnim=[];const portSprites=[],flags=[],portRings=[],smokes=[],shoreFoam=[],birds=[],sheepA=[],wakes=[];let sheepTick=2,nightK=0;
 let robber,tokens=[],buildings=[],boats=[],piers=[],lampsM=[],moored=[],routeHits=[];
 let diceRaft,dice=[];
 
@@ -1237,8 +1237,8 @@ const wrap=(f,sc)=>col=>{SMKQ.length=0;
     smokes.push({g:an,sm,ph:Math.random()*6});}
   SMKQ.length=0;return g;};
 const mk=(o,sc)=>{const r={};for(const k in o)r[k]=wrap(o[k],sc);return r;};
-/* ===== Estilo Gótico: modelos del Taller 3D (castillo de pizarra + casa gótica) ===== */
-const GOT=(()=>{
+/* ===== SKINS del Taller 3D (tools/skins) ===== */
+const SKN=(()=>{
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const smooth = (a, b, x) => {const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t);};
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -1265,7 +1265,13 @@ const mat = (c, o = {}) => new THREE.MeshStandardMaterial({color:c, roughness:o.
 function put(parent, geo, m, p = [0,0,0], r = [0,0,0], s){const o = new THREE.Mesh(geo, m); o.position.set(p[0], p[1], p[2]); o.rotation.set(r[0], r[1], r[2]); if (s) Array.isArray(s) ? o.scale.set(s[0], s[1], s[2]) : o.scale.setScalar(s); parent.add(o); return o;}
 const mirror = fn => {fn(-1); fn(1);};
 const KB={THREE,mat,put,rbox,frame,lathe,extrude,sculpt,jitter,facet,smooth,lerp,clamp,rng,mirror,D:1};
-const SRC={c:function(K){
+const mkG=(src,sc)=>col=>{const o=src({...KB});
+  o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;}});
+  if(o.userData.setColorJugador)o.userData.setColorJugador(col);
+  const b=new THREE.Box3().setFromObject(o);o.position.y-=b.min.y;
+  const g=new THREE.Group(),inner=new THREE.Group();inner.add(o);inner.scale.setScalar(sc);g.add(inner);
+  if(o.userData.animate)sknAnim.push({g,f:o.userData.animate});return g;};
+return {got:{c:mkG(function(K){
 const T = K.THREE, D = K.D;
 const group = new T.Group();
 
@@ -1662,7 +1668,7 @@ group.userData.animate = (t) => {
 
 return group;
 
-},t:function(K){
+},0.5),t:mkG(function(K){
 const THREE = K.THREE;
 const group = new THREE.Group();
 const n = 2 + 2 * K.D; // segmentos de los arcos ojivales
@@ -1946,15 +1952,359 @@ group.userData.animate = (t) => {
 
 return group;
 
-}};
-const mkG=(src,sc)=>col=>{const o=src({...KB});
-  o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;}});
-  if(o.userData.setColorJugador)o.userData.setColorJugador(col);
-  const b=new THREE.Box3().setFromObject(o);o.position.y-=b.min.y;
-  const g=new THREE.Group(),inner=new THREE.Group();inner.add(o);inner.scale.setScalar(sc);g.add(inner);
-  if(o.userData.animate)gotAnim.push({g,f:o.userData.animate});return g;};
-return {c:mkG(SRC.c,.5),t:mkG(SRC.t,.36)};})();
-MK.STYB=null;return {t:{...mk({en:H.en,es:H.es,fr:H.fr,de:H.de,def:H.def},.082),got:c=>{try{return GOT.t(c)}catch(e){console.error(e);return wrap(H.def,.082)(c)}}},c:{...mk({en:C.en,es:C.es,fr:C.fr,de:C.de,def:C.def},.082),got:c=>{try{return GOT.c(c)}catch(e){console.error(e);return wrap(C.def,.082)(c)}}}};})();
+},0.36)},
+fut:{c:mkG(function(K){
+// Ciudadela Neón (Taller 3D, id umx82k7yw) + color de jugador en cúpulas de torres, cabeza del núcleo y marquesina
+const T = K.THREE;
+const group = new T.Group();
+const D = K.D;
+const seg = [8, 12, 16][D - 1];
+const tSeg = D === 1 ? 6 : 8; // lados de las torres de esquina
+
+// ----- Paleta (más contraste: blanco, pizarra, oscuro, metal, vidrio, cian, naranja) -----
+const mBlanco = K.mat(0xe8ecf1, { r: .35 });
+const mPanel  = K.mat(0x4a5668, { r: .45 });
+const mOscuro = K.mat(0x1e232b, { r: .6 });
+const mMetal  = K.mat(0xa7b3c2, { m: .7, r: .3 });
+const mVidrio = K.mat(0x16324a, { m: .6, r: .15 });
+const mTecho  = K.mat(0xa7b3c2, { m: .35, r: .35 });   // techos: color del jugador
+const glow = (c, i, op) => new T.MeshStandardMaterial({
+  color: c, emissive: c, emissiveIntensity: i, flatShading: true,
+  transparent: op !== undefined, opacity: op === undefined ? 1 : op
+});
+const mCian    = glow(0x3ef2ff, 2.0);
+const mPuerta  = glow(0x3ef2ff, 1.6, 0.75);
+const mNaranja = glow(0xff8a3d, 1.6);
+
+// Color de jugador (Tierra Austral)
+group.userData.setColorJugador = (c) => { mTecho.color.set(c); };
+
+// ----- Plataforma base octogonal escalonada -----
+K.put(group, K.lathe([[0, 0], [0.5, 0], [0.5, 0.012], [0.49, 0.03], [0.47, 0.06], [0, 0.06]], 8), mOscuro, [0, 0, 0]);
+K.put(group, K.lathe([[0, 0.058], [0.45, 0.058], [0.44, 0.075], [0.42, 0.085], [0, 0.085]], 8), mBlanco, [0, 0, 0]);
+// Franja luminosa del borde
+K.put(group, new T.CylinderGeometry(0.497, 0.502, 0.01, 8, 1, true),
+  new T.MeshStandardMaterial({ color: 0x3ef2ff, emissive: 0x3ef2ff, emissiveIntensity: 2, side: T.DoubleSide }),
+  [0, 0.02, 0]);
+const B = 0.085; // nivel del suelo del patio
+
+// ----- Torres de las esquinas (cuerpo blanco + cúpula del color del jugador) -----
+const esquinas = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
+const geoTorre = K.lathe([[0, 0], [0.09, 0], [0.09, 0.03], [0.072, 0.06], [0.064, 0.36], [0.092, 0.39],
+  [0.092, 0.44], [0, 0.44]], tSeg);
+const geoCupula = K.lathe([[0, 0.44], [0.092, 0.44], [0.07, 0.47], [0.03, 0.5], [0, 0.505]], tSeg);
+esquinas.forEach(([sx, sz]) => {
+  const torre = new T.Group();
+  torre.position.set(sx * 0.28, B, sz * 0.28);
+  K.put(torre, geoTorre, mBlanco, [0, 0, 0]);
+  K.put(torre, geoCupula, mTecho, [0, 0, 0]);
+  // Faldón metálico de la base
+  K.put(torre, new T.CylinderGeometry(0.076, 0.092, 0.025, tSeg), mPanel, [0, 0.045, 0]);
+  // Anillo de energía del fuste
+  K.put(torre, new T.CylinderGeometry(0.07, 0.07, 0.012, tSeg), mCian, [0, 0.25, 0]);
+  // Mirador de vidrio y anillo luminoso
+  K.put(torre, new T.CylinderGeometry(0.094, 0.094, 0.03, tSeg), mVidrio, [0, 0.418, 0]);
+  K.put(torre, new T.CylinderGeometry(0.095, 0.095, 0.01, tSeg), mCian, [0, 0.393, 0]);
+  // Ventana vertical hacia afuera
+  const a = Math.atan2(sx, sz);
+  K.put(torre, new T.BoxGeometry(0.018, 0.14, 0.012), mCian, [Math.sin(a) * 0.066, 0.19, Math.cos(a) * 0.066], [0, a, 0]);
+  // Antena con baliza
+  K.put(torre, new T.CylinderGeometry(0.004, 0.008, 0.09, 6), mMetal, [0, 0.545, 0]);
+  K.put(torre, new T.SphereGeometry(0.011, seg, seg / 2), mNaranja, [0, 0.595, 0]);
+  group.add(torre);
+});
+
+// ----- Murallas con cara exterior inclinada -----
+const geoMuro = K.sculpt(K.rbox(0.46, 0.22, 0.08, 0.012, 2), (v) => {
+  const t = K.clamp((v.y + 0.11) / 0.22);
+  if (v.z > 0) v.z *= K.lerp(1, 0.4, t);
+});
+const nBloques = [3, 4, 5][D - 1] * 2 - 1; // número impar: uno queda centrado
+const geoAlmena = K.rbox(0.04, 0.035, 0.022, 0.006, 1);
+[0, Math.PI / 2, Math.PI, -Math.PI / 2].forEach((ry, i) => {
+  const muro = new T.Group();
+  muro.position.set(Math.sin(ry) * 0.28, B, Math.cos(ry) * 0.28);
+  muro.rotation.y = ry;
+  K.put(muro, geoMuro, mPanel, [0, 0.11, 0]);
+  K.put(muro, K.rbox(0.46, 0.018, 0.064, 0.006, 1), mBlanco, [0, 0.228, -0.006]);
+  for (let k = 0; k < nBloques; k++) {
+    const x = K.lerp(-0.18, 0.18, k / (nBloques - 1));
+    if (i === 2 && Math.abs(x) < 0.05) continue; // hueco para la antena parabólica
+    K.put(muro, geoAlmena, mBlanco, [x, 0.25, 0.012]);
+  }
+  K.put(muro, new T.BoxGeometry(0.42, 0.008, 0.01), mCian, [0, 0.13, 0.026]);
+  K.mirror((s) => {
+    K.put(muro, K.rbox(0.026, 0.2, 0.02, 0.005, 1), mBlanco, [s * 0.15, 0.1, 0.03], [-0.11, 0, 0]);
+  });
+
+  if (i === 0) {
+    // ----- Portal principal -----
+    K.put(muro, K.frame(0.17, 0.17, 0.11, 0.12, 0.06), mOscuro, [0, 0.085, 0.04]);
+    K.put(muro, new T.BoxGeometry(0.11, 0.12, 0.01), mPuerta, [0, 0.07, 0.035]);
+    // Marquesina sobre el portal (color del jugador)
+    K.put(muro, K.rbox(0.21, 0.025, 0.08, 0.008, 2), mTecho, [0, 0.18, 0.05]);
+    K.put(muro, new T.BoxGeometry(0.17, 0.006, 0.01), mCian, [0, 0.166, 0.085]);
+    K.mirror((s) => {
+      K.put(muro, new T.CylinderGeometry(0.016, 0.02, 0.2, 6), mOscuro, [s * 0.105, 0.1, 0.06]);
+      K.put(muro, new T.CylinderGeometry(0.017, 0.017, 0.012, 6), mCian, [s * 0.105, 0.205, 0.06]);
+    });
+  } else if (i === 2) {
+    // ----- Antena parabólica en la muralla trasera -----
+    K.put(muro, new T.CylinderGeometry(0.012, 0.018, 0.05, 6), mMetal, [0, 0.26, 0]);
+    const plato = new T.Group();
+    plato.position.set(0, 0.285, 0);
+    plato.rotation.x = 0.9;
+    K.put(plato, K.lathe([[0, 0], [0.03, 0.005], [0.06, 0.02], [0.075, 0.035], [0.07, 0.038],
+      [0.055, 0.026], [0.028, 0.012], [0, 0.008]], seg), mBlanco, [0, 0, 0]);
+    K.put(plato, new T.CylinderGeometry(0.003, 0.004, 0.05, 6), mMetal, [0, 0.03, 0]);
+    K.put(plato, new T.SphereGeometry(0.008, seg, seg / 2), mNaranja, [0, 0.056, 0]);
+    muro.add(plato);
+  } else {
+    // ----- Troneras de vidrio en los laterales -----
+    [-0.075, 0, 0.075].forEach((x) => {
+      K.put(muro, new T.BoxGeometry(0.03, 0.09, 0.014), mVidrio, [x, 0.1, 0.03], [-0.11, 0, 0]);
+      K.put(muro, new T.BoxGeometry(0.03, 0.006, 0.016), mCian, [x, 0.148, 0.026], [-0.11, 0, 0]);
+    });
+  }
+  group.add(muro);
+});
+
+// ----- Rampa de acceso frontal -----
+K.put(group, new T.BoxGeometry(0.13, 0.01, 0.13), mOscuro, [0, B + 0.004, 0.385]);
+K.mirror((s) => {
+  K.put(group, new T.BoxGeometry(0.006, 0.012, 0.13), mCian, [s * 0.06, B + 0.005, 0.385]);
+});
+
+// ----- Pilones emisores exteriores -----
+[0, Math.PI / 2, Math.PI, -Math.PI / 2].forEach((ry) => {
+  [-0.13, 0.13].forEach((off) => {
+    const x = Math.sin(ry) * 0.385 + Math.cos(ry) * off;
+    const z = Math.cos(ry) * 0.385 - Math.sin(ry) * off;
+    K.put(group, new T.CylinderGeometry(0.013, 0.02, 0.06, 6), mOscuro, [x, B + 0.03, z]);
+    K.put(group, new T.SphereGeometry(0.012, seg, seg / 2), mCian, [x, B + 0.065, z]);
+  });
+});
+
+// ----- Torre central (núcleo de mando) -----
+const nucleo = new T.Group();
+nucleo.position.set(0, B, 0);
+K.put(nucleo, K.lathe([[0, 0], [0.18, 0], [0.18, 0.03], [0.14, 0.07], [0, 0.07]], 6), mOscuro, [0, 0, 0]);
+K.put(nucleo, K.lathe([[0, 0.06], [0.13, 0.06], [0.12, 0.1], [0.095, 0.55], [0, 0.55]], 6), mBlanco, [0, 0, 0]);
+for (let i = 0; i < 6; i++) {
+  const a = (i + 0.5) * Math.PI / 3;
+  K.put(nucleo, new T.BoxGeometry(0.014, 0.3, 0.018), mCian, [Math.sin(a) * 0.092, 0.33, Math.cos(a) * 0.092], [0, a, 0]);
+}
+K.put(nucleo, new T.TorusGeometry(0.17, 0.01, 6, seg * 2), mCian, [0, 0.43, 0], [Math.PI / 2, 0, 0]);
+for (let i = 0; i < 4; i++) {
+  const a = i * Math.PI / 2;
+  K.put(nucleo, new T.BoxGeometry(0.012, 0.012, 0.09), mMetal, [Math.sin(a) * 0.135, 0.43, Math.cos(a) * 0.135], [0, a, 0]);
+}
+// Cabeza de mando (color del jugador) con banda de vidrio
+K.put(nucleo, K.lathe([[0, 0.54], [0.1, 0.54], [0.16, 0.59], [0.16, 0.66], [0.1, 0.72], [0, 0.73]], 6), mTecho, [0, 0, 0]);
+K.put(nucleo, new T.CylinderGeometry(0.162, 0.162, 0.035, 6), mVidrio, [0, 0.628, 0]);
+K.put(nucleo, new T.CylinderGeometry(0.163, 0.163, 0.01, 6), mCian, [0, 0.598, 0]);
+K.put(nucleo, new T.CylinderGeometry(0.035, 0.035, 0.01, 6), mCian, [0, 0.73, 0]);
+K.put(nucleo, new T.CylinderGeometry(0.004, 0.03, 0.18, 6), mMetal, [0, 0.82, 0]);
+K.put(nucleo, new T.SphereGeometry(0.012, seg, seg / 2), mNaranja, [0, 0.91, 0]);
+group.add(nucleo);
+
+// ----- Puentes tubulares núcleo-torres -----
+esquinas.forEach(([sx, sz]) => {
+  const puente = new T.Group();
+  puente.position.set(0, B + 0.3, 0);
+  puente.rotation.y = Math.atan2(sx, sz);
+  K.put(puente, new T.CylinderGeometry(0.016, 0.016, 0.25, seg), mPanel, [0, 0, 0.215], [Math.PI / 2, 0, 0]);
+  K.put(puente, new T.BoxGeometry(0.008, 0.006, 0.23), mCian, [0, -0.016, 0.215]);
+  K.put(puente, new T.CylinderGeometry(0.024, 0.024, 0.02, seg), mMetal, [0, 0, 0.33], [Math.PI / 2, 0, 0]);
+  group.add(puente);
+});
+
+return group;
+
+},0.5),t:mkG(function(K){
+// Hábitat Austral Nexo (Taller 3D, id umx83sy6g) + color de jugador en cúpula, collar y acentos
+const T = K.THREE;
+const group = new T.Group();
+const D = K.D;
+const S = [0, 12, 20, 32][D]; // segmentos según detalle
+const HEX = Math.PI / 6;      // giro para que el hexágono muestre un lado plano al frente
+
+// ===== Paleta =====
+const blanco  = K.mat(0xe9edf1, { r: .35, m: .1 });
+const grafito = K.mat(0x2a3038, { r: .5, m: .3 });
+const metal   = K.mat(0x9aa5ae, { m: .7, r: .3 });
+const naranja = K.mat(0xff7a2f, { r: .4 });                 // acentos: color del jugador
+const techo   = K.mat(0xff7a2f, { r: .35, m: .15 });        // collar de la cúpula: color del jugador
+const piedra  = K.mat(0x6d675e, { r: .9 });
+const tinte   = K.mat(0x1e3a4a, { r: .1, m: .5 });          // vidrio oscuro envolvente
+const vidrio  = K.mat(0x7fd8ff, { r: .1, m: .2, opacity: .5 });
+vidrio.transparent = true;
+const vidrioDomo = K.mat(0x7fd8ff, { r: .1, m: .2, opacity: .6 }); // cúpula teñida con el color del jugador
+vidrioDomo.transparent = true;
+
+// Color de jugador (Tierra Austral)
+group.userData.setColorJugador = (c) => {
+  const col = new T.Color(c);
+  naranja.color.copy(col);
+  techo.color.copy(col);
+  vidrioDomo.color.copy(col).lerp(new T.Color(0xffffff), .3);
+};
+
+// Materiales luminosos (emisivos si el material lo permite)
+function brillo(c, i) {
+  const m = K.mat(c, { r: .3 });
+  if (m.emissive) { m.emissive.set(c); m.emissiveIntensity = i; }
+  return m;
+}
+const luz       = brillo(0x3fe0ff, .9);
+const luzAnillo = brillo(0x3fe0ff, 1);
+const luzPunta  = brillo(0xff4a3a, 1);
+
+// Textura de celdas solares
+const cv = document.createElement('canvas');
+cv.width = cv.height = 64;
+const cx = cv.getContext('2d');
+cx.fillStyle = '#1b2a4a'; cx.fillRect(0, 0, 64, 64);
+cx.strokeStyle = '#5b7fb8'; cx.lineWidth = 1;
+for (let i = 0; i <= 64; i += 8) {
+  cx.beginPath(); cx.moveTo(i, 0); cx.lineTo(i, 64); cx.stroke();
+  cx.beginPath(); cx.moveTo(0, i); cx.lineTo(64, i); cx.stroke();
+}
+const texSol = new T.CanvasTexture(cv);
+texSol.colorSpace = T.SRGBColorSpace;
+const solar = K.mat(0xffffff, { r: .3, m: .4 });
+solar.map = texSol; solar.needsUpdate = true;
+
+// Afinado del módulo: se estrecha hacia el techo (silueta aerodinámica)
+const Y0 = 0.205, ALTO = 0.2;
+const afinar = (geo, cy) => K.sculpt(geo, v => {
+  const f = 1 - 0.1 * K.clamp((v.y + cy - Y0) / ALTO);
+  v.x *= f; v.z *= f;
+});
+
+// ===== Base de piedra hexagonal =====
+K.put(group, K.jitter(new T.CylinderGeometry(0.52, 0.54, 0.04, 6), 0.006, 3), piedra, [0, 0.02, 0], [0, HEX, 0]);
+
+// ===== Pilotes en los vértices del hexágono + núcleo central =====
+for (let i = 0; i < 6; i++) {
+  const a = HEX + i * Math.PI / 3;
+  const x = Math.sin(a) * 0.3, z = Math.cos(a) * 0.3;
+  K.put(group, new T.CylinderGeometry(0.02, 0.032, 0.125, Math.max(6, S / 2)), metal, [x, 0.1, z]);
+  K.put(group, new T.CylinderGeometry(0.038, 0.042, 0.012, 8), grafito, [x, 0.046, z]);
+}
+K.put(group, K.lathe([[0.09, 0], [0.09, 0.02], [0.06, 0.04], [0.055, 0.1], [0.08, 0.125], [0.001, 0.125]], S), grafito, [0, 0.038, 0]);
+K.put(group, new T.TorusGeometry(0.058, 0.006, 5, S), luz, [0, 0.1, 0], [Math.PI / 2, 0, 0]);
+
+// ===== Plataforma hexagonal con anillo de luz =====
+K.put(group, new T.CylinderGeometry(0.46, 0.44, 0.04, 6), grafito, [0, 0.18, 0], [0, HEX, 0]);
+K.put(group, new T.CylinderGeometry(0.466, 0.466, 0.008, 6), luz, [0, 0.172, 0], [0, HEX, 0]);
+
+// ===== Módulo habitable (cápsula afinada) =====
+K.put(group, afinar(K.rbox(0.56, ALTO, 0.4, 0.09, D + 1), 0.305), blanco, [0, 0.305, 0]);
+K.put(group, K.rbox(0.54, 0.016, 0.39, 0.09, 2), naranja, [0, 0.208, 0]);           // zócalo de acento
+K.put(group, afinar(K.rbox(0.572, 0.07, 0.412, 0.095, D + 1), 0.32), tinte, [0, 0.32, 0]);
+K.put(group, afinar(K.rbox(0.576, 0.006, 0.416, 0.095, 2), 0.357), luz, [0, 0.357, 0]); // línea de luz superior
+K.put(group, K.rbox(0.3, 0.052, 0.01, 0.01, 2), vidrio, [-0.08, 0.32, 0.2]);
+
+// Puerta presurizada
+const px = 0.12;
+K.put(group, K.rbox(0.11, 0.165, 0.08, 0.012, 2), grafito, [px, 0.29, 0.17]);
+K.put(group, new T.CylinderGeometry(0.022, 0.022, 0.01, S), vidrio, [px, 0.33, 0.212], [Math.PI / 2, 0, 0]);
+K.mirror(s => K.put(group, new T.BoxGeometry(0.006, 0.16, 0.006), luz, [px + s * 0.06, 0.29, 0.212]));
+
+// ===== Cúpula de observación (hemisferio con nervios) =====
+const domo = new T.Group();
+domo.position.set(-0.04, 0, 0);
+group.add(domo);
+K.put(domo, new T.CylinderGeometry(0.16, 0.175, 0.05, S), techo, [0, 0.4, 0]);   // collar encastrado
+K.put(domo, new T.TorusGeometry(0.162, 0.008, 6, S), luzAnillo, [0, 0.425, 0], [Math.PI / 2, 0, 0]);
+const perfil = [[0.155, 0], [0.155, 0.012]];
+const nA = D * 3 + 3;
+for (let i = 1; i <= nA; i++) {
+  const a = (i / nA) * Math.PI / 2;
+  perfil.push([Math.max(0.001, 0.155 * Math.cos(a)), 0.012 + 0.155 * Math.sin(a)]);
+}
+K.put(domo, K.lathe(perfil, S), vidrioDomo, [0, 0.425, 0]);
+for (let i = 0; i < 2; i++) {
+  K.put(domo, new T.TorusGeometry(0.157, 0.0035, 4, S, Math.PI), metal, [0, 0.437, 0], [0, i * Math.PI / 2, 0]);
+}
+// Columna de control interior
+K.put(domo, K.lathe([[0.075, 0], [0.075, 0.015], [0.05, 0.03], [0.035, 0.09], [0.05, 0.11], [0.001, 0.12]], S), grafito, [0, 0.425, 0]);
+K.put(domo, new T.TorusGeometry(0.05, 0.006, 5, S), luz, [0, 0.528, 0], [Math.PI / 2, 0, 0]);
+// Antena con baliza
+K.put(domo, new T.CylinderGeometry(0.016, 0.022, 0.02, 8), metal, [0, 0.592, 0]);
+K.put(domo, new T.CylinderGeometry(0.005, 0.007, 0.13, 6), metal, [0, 0.66, 0]);
+K.put(domo, new T.SphereGeometry(0.015, 8, 6), luzPunta, [0, 0.73, 0]);
+// Anillo sensor giratorio
+const sensor = new T.Group();
+sensor.position.set(0, 0.64, 0);
+domo.add(sensor);
+K.put(sensor, new T.TorusGeometry(0.04, 0.005, 5, S), metal, [0, 0, 0], [Math.PI / 2, 0, 0]);
+K.mirror(s => K.put(sensor, new T.BoxGeometry(0.012, 0.01, 0.02), naranja, [s * 0.042, 0, 0]));
+
+// ===== Paneles solares en el techo =====
+for (const z of [-0.07, 0.06]) {
+  K.put(group, new T.CylinderGeometry(0.006, 0.006, 0.05, 6), metal, [0.2, 0.425, z]);
+  K.put(group, new T.BoxGeometry(0.1, 0.008, 0.095), solar, [0.2, 0.452, z], [0.35, 0, 0]);
+}
+
+// ===== Tanque trasero de agua/oxígeno =====
+const tx = -0.12, ty = 0.245, tz = -0.3;
+K.put(group, new T.CapsuleGeometry(0.045, 0.11, 4, S), blanco, [tx, ty, tz], [0, 0, Math.PI / 2]);
+K.mirror(s => {
+  K.put(group, new T.TorusGeometry(0.046, 0.005, 4, S), naranja, [tx + s * 0.045, ty, tz], [0, Math.PI / 2, 0]);
+  K.put(group, new T.BoxGeometry(0.02, 0.025, 0.06), grafito, [tx + s * 0.045, 0.21, tz]);
+});
+K.put(group, new T.CylinderGeometry(0.012, 0.012, 0.1, 8), metal, [tx, ty, -0.21], [Math.PI / 2, 0, 0]);
+
+// ===== Aerogenerador (vientos australes) =====
+const mx = 0.27, mz = -0.27, my = 0.69;
+K.put(group, new T.CylinderGeometry(0.03, 0.035, 0.015, 8), grafito, [mx, 0.205, mz]);
+K.put(group, new T.CylinderGeometry(0.009, 0.016, 0.48, Math.max(6, S / 2)), blanco, [mx, 0.44, mz]);
+K.put(group, new T.SphereGeometry(1, S, S / 2).scale(0.022, 0.022, 0.05), blanco, [mx, my, mz - 0.005]);
+const rotor = new T.Group();
+rotor.position.set(mx, my, mz + 0.045);
+group.add(rotor);
+K.put(rotor, new T.ConeGeometry(0.018, 0.035, S), naranja, [0, 0, 0.01], [Math.PI / 2, 0, 0]);
+const palaGeo = K.sculpt(new T.BoxGeometry(0.028, 0.17, 0.005, 1, 4, 1), v => {
+  const t = (v.y + 0.085) / 0.17;
+  v.x *= 1 - 0.65 * t;          // pala afinada
+  v.z += v.x * 0.6 * t;         // leve torsión
+});
+for (let i = 0; i < 3; i++) {
+  const brazo = new T.Group();
+  brazo.rotation.z = i * Math.PI * 2 / 3;
+  rotor.add(brazo);
+  K.put(brazo, palaGeo, blanco, [0, 0.095, 0], [0, 0.3, 0]);
+}
+
+// ===== Rampa de acceso (pendiente suave hasta el suelo) =====
+const ang = Math.atan2(0.2, 0.3), largo = Math.hypot(0.2, 0.3);
+K.put(group, K.rbox(0.12, 0.012, largo, 0.004, 1), metal, [px, 0.1, 0.398 + 0.15], [ang, 0, 0]);
+K.mirror(s => K.put(group, new T.BoxGeometry(0.006, 0.006, largo), luz, [px + s * 0.058, 0.108, 0.398 + 0.15], [ang, 0, 0]));
+
+// ===== Baranda de vidrio en el borde frontal =====
+K.put(group, new T.BoxGeometry(0.24, 0.05, 0.006), vidrio, [-0.08, 0.225, 0.385]);
+K.put(group, new T.BoxGeometry(0.24, 0.008, 0.012), metal, [-0.08, 0.252, 0.385]);
+K.mirror(s => K.put(group, new T.CylinderGeometry(0.005, 0.005, 0.055, 6), metal, [-0.08 + s * 0.12, 0.225, 0.385]));
+
+// ===== Animación =====
+group.userData.loop = 4;
+group.userData.animate = (t) => {
+  const w = 2 * Math.PI / 4;
+  rotor.rotation.z = -t * w * 2;     // turbina: 2 vueltas por ciclo
+  sensor.rotation.y = t * w;         // sensor: 1 vuelta por ciclo
+  if (luzPunta.emissive) luzPunta.emissiveIntensity = 0.3 + 0.9 * Math.max(0, Math.sin(t * w * 2));
+  if (luzAnillo.emissive) luzAnillo.emissiveIntensity = 0.7 + 0.3 * Math.sin(t * w);
+  if (luz.emissive) luz.emissiveIntensity = 0.75 + 0.2 * Math.sin(t * w + 1);
+};
+
+return group;
+
+},0.32)}};})();
+const sknSafe=(f,d)=>c=>{try{return f(c)}catch(e){console.error('skin',e);return wrap(d,.082)(c)}};
+/* ===== fin SKINS ===== */
+MK.STYB=null;return {t:{...mk({en:H.en,es:H.es,fr:H.fr,de:H.de,def:H.def},.082),got:sknSafe(SKN.got.t,H.def),fut:sknSafe(SKN.fut.t,H.def)},c:{...mk({en:C.en,es:C.es,fr:C.fr,de:C.de,def:C.def},.082),got:sknSafe(SKN.got.c,C.def),fut:sknSafe(SKN.fut.c,C.def)}};})();
 
   MK.STYB=STYB;
   if(!LV)chosen.forEach((c,i)=>{const p=i%4,city=i%2===1;
@@ -2571,7 +2921,7 @@ function loop(){
     b.position.set(p0[0],Math.sin(T*1.3+u.ph)*.03+.0,p0[1]);b.rotation.y=Math.atan2(-(p1[1]-p0[1]),p1[0]-p0[0]);b.rotation.z=Math.sin(T*1.1+u.ph)*.05*(1+WX.storm*2.5);b.rotation.x=Math.sin(T*.9+u.ph)*.04*(1+WX.storm*2.5);}
   for(const h of window.__spin||[])h.rotation.z+=dt*1.1;
   nightK=Math.min(1,Math.max(0,cur.lamp));
-  for(let gi=gotAnim.length-1;gi>=0;gi--){const a=gotAnim[gi];if(!a.g.parent&&a.seen){gotAnim.splice(gi,1);continue;}a.seen=a.seen||!!a.g.parent;if(a.g.parent)a.f(T);}
+  for(let gi=sknAnim.length-1;gi>=0;gi--){const a=sknAnim[gi];if(!a.g.parent&&a.seen){sknAnim.splice(gi,1);continue;}a.seen=a.seen||!!a.g.parent;if(a.g.parent)a.f(T);}
   for(const h of smokes){h.sm.forEach((p,i)=>{const u=((T*(.35-nightK*.1)+h.ph+i/3)%1);p.position.y=.27+u*(.22+nightK*.1);p.position.x=.07+u*.05+Math.sin(T+i)*.01;p.scale.setScalar((.6+u*1.6)*(1+nightK*.35));
     p.material.opacity=(.5+nightK*.28)*(1-u)*Math.min(1,u*6);if(p.material.color)p.material.color.setRGB(1,1-nightK*.07,1-nightK*.16);});}
   for(const s of shoreFoam){const k=Math.sin(T*1.15+s.ph);s.m.scale.set(1+k*.05,1+k*.32,1);s.m.position.x=s.x+s.ux*k*.07;s.m.position.z=s.z+s.uz*k*.07;}
