@@ -4170,6 +4170,7 @@ function loadSerial(txt){
   G=o.G;G.id=nid;BIG=!!G.big;NMAIN=BIG?37:19;G.tok=0;G.busy=false;G.dsc=null;G.pend=null;G.paused=false;G.beep=null;G.tradeAsk=null;G.undo=null;G.mode=null;G.flash=null;G.fresh=null;G.refused={};
   G.t0=Date.now()-(o.ms||0);G.tEnd=G.over?G.t0+(o.ms||0):null;
   G.players.forEach(p=>{p.color=PCOL[p.id];});
+  if(!(G.cfg&&G.cfg.net)){if(styRnd()&&!G.styR)styRoll();G.players.forEach((p,i)=>{p.sty=stySeat(i);});}
   SPEED=(G.cfg&&G.cfg.speed)??1;ZOOM.s=1;ZOOM.cx=ZOOM.cy=null;
   TUT.on=false;tutDraw();updateSub();
 }
@@ -5825,7 +5826,7 @@ const CLOUD={
   linked(){try{return localStorage.getItem('ta-uid');}catch(e){return null;}},
   mark(k){
     const g=SYNCK[k];if(!g||this.applying)return;
-    if(!this.uid()){if(this.linked())this.setPend(g,true);return;}
+    if(!this.uid()){if(this.linked()){this.setPend(g,true);this.setTs(g,Date.now());}return;}
     this.setPend(g,true);this.dirty.add(g);this.setTs(g,Date.now());clearTimeout(this.tm);this.tm=setTimeout(()=>this.flush(),2500);
   },
   /* contadores: lo que se jugó en este dispositivo desde la última sincronización */
@@ -5944,7 +5945,9 @@ const CLOUD={
           }
           else{
             const ct=Date.parse(cloud[g].updated_at)||0,lt=+ts[g]||0;
-            if(ct>lt){this.write(g,cl);this.setTs(g,ct);if(g==='stats'||g==='friends')this.setBase(g,cl);}else if(lt>ct&&!this.empty(loc))this.dirty.add(g);
+            /* un cambio local que aún no se subió (p. ej. hecho antes de que cargara la sesión) gana a la nube */
+            if(pend[g]&&!this.empty(loc)&&g!=='save')this.dirty.add(g);
+            else if(ct>lt){this.write(g,cl);this.setTs(g,ct);if(g==='stats'||g==='friends')this.setBase(g,cl);}else if(lt>ct&&!this.empty(loc))this.dirty.add(g);
           }
         }
         try{localStorage.setItem('ta-uid',uid);}catch(e){}
