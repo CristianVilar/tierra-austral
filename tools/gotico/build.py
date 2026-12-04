@@ -17,8 +17,12 @@ snippet = f'''/* ===== Estilo Gótico: modelos del Taller 3D (castillo de pizarr
 const GOT=(()=>{{
 {shim}
 const KB={{THREE,mat,put,rbox,frame,lathe,extrude,sculpt,jitter,facet,smooth,lerp,clamp,rng,mirror,D:1}};
-const SRC={{c:{json.dumps(cas)},t:{json.dumps(casa)}}};
-const mkG=(src,sc)=>col=>{{const o=new Function('K','"use strict";\\n'+src)({{...KB}});
+const SRC={{c:function(K){{
+{cas}
+}},t:function(K){{
+{casa}
+}}}};
+const mkG=(src,sc)=>col=>{{const o=src({{...KB}});
   o.traverse(m=>{{if(m.isMesh){{m.castShadow=true;m.receiveShadow=true;}}}});
   if(o.userData.setColorJugador)o.userData.setColorJugador(col);
   const b=new THREE.Box3().setFromObject(o);o.position.y-=b.min.y;
@@ -35,8 +39,8 @@ html = html.replace("c:mk({en:C.en,es:C.es,fr:C.fr,de:C.de,def:C.def},.082)};})(
                     "c:mk({en:C.en,es:C.es,fr:C.fr,de:C.de,def:C.def},.082)};})();", 1) if False else html
 # registrar got en t y c
 html = html.replace("t:mk({en:H.en,es:H.es,fr:H.fr,de:H.de,def:H.def},.082),c:mk({en:C.en,es:C.es,fr:C.fr,de:C.de,def:C.def},.082)};})();",
-  "t:{...mk({en:H.en,es:H.es,fr:H.fr,de:H.de,def:H.def},.082),got:GOT.t},c:{...mk({en:C.en,es:C.es,fr:C.fr,de:C.de,def:C.def},.082),got:GOT.c}};})();", 1)
-assert 'got:GOT.t' in html
+  "t:{...mk({en:H.en,es:H.es,fr:H.fr,de:H.de,def:H.def},.082),got:c=>{try{return GOT.t(c)}catch(e){console.error(e);return wrap(H.def,.082)(c)}}},c:{...mk({en:C.en,es:C.es,fr:C.fr,de:C.de,def:C.def},.082),got:c=>{try{return GOT.c(c)}catch(e){console.error(e);return wrap(C.def,.082)(c)}}}};})();", 1)
+assert 'GOT.t(c)' in html and 'GOT.c(c)' in html
 # lista de animaciones (antes de smokes loop) y llamada en el bucle
 if 'const gotAnim=' not in html:
     html = html.replace("const portSprites=[]", "const gotAnim=[];const portSprites=[]", 1)
