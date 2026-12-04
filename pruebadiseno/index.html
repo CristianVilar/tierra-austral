@@ -1241,7 +1241,7 @@ const RCOL={wood:'#4a9a57',brick:'#c86a47',wool:'#9ccf63',grain:'#e9c548',ore:'#
 const HEXCOL={wood:'#2a6b3c',brick:'#a6523a',wool:'#86b95a',grain:'#d3ae3b',ore:'#6d7b8b',desert:'#c9b47c'};
 const PAL={std:['#ef6a5b','#4aa3ff','#8fd14f','#b78cff'],cb:['#E69F00','#56B4E9','#009E73','#CC79A7','#F0E442','#D55E00']};
 const MYCOLS=[['Rojo','#ef6a5b'],['Azul','#4aa3ff'],['Verde','#8fd14f'],['Violeta','#b78cff'],['Ámbar','#f2b84b'],['Turquesa','#2ec4b6']];
-const STYN={def:'Clásico',en:'Inglés',es:'Castellano',fr:'Francés',de:'Alemán'};
+const STYN={def:'Clásico',en:'Inglés',es:'Castellano',fr:'Francés',de:'Alemán',got:'Gótico'};
 let STYS={};try{STYS=JSON.parse(localStorage.getItem('ta-sty')||'{}')||{};}catch(e){STYS={};}
 const styOk=o=>({t:o&&STYN[o.t]?o.t:'def',c:o&&STYN[o.c]?o.c:'def'});
 const styOf=seat=>styOk(STYS[seat]);
