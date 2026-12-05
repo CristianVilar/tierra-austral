@@ -57,5 +57,8 @@ botón «Original» en Apariencia): `build.py` lo expone como `MK.ORI()` y `setR
 ## Menú «Civilización» (Apariencia)
 Desde diciembre se elige una sola civilización por jugador: `setCiv(asiento, id)` fija pueblo, castillo y sendero, y `styOk`
 iguala siempre el castillo al pueblo (también para estilos guardados antes o recibidos en partidas en línea).
-La imagen del menú es `assets/sty3/v-<id>.jpg` (pueblo, castillo y sendero juntos), generada con los modelos reales del
-renderer: `python3 tools/skins/civ_previews.py [ids]`. Al agregar una civilización nueva, volver a generarla.
+La vista previa del menú es `assets/sty3/v-<id>.jpg` (y `v-<id>.mp4`, bucle de 4 s, si la civilización tiene animaciones:
+hoy Gótico y Futurista, listadas en `CIVVID` del juego). Muestra pueblo, castillo y sendero sobre tres hexágonos de pradera
+del propio tablero, sin recursos, números ni puertos, con los modelos reales del renderer:
+`python3 tools/skins/civ_previews.py [ids]`. Al agregar una civilización: generarla, sumar su descripción a `CIVD` y, si se
+anima, su id a `CIVVID`. Con «reducir movimiento» activo en el sistema se muestra la imagen fija.

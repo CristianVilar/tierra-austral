@@ -1,26 +1,49 @@
 #!/usr/bin/env python3
-"""Genera assets/sty3/v-<id>.jpg: pueblo, castillo y sendero de cada civilización, dibujados con los modelos reales del
-renderer 3D (/3d-prueba), para el menú Apariencia. Uso: civ_previews.py [ids...]"""
-import base64,subprocess,sys,time
+"""Genera la vista previa de cada civilización para el menú Apariencia: pueblo, castillo y sendero puestos sobre tres
+hexágonos de pradera del propio tablero (sin recursos, números ni puertos), con los modelos reales del renderer 3D.
+Salida: assets/sty3/v-<id>.jpg (siempre) y v-<id>.mp4 (bucle de 4 s, solo si la civilización tiene animaciones).
+Uso: civ_previews.py [ids...]"""
+import base64,io,os,shutil,subprocess,sys,tempfile,time
 from playwright.sync_api import sync_playwright
+from PIL import Image
 R='/home/claude/tierra-austral'
 IDS=sys.argv[1:] or ['def','en','es','fr','de','got','fut','ori']
-JS="""(id)=>{const A=window.__TA,T=A.THREE,MK=A.MK,col='#b33a2c';
-  const s=new T.Scene();s.background=new T.Color(0xcfe3ee);
-  s.add(new T.HemisphereLight(0xfff4e0,0x6f7a5a,1.15));const L=new T.DirectionalLight(0xfff1d6,2.4);L.position.set(-2.2,4,2.6);L.castShadow=true;
-  L.shadow.mapSize.set(2048,2048);Object.assign(L.shadow.camera,{left:-2.5,right:2.5,top:2.5,bottom:-2.5,near:.1,far:12});L.shadow.bias=-.0005;s.add(L);
-  const gm=new T.MeshStandardMaterial({color:0x8fbf5a,roughness:1,flatShading:true});
-  const hex=new T.Mesh(new T.CylinderGeometry(1.75,1.8,.12,6),gm);hex.position.y=-.06;hex.rotation.y=Math.PI/6;hex.receiveShadow=true;s.add(hex);
-  const sh=new T.Mesh(new T.CylinderGeometry(1.8,1.9,.06,6),new T.MeshStandardMaterial({color:0x6f8f45,roughness:1,flatShading:true}));sh.position.y=-.13;sh.rotation.y=Math.PI/6;s.add(sh);
-  const put=(g,x,z,ry,sc)=>{g.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;}});g.position.set(x,0,z);g.rotation.y=ry;if(sc)g.scale.multiplyScalar(sc);s.add(g);return g;};
-  const town=MK.STYB.t[id](col),city=MK.STYB.c[id](col);
-  put(town,-.78,-.12,.5,1.9);put(city,.72,-.25,-.35,1.35);
-  const rd=MK.RD[id](col);put(rd,0,.62,.08,1.25);
-  const cam=new T.PerspectiveCamera(28,16/9,.05,60);cam.position.set(.3,1.75,2.75);cam.lookAt(0,.22,.12);cam.updateMatrixWorld(true);
-  const Rr=A.renderer,old=new T.Vector2();Rr.getSize(old);const rt=Rr.getRenderTarget();Rr.setRenderTarget(null);Rr.setSize(960,540,false);
-  const sm=Rr.shadowMap.enabled;Rr.shadowMap.enabled=true;Rr.render(s,cam);const u=Rr.domElement.toDataURL('image/jpeg',.9);
-  Rr.shadowMap.enabled=sm;Rr.setRenderTarget(rt);Rr.setSize(old.x,old.y,false);return u;}"""
+FPS,LOOP,W,H=20,4.0,640,360
+SETUP="""(id)=>{const A=window.__TA,T=A.THREE,MK=A.MK,col='#b33a2c';
+  const tiles=[];A.world.traverse(o=>{if(o.isMesh&&o.userData.tile)tiles.push(o)});
+  const base=tiles.find(o=>o.userData.tile.type==='wool')||tiles[0];
+  const ring=A.world.children.find(o=>o.isMesh&&o.geometry&&o.geometry.type==='ExtrudeGeometry'&&Math.abs(o.position.x-base.position.x)<1e-3&&Math.abs(o.position.z-base.position.z)<1e-3);
+  const s=new T.Scene();s.background=new T.Color(0xbfd9e6);s.fog=new T.Fog(0xbfd9e6,7,14);
+  s.add(new T.HemisphereLight(0xfff4e0,0x5a6a4a,1.1));const L=new T.DirectionalLight(0xfff1d6,2.5);L.position.set(-2.4,4.2,2.2);L.castShadow=true;
+  L.shadow.mapSize.set(2048,2048);Object.assign(L.shadow.camera,{left:-3,right:3,top:3,bottom:-3,near:.1,far:14});L.shadow.bias=-.0004;s.add(L);
+  const mar=new T.Mesh(new T.PlaneGeometry(40,40),new T.MeshStandardMaterial({color:0x3f97bf,roughness:.35,metalness:.05}));mar.rotation.x=-Math.PI/2;mar.position.y=-.32;mar.receiveShadow=true;s.add(mar);
+  // esquinas del hexágono de pradera (cara superior), para ubicar vecinos, vértices y arista
+  base.geometry.computeBoundingBox();const bb=base.geometry.boundingBox,top=bb.max.y,P=base.geometry.attributes.position,cs=[];
+  for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),r=Math.hypot(x,z);if(y>top-.02&&r>.9)cs.push([Math.atan2(z,x),x,z,r]);}
+  const ang=[];for(const c of cs.sort((a,b)=>b[3]-a[3])){if(ang.every(a=>Math.abs(Math.atan2(Math.sin(a[0]-c[0]),Math.cos(a[0]-c[0])))>.5))ang.push(c);if(ang.length===6)break;}
+  ang.sort((a,b)=>a[0]-b[0]);const C=ang.map(a=>new T.Vector3(a[1],0,a[2]));
+  const mid=(a,b)=>a.clone().add(b).multiplyScalar(.5);
+  const c0=C[0],c1=C[1],c5=C[5];const n1=mid(c5,c0).multiplyScalar(2),n2=mid(c0,c1).multiplyScalar(2);
+  const ry=base.position.y;
+  for(const p of [new T.Vector3(),n1,n2]){const m=new T.Mesh(base.geometry,base.material);m.position.set(p.x,0,p.z);m.castShadow=m.receiveShadow=true;s.add(m);
+    if(ring){const r=new T.Mesh(ring.geometry,ring.material);r.rotation.copy(ring.rotation);r.position.set(p.x,ring.position.y-ry,p.z);r.receiveShadow=true;s.add(r);}}
+  const anims=[];const put=(g,p,ryy,sc)=>{g.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;}if(m.userData&&m.userData.animate)anims.push(m.userData.animate);});
+    g.position.set(p.x,top+.03,p.z);g.rotation.y=ryy;if(sc)g.scale.multiplyScalar(sc);s.add(g);};
+  put(MK.STYB.t[id](col),c0,.6,1.9);put(MK.STYB.c[id](col),c1,-.4,1.35);
+  const e=mid(c0,c1),rd=MK.RD[id](col),dir=c1.clone().sub(c0),len=dir.length();rd.scale.setScalar(len);
+  rd.traverse(m=>{if(m.isMesh){m.castShadow=m.receiveShadow=true;}});rd.position.set(e.x,top+.022,e.z);rd.rotation.y=-Math.atan2(dir.z,dir.x);s.add(rd);
+  // cámara: mira el borde con las piezas, desde el lado de afuera del hexágono base
+  const ctr=n1.clone().add(n2).multiplyScalar(1/3),out=e.clone().normalize(),tg=new T.Vector3(e.x,top+.2,e.z).addScaledVector(e.clone().normalize(),-.12);
+  const side=new T.Vector3(-out.z,0,out.x);
+  const cam=new T.PerspectiveCamera(30,16/9,.05,60);cam.position.copy(tg).addScaledVector(out,-1.95).addScaledVector(side,.3).add(new T.Vector3(0,1.55,0));
+  cam.lookAt(tg);cam.updateMatrixWorld(true);
+  window.__pv={s,cam,anims};return anims.length;}"""
+FRAME="""(t)=>{const A=window.__TA,T=A.THREE,{s,cam,anims}=window.__pv;anims.forEach(f=>{try{f(t)}catch(e){}});
+  const Rr=A.renderer,old=new T.Vector2();Rr.getSize(old);const rt=Rr.getRenderTarget();Rr.setRenderTarget(null);Rr.setSize(%d,%d,false);
+  const sm=Rr.shadowMap.enabled;Rr.shadowMap.enabled=true;Rr.render(s,cam);const u=Rr.domElement.toDataURL('image/jpeg',.92);
+  Rr.shadowMap.enabled=sm;Rr.setRenderTarget(rt);Rr.setSize(old.x,old.y,false);return u;}""" % (W*2, H*2)
 srv=subprocess.Popen(['python3',R+'/tools/skins/cspsrv.py','8893']);time.sleep(1)
+def img(u): return Image.open(io.BytesIO(base64.b64decode(u.split(',')[1]))).convert('RGB').resize((W,H),Image.LANCZOS)
 try:
   with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
@@ -28,11 +51,19 @@ try:
     pg.goto('http://localhost:8893/3d-prueba/')
     t0=time.time()
     while time.time()-t0<90 and not pg.evaluate("()=>!!(window.__TA&&__TA.MK.STYB&&__TA.MK.RD)"): pg.wait_for_timeout(300)
-    pg.wait_for_timeout(1500)
-    from PIL import Image;import io
+    pg.wait_for_timeout(2500)
     for k in IDS:
-      u=pg.evaluate(JS,k)
-      Image.open(io.BytesIO(base64.b64decode(u.split(',')[1]))).convert('RGB').resize((640,360),Image.LANCZOS).save(f'{R}/assets/sty3/v-{k}.jpg',quality=86)
-      print('ok',k)
+      n=pg.evaluate(SETUP,k)
+      img(pg.evaluate(FRAME,1.3)).save(f'{R}/assets/sty3/v-{k}.jpg',quality=86)
+      mp4=f'{R}/assets/sty3/v-{k}.mp4'
+      if n:
+        d=tempfile.mkdtemp()
+        for i in range(int(FPS*LOOP)):
+          img(pg.evaluate(FRAME,i/FPS)).save(f'{d}/f{i:03d}.jpg',quality=92)
+        subprocess.run(['ffmpeg','-loglevel','error','-y','-framerate',str(FPS),'-i',f'{d}/f%03d.jpg','-c:v','libx264','-preset','veryfast','-crf','27',
+                        '-pix_fmt','yuv420p','-movflags','+faststart','-an',mp4],check=True)
+        shutil.rmtree(d)
+      elif os.path.exists(mp4): os.remove(mp4)
+      print('ok',k,'animaciones',n,(os.path.getsize(mp4)//1024 if n else 0),'KB')
     print('errores',errs[:3]);b.close()
 finally: srv.terminate()
