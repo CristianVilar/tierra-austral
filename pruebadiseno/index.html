@@ -1868,7 +1868,10 @@ function newGame(cfg){
   G.limits=(cfg.limits&&cfg.limits.length===G.n)?cfg.limits.slice():Array(G.n).fill(60);
   const BK=G.big?24:19;G.bank={wood:BK,brick:BK,wool:BK,grain:BK,ore:BK};
   G.deck=G.big?shuffle([...Array(20).fill('knight'),...Array(5).fill('vp'),...Array(3).fill('road'),...Array(3).fill('plenty'),...Array(3).fill('monopoly')]):shuffle([...Array(14).fill('knight'),...Array(5).fill('vp'),...Array(2).fill('road'),...Array(2).fill('plenty'),...Array(2).fill('monopoly')]);
-  const seq=[];for(let i=0;i<G.n;i++)seq.push(i);for(let i=G.n-1;i>=0;i--)seq.push(i);
+  /* quien empieza se sortea (en las simulaciones el asiento 1, que siempre partía, ganaba ~42% con 3 jugadores en vez de ~33%).
+     En campaña, desafío diario y tutorial sigue empezando el jugador humano, porque sus guiones lo suponen. */
+  G.first=(cfg.camp!=null||cfg.daily||cfg.tut||cfg.first===0)?0:(Number.isInteger(cfg.first)?cfg.first%G.n:Math.floor(Math.random()*G.n));
+  const seq=[];for(let i=0;i<G.n;i++)seq.push((G.first+i)%G.n);for(let i=G.n-1;i>=0;i--)seq.push((G.first+i)%G.n);
   G.setupSeq=seq;
   G.fac=G.rules.fac?assignFac(cfg):null;
   G.obj=G.rules.obj?shuffle(MIS).slice(0,G.n).map(m=>({id:m.id,done:false})):null;
@@ -2300,7 +2303,7 @@ function steal(pid,vic){
 }
 
 /* ===================== Turnos ===================== */
-function beginPlay(){snap();G.cur=0;G.phase='roll';G.mode=null;say('Comienza la partida.');startTurn();}
+function beginPlay(){snap();G.cur=G.first||0;G.phase='roll';G.mode=null;say('Comienza la partida.');startTurn();}
 async function revealMap(){
   const id=G.id;
   G.busy=true;G.phase='setupBot';G.mode=null;G.msg='¡Todos colocaron sus pueblos y senderos! Se revela el mapa…';render();sfx('magic');
@@ -3618,6 +3621,7 @@ function launch(cfg,opts){
   opts=opts||{};
   closeModal();
   TUT.on=false;tutDraw();
+  if(opts.tutorial)cfg={...cfg,tut:true};
   newGame(cfg);
   G.t0=Date.now();
   updateSub();

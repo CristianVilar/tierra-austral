@@ -1265,9 +1265,23 @@ const mat = (c, o = {}) => new THREE.MeshStandardMaterial({color:c, roughness:o.
 function put(parent, geo, m, p = [0,0,0], r = [0,0,0], s){const o = new THREE.Mesh(geo, m); o.position.set(p[0], p[1], p[2]); o.rotation.set(r[0], r[1], r[2]); if (s) Array.isArray(s) ? o.scale.set(s[0], s[1], s[2]) : o.scale.setScalar(s); parent.add(o); return o;}
 const mirror = fn => {fn(-1); fn(1);};
 const KB={THREE,mat,put,rbox,frame,lathe,extrude,sculpt,jitter,facet,smooth,lerp,clamp,rng,mirror,D:1};
+/* fusiona las piezas fijas que comparten material: de cientos de objetos a unos pocos (menos llamadas de dibujo en teléfonos) */
+const sknMerge=o=>{if(window.__sknNoMerge||(o.userData.animate&&!o.userData.dyn))return;const dyn=new Set(o.userData.dyn||[]);o.updateMatrixWorld(true);
+  const inv=new THREE.Matrix4().copy(o.matrixWorld).invert(),by=new Map(),rm=[];
+  o.traverse(m=>{if(!m.isMesh||Array.isArray(m.material)||m.isInstancedMesh)return;for(let p=m;p&&p!==o;p=p.parent)if(dyn.has(p))return;
+    let g=m.geometry;if(!g.attributes.position||!g.attributes.normal)return;g=g.index?g.toNonIndexed():g.clone();
+    const M=new THREE.Matrix4().multiplyMatrices(inv,m.matrixWorld);g.applyMatrix4(M);
+    const pos=g.attributes.position.array,nor=g.attributes.normal.array,n=pos.length/3,uv=g.attributes.uv?g.attributes.uv.array:new Float32Array(n*2);
+    if(M.determinant()<0){for(let i=0;i<n;i+=3){for(const [A,k] of [[pos,3],[nor,3],[uv,2]]){for(let j=0;j<k;j++){const t=A[(i+1)*k+j];A[(i+1)*k+j]=A[(i+2)*k+j];A[(i+2)*k+j]=t;}}}}
+    const key=m.material.uuid;if(!by.has(key))by.set(key,{mat:m.material,p:[],n:[],u:[]});const e=by.get(key);e.p.push(pos);e.n.push(nor);e.u.push(uv);rm.push(m);});
+  if(rm.length<8)return;rm.forEach(m=>m.parent.remove(m));
+  const cat=a=>{let L=0;a.forEach(x=>L+=x.length);const r=new Float32Array(L);let o2=0;a.forEach(x=>{r.set(x,o2);o2+=x.length;});return r;};
+  for(const e of by.values()){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(cat(e.p),3));g.setAttribute('normal',new THREE.BufferAttribute(cat(e.n),3));g.setAttribute('uv',new THREE.BufferAttribute(cat(e.u),2));g.computeBoundingSphere();
+    const mm=new THREE.Mesh(g,e.mat);mm.castShadow=mm.receiveShadow=true;o.add(mm);}};
 const mkG=(src,sc)=>col=>{const o=src({...KB});
   o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;}});
   if(o.userData.setColorJugador)o.userData.setColorJugador(col);
+  try{sknMerge(o);}catch(e){console.error('skin merge',e);}
   const b=new THREE.Box3().setFromObject(o);o.position.y-=b.min.y;
   const g=new THREE.Group(),inner=new THREE.Group();inner.add(o);inner.scale.setScalar(sc);g.add(inner);
   if(o.userData.animate)sknAnim.push({g,f:o.userData.animate});return g;};
@@ -1763,6 +1777,7 @@ const LOOP = 4;
 const w1 = 2 * Math.PI / LOOP * 2;   // ráfaga
 const w2 = 2 * Math.PI / LOOP * 4;   // aleteo
 group.userData.loop = LOOP;
+group.userData.dyn = banderas.map(b => b.raiz);   // partes que se mueven (no se fusionan)
 group.userData.animate = (t) => {
   for (const b of banderas) {
     const f = b.fase;
@@ -2047,6 +2062,7 @@ contrafuerte([cx + W / 2 - 0.02, 0.05, zF], 0);
 // ===== Animación del humo =====
 const LOOP = 4;
 group.userData.loop = LOOP;
+group.userData.dyn = [humo];   // partes que se mueven (no se fusionan)
 group.userData.animate = (t) => {
   for (let i = 0; i < nH; i++) {
     const f = ((t / LOOP + i / nH) % 1 + 1) % 1;
@@ -2399,6 +2415,7 @@ K.mirror(s => K.put(group, new T.CylinderGeometry(0.005, 0.005, 0.055, 6), metal
 
 // ===== Animación =====
 group.userData.loop = 4;
+group.userData.dyn = [rotor, sensor];   // partes que se mueven (no se fusionan)
 group.userData.animate = (t) => {
   const w = 2 * Math.PI / 4;
   rotor.rotation.z = -t * w * 2;     // turbina: 2 vueltas por ciclo

@@ -1,0 +1,231 @@
+#!/usr/bin/env python3
+"""Pruebas de regresión de Tierra Austral (navegador sin pantalla, con la misma CSP de Vercel).
+
+Uso:
+  python3 tests/regresion.py prueba        # /pruebadiseno + /3d-prueba
+  python3 tests/regresion.py produccion    # /index.html + /3d
+Requisitos: python3, playwright (pip install playwright && playwright install chromium).
+
+Cada prueba informa OK, FALLA o NO EVALUADO (no se pudo correr: eso NO es un OK).
+El código de salida es 1 si alguna prueba falla o no se pudo evaluar.
+Correrlas antes de cada paso a producción."""
+import json, os, subprocess, sys, time, traceback
+from playwright.sync_api import sync_playwright
+
+R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+MODO = (sys.argv[1] if len(sys.argv) > 1 else 'prueba').lower()
+PAG = os.environ.get('PAGINA') or ('/pruebadiseno/index.html' if MODO.startswith('prueba') else '/index.html')
+PORT = int(os.environ.get('PORT', '8830'))
+BASE = f'http://localhost:{PORT}'
+GL = ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']
+RES = []
+
+
+def informe(nombre, estado, detalle=''):
+    RES.append((nombre, estado, detalle))
+    print(f'{estado:12} {nombre}  {detalle}', flush=True)
+
+
+def prueba(fn):
+    def run(b):
+        try:
+            fn(b)
+        except AssertionError as e:
+            informe(fn.__name__, 'FALLA', str(e)[:300])
+        except Exception as e:
+            informe(fn.__name__, 'NO EVALUADO', (type(e).__name__ + ': ' + str(e))[:300])
+    run.__name__ = fn.__name__
+    return run
+
+
+def pagina(b, vp=None, sty=None, extra_init='', movil=False):
+    ctx = b.new_context(viewport=vp or {'width': 1280, 'height': 800}, is_mobile=movil, has_touch=movil)
+    init = "localStorage.setItem('ta-lang','es');"
+    if sty is not None:
+        init += f"localStorage.setItem('ta-sty',{json.dumps(json.dumps(sty))});"
+    ctx.add_init_script("if(!sessionStorage.__t){sessionStorage.__t=1;" + init + extra_init + "}")
+    pg = ctx.new_page()
+    pg._errs = []
+    pg.on('pageerror', lambda e: pg._errs.append('pageerror: ' + str(e)[:200]))
+    pg.on('console', lambda m: pg._errs.append('console: ' + m.text[:200]) if m.type == 'error' and 'GL Driver' not in m.text and 'Failed to load resource' not in m.text else None)
+    pg.goto(BASE + PAG)
+    pg.wait_for_timeout(2000)
+    return ctx, pg
+
+
+def esperar(pg, js, ms=60000):
+    t = time.time()
+    while time.time() - t < ms / 1000:
+        if pg.evaluate(js):
+            return True
+        pg.wait_for_timeout(250)
+    return False
+
+
+def frame3d(pg):
+    for f in pg.frames:
+        if '/3d' in f.url:
+            return f
+    return None
+
+
+# ---------------------------------------------------------------- pruebas
+@prueba
+def carga_sin_errores(b):
+    for nombre, vp, mov in [('PC', {'width': 1440, 'height': 860}, False), ('teléfono', {'width': 390, 'height': 780}, True)]:
+        ctx, pg = pagina(b, vp, movil=mov)
+        assert pg.evaluate("()=>typeof launch==='function'&&typeof G==='object'"), f'{nombre}: el juego no cargó'
+        csp = [e for e in pg._errs if 'Content Security Policy' in e]
+        assert not csp, f'{nombre}: violación de CSP: {csp[:1]}'
+        assert not pg._errs, f'{nombre}: errores al cargar: {pg._errs[:2]}'
+        ctx.close()
+    informe('carga_sin_errores', 'OK', 'PC y teléfono')
+
+
+@prueba
+def partida_completa_bots(b):
+    ctx, pg = pagina(b)
+    r = pg.evaluate("""async()=>{landHide();window.showWin=()=>{};
+      launch({name:'A',bots:4,speed:0,spectate:true,rules:{},diff:['normal','normal','normal','normal']});SPEED=0;
+      const t0=performance.now();while(!G.over&&performance.now()-t0<60000)await new Promise(r=>setTimeout(r,50));
+      return {over:G.over,turn:G.turn,win:G.winner,vpw:G.winner!=null?vp(G.winner):-1,target:G.rules.target}}""")
+    assert r['over'], f'la partida no terminó en 60 s (turno {r["turn"]})'
+    assert r['vpw'] >= r['target'], f'el ganador tiene {r["vpw"]} pts, meta {r["target"]}'
+    assert not pg._errs, f'errores durante la partida: {pg._errs[:2]}'
+    informe('partida_completa_bots', 'OK', f'terminó en el turno {r["turn"]}')
+    ctx.close()
+
+
+@prueba
+def estilos_y_ladron_en_3d(b):
+    sty = {'0': {'t': 'fut', 'c': 'fut'}, '1': {'t': 'got', 'c': 'got'}, '2': {'t': 'fut', 'c': 'got'}, '3': {'t': 'en', 'c': 'en'}}
+    ctx, pg = pagina(b, sty=sty)
+    pg.evaluate("()=>{landHide();launch({name:'Tú',bots:3,speed:1,spectate:false,rules:{},diff:['normal','normal','normal','normal']})}")
+    pg.wait_for_timeout(800)
+    pg.evaluate("()=>open3d(true)")
+    ok = esperar(pg, "()=>{const f=[...document.querySelectorAll('iframe')].find(x=>x.src.includes('/3d'));return !!(f&&f.contentWindow&&f.contentWindow.TA3D)}", 90000)
+    assert ok, 'la vista 3D no cargó'
+    sty_ok = pg.evaluate("()=>JSON.stringify(G.players.map(p=>p.sty))")
+    assert '"fut"' in sty_ok and '"got"' in sty_ok, f'estilos no aplicados a los jugadores: {sty_ok}'
+    pg.evaluate("""()=>{const ids=V.map((v,i)=>i).filter(i=>!V[i].isl);placeSettle(0,ids[4],true);placeSettle(0,ids[20],true);placeCity(0,ids[20]);
+      for(const k of[1,2,3]){placeSettle(k,ids[8+k*7],true);}placeSettle(2,ids[40],true);placeCity(2,ids[40]);sync3d();render();}""")
+    pg.wait_for_timeout(5000)
+    f = frame3d(pg)
+    n = f.evaluate("()=>TA3D.buildings.length")
+    assert n >= 6, f'solo {n} edificios en el tablero 3D'
+    rob = f.evaluate("()=>{let m=0;TA3D.robber.traverse(o=>{if(o.isMesh)m++});return {hijos:TA3D.robber.children.length,mallas:m}}")
+    assert rob['hijos'] == 2 and rob['mallas'] > 20, f'el ladrón del taller no está: {rob}'
+    malos = [e for e in pg._errs if 'skin' in e or 'ladron' in e or 'Content Security' in e]
+    assert not malos, f'errores de skins/ladrón: {malos[:2]}'
+    informe('estilos_y_ladron_en_3d', 'OK', f'{n} edificios; ladrón {rob["mallas"]} piezas')
+    ctx.close()
+
+
+SYNC_JS = """async([local,nube,edadNube])=>{
+  AUTH.user=null; if(local){setSty(0,'t',local[0]);setSty(0,'c',local[1]);}
+  const row={k:'prefs',v:JSON.parse(JSON.stringify(await CLOUD.pack('prefs'))),updated_at:new Date(Date.now()-edadNube).toISOString()};
+  row.v.sty={0:{t:nube[0],c:nube[1]}};
+  AUTH.user={id:'U1'};
+  const fake={from:()=>({select:async()=>({data:[row],error:null}),upsert:async()=>({error:null}),delete:()=>({in:async()=>({error:null})})})};
+  AUTH.client=async()=>fake; await CLOUD.pull(true); return STYS[0];}"""
+
+
+@prueba
+def sync_cambio_local_pendiente_gana(b):
+    old = "localStorage.setItem('ta-uid','U1');localStorage.setItem('ta-syncts',JSON.stringify({prefs:Date.now()-3600e3}));"
+    ctx, pg = pagina(b, sty={'0': {'t': 'got', 'c': 'got'}}, extra_init=old)
+    r = pg.evaluate(SYNC_JS, [['fut', 'fut'], ['got', 'got'], 600e3])
+    assert r == {'t': 'fut', 'c': 'fut'}, f'la nube pisó el cambio local: {r}'
+    informe('sync_cambio_local_pendiente_gana', 'OK')
+    ctx.close()
+
+
+@prueba
+def sync_cambio_de_otro_dispositivo_llega(b):
+    old = "localStorage.setItem('ta-uid','U1');localStorage.setItem('ta-syncts',JSON.stringify({prefs:Date.now()-3600e3}));"
+    ctx, pg = pagina(b, sty={'0': {'t': 'got', 'c': 'got'}}, extra_init=old)
+    r = pg.evaluate(SYNC_JS, [None, ['fut', 'got'], 60e3])
+    assert r == {'t': 'fut', 'c': 'got'}, f'no llegó el cambio de la nube: {r}'
+    informe('sync_cambio_de_otro_dispositivo_llega', 'OK')
+    ctx.close()
+
+
+@prueba
+def retomar_partida_aplica_estilos(b):
+    ctx, pg = pagina(b, sty={'0': {'t': 'got', 'c': 'got'}})
+    r = pg.evaluate("""()=>{landHide();newGame({name:'Tú',bots:3,speed:1,spectate:false});const t=ser();
+      setSty(0,'t','fut');setSty(0,'c','fut');loadSerial(t);return G.players[0].sty}""")
+    assert r == {'t': 'fut', 'c': 'fut'}, f'al retomar quedó el estilo viejo: {r}'
+    informe('retomar_partida_aplica_estilos', 'OK')
+    ctx.close()
+
+
+@prueba
+def rivales_al_azar(b):
+    ctx, pg = pagina(b, sty={'0': {'t': 'got', 'c': 'got'}, '1': {'t': 'en', 'c': 'en'}, 'rnd': True})
+    r = pg.evaluate("""()=>{const out=[];for(let k=0;k<12;k++){newGame({name:'Tú',bots:3,speed:1,spectate:false});out.push(G.players.map(p=>p.sty));}
+      return {out,ids:Object.keys(STYN)}}""")
+    vistos = set()
+    for partida in r['out']:
+        assert partida[0] == {'t': 'got', 'c': 'got'}, f'el estilo del jugador cambió: {partida[0]}'
+        for s in partida[1:]:
+            assert s['t'] == s['c'] and s['t'] in r['ids'], f'estilo de rival inválido: {s}'
+            vistos.add(s['t'])
+    assert len(vistos) >= 3, f'poca variedad al azar en 12 partidas: {vistos}'
+    informe('rivales_al_azar', 'OK', f'{len(vistos)} civilizaciones distintas')
+    ctx.close()
+
+
+@prueba
+def columna_derecha_notebook(b):
+    ctx, pg = pagina(b, {'width': 1366, 'height': 625})
+    pg.evaluate("()=>{landHide();launch({name:'Tú',bots:3,speed:1,spectate:false,rules:{},diff:['normal','normal','normal','normal']})}")
+    pg.wait_for_timeout(1200)
+    pg.evaluate("()=>{G.dice=[3,4];for(let i=0;i<25;i++)say('Prueba '+i);render();}")
+    pg.wait_for_timeout(800)
+    r = pg.evaluate("""()=>{const q=s=>{const e=document.querySelector(s);if(!e)return null;const r=e.getBoundingClientRect();return {t:r.top,b:r.bottom,h:r.height}};
+      return {col:q('.sidecol'),log:q('#sec-log'),dev:q('#sec-dev'),vh:innerHeight}}""")
+    if not r['col'] or not r['log']:
+        raise RuntimeError(f'no se encontró la columna derecha: {r}')
+    assert r['log']['h'] >= 140, f'la Crónica quedó aplastada ({r["log"]["h"]:.0f}px)'
+    if r['dev']:
+        assert r['dev']['t'] >= r['log']['b'] - 1, 'la Crónica se monta sobre Tus cartas'
+    assert r['col']['b'] <= r['vh'], 'la columna se sale de la pantalla'
+    informe('columna_derecha_notebook', 'OK', f'Crónica {r["log"]["h"]:.0f}px')
+    ctx.close()
+
+
+@prueba
+def sorteo_de_quien_empieza(b):
+    ctx, pg = pagina(b)
+    r = pg.evaluate("""async()=>{landHide();const f=new Set();let ok=true;
+      for(let k=0;k<30;k++){newGame({name:'Tú',bots:3,speed:1,spectate:false,rules:{},diff:['normal','normal','normal','normal']});
+        f.add(G.first);if(G.setupSeq[0]!==G.first||G.setupSeq[G.setupSeq.length-1]!==G.first)ok=false;}
+      newGame({name:'Tú',bots:3,speed:1,spectate:false,rules:{},diff:['normal','normal','normal','normal'],camp:0});const camp=G.first;
+      newGame({name:'Tú',bots:2,speed:1,spectate:false,rules:{},diff:['normal','easy','easy'],tut:true});const tut=G.first;
+      return {distintos:f.size,ok,camp,tut}}""")
+    if r['distintos'] is None:
+        raise RuntimeError('el juego no expone G.first')
+    assert r['ok'], 'el orden de colocación no parte ni termina en quien empieza'
+    assert r['distintos'] >= 3, f'quien empieza casi no varía en 30 partidas ({r["distintos"]} asientos)'
+    assert r['camp'] == 0 and r['tut'] == 0, f'en campaña/tutorial debe empezar el jugador: {r}'
+    informe('sorteo_de_quien_empieza', 'OK', f'{r["distintos"]} asientos distintos en 30 partidas')
+    ctx.close()
+
+
+# ---------------------------------------------------------------- ejecución
+srv = subprocess.Popen(['python3', os.path.join(R, 'tools/skins/cspsrv.py'), str(PORT)])
+time.sleep(1)
+try:
+    with sync_playwright() as p:
+        b = p.chromium.launch(args=GL)
+        for t in [carga_sin_errores, partida_completa_bots, estilos_y_ladron_en_3d, sync_cambio_local_pendiente_gana,
+                  sync_cambio_de_otro_dispositivo_llega, retomar_partida_aplica_estilos, rivales_al_azar, columna_derecha_notebook, sorteo_de_quien_empieza]:
+            t(b)
+        b.close()
+finally:
+    srv.terminate()
+
+malos = [r for r in RES if r[1] != 'OK']
+print(f'\n{len(RES) - len(malos)}/{len(RES)} OK' + (f' · {len(malos)} con FALLA o NO EVALUADO' if malos else ''))
+sys.exit(1 if malos else 0)

@@ -166,6 +166,7 @@ K.mirror(s => K.put(group, new T.CylinderGeometry(0.005, 0.005, 0.055, 6), metal
 
 // ===== Animación =====
 group.userData.loop = 4;
+group.userData.dyn = [rotor, sensor];   // partes que se mueven (no se fusionan)
 group.userData.animate = (t) => {
   const w = 2 * Math.PI / 4;
   rotor.rotation.z = -t * w * 2;     // turbina: 2 vueltas por ciclo

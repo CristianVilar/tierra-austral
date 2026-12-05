@@ -267,6 +267,7 @@ contrafuerte([cx + W / 2 - 0.02, 0.05, zF], 0);
 // ===== Animación del humo =====
 const LOOP = 4;
 group.userData.loop = LOOP;
+group.userData.dyn = [humo];   // partes que se mueven (no se fusionan)
 group.userData.animate = (t) => {
   for (let i = 0; i < nH; i++) {
     const f = ((t / LOOP + i / nH) % 1 + 1) % 1;

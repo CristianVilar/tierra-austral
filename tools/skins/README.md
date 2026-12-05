@@ -31,3 +31,10 @@ El ladrón del tablero 3D sale de `tools/ladron/ladron.js` (copia del «Ladrón 
 `build.py` lo expone como `MK.ROB()` (alto ≈ 0,55 en el tablero, detalle D:2) y reemplaza al ladrón dibujado a mano,
 que queda solo como respaldo si el modelo fallara. Para actualizarlo: copiar el código nuevo del taller a ese archivo
 y volver a correr `build.py`. La ficha «Puma» de Ajustes sigue funcionando igual.
+
+## Rendimiento: fusión de piezas
+`build.py` fusiona, en cada edificio con skin, todas las piezas fijas que comparten material en un solo objeto
+(el castillo gótico pasa de ~470 objetos a 19). Las piezas que se mueven deben declararse en el modelo con
+`group.userData.dyn = [grupos que se animan]` (banderas, humo, aerogenerador…); si un modelo tiene `animate`
+pero no declara `dyn`, no se fusiona (queda correcto, pero más pesado). Al integrar una skin nueva con animación,
+agregar esa línea.

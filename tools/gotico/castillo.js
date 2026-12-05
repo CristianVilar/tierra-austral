@@ -380,6 +380,7 @@ const LOOP = 4;
 const w1 = 2 * Math.PI / LOOP * 2;   // ráfaga
 const w2 = 2 * Math.PI / LOOP * 4;   // aleteo
 group.userData.loop = LOOP;
+group.userData.dyn = banderas.map(b => b.raiz);   // partes que se mueven (no se fusionan)
 group.userData.animate = (t) => {
   for (const b of banderas) {
     const f = b.fase;
