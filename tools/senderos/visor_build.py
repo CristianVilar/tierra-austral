@@ -5,7 +5,8 @@ H=os.path.dirname(os.path.abspath(__file__));R=os.path.dirname(os.path.dirname(H
 t=open('/home/claude/taller3d/index.html',encoding='utf8').read().split('\n')
 i0=next(i for i,l in enumerate(t) if l.startswith('const clamp = '));i1=next(i for i,l in enumerate(t) if l.startswith('const mirror = '))
 shim='\n'.join(t[i0:i1+1])
-CIV=[('clasico','def','Clásico','Pasarela de madera con baranda (el sendero actual del juego).','Vigas, remates y tinte de los tablones'),
+CIV=[('clasico','def','Clásico A','Pasarela de madera con baranda (la que está hoy en el juego).','Vigas, remates y tinte de los tablones'),
+ ('clasico2','def','Clásico B','Alternativa: camino empedrado de aldea con adoquines, bordillos de madera, un mojón de piedra y un farol.','Bordillos de madera, remate del mojón y sombrerete del farol'),
  ('ingles','en','Inglés','Camino de campiña con grava, huellas de carreta y muros de piedra seca; setos y un letrero de camino.','Remate de los muros'),
  ('castellano','es','Castellano','Puente de arenisca con un arco, adoquines, pretiles encalados y pilares de terracota.','Azulejos del pretil y bolas de los pilares'),
  ('frances','fr','Francés','Alameda de jardín: grava clara, bordillos blancos, setos de boj recortados, conos en maceta y un banco de hierro.','Parterres de flores'),
@@ -68,7 +69,7 @@ label{display:flex;align-items:center;gap:8px;margin:6px 0;cursor:pointer}
   <p>En el juego, cada sendero sigue el estilo del pueblo que eligió su jugador. Mismo tamaño que el sendero actual: 0,74 de largo (un lado de hexágono mide 1).</p>
   <h2>Civilización</h2>
   <div id="civs"></div>
-  <button id="todos" style="margin-top:6px;width:100%">Ver los siete juntos</button>
+  <button id="todos" style="margin-top:6px;width:100%">Ver todos juntos</button>
   <h2>Color del jugador</h2>
   <div class="row" id="cols"></div>
   <h2>Mostrar</h2>
@@ -101,10 +102,10 @@ const controls=new OrbitControls(camera,canvas);controls.enableDamping=true;
 
 const flat=c=>new THREE.MeshStandardMaterial({color:c,roughness:1,flatShading:true});
 const grass=new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.25,.06,6),flat(0x8fbf5a));grass.position.y=-.04;grass.receiveShadow=true;scene.add(grass);
-const big=new THREE.Mesh(new THREE.BoxGeometry(2.4,.06,3.8),flat(0x8fbf5a));big.position.y=-.04;big.receiveShadow=true;big.visible=false;scene.add(big);
+const big=new THREE.Mesh(new THREE.BoxGeometry(2.4,.06,4),flat(0x8fbf5a));big.position.y=-.04;big.receiveShadow=true;big.visible=false;scene.add(big);
 const refG=new THREE.Group();scene.add(refG);
 
-const st={k:'ingles',col:COLS[0][1],glow:false,all:false};
+const st={k:'clasico2',col:COLS[0][1],glow:false,all:false};
 const shown=new THREE.Group();scene.add(shown);
 function build(k,z){
   const o=SRC[k]({...KB});o.userData.setColorJugador&&o.userData.setColorJugador(darken(st.col));
@@ -119,7 +120,7 @@ function edgeRef(z){const e=new THREE.Mesh(new THREE.BoxGeometry(1,.002,.008),ne
 function dispose(g){g.traverse(o=>{if(o.isMesh){o.geometry.dispose();}});}
 function rebuild(){
   dispose(shown);shown.clear();refG.clear();
-  if(st.all){CIV.forEach((c,i)=>{const z=(3-i)*.46;shown.add(build(c.k,z));edgeRef(z);});}
+  if(st.all){CIV.forEach((c,i)=>{const z=(3.5-i)*.42;shown.add(build(c.k,z));edgeRef(z);});}
   else{shown.add(build(st.k,0));edgeRef(0);}
   grass.visible=!st.all;big.visible=st.all;refG.visible=document.getElementById('ref').checked;
   drawCard();}
@@ -135,7 +136,7 @@ COLS.forEach(([n,c],i)=>{const b=document.createElement('button');b.className='s
 document.getElementById('glow').onchange=e=>{st.glow=e.target.checked;rebuild();};
 document.getElementById('ref').onchange=e=>{refG.visible=e.target.checked;};
 function drawCard(){const el=document.getElementById('card');
-  if(st.all){el.innerHTML='<div><b>Los siete juntos</b><span style="color:var(--muted)">De adelante hacia atrás: '+CIV.map(c=>c.n).join(', ')+'.</span></div>';return;}
+  if(st.all){el.innerHTML='<div><b>Todos juntos</b><span style="color:var(--muted)">De adelante hacia atrás: '+CIV.map(c=>c.n).join(', ')+'.</span></div>';return;}
   const c=CIV.find(x=>x.k===st.k);
   el.innerHTML=`<img alt="Pueblo ${c.n}" src="${c.img}"><div><b>${c.n}</b><span style="color:var(--muted)">${c.d}</span><div class="tag" style="margin-top:6px">Color del jugador: ${c.c}</div></div>`;}
 

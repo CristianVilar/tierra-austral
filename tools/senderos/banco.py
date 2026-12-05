@@ -3,7 +3,7 @@
 import json,os,subprocess,sys,time
 from playwright.sync_api import sync_playwright
 H=os.path.dirname(os.path.abspath(__file__));R=os.path.dirname(os.path.dirname(H))
-IDS=['clasico','ingles','castellano','frances','aleman','gotico','futurista']
+IDS=['clasico','clasico2','ingles','castellano','frances','aleman','gotico','futurista']
 ids=sys.argv[1:] or IDS
 t=open('/home/claude/taller3d/index.html',encoding='utf8').read().split('\n')
 i0=next(i for i,l in enumerate(t) if l.startswith('const clamp = '));i1=next(i for i,l in enumerate(t) if l.startswith('const mirror = '))
