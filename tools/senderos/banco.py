@@ -24,7 +24,7 @@ window.shot=(id,view,col)=>{{const s=new THREE.Scene();s.background=new THREE.Co
   for(const x of [-.5,.5]){{const v=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.004,20),new THREE.MeshBasicMaterial({{color:0xffffff,transparent:true,opacity:.6}}));v.position.set(x,.002,0);s.add(v);}}
   const o=SRC[id]({{...KB}});if(o.userData.setColorJugador)o.userData.setColorJugador(col||0xef6a5b);let n=0;o.traverse(m=>{{if(m.isMesh){{m.castShadow=m.receiveShadow=true;n++;}}}});s.add(o);
   const b=new THREE.Box3().setFromObject(o);
-  const c=new THREE.PerspectiveCamera(30,700/420,.01,50);const V={{iso:[1.0,.75,1.15],arriba:[0,1.7,.001],lado:[0,.12,1.5],frente:[1.4,.14,0]}}[view];c.position.set(...V);c.lookAt(0,.04,0);
+  const c=new THREE.PerspectiveCamera(30,700/420,.01,50);const V={{iso:[1.0,.75,1.15],arriba:[0,1.7,.001],lado:[0,.12,1.5],frente:[1.4,.14,0],cap:[.16,.15,.2]}}[view];c.position.set(...V);c.lookAt(0,view==='cap'?.075:.04,0);
   r.render(s,c);return {{n,alto:+(b.max.y).toFixed(3),ancho:+(b.max.z-b.min.z).toFixed(3),largo:+(b.max.x-b.min.x).toFixed(3),y0:+b.min.y.toFixed(3)}};}};
 window.READY=1;
 </script>'''
@@ -38,7 +38,7 @@ try:
     t0=time.time()
     while not pg.evaluate('!!window.READY') and time.time()-t0<30: pg.wait_for_timeout(200)
     for k in ids:
-      for v in ['iso','arriba','lado']:
+      for v in (['cap','iso'] if os.environ.get('CAP') else ['iso','arriba','lado']):
         info=pg.evaluate(f"window.shot('{k}','{v}',{os.environ.get('COLOR','0xef6a5b')})");pg.locator('canvas').screenshot(path=f'/tmp/sd-{k}-{v}.png')
       print(k,json.dumps(info))
     print('errores',errs[:5]);b.close()

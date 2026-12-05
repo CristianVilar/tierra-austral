@@ -12,7 +12,7 @@ CIV=[('clasico','def','Clásico A','Pasarela de madera con baranda (la que está
  ('frances','fr','Francés','Alameda de jardín: grava clara, bordillos blancos, setos de boj recortados, conos en maceta y un banco de hierro.','Parterres de flores'),
  ('aleman','de','Alemán','Pasarela de entramado (Fachwerk) con antepechos encalados, cruces de San Andrés y portales techados.','Tejados de los portales y pasamanos'),
  ('gotico','got','Gótico','Calzada de pizarra sobre arcos ojivales, con puntas de hierro y faroles encendidos.','Remate del pretil y gallardetes'),
- ('futurista','fut','Futurista','Vía magnética flotante sobre pilones, con bordes de luz cian y balizas.','Franja central luminosa y flechas')]
+ ('futurista','fut','Futurista','Vía magnética flotante con barandas de vidrio, arco de acceso, aerogenerador y una cápsula que va y vuelve.','Carril central con flechas, franjas laterales, arco y franja de la cápsula')]
 src=',\n'.join(f"{k}:function(K){{\n{open(os.path.join(H,k+'.js'),encoding='utf8').read()}\n}}" for k,*_ in CIV)
 thumbs={k:'data:image/jpeg;base64,'+base64.b64encode(open(f'{R}/assets/sty3/t-{sid}.jpg','rb').read()).decode() for k,sid,*_ in CIV}
 meta=json.dumps([{'k':k,'n':n,'d':d,'c':c,'img':thumbs[k]} for k,sid,n,d,c in CIV],ensure_ascii=False)
@@ -106,10 +106,10 @@ const big=new THREE.Mesh(new THREE.BoxGeometry(2.4,.06,4),flat(0x8fbf5a));big.po
 const refG=new THREE.Group();scene.add(refG);
 
 const st={k:'clasico2',col:COLS[0][1],glow:false,all:false};
-const shown=new THREE.Group();scene.add(shown);
+const shown=new THREE.Group();scene.add(shown);let anims=[];const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function build(k,z){
   const o=SRC[k]({...KB});o.userData.setColorJugador&&o.userData.setColorJugador(darken(st.col));
-  o.traverse(m=>{if(m.isMesh){m.castShadow=m.receiveShadow=true;}});
+  o.traverse(m=>{if(m.isMesh){m.castShadow=m.receiveShadow=true;}});if(o.userData.animate)anims.push(o.userData.animate);
   const g=new THREE.Group();g.add(o);g.position.set(0,.002,z||0);
   if(st.glow){const pc=new THREE.Color(darken(st.col));
     const gl=new THREE.Mesh(new THREE.BoxGeometry(.82,.01,.27),new THREE.MeshBasicMaterial({color:pc,transparent:true,opacity:.6,toneMapped:false,depthWrite:false}));gl.position.y=.004;g.add(gl);
@@ -119,7 +119,7 @@ function edgeRef(z){const e=new THREE.Mesh(new THREE.BoxGeometry(1,.002,.008),ne
   for(const sx of [-.5,.5]){const v=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,.004,20),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.7}));v.position.set(sx,-.006,z);refG.add(v);}}
 function dispose(g){g.traverse(o=>{if(o.isMesh){o.geometry.dispose();}});}
 function rebuild(){
-  dispose(shown);shown.clear();refG.clear();
+  dispose(shown);shown.clear();refG.clear();anims=[];
   if(st.all){CIV.forEach((c,i)=>{const z=(3.5-i)*.42;shown.add(build(c.k,z));edgeRef(z);});}
   else{shown.add(build(st.k,0));edgeRef(0);}
   grass.visible=!st.all;big.visible=st.all;refG.visible=document.getElementById('ref').checked;
@@ -155,7 +155,8 @@ setCivBtns();rebuild();size();setView('iso',true);
 let last=performance.now();
 renderer.setAnimationLoop(()=>{const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;
   if(camT){camT.u=Math.min(1,camT.u+dt*2.2);const e=1-Math.pow(1-camT.u,3);camera.position.lerpVectors(camT.p0,camT.p1,e);controls.target.lerpVectors(camT.t0,camT.t1,e);if(camT.u>=1)camT=null;}
-  controls.update();renderer.render(scene,camera);});
+  if(!reduce){const T=now/1000;anims.forEach(f=>f(T));}controls.update();renderer.render(scene,camera);});
+window.__cam=(p,t)=>{camT=null;camera.position.set(...p);controls.target.set(...t);controls.update();};
 window.__ready=1;
 }
 </script>

@@ -59,16 +59,25 @@ mirror(s => {
   put(group, new THREE.CylinderGeometry(.0018, .0018, .05, 4), mMetal, [x, Y + HA + .045, 0]);
   put(group, new THREE.SphereGeometry(.006, 8, 6), mJug, [x, Y + HA + .072, 0]);
 }
-// cápsula de transporte flotando sobre la franja
+// cápsula de transporte que va y vuelve por la vía (parte móvil: no se fusiona)
+const capsula = new THREE.Group();
 {
-  const x = -.1, yc = Y + .036;
-  const cuerpo = new THREE.CapsuleGeometry(.024, .09, 6, 14);
-  put(group, cuerpo, mBlanco, [x, yc, 0], [0, 0, Math.PI / 2], [1, .85, 1.05]);
-  put(group, rbox(.07, .016, .036, .007, 2), mVentana, [x + .012, yc + .012, 0]);                 // ventanal
-  put(group, rbox(.11, .006, .052, .002, 1), mJugMate, [x, yc - .006, 0]);                        // franja de la cápsula
-  put(group, new THREE.SphereGeometry(.006, 8, 6), mCian, [x + .07, yc, 0]);                     // faro
-  put(group, rbox(.09, .003, .03, .0015, 1), mCian, [x, Y + .0165, 0]);                           // colchón magnético
+  const mCasco = mat(0xf4f7fa, {r: .25, flat: false}), mCabina = mat(0x0d1824, {r: .08, m: .5, flat: false});
+  // casco aerodinámico: perfil torneado acostado a lo largo de X (punta delantera más aguda)
+  const perfil = [[0, -.062], [.008, -.06], [.016, -.052], [.021, -.038], [.023, -.015], [.023, .02], [.021, .04], [.016, .054], [.009, .063], [0, .068]];
+  put(capsula, lathe(perfil, 20), mCasco, [0, 0, 0], [0, 0, -Math.PI / 2], [1, 1, .82]);
+  // cabina de vidrio oscuro en la parte delantera superior
+  put(capsula, new THREE.SphereGeometry(.019, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), mCabina, [.02, .013, 0], [0, 0, 0], [2.1, .95, .86]);
+  mirror(z => put(capsula, rbox(.07, .004, .002, .001, 1), mJugMate, [-.012, .003, z * .0185]));             // filete lateral
+  // falda del color del jugador y colchón magnético
+  put(capsula, rbox(.104, .007, .04, .003, 2), mJugMate, [0, -.012, 0]);
+  put(capsula, rbox(.08, .003, .026, .0015, 1), mCian, [0, -.018, 0]);
+  // faro delantero y luz trasera del color del jugador
+  put(capsula, new THREE.SphereGeometry(.0045, 10, 8), mCian, [.066, -.002, 0]);
+  put(capsula, rbox(.003, .005, .022, .001, 1), mJug, [-.06, -.001, 0]);
 }
+capsula.position.set(0, Y + .036, 0);
+group.add(capsula);
 // en la otra punta: aerogenerador (como el del pueblo) y panel solar
 {
   const x = -L / 2 + .035, z = .118;
@@ -93,4 +102,16 @@ mirror(s => {
   put(group, new THREE.CylinderGeometry(.006, .008, .03, 6), mPanel, [-(L / 2 - .012), Y + .022, sz * .072]);
   put(group, new THREE.SphereGeometry(.006, 6, 4), mJug, [-(L / 2 - .012), Y + .04, sz * .072]);
 });
+// movimiento: va y vuelve entre las dos puntas con frenado suave; da media vuelta en cada extremo
+const RECORRIDO = .22, PERIODO = 9, fase = Math.random() * PERIODO;
+group.userData.dyn = [capsula];
+group.userData.animate = t => {
+  const u = ((t + fase) % PERIODO) / PERIODO;                      // 0..1
+  const ida = u < .5, k = ida ? u * 2 : (u - .5) * 2;               // tramo 0..1
+  const e = k < .12 ? 0 : k > .88 ? 1 : (k - .12) / .76;            // pausa breve en cada punta
+  const s = e * e * (3 - 2 * e);                                    // aceleración y frenado
+  capsula.position.x = ida ? -RECORRIDO + 2 * RECORRIDO * s : RECORRIDO - 2 * RECORRIDO * s;
+  capsula.rotation.y = ida ? 0 : Math.PI;
+  capsula.position.y = Y + .036 + Math.sin((t + fase) * 3.1) * .0018;   // flota
+};
 return group;
