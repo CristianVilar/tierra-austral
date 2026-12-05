@@ -13,10 +13,13 @@ SETUP="""(id)=>{const A=window.__TA,T=A.THREE,MK=A.MK,col='#b33a2c';
   const tiles=[];A.world.traverse(o=>{if(o.isMesh&&o.userData.tile)tiles.push(o)});
   const base=tiles.find(o=>o.userData.tile.type==='wool')||tiles[0];
   const ring=A.world.children.find(o=>o.isMesh&&o.geometry&&o.geometry.type==='ExtrudeGeometry'&&Math.abs(o.position.x-base.position.x)<1e-3&&Math.abs(o.position.z-base.position.z)<1e-3);
-  const s=new T.Scene();s.background=new T.Color(0xbfd9e6);s.fog=new T.Fog(0xbfd9e6,7,14);
+  // mesa del modo «mesa» del juego: madera y fichas de mar
+  let mesa=null;A.scene.traverse(o=>{if(!mesa&&o.isMesh&&o.geometry&&o.geometry.type==='PlaneGeometry'&&o.geometry.parameters.width===100)mesa=o;});
+  const mar=mesa&&mesa.parent.children.find(o=>o.isMesh&&o!==mesa&&o.geometry.type!=='PlaneGeometry');
+  const s=new T.Scene();s.background=new T.Color(0x2a180c);s.fog=new T.Fog(0x2a180c,6,13);
   s.add(new T.HemisphereLight(0xfff4e0,0x5a6a4a,1.1));const L=new T.DirectionalLight(0xfff1d6,2.5);L.position.set(-2.4,4.2,2.2);L.castShadow=true;
   L.shadow.mapSize.set(2048,2048);Object.assign(L.shadow.camera,{left:-3,right:3,top:3,bottom:-3,near:.1,far:14});L.shadow.bias=-.0004;s.add(L);
-  const mar=new T.Mesh(new T.PlaneGeometry(40,40),new T.MeshStandardMaterial({color:0x3f97bf,roughness:.35,metalness:.05}));mar.rotation.x=-Math.PI/2;mar.position.y=-.32;mar.receiveShadow=true;s.add(mar);
+  if(mesa){const m=new T.Mesh(mesa.geometry,mesa.material);m.rotation.copy(mesa.rotation);m.position.set(0,mesa.position.y-base.position.y,0);m.receiveShadow=true;s.add(m);}
   // esquinas del hexágono de pradera (cara superior), para ubicar vecinos, vértices y arista
   base.geometry.computeBoundingBox();const bb=base.geometry.boundingBox,top=bb.max.y,P=base.geometry.attributes.position,cs=[];
   for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),r=Math.hypot(x,z);if(y>top-.02&&r>.9)cs.push([Math.atan2(z,x),x,z,r]);}
@@ -27,6 +30,10 @@ SETUP="""(id)=>{const A=window.__TA,T=A.THREE,MK=A.MK,col='#b33a2c';
   const ry=base.position.y;
   for(const p of [new T.Vector3(),n1,n2]){const m=new T.Mesh(base.geometry,base.material);m.position.set(p.x,0,p.z);m.castShadow=m.receiveShadow=true;s.add(m);
     if(ring){const r=new T.Mesh(ring.geometry,ring.material);r.rotation.copy(ring.rotation);r.position.set(p.x,ring.position.y-ry,p.z);r.receiveShadow=true;s.add(r);}}
+  // corona de fichas de mar alrededor de los tres hexágonos, como en la mesa del juego
+  if(mar){const cen=[new T.Vector3(),n1,n2],k=v=>Math.round(v.x*40)+','+Math.round(v.z*40),hay=new Set(cen.map(k)),vis=new Set(),D=n1.length();
+    for(const c of cen)for(let i=0;i<6;i++){const a=i*Math.PI/3,v=new T.Vector3(c.x+Math.cos(a)*D,0,c.z+Math.sin(a)*D);if(hay.has(k(v))||vis.has(k(v)))continue;vis.add(k(v));
+      const m=new T.Mesh(mar.geometry,mar.material);m.position.set(v.x,mar.position.y-base.position.y,v.z);m.receiveShadow=true;s.add(m);}}
   const anims=[];const put=(g,p,ryy,sc)=>{g.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;}if(m.userData&&m.userData.animate)anims.push(m.userData.animate);});
     g.position.set(p.x,top+.03,p.z);g.rotation.y=ryy;if(sc)g.scale.multiplyScalar(sc);s.add(g);};
   put(MK.STYB.t[id](col),c0,.6,1.9);put(MK.STYB.c[id](col),c1,-.4,1.35);
@@ -35,7 +42,7 @@ SETUP="""(id)=>{const A=window.__TA,T=A.THREE,MK=A.MK,col='#b33a2c';
   // cámara: mira el borde con las piezas, desde el lado de afuera del hexágono base
   const ctr=n1.clone().add(n2).multiplyScalar(1/3),out=e.clone().normalize(),tg=new T.Vector3(e.x,top+.2,e.z).addScaledVector(e.clone().normalize(),-.12);
   const side=new T.Vector3(-out.z,0,out.x);
-  const cam=new T.PerspectiveCamera(30,16/9,.05,60);cam.position.copy(tg).addScaledVector(out,-1.95).addScaledVector(side,.3).add(new T.Vector3(0,1.55,0));
+  const cam=new T.PerspectiveCamera(30,16/9,.05,60);cam.position.copy(tg).addScaledVector(out,-2.9).addScaledVector(side,.45).add(new T.Vector3(0,2.35,0));
   cam.lookAt(tg);cam.updateMatrixWorld(true);
   window.__pv={s,cam,anims};return anims.length;}"""
 FRAME="""(t)=>{const A=window.__TA,T=A.THREE,{s,cam,anims}=window.__pv;anims.forEach(f=>{try{f(t)}catch(e){}});
@@ -48,7 +55,7 @@ try:
   with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
     pg=b.new_page(viewport={'width':1280,'height':800});errs=[];pg.on('pageerror',lambda e:errs.append(str(e)[:200]))
-    pg.goto('http://localhost:8893/3d-prueba/')
+    pg.add_init_script("localStorage.setItem('ta3d-env','mesa')");pg.goto('http://localhost:8893/3d-prueba/')
     t0=time.time()
     while time.time()-t0<90 and not pg.evaluate("()=>!!(window.__TA&&__TA.MK.STYB&&__TA.MK.RD)"): pg.wait_for_timeout(300)
     pg.wait_for_timeout(2500)
