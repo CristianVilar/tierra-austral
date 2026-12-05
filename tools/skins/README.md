@@ -53,3 +53,9 @@ Las fichas clásicas de madera (tools/original: pueblo.js, castillo.js, ladron.j
 En skins.json la casa usa el campo `casa` (`pueblo.js`). El ladrón original es una tercera ficha de ladrón (`ta-rob`='ori',
 botón «Original» en Apariencia): `build.py` lo expone como `MK.ORI()` y `setRobSkin` alterna ladrón / puma / original.
 `render.py` en esa carpeta dibuja las cuatro piezas juntas para revisarlas. Prueba: `civilizacion_original_en_3d`.
+
+## Menú «Civilización» (Apariencia)
+Desde diciembre se elige una sola civilización por jugador: `setCiv(asiento, id)` fija pueblo, castillo y sendero, y `styOk`
+iguala siempre el castillo al pueblo (también para estilos guardados antes o recibidos en partidas en línea).
+La imagen del menú es `assets/sty3/v-<id>.jpg` (pueblo, castillo y sendero juntos), generada con los modelos reales del
+renderer: `python3 tools/skins/civ_previews.py [ids]`. Al agregar una civilización nueva, volver a generarla.

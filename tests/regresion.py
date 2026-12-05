@@ -177,6 +177,21 @@ def civilizacion_original_en_3d(b):
     ctx.close()
 
 
+@prueba
+def menu_una_sola_civilizacion(b):
+    ctx, pg = pagina(b, sty={'0': {'t': 'fut', 'c': 'got'}})
+    r = pg.evaluate("""()=>{const a=JSON.stringify(styOf(0));showSettings('look');setCiv(0,'ori');
+      const h=document.querySelector('.civw');const grupos=[...document.querySelectorAll('[aria-label="Civilización"]')].length;
+      const img=h&&h.querySelector('img');return {antes:a,despues:JSON.stringify(styOf(0)),grupos,img:img&&img.getAttribute('src'),
+        pueblo:!![...document.querySelectorAll('[aria-label="Pueblo"],[aria-label="Castillo"]')].length}}""")
+    assert r['antes'] == '{"t":"fut","c":"fut"}', f'un estilo mezclado no se unificó: {r}'
+    assert r['despues'] == '{"t":"ori","c":"ori"}', f'elegir la civilización no cambió pueblo y castillo: {r}'
+    assert r['grupos'] == 1 and not r['pueblo'], f'el menú aún separa pueblo y castillo: {r}'
+    assert r['img'] and r['img'].endswith('/v-ori.jpg'), f'la imagen de la civilización no corresponde: {r}'
+    informe('menu_una_sola_civilizacion', 'OK', 'una fila de civilización e imagen de pueblo, castillo y sendero')
+    ctx.close()
+
+
 SYNC_JS = """async([local,nube,edadNube])=>{
   AUTH.user=null; if(local){setSty(0,'t',local[0]);setSty(0,'c',local[1]);}
   const row={k:'prefs',v:JSON.parse(JSON.stringify(await CLOUD.pack('prefs'))),updated_at:new Date(Date.now()-edadNube).toISOString()};
@@ -275,7 +290,7 @@ time.sleep(1)
 try:
     with sync_playwright() as p:
         b = p.chromium.launch(args=GL)
-        for t in [carga_sin_errores, partida_completa_bots, estilos_y_ladron_en_3d, senderos_por_estilo_en_3d, civilizacion_original_en_3d, sync_cambio_local_pendiente_gana,
+        for t in [carga_sin_errores, partida_completa_bots, estilos_y_ladron_en_3d, senderos_por_estilo_en_3d, civilizacion_original_en_3d, menu_una_sola_civilizacion, sync_cambio_local_pendiente_gana,
                   sync_cambio_de_otro_dispositivo_llega, retomar_partida_aplica_estilos, rivales_al_azar, columna_derecha_notebook, sorteo_de_quien_empieza]:
             t(b)
         b.close()

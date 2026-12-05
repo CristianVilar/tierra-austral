@@ -87,7 +87,7 @@ img.ico,image.ico{filter:drop-shadow(0 2px 2px #0008)}
 .chip b{display:block;font:800 21px var(--font-display);font-variant-numeric:tabular-nums;text-shadow:0 1px 0 #0008}
 .chip span{font-size:11px;color:#c9d7df}
 .chip.sel{outline:2px solid var(--accent)}
-.stypv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.stypv figure{margin:0;background:#16303f;border-radius:12px;overflow:hidden;border:1px solid #fff2}.stypv img{display:block;width:100%;height:auto}.stypv figcaption{font-size:12px;text-align:center;padding:4px 2px 6px;color:var(--muted)}
+.stypv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.stypv.civ{grid-template-columns:1fr;max-width:560px}.civw{display:block}@media (min-width:640px){.civw{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:14px;align-items:start}.civw .stypv{margin-top:2px}}.stypv figure{margin:0;background:#16303f;border-radius:12px;overflow:hidden;border:1px solid #fff2}.stypv img{display:block;width:100%;height:auto}.stypv figcaption{font-size:12px;text-align:center;padding:4px 2px 6px;color:var(--muted)}
 .tpgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .tpc{--rc:#6d7b8b;background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 30%,#10222f) 0%,#10222f 80%);border:1px solid color-mix(in srgb,var(--rc) 50%,#10222f);border-top:4px solid var(--rc);border-radius:10px;padding:6px 2px 5px;text-align:center;position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 6px 12px -8px #000c}
 .tpc.on{box-shadow:0 0 0 2px var(--rc),0 6px 12px -8px #000c;background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 55%,#10222f) 0%,#10222f 85%)}
@@ -1245,7 +1245,7 @@ const PAL={std:['#ef6a5b','#4aa3ff','#8fd14f','#b78cff'],cb:['#E69F00','#56B4E9'
 const MYCOLS=[['Rojo','#ef6a5b'],['Azul','#4aa3ff'],['Verde','#8fd14f'],['Violeta','#b78cff'],['Ámbar','#f2b84b'],['Turquesa','#2ec4b6']];
 const STYN={def:'Clásico',en:'Inglés',es:'Castellano',fr:'Francés',de:'Alemán',got:'Gótico',fut:'Futurista',ori:'Original'};
 let STYS={};try{STYS=JSON.parse(localStorage.getItem('ta-sty')||'{}')||{};}catch(e){STYS={};}
-const styOk=o=>({t:o&&STYN[o.t]?o.t:'def',c:o&&STYN[o.c]?o.c:'def'});
+const styOk=o=>{const t=o&&STYN[o.t]?o.t:'def';return {t,c:t};};   // una civilización: pueblo, castillo y sendero del mismo estilo
 const styOf=seat=>styOk(STYS[seat]);
 const styRnd=()=>!!STYS.rnd;
 function styRoll(){if(!G||!G.players)return;const ks=Object.keys(STYN);G.styR=G.players.map((p,i)=>{if(!i)return null;const k=ks[Math.floor(Math.random()*ks.length)];return {t:k,c:k};});}
@@ -5464,6 +5464,7 @@ function setMyColor(i){
   setPalette(CBP.on,true);if(G&&G.players&&G.players.length&&!G.over)render();showPersonalize();
 }
 function setSty(seat,k,v){STYS[seat]=Object.assign(styOf(seat),{[k]:v});try{localStorage.setItem('ta-sty',JSON.stringify(STYS));}catch(e){}applySty();showPersonalize();}
+function setCiv(seat,v){if(!STYN[v])return;STYS[seat]=Object.assign(styOf(seat),{t:v,c:v});try{localStorage.setItem('ta-sty',JSON.stringify(STYS));}catch(e){}applySty();showPersonalize();}
 function setStySeat(i){STYSEAT=i;showPersonalize();}
 function setStyRnd(v){STYS.rnd=!!v;try{localStorage.setItem('ta-sty',JSON.stringify(STYS));}catch(e){}if(v&&typeof G!=='undefined'&&G&&G.players&&!(G.cfg&&G.cfg.net)&&!G.styR)styRoll();if(v&&STYSEAT>0)STYSEAT=0;applySty();showPersonalize();}
 function applySty(){
@@ -5475,11 +5476,11 @@ function applySty(){
 }
 function styHTML(){
   const net=typeof NET!=='undefined'&&NET.role,seat=net?0:Math.min(STYSEAT,5),o=styOf(seat);
-  const row=(k,lab)=>`<div class="styr"><small style="display:block;margin:4px 0 2px;color:var(--muted)">${lab}</small><div class="thm" role="group" aria-label="${lab}">${Object.keys(STYN).map(id=>`<button class="btn${o[k]===id?' on':''}" onclick="setSty(${seat},'${k}','${id}')" aria-pressed="${o[k]===id}">${STYN[id]}</button>`).join('')}</div></div>`;
+  const civ=o.t,row=`<div class="styr"><small style="display:block;margin:4px 0 2px;color:var(--muted)">Civilización</small><div class="thm" role="group" aria-label="Civilización">${Object.keys(STYN).map(id=>`<button class="btn${civ===id?' on':''}" onclick="setCiv(${seat},'${id}')" aria-pressed="${civ===id}">${STYN[id]}</button>`).join('')}</div></div>`;
   const rnd=!net&&styRnd();
-  const rrow=net?'':`<div class="styr"><small style="display:block;margin:4px 0 2px;color:var(--muted)">Rivales de la IA</small><div class="thm" role="group" aria-label="Rivales de la IA"><button class="btn${rnd?'':' on'}" onclick="setStyRnd(false)" aria-pressed="${!rnd}">Siempre los que elijo</button><button class="btn${rnd?' on':''}" onclick="setStyRnd(true)" aria-pressed="${rnd}">Al azar cada partida</button></div>${rnd?'<small style="display:block;margin:4px 0 6px;color:var(--muted)">Cada rival recibe una civilización al azar (pueblo y castillo del mismo estilo) al empezar la partida.</small>':''}</div>`;
+  const rrow=net?'':`<div class="styr"><small style="display:block;margin:4px 0 2px;color:var(--muted)">Rivales de la IA</small><div class="thm" role="group" aria-label="Rivales de la IA"><button class="btn${rnd?'':' on'}" onclick="setStyRnd(false)" aria-pressed="${!rnd}">Siempre los que elijo</button><button class="btn${rnd?' on':''}" onclick="setStyRnd(true)" aria-pressed="${rnd}">Al azar cada partida</button></div>${rnd?'<small style="display:block;margin:4px 0 6px;color:var(--muted)">Cada rival recibe una civilización al azar (pueblos, castillos y senderos del mismo estilo) al empezar la partida.</small>':''}</div>`;
   const tabs=net||rnd?'':`<div class="thm" role="group" aria-label="Jugador">${[0,1,2,3,4,5].map(i=>`<button class="btn${i===seat?' on':''}" onclick="setStySeat(${i})" aria-pressed="${i===seat}"><span class="sw" style="background:${PCOL[i]}"></span>${i===0?'Tú':'Jugador '+(i+1)}</button>`).join('')}</div>`;
-  return `<h3>Estilo de pueblo y castillo</h3><p style="color:var(--muted);font-size:13px;margin:0 0 6px">${net?'Tu estilo en la sala; los demás jugadores lo ven en la vista 3D.':(styRnd()?'Elige cómo se ven tus pueblos y castillos en la vista 3D.':'Elige cómo se ven los pueblos y castillos de cada jugador en la vista 3D. Los jugadores 2 a 6 son los rivales de la IA.')}</p>${rrow}${tabs}<div class="stypv"><figure><img src="/assets/sty3/t-${o.t}.jpg" alt="Pueblo ${STYN[o.t]}" width="320" height="240"><figcaption>Pueblo · ${STYN[o.t]}</figcaption></figure><figure><img src="/assets/sty3/c-${o.c}.jpg" alt="Castillo ${STYN[o.c]}" width="320" height="240"><figcaption>Castillo · ${STYN[o.c]}</figcaption></figure></div>${row('t','Pueblo')}${row('c','Castillo')}`;
+  return `<h3>Civilización</h3><p style="color:var(--muted);font-size:13px;margin:0 0 6px">${net?'Tu civilización en la sala; los demás jugadores la ven en la vista 3D.':(styRnd()?'Elige tu civilización: cambia tus pueblos, castillos y senderos en la vista 3D.':'Elige la civilización de cada jugador: cambia sus pueblos, castillos y senderos en la vista 3D. Los jugadores 2 a 6 son los rivales de la IA.')}</p>${rrow}${tabs}<div class="civw"><div class="stypv civ"><figure><img src="/assets/sty3/v-${civ}.jpg" alt="Pueblo, castillo y sendero ${STYN[civ]}" width="640" height="360"><figcaption>Pueblo, castillo y sendero · ${STYN[civ]}</figcaption></figure></div>${row}</div>`;
 }
 function showPersonalize(){if(SETTAB){showSettings('look');return;}openModal(persHTML());}
 function persHTML(){
