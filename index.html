@@ -87,7 +87,7 @@ img.ico,image.ico{filter:drop-shadow(0 2px 2px #0008)}
 .chip b{display:block;font:800 21px var(--font-display);font-variant-numeric:tabular-nums;text-shadow:0 1px 0 #0008}
 .chip span{font-size:11px;color:#c9d7df}
 .chip.sel{outline:2px solid var(--accent)}
-.stypv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.stypv figure{margin:0;background:#16303f;border-radius:12px;overflow:hidden;border:1px solid #fff2}.stypv img{display:block;width:100%;height:auto}.stypv figcaption{font-size:12px;text-align:center;padding:4px 2px 6px;color:var(--muted)}
+.stypv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.stypv.civ{grid-template-columns:1fr;max-width:560px}.stypv.civ video{display:block;width:100%;height:auto;background:#16303f}.civbox{position:relative;aspect-ratio:16/9;background:#2a180c;overflow:hidden}.civbox .civmedia,.civbox .civmedia img,.civbox .civmedia video{width:100%;height:100%;object-fit:cover}.civ3d{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .35s;touch-action:none}.civbox.vivo .civ3d{opacity:1}.civhint{position:absolute;left:8px;bottom:8px;z-index:2;font-size:11.5px;color:#fff;background:#0b1620c4;padding:3px 8px;border-radius:999px;pointer-events:none;opacity:0;transition:opacity .35s}.civbox.vivo .civhint{opacity:1}@media (prefers-reduced-motion:reduce){.civ3d,.civhint{transition:none}}.stypv.civ figcaption{text-align:left;padding:8px 12px 10px;line-height:1.35}.stypv.civ figcaption b{display:block;color:var(--ink,#e9eef3);font-size:14px;margin-bottom:2px}.stypv.civ figcaption span{font-size:12.5px}.civw{display:block}.thm.civp{gap:6px}.thm.civp .btn{min-height:40px;height:auto;padding:6px 12px;display:inline-flex;align-items:center;gap:8px;flex-direction:row;width:auto;min-width:0}.thm.civp .sw{width:16px;height:16px;min-width:16px;border-radius:50%;margin:0;display:inline-block}@media (min-width:640px){.civw{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:14px;align-items:start}.civw .stypv{margin-top:2px}}.stypv figure{margin:0;background:#16303f;border-radius:12px;overflow:hidden;border:1px solid #fff2}.stypv img{display:block;width:100%;height:auto}.stypv figcaption{font-size:12px;text-align:center;padding:4px 2px 6px;color:var(--muted)}
 .tpgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .tpc{--rc:#6d7b8b;background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 30%,#10222f) 0%,#10222f 80%);border:1px solid color-mix(in srgb,var(--rc) 50%,#10222f);border-top:4px solid var(--rc);border-radius:10px;padding:6px 2px 5px;text-align:center;position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 6px 12px -8px #000c}
 .tpc.on{box-shadow:0 0 0 2px var(--rc),0 6px 12px -8px #000c;background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 55%,#10222f) 0%,#10222f 85%)}
@@ -966,7 +966,7 @@ body.a-hc small,body.a-hc .muted{color:#e3edf3!important}
 .h2stat b{display:block;font:800 22px var(--font-display);color:var(--gold)}.h2stat small{color:var(--muted);font-size:12px}
 .h2foot{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted);font-size:12px;flex-wrap:wrap}
 .h2tabs{display:none}
-.landin.hub2m>.h2tabs{display:none}
+/* la barra vive fuera de #land (contenedor con scroll): en iOS una barra fija dentro de él puede dejar de pintarse al cerrar un modal con el visor 3D */
 @media(max-width:720px){
  .landin.hub2m{padding:10px 10px 96px}
  .hub2{border-radius:20px;padding:14px;gap:14px}
@@ -976,7 +976,7 @@ body.a-hc small,body.a-hc .muted{color:#e3edf3!important}
  .h2hero{min-height:220px;padding:18px}.h2heroimg{width:260px;height:230px;right:-70px;opacity:.5}
  .h2modes{grid-template-columns:1fr}
  .h2guest{font-size:13px}
- .landin.hub2m>.h2tabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;background:#0d1a23f5;border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+ body.landon:has(#landin.hub2m):not(:has(#modal.open)) #h2nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:9;transform:translateZ(0);background:#0d1a23f5;border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
  .h2tabs button{flex:1;min-height:58px;border:0;background:transparent;color:var(--muted);font:700 12px var(--font-body);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
  .h2tabs button .mi{width:22px;height:22px}
  .h2tabs button[aria-current="page"]{color:var(--gold)}
@@ -1094,6 +1094,17 @@ details.adv[open]{padding-bottom:10px}
 .sets h2{margin:0 0 4px}
 .sets .stabs{flex:none}
 .sets .sbody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:4px}
+/* grupos de botones del menú: cuadrícula pareja, mismo ancho y alto, selección con anillo interior para que no se corte en el borde */
+#modal .thm{display:grid;grid-template-columns:repeat(var(--c,4),minmax(0,1fr));gap:10px;margin:8px 0 14px}
+#modal .thm .btn{min-width:0;width:100%;min-height:52px;padding:8px 6px;justify-content:center;text-align:center;white-space:normal;overflow-wrap:normal;word-break:keep-all;hyphens:none;line-height:1.1;font-size:14px;letter-spacing:.02em}
+#modal .thm .btn.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent),0 3px 0 #0f2030}
+#modal .thm .btn:focus-visible{outline:2px solid var(--accent);outline-offset:-4px}
+#modal .thm .sw{width:100%;max-width:54px}
+#modal .thm.civp .btn{flex-direction:row;gap:6px;min-height:44px}
+#modal .thm.civp .sw{width:14px;height:14px;border-radius:50%;flex:none}
+.sets .sbody{padding:2px 4px 4px 2px}
+@media(max-width:400px){.sets .stabs{display:flex}.sets .stabs button{flex:1 1 auto;min-width:0;font-size:13px;padding:0 3px;letter-spacing:0;white-space:nowrap}}
+
 .sets>.mact{flex:none;margin-top:10px;position:static}
 .spers h3{margin:16px 0 8px}.spers h3:first-child{margin-top:12px}
 @media(max-width:720px){#modal.open:has(.sets){align-items:flex-end;padding:0}#modal .mbox:has(.sets){height:calc(var(--vvh,100svh) - 56px);border-radius:20px 20px 0 0;max-height:none}.stabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;overflow:visible}.stabs button{padding:0 2px;font-size:12.5px;white-space:normal;line-height:1.15}}
@@ -1243,9 +1254,9 @@ const RCOL={wood:'#4a9a57',brick:'#c86a47',wool:'#9ccf63',grain:'#e9c548',ore:'#
 const HEXCOL={wood:'#2a6b3c',brick:'#a6523a',wool:'#86b95a',grain:'#d3ae3b',ore:'#6d7b8b',desert:'#c9b47c'};
 const PAL={std:['#ef6a5b','#4aa3ff','#8fd14f','#b78cff'],cb:['#E69F00','#56B4E9','#009E73','#CC79A7','#F0E442','#D55E00']};
 const MYCOLS=[['Rojo','#ef6a5b'],['Azul','#4aa3ff'],['Verde','#8fd14f'],['Violeta','#b78cff'],['Ámbar','#f2b84b'],['Turquesa','#2ec4b6']];
-const STYN={def:'Clásico',en:'Inglés',es:'Castellano',fr:'Francés',de:'Alemán',got:'Gótico',fut:'Futurista'};
+const STYN={def:'Clásico',en:'Inglés',es:'Castellano',fr:'Francés',de:'Alemán',got:'Gótico',fut:'Futurista',ori:'Original'};
 let STYS={};try{STYS=JSON.parse(localStorage.getItem('ta-sty')||'{}')||{};}catch(e){STYS={};}
-const styOk=o=>({t:o&&STYN[o.t]?o.t:'def',c:o&&STYN[o.c]?o.c:'def'});
+const styOk=o=>{const t=o&&STYN[o.t]?o.t:'def';return {t,c:t};};   // una civilización: pueblo, castillo y sendero del mismo estilo
 const styOf=seat=>styOk(STYS[seat]);
 const styRnd=()=>!!STYS.rnd;
 function styRoll(){if(!G||!G.players)return;const ks=Object.keys(STYN);G.styR=G.players.map((p,i)=>{if(!i)return null;const k=ks[Math.floor(Math.random()*ks.length)];return {t:k,c:k};});}
@@ -3144,7 +3155,7 @@ function boardSVG(){
       walk=`<animateTransform attributeName="transform" type="translate" from="${(G.pumaPrev.x-pp.x).toFixed(1)} ${(G.pumaPrev.y-pp.y).toFixed(1)}" to="0 0" dur=".9s" begin="${(-el).toFixed(2)}s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".4 0 .2 1"/>`;
       hop=`<animateTransform attributeName="transform" type="translate" values="0 0;0 -7;0 0;0 -7;0 0;0 -7;0 0" dur=".9s" begin="${(-el).toFixed(2)}s" fill="freeze"/>`;
     }
-    s+=`<g pointer-events="none" filter="url(#sh)" transform="translate(${pp.x},${pp.y})"><g>${walk}<g>${hop}${ROBSKIN==='puma'?'<path d="M-9 14 Q-10 4 -5 1 L-7 -6 L-3 -4 Q0 -6 3 -4 L7 -6 L5 1 Q10 4 9 14 Z" fill="#1a1a20" stroke="#f0f4f7" stroke-width="1.5" stroke-linejoin="round"/><circle cx="-2.6" cy="-0.4" r="1" fill="#ffd34d"/><circle cx="2.6" cy="-0.4" r="1" fill="#ffd34d"/>':'<path d="M-7.5 15 L-7.5 5 Q-7.5 1.5 -4 1.5 L4 1.5 Q7.5 1.5 7.5 5 L7.5 15 Z" fill="#1a1c21" stroke="#f0f4f7" stroke-width="1.4" stroke-linejoin="round"/><path d="M-7 6h14M-7 10h14" stroke="#f0eadb" stroke-width="2"/><circle cx="0" cy="-4" r="5.6" fill="#e0aa80" stroke="#f0f4f7" stroke-width="1.2"/><rect x="-5.6" y="-5.4" width="11.2" height="2.8" rx="1.2" fill="#121317"/><circle cx="-2.3" cy="-4" r=".9" fill="#fff"/><circle cx="2.3" cy="-4" r=".9" fill="#fff"/><path d="M-5.7 -6.4 Q0 -13 5.7 -6.4 Z" fill="#121317" stroke="#f0f4f7" stroke-width="1"/><path d="M-5.5 -7.2h11" stroke="#c23a2c" stroke-width="1.6"/><circle cx="0" cy="-11.4" r="1.5" fill="#c23a2c"/>'}</g></g></g>`;
+    s+=`<g pointer-events="none" filter="url(#sh)" transform="translate(${pp.x},${pp.y})"><g>${walk}<g>${hop}${ROBSKIN==='ori'?'<path d="M-6.5 15 Q-7.5 12.5 -4.2 11.6 Q-5.6 7 -5 3 Q-4.4 -0.6 -2.6 -2 Q-4.6 -4.6 -4.2 -8.4 Q-3.4 -13.6 0 -13.6 Q3.4 -13.6 4.2 -8.4 Q4.6 -4.6 2.6 -2 Q4.4 -0.6 5 3 Q5.6 7 4.2 11.6 Q7.5 12.5 6.5 15 Z" fill="#8e948f" stroke="#f0f4f7" stroke-width="1.4" stroke-linejoin="round"/><path d="M-6 13.4h12" stroke="#6f756f" stroke-width="1"/>':ROBSKIN==='puma'?'<path d="M-9 14 Q-10 4 -5 1 L-7 -6 L-3 -4 Q0 -6 3 -4 L7 -6 L5 1 Q10 4 9 14 Z" fill="#1a1a20" stroke="#f0f4f7" stroke-width="1.5" stroke-linejoin="round"/><circle cx="-2.6" cy="-0.4" r="1" fill="#ffd34d"/><circle cx="2.6" cy="-0.4" r="1" fill="#ffd34d"/>':'<path d="M-7.5 15 L-7.5 5 Q-7.5 1.5 -4 1.5 L4 1.5 Q7.5 1.5 7.5 5 L7.5 15 Z" fill="#1a1c21" stroke="#f0f4f7" stroke-width="1.4" stroke-linejoin="round"/><path d="M-7 6h14M-7 10h14" stroke="#f0eadb" stroke-width="2"/><circle cx="0" cy="-4" r="5.6" fill="#e0aa80" stroke="#f0f4f7" stroke-width="1.2"/><rect x="-5.6" y="-5.4" width="11.2" height="2.8" rx="1.2" fill="#121317"/><circle cx="-2.3" cy="-4" r=".9" fill="#fff"/><circle cx="2.3" cy="-4" r=".9" fill="#fff"/><path d="M-5.7 -6.4 Q0 -13 5.7 -6.4 Z" fill="#121317" stroke="#f0f4f7" stroke-width="1"/><path d="M-5.5 -7.2h11" stroke="#c23a2c" stroke-width="1.6"/><circle cx="0" cy="-11.4" r="1.5" fill="#c23a2c"/>'}</g></g></g>`;
   }
   // resaltados
   const m=G.mode,pid=G.cur;
@@ -3485,8 +3496,14 @@ window.addEventListener('resize',()=>{MOBZOOM_GEN=-1;fitBoardMobile();});
 window.addEventListener('orientationchange',()=>setTimeout(()=>{MOBZOOM_GEN=-1;fitBoardMobile();},300));
 
 /* ===================== Modales ===================== */
-function openModal(html,wide){try{if(document.body.classList.contains('pside-open'))togglePside(false);}catch(e){}const m=$('#modal');m.classList.remove('sheet');m.innerHTML=`<div class="mbox${wide?' wide':''}">${html}</div>`;m.classList.add('open');NETH.modalOpen();}
-function closeModal(){const m=$('#modal');m.classList.remove('open','remote','kb');m.style.top=m.style.bottom=m.style.height='';m.innerHTML='';NETH.modalClose();}
+/* columnas parejas: la cantidad que reparte los botones en filas completas y en la que ninguna palabra queda cortada */
+function fitGroups(root){(root||document).querySelectorAll('#modal .thm').forEach(g=>{const n=g.children.length;if(!n)return;
+  const pref=n<=4?n:(n%4===0?4:(n%3===0?3:4)),opts=[pref,...[4,3,2].filter(c=>c<pref&&n%c===0),1];
+  for(const c of opts){g.style.setProperty('--c',c);if(![...g.children].some(b=>b.scrollWidth>b.clientWidth+1))break;}});}
+addEventListener('resize',()=>{clearTimeout(fitGroups._t);fitGroups._t=setTimeout(()=>fitGroups(),120);});
+try{document.fonts&&document.fonts.ready.then(()=>fitGroups());}catch(e){}
+function openModal(html,wide){try{if(document.body.classList.contains('pside-open'))togglePside(false);}catch(e){}const m=$('#modal');m.classList.remove('sheet');m.innerHTML=`<div class="mbox${wide?' wide':''}">${html}</div>`;m.classList.add('open');fitGroups(m);NETH.modalOpen();}
+function closeModal(){const m=$('#modal');try{if(typeof CIV3D!=='undefined'&&CIV3D){CIV3D.src='about:blank';CIV3D.remove();CIV3D=null;}}catch(e){}m.classList.remove('open','remote','kb');m.style.top=m.style.bottom=m.style.height='';m.innerHTML='';NETH.modalClose();}
 function costRow(label,c){return `<span class="cl">${label}</span><span class="rqs">${Object.keys(c).map(r=>`<span class="rq">${icon(r,16)}<span>${RNAME[r]}</span><b>×${c[r]}</b></span>`).join('')}</span>`;}
 function showRules(){
   const T=G.rules.target;
@@ -4259,7 +4276,7 @@ function logoSrc(){return LANG==='en'?'/assets/logo-en.png?v=1':LANG==='pt'?'/as
 function logoAlt(){return LOGON[LANG]||LOGON.es;}
 function syncLogoImgs(){document.querySelectorAll('img[data-logo]').forEach(im=>{const s=logoSrc();if(im.getAttribute('src')!==s)im.setAttribute('src',s);im.setAttribute('alt',logoAlt());});}
 var MARKS=true;try{if(localStorage.getItem('ta-marks')==='0')MARKS=false;}catch(e){}
-var ROBSKIN='thief';try{if(localStorage.getItem('ta-rob')==='puma')ROBSKIN='puma';}catch(e){}
+var ROBSKIN='thief';try{const _r=localStorage.getItem('ta-rob');if(_r==='puma'||_r==='ori')ROBSKIN=_r;}catch(e){}
 const TR={ex:{en:{},pt:{}},map:{en:{},pt:{}},re:{en:null,pt:null},cache:{en:new Map(),pt:new Map()},ready:false};
 /*I18N_BEGIN*/
 const I18N_RAW=`(Cosechadores) recibe 1 Trigo de consuelo.|(Harvesters) receive 1 consolation Grain.|(Colhedores) recebe 1 Trigo de consolo.
@@ -5464,7 +5481,29 @@ function setMyColor(i){
   setPalette(CBP.on,true);if(G&&G.players&&G.players.length&&!G.over)render();showPersonalize();
 }
 function setSty(seat,k,v){STYS[seat]=Object.assign(styOf(seat),{[k]:v});try{localStorage.setItem('ta-sty',JSON.stringify(STYS));}catch(e){}applySty();showPersonalize();}
-function setStySeat(i){STYSEAT=i;showPersonalize();}
+const CIVD={def:'Casita de tejas, castillo de piedra con torres y camino empedrado.',en:'Cottage de tejas, castillo almenado y camino de grava entre muros de piedra.',es:'Casa encalada con balcones, alcázar de arenisca y puente de piedra en arco.',fr:'Casa con buhardillas, château con jardines y alameda con setos.',de:'Casa de tejas, castillo de entramado y pasarela con portales techados.',got:'Piedra oscura y ventanas encendidas; calzada de pizarra sobre arcos.',fut:'Domo con aerogenerador, ciudadela blanca y vía magnética flotante.',ori:'Las fichas clásicas de madera, lisas y del color del jugador.'};
+const CIVVID={got:1,fut:1};   // civilizaciones con animación: vista previa en video (assets/sty3/v-<id>.mp4)
+function civPv(civ){const n=STYN[civ],alt=`Pueblo, castillo y sendero ${n} sobre el tablero`,quieto=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const m=CIVVID[civ]&&!quieto?`<video src="/assets/sty3/v-${civ}.mp4" poster="/assets/sty3/v-${civ}.jpg" autoplay muted loop playsinline aria-label="${alt}" width="640" height="360"></video>`:`<img src="/assets/sty3/v-${civ}.jpg" alt="${alt}" width="640" height="360">`;
+  return `<div class="stypv civ"><figure><div class="civbox"><div class="civmedia">${m}</div><span class="civhint" aria-hidden="true">↻ Arrastra para girar · pellizca o usa la rueda para acercar</span></div><figcaption><b>${n}</b><span>${CIVD[civ]||''}</span></figcaption></figure></div>`;}
+/* visor 3D en vivo dentro del menú: un iframe de la vista 3D en modo «civ» que se reutiliza al cambiar de civilización o de jugador */
+let CIV3D=null;
+function civCol(seat){return PCOL[Math.max(0,Math.min(5,seat))]||'#d13b3b';}
+function civ3dMount(){const box=document.querySelector('.civbox');if(!box)return;const seat=civSeat(),civ=styOf(seat).t;
+  if(CIV3D&&CIV3D.isConnected&&box.contains(CIV3D))return;
+  CIV3D=document.createElement('iframe');CIV3D.className='civ3d';CIV3D.title='Vista 3D de la civilización: arrastra para girar';CIV3D.setAttribute('loading','eager');
+  CIV3D.src=`/3d/?civ=${civ}&col=${encodeURIComponent(civCol(seat))}&demo`;box.appendChild(CIV3D);}
+function civSeat(){const net=typeof NET!=='undefined'&&NET.role;return net?0:(styRnd()?0:Math.min(STYSEAT,5));}
+function civRefresh(){const box=document.querySelector('.civw');if(!box){showPersonalize();return;}
+  const seat=civSeat(),civ=styOf(seat).t;
+  document.querySelectorAll('.civp .btn').forEach(b=>{const on=+b.dataset.seat===seat;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
+  document.querySelectorAll('.civw [aria-label="Civilización"] .btn').forEach(b=>{const on=b.dataset.civ===civ;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
+  const fig=box.querySelector('.stypv.civ');const tmp=document.createElement('div');tmp.innerHTML=civPv(civ);
+  fig.querySelector('figcaption').innerHTML=tmp.querySelector('figcaption').innerHTML;fig.querySelector('.civmedia').innerHTML=tmp.querySelector('.civmedia').innerHTML;
+  if(CIV3D&&CIV3D.contentWindow)try{CIV3D.contentWindow.postMessage({t:'civ',id:civ,col:civCol(seat)},location.origin);}catch(e){}}
+addEventListener('message',e=>{if(e.origin!==location.origin||!e.data||e.data.t!=='civready')return;if(CIV3D&&e.source===CIV3D.contentWindow&&CIV3D.parentElement)CIV3D.parentElement.classList.add('vivo');});
+function setCiv(seat,v){if(!STYN[v])return;STYS[seat]=Object.assign(styOf(seat),{t:v,c:v});try{localStorage.setItem('ta-sty',JSON.stringify(STYS));}catch(e){}applySty();civRefresh();}
+function setStySeat(i){STYSEAT=i;civRefresh();}
 function setStyRnd(v){STYS.rnd=!!v;try{localStorage.setItem('ta-sty',JSON.stringify(STYS));}catch(e){}if(v&&typeof G!=='undefined'&&G&&G.players&&!(G.cfg&&G.cfg.net)&&!G.styR)styRoll();if(v&&STYSEAT>0)STYSEAT=0;applySty();showPersonalize();}
 function applySty(){
   if(typeof G==='undefined'||!G||!G.players||!G.players.length)return;
@@ -5475,11 +5514,12 @@ function applySty(){
 }
 function styHTML(){
   const net=typeof NET!=='undefined'&&NET.role,seat=net?0:Math.min(STYSEAT,5),o=styOf(seat);
-  const row=(k,lab)=>`<div class="styr"><small style="display:block;margin:4px 0 2px;color:var(--muted)">${lab}</small><div class="thm" role="group" aria-label="${lab}">${Object.keys(STYN).map(id=>`<button class="btn${o[k]===id?' on':''}" onclick="setSty(${seat},'${k}','${id}')" aria-pressed="${o[k]===id}">${STYN[id]}</button>`).join('')}</div></div>`;
+  setTimeout(civ3dMount,0);
+  const civ=o.t,row=`<div class="styr"><div class="thm" role="group" aria-label="Civilización">${Object.keys(STYN).map(id=>`<button class="btn${civ===id?' on':''}" data-civ="${id}" onclick="setCiv(${seat},'${id}')" aria-pressed="${civ===id}">${STYN[id]}</button>`).join('')}</div></div>`;
   const rnd=!net&&styRnd();
-  const rrow=net?'':`<div class="styr"><small style="display:block;margin:4px 0 2px;color:var(--muted)">Rivales de la IA</small><div class="thm" role="group" aria-label="Rivales de la IA"><button class="btn${rnd?'':' on'}" onclick="setStyRnd(false)" aria-pressed="${!rnd}">Siempre los que elijo</button><button class="btn${rnd?' on':''}" onclick="setStyRnd(true)" aria-pressed="${rnd}">Al azar cada partida</button></div>${rnd?'<small style="display:block;margin:4px 0 6px;color:var(--muted)">Cada rival recibe una civilización al azar (pueblo y castillo del mismo estilo) al empezar la partida.</small>':''}</div>`;
-  const tabs=net||rnd?'':`<div class="thm" role="group" aria-label="Jugador">${[0,1,2,3,4,5].map(i=>`<button class="btn${i===seat?' on':''}" onclick="setStySeat(${i})" aria-pressed="${i===seat}"><span class="sw" style="background:${PCOL[i]}"></span>${i===0?'Tú':'Jugador '+(i+1)}</button>`).join('')}</div>`;
-  return `<h3>Estilo de pueblo y castillo</h3><p style="color:var(--muted);font-size:13px;margin:0 0 6px">${net?'Tu estilo en la sala; los demás jugadores lo ven en la vista 3D.':(styRnd()?'Elige cómo se ven tus pueblos y castillos en la vista 3D.':'Elige cómo se ven los pueblos y castillos de cada jugador en la vista 3D. Los jugadores 2 a 6 son los rivales de la IA.')}</p>${rrow}${tabs}<div class="stypv"><figure><img src="/assets/sty3/t-${o.t}.jpg" alt="Pueblo ${STYN[o.t]}" width="320" height="240"><figcaption>Pueblo · ${STYN[o.t]}</figcaption></figure><figure><img src="/assets/sty3/c-${o.c}.jpg" alt="Castillo ${STYN[o.c]}" width="320" height="240"><figcaption>Castillo · ${STYN[o.c]}</figcaption></figure></div>${row('t','Pueblo')}${row('c','Castillo')}`;
+  const rrow=net?'':`<div class="styr"><small style="display:block;margin:4px 0 2px;color:var(--muted)">Rivales de la IA</small><div class="thm" role="group" aria-label="Rivales de la IA"><button class="btn${rnd?'':' on'}" onclick="setStyRnd(false)" aria-pressed="${!rnd}">Siempre los que elijo</button><button class="btn${rnd?' on':''}" onclick="setStyRnd(true)" aria-pressed="${rnd}">Al azar cada partida</button></div>${rnd?'<small style="display:block;margin:4px 0 6px;color:var(--muted)">Cada rival recibe una civilización al azar (pueblos, castillos y senderos del mismo estilo) al empezar la partida.</small>':''}</div>`;
+  const tabs=net||rnd?'':`<div class="thm civp" role="group" aria-label="Jugador">${[0,1,2,3,4,5].map(i=>`<button class="btn${i===seat?' on':''}" data-seat="${i}" onclick="setStySeat(${i})" aria-pressed="${i===seat}"><span class="sw" style="background:${PCOL[i]}"></span>${i===0?'Tú':'Jugador '+(i+1)}</button>`).join('')}</div>`;
+  return `<h3>Civilización</h3><p style="color:var(--muted);font-size:13px;margin:0 0 6px">${net?'Tu civilización en la sala; los demás jugadores la ven en la vista 3D.':(styRnd()?'Elige tu civilización: cambia tus pueblos, castillos y senderos en la vista 3D.':'Elige la civilización de cada jugador: cambia sus pueblos, castillos y senderos en la vista 3D. Los jugadores 2 a 6 son los rivales de la IA.')}</p>${tabs}<div class="civw">${civPv(civ)}${row}</div>${rrow}`;
 }
 function showPersonalize(){if(SETTAB){showSettings('look');return;}openModal(persHTML());}
 function persHTML(){
@@ -5498,14 +5538,14 @@ function robTxt(s){
   if(ROBSKIN!=='puma'||!s)return s;
   return s.replace(/(?<![\p{L}])(L|l)adr(ón|on|ão)(?![\p{L}])/gu,(m,c)=>c==='L'?'Puma':'puma').replace(/(?<![\p{L}])(T|t)hief(?![\p{L}])/gu,(m,c)=>c==='T'?'Puma':'puma');
 }
-function setRobSkin(k){ROBSKIN=k==='puma'?'puma':'thief';try{localStorage.setItem('ta-rob',ROBSKIN);}catch(e){}
+function setRobSkin(k){ROBSKIN=(k==='puma'||k==='ori')?k:'thief';try{localStorage.setItem('ta-rob',ROBSKIN);}catch(e){}
   TR.dirty=true;try{for(const l in TR.cache)TR.cache[l].clear&&TR.cache[l].clear();}catch(e){}
   try{trAll();}catch(e){}try{if(G&&G.players)render();}catch(e){}try{pad3d();}catch(e){}}
 function setMarks(on){MARKS=!!on;try{localStorage.setItem('ta-marks',MARKS?'1':'0');}catch(e){}try{pad3d();}catch(e){}showSettings('look');}
 function persTab(){
   let h=persHTML();
   h=h.replace(/^<h2>Personalizar<\/h2><p>[\s\S]*?<\/p>/,'').replace(/<h3>Idioma<\/h3>[\s\S]*?(?=<h3>Tema del tablero)/,'').replace(/<div class="mact">[\s\S]*$/,'');
-  const rs=`<h3>Ficha del ladrón</h3><p style="color:var(--muted);font-size:13px;margin:0 0 8px">Cambia solo el aspecto y el nombre; cumple la misma función en el juego.</p><div class="seg" role="group"><button class="${ROBSKIN==='thief'?'on':''}" onclick="setRobSkin('thief');showSettings('look')">Ladrón</button><button class="${ROBSKIN==='puma'?'on':''}" onclick="setRobSkin('puma');showSettings('look')">Puma</button></div>`;
+  const rs=`<h3>Ficha del ladrón</h3><p style="color:var(--muted);font-size:13px;margin:0 0 8px">Cambia solo el aspecto y el nombre; cumple la misma función en el juego.</p><div class="seg" role="group"><button class="${ROBSKIN==='thief'?'on':''}" onclick="setRobSkin('thief');showSettings('look')">Ladrón</button><button class="${ROBSKIN==='puma'?'on':''}" onclick="setRobSkin('puma');showSettings('look')">Puma</button><button class="${ROBSKIN==='ori'?'on':''}" onclick="setRobSkin('ori');showSettings('look')">Original</button></div>`;
   const mk=`<h3>Iniciales sobre pueblos y castillos</h3><p style="color:var(--muted);font-size:13px;margin:0 0 8px">Muestra la inicial de cada jugador encima de sus construcciones en la vista 3D.</p><div class="seg" role="group"><button class="${MARKS?'on':''}" onclick="setMarks(true)">Sí</button><button class="${!MARKS?'on':''}" onclick="setMarks(false)">No</button></div>`;
   return `<div class="spers">${rs}${mk}${h}</div>`;
 }
@@ -6917,7 +6957,7 @@ function avatarHTML(sz){
 }
 let HUBTAB='play',SETTAB=null;
 {const mb=document.getElementById('mbar'),bw=document.querySelector('main.boardwrap');if(mb&&bw)bw.appendChild(mb);}
-function hubTab(t){HUBTAB=t;const h=$('#landin .hub2');if(h)h.dataset.tab=t;document.querySelectorAll('#landin .h2tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t?'page':'false'));const l=$('#land');if(l)l.scrollTop=0;}
+function hubTab(t){HUBTAB=t;const h=$('#landin .hub2');if(h)h.dataset.tab=t;document.querySelectorAll('#h2nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t?'page':'false'));const l=$('#land');if(l)l.scrollTop=0;}
 function showMenu(){
   if(NET.role){landHide();if(NET.role==='host'&&NET.lobby&&!NET.started)showLobby();else showRoomMenu();return;}
   closeModal();
@@ -6971,6 +7011,7 @@ function showMenu(){
    <div class="h2foot"><span>v${APPVER}</span></div>
   </div>
   <nav class="h2tabs" aria-label="Secciones">${tabB('play','home','Jugar',"hubTab('play')")}${tabB('prog','trophy','Progreso',"hubTab('prog')")}${tabB('net','users','En línea','showNetMenu()')}${tabB('set','gear','Ajustes',"showSettings('board')")}</nav>`;
+  {const nv=li.querySelector('nav.h2tabs'),old=document.getElementById('h2nav');if(old)old.remove();if(nv){nv.id='h2nav';document.body.appendChild(nv);}}
   l.scrollTop=0;
   if(SETTAB)showSettings(SETTAB);
 }

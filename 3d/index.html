@@ -117,6 +117,7 @@ body.live:not(.mine) .act,body.live:not(.mine) #sheet,body.live #isl{display:non
 html.bare #players,html.bare #back2d,html.bare .hud.bot,html.bare #endp,html.bare #fps{display:none!important}html.bare .hud.top{display:flex;justify-content:flex-end;padding:8px;gap:6px}html.bare #hint{bottom:12px}html.bare #drawer{top:calc(60px + env(safe-area-inset-top));left:8px;right:8px;max-height:calc(100% - 76px);overflow:auto;padding:10px}html.bare #drawer h5{margin:0 0 4px}html.bare.padui #hint{bottom:calc(var(--pb) + 8px)}html.bare.padui #drawer{top:var(--pt);right:calc(var(--pr,0px) + 8px);max-height:calc(100% - var(--pt) - var(--pb) - 8px)}html.bare.padui .hud.top{top:0;padding:8px calc(var(--pr,0px) + 8px) 0 8px}html.bare.padui .hud.top .tbtn{height:44px}html.bare.paddesk .hud.top{padding-top:12px}html.bare.paddesk .hud.top .tbtn{height:52px;flex:0 0 68px;border-radius:14px;gap:3px;background:#0d1a23e6;box-shadow:0 4px 14px #0007}html.bare.paddesk .hud.top .tbtn b{font-size:20px}html.bare.paddesk .hud.top .tbtn small{font:700 11px system-ui;color:#cfdce6}html.bare #drawer .row{flex-wrap:wrap}
 </style>
 <script>(function(){if(!/[?&]embed/.test(location.search))return;document.documentElement.classList.add("bare");function r(m){try{parent.postMessage({t:"err",m:String(m)},location.origin);}catch(e){}}addEventListener("error",function(e){r((e.message||"error")+(e.filename?" @"+e.filename.split("/").pop()+":"+e.lineno:""));});addEventListener("unhandledrejection",function(e){r("promesa: "+(e.reason&&e.reason.message||e.reason));});addEventListener("message",function(e){if(e.origin!==location.origin)return;var d=e.data;if(!d||d.t!=="pad")return;var h=document.documentElement;h.style.setProperty("--pt",(+d.top||0)+"px");h.style.setProperty("--pb",(+d.bottom||0)+"px");h.style.setProperty("--pr",(+d.right||0)+"px");h.classList.toggle("padui",!!d.on);h.classList.toggle("paddesk",!!d.desk);window.__robSkin=d.rob||"thief";if(typeof d.marks==="boolean"){window.__marks=d.marks;(window.__omS||[]).forEach(function(o){o.visible=d.marks;});}if(window.setRobSkin)window.setRobSkin(window.__robSkin);});})();</script><script type="importmap">{"imports":{"three":"../proto/vendor/three.module.min.js","three/addons/":"../proto/vendor/"}}</script>
+<style>html.civpv body>*:not(#c){display:none!important}html.civpv,html.civpv body{background:#2a180c}html.civpv #c{touch-action:none}</style><script>if(/[?&]civ=/.test(location.search))document.documentElement.classList.add("civpv")</script>
 </head>
 <body>
 <canvas id="c" tabindex="-1"></canvas>
@@ -880,7 +881,8 @@ async function buildIsland(){
       const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;roadTex[col]=t;}
     const t=roadTex[col].clone();t.needsUpdate=true;t.repeat.set(len*2.6,1);return new THREE.MeshStandardMaterial({map:t,roughness:.82});
   }
-  function mkRoad(c,o,p,col){const mx=(c.x+o.x)/2,mz=(c.z+o.z)/2,len=Math.hypot(o.x-c.x,o.z-c.z);const tt=Math.max(...c.tiles.concat(o.tiles).map(ti=>tiles[ti].top));
+  function mkRoad(c,o,p,col,sk){const mx=(c.x+o.x)/2,mz=(c.z+o.z)/2,len=Math.hypot(o.x-c.x,o.z-c.z);const tt=Math.max(...c.tiles.concat(o.tiles).map(ti=>tiles[ti].top));/*RDSKIN*/if(sk&&MK.RD&&MK.RD[sk]){try{const rd=new THREE.Group(),sg=MK.RD[sk](col);sg.scale.setScalar(len);rd.add(sg);if(LV){const pcn=new THREE.Color(col),L=len*.74;const gl=new THREE.Mesh(new THREE.BoxGeometry(L+.08,.01,.27),new THREE.MeshBasicMaterial({color:pcn.getHex(),transparent:true,opacity:.6,toneMapped:false,depthWrite:false}));gl.position.y=.004;rd.add(gl);const gb=new THREE.Mesh(new THREE.BoxGeometry(L+.1,.008,.31),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.55,toneMapped:false,depthWrite:false}));gb.position.y=.002;rd.add(gb);}rd.position.set(mx,tt+.022,mz);rd.rotation.y=-Math.atan2(o.z-c.z,o.x-c.x);world.add(rd);return rd;}catch(e){console.error('sendero',e);}}
+      
       const L=len*.74,rd=new THREE.Group(),pcn=new THREE.Color(col),beamM=flatMat(pcn.clone().lerp(new THREE.Color(0x2a1a0c),.25).getHex(),.7),capM=flatMat(pcn.getHex(),.55);
       const dirt=new THREE.Mesh(new THREE.BoxGeometry(L*1.14,.012,.3),flatMat(0x6b5536,1));dirt.position.y=-.004;rd.add(dirt);
       for(const sz2 of [-1,1]){const rut=new THREE.Mesh(new THREE.BoxGeometry(L*1.1,.008,.045),flatMat(0x4f3f26,1));rut.position.set(0,.003,sz2*.088);rd.add(rut);}
@@ -901,7 +903,7 @@ async function buildIsland(){
 
 
   /* ---- estado real del juego: construcciones, senderos, bandido y dados ---- */
-  const LB=new Map(),LRD=new Map();let lastRoll=null;
+  const LB=new Map(),LRD=new Map();MK.LRD=LRD;let lastRoll=null;
   const PCs=o=>{const c=(LV&&LV.G.players[o]&&LV.G.players[o].color)||PCOL[o%4],k=new THREE.Color(c),h={};k.getHSL(h);k.setHSL(h.h,Math.min(1,h.s*1.08),h.l*.66);return '#'+k.getHexString();};
   const nearC=(x,z)=>{let b=null,bd=1e9;for(const c of cmap.values()){const d=Math.hypot(c.x-x,c.z-z);if(d<bd){bd=d;b=c;}}return bd<.3?b:null;};
   const popIn=(g,s1)=>tween(.55,u=>{const e=u<1?1-Math.pow(1-u,3)*Math.cos(u*9):1;g.scale.setScalar(Math.max(.001,s1*e));},()=>g.scale.setScalar(s1));
@@ -1285,6 +1287,463 @@ const mkG=(src,sc)=>col=>{const o=src({...KB});
   const b=new THREE.Box3().setFromObject(o);o.position.y-=b.min.y;
   const g=new THREE.Group(),inner=new THREE.Group();inner.add(o);inner.scale.setScalar(sc);g.add(inner);
   if(o.userData.animate)sknAnim.push({g,f:o.userData.animate});return g;};
+/* senderos: un molde fusionado por estilo y color; cada sendero es una copia que comparte geometría y materiales */
+const mkR=src=>{const cache=new Map();return col=>{const k=String(col);let t=cache.get(k);
+  if(!t){t=src({...KB});t.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;}});if(t.userData.setColorJugador)t.userData.setColorJugador(col);
+    try{sknMerge(t);}catch(e){console.error('sendero merge',e);}cache.set(k,t);}
+  return t.clone(true);};};
+MK.RD={def:mkR(function(K){
+// Sendero clásico (alternativa) — camino empedrado de aldea: adoquines redondeados, bordillos de madera del color del jugador,
+// mojón de piedra en una punta y farol de madera en la otra. Largo 0,74 (eje X), base en y=0
+const {THREE, mat, put, rbox, lathe, jitter, rng, mirror} = K;
+const group = new THREE.Group();
+const L = 0.74, r = rng(31);
+const mTierra = mat(0x7a5c3a, {r: 1}), mTierra2 = mat(0x8e6c44, {r: 1});
+const mPiedras = [mat(0xa59c8c, {r: .9}), mat(0x857d70, {r: .9}), mat(0xc2b69e, {r: .9}), mat(0x9c8a72, {r: .9})];
+const mJunta = mat(0x5f5444, {r: 1});
+const mBord = mat(0xcc3333, {r: .7});                          // bordillos: color del jugador
+const mBordOsc = mat(0x8a2020, {r: .75});
+const mEstaca = mat(0x4a3220, {r: .9}), mMadera = mat(0x6b4a2b, {r: .9});
+const mPasto = mat(0x5f9440, {r: 1}), mPasto2 = mat(0x7aab4c, {r: 1});
+const mFlor = mat(0xf4e27a, {r: .8}), mFlor2 = mat(0xffffff, {r: .8});
+const mHierro = mat(0x2b2b30, {m: .6, r: .4});
+const mLuz = mat(0xffc46b, {r: .3});
+if (mLuz.emissive) { mLuz.emissive.set(0xffa53d); mLuz.emissiveIntensity = .8; }
+group.userData.setColorJugador = c => {
+  mBord.color.set(c);
+  mBordOsc.color.set(c).multiplyScalar(.62);
+};
+
+// cama de tierra apisonada, un poco más ancha que el camino
+put(group, rbox(L + .06, .012, .25, .006, 1), mTierra, [0, .006, 0]);
+// junta oscura bajo los adoquines
+put(group, rbox(L, .01, .15, .003, 1), mJunta, [0, .014, 0]);
+// adoquines redondeados, en hiladas desplazadas (aparejo)
+const filas = 4, ancho = .15, al = ancho / filas, lp = .052;
+for (let f = 0; f < filas; f++) {
+  const z = -ancho / 2 + al * (f + .5), off = f % 2 ? lp / 2 : 0;
+  const n = Math.floor((L - off) / lp);
+  for (let i = 0; i < n; i++) {
+    const x = -L / 2 + off + lp * (i + .5);
+    if (x + lp / 2 > L / 2 + .001) continue;
+    const w = lp - .008 - r() * .006, d = al - .008 - r() * .004, h = .01 + r() * .004;
+    put(group, rbox(w, h, d, .0042, 2), mPiedras[(f * 7 + i * 3) % 4], [x + (r() - .5) * .004, .016 + h / 2, z + (r() - .5) * .003], [(r() - .5) * .08, (r() - .5) * .18, (r() - .5) * .08]);
+  }
+}
+// bordillos de madera pintada (color del jugador) con estacas
+mirror(s => {
+  const z = s * .093;
+  const tramos = 3, lt = (L + .01) / tramos;
+  for (let t = 0; t < tramos; t++) {                                                   // tres vigas con juntas
+    const xc = -L / 2 - .005 + lt * (t + .5);
+    put(group, rbox(lt - .006, .026, .032, .007, 2), mBord, [xc, .025, z], [(t - 1) * .03, 0, 0]);
+    for (const e of [-1, 1]) put(group, rbox(.006, .028, .036, .002, 1), mBordOsc, [xc + e * (lt / 2 - .012), .025, z]);   // zunchos
+  }
+  put(group, rbox(L + .012, .008, .038, .003, 1), mBordOsc, [0, .012, z]);           // asiento oscuro
+  for (let i = 0; i < 4; i++) {                                                        // estacas por fuera, bajas
+    const x = -L / 2 + lt * (i) - .005;
+    put(group, lathe([[0, 0], [.007, 0], [.007, .03], [.004, .036], [0, .037]], 6), mEstaca, [Math.max(-L / 2 + .01, Math.min(L / 2 - .01, x)), .008, z + s * .022]);
+  }
+  // pasto y flores a lo largo del borde exterior
+  for (let i = 0; i < 6; i++) {
+    const x = -L / 2 + .06 + i * (L - .12) / 5 + (r() - .5) * .03;
+    put(group, jitter(new THREE.IcosahedronGeometry(.016 + r() * .006, 0), .004, 70 + i + (s > 0 ? 9 : 0)), i % 2 ? mPasto : mPasto2, [x, .018, z + s * .036], [0, 0, 0], [1.3, .6, 1]);
+    if (i % 2 === 0) put(group, new THREE.IcosahedronGeometry(.006, 0), i % 4 ? mFlor : mFlor2, [x + .008, .03, z + s * .04]);
+  }
+});
+// mojón de piedra en una punta, con remate del color del jugador
+{
+  const x = -L / 2 + .02, z = .125;
+  put(group, rbox(.05, .012, .05, .004, 1), mPiedras[1], [x, .006, z]);
+  put(group, lathe([[0, 0], [.018, 0], [.017, .05], [.012, .062], [0, .066]], 8), mPiedras[2], [x, .012, z]);
+  put(group, rbox(.03, .01, .006, .002, 1), mBord, [x, .045, z + .016]);
+  put(group, new THREE.SphereGeometry(.009, 8, 6), mBord, [x, .082, z]);
+}
+// farol de madera en la otra punta
+{
+  const x = L / 2 - .02, z = -.125;
+  put(group, rbox(.034, .012, .034, .004, 1), mPiedras[0], [x, .006, z]);
+  put(group, rbox(.012, .13, .012, .002, 1), mMadera, [x, .075, z]);
+  put(group, rbox(.05, .009, .009, .002, 1), mMadera, [x + .02, .136, z]);           // brazo
+  put(group, new THREE.CylinderGeometry(.002, .002, .014, 4), mHierro, [x + .04, .125, z]);
+  put(group, rbox(.022, .026, .022, .003, 1), mLuz, [x + .04, .104, z]);
+  put(group, new THREE.ConeGeometry(.018, .016, 4), mBord, [x + .04, .124, z], [0, Math.PI / 4, 0]);   // sombrerete del farol
+  put(group, rbox(.026, .004, .026, .001, 1), mHierro, [x + .04, .09, z]);
+}
+// mancha de tierra suelta junto a las puntas
+mirror(s => put(group, jitter(new THREE.CylinderGeometry(.04, .045, .006, 7), .004, s > 0 ? 3 : 4), mTierra2, [s * (L / 2 + .012), .004, s * -.02]));
+return group;
+
+}),
+en:mkR(function(K){
+// Sendero inglés — camino de campiña con muros de piedra seca y remate del color del jugador. Largo 0,74 (eje X), base en y=0
+const {THREE, mat, put, rbox, extrude, jitter, rng, mirror} = K;
+const group = new THREE.Group();
+const r = rng(21);
+const L = 0.74;
+const mGrava = mat(0xb8a98a, {r: 1}), mGravaOsc = mat(0x8f8168, {r: 1});
+const mPiedra = mat(0x9a958c, {r: .95}), mPiedra2 = mat(0x7e7a72, {r: .95});
+const mRemate = mat(0xcc3333, {r: .7});                       // color del jugador
+const mSeto = mat(0x4f7d3a, {r: 1}), mSeto2 = mat(0x6a9a46, {r: 1});
+group.userData.setColorJugador = c => { mRemate.color.set(c); };
+
+// lecho de grava con dos huellas
+put(group, rbox(L + .08, .014, .2, .006, 1), mGrava, [0, .007, 0]);
+mirror(s => put(group, rbox(L + .06, .006, .03, .003, 1), mGravaOsc, [0, .015, s * .05]));
+for (let i = 0; i < 10; i++) {
+  const g = jitter(new THREE.IcosahedronGeometry(.01 + r() * .006, 0), .003, i + 3);
+  put(group, g, i % 2 ? mPiedra : mPiedra2, [-L / 2 + .04 + r() * (L - .08), .016, (r() - .5) * .08], [r() * 3, r() * 3, 0], [1, .5, 1]);
+}
+// muros de piedra seca a ambos lados, con remate de color
+mirror(s => {
+  const z = s * .118;
+  put(group, rbox(L, .05, .045, .008, 1), mPiedra2, [0, .025, z]);
+  for (let i = 0; i < 9; i++) {                                // piedras sueltas en la cara del muro
+    const x = -L / 2 + .04 + i * (L - .08) / 8;
+    put(group, jitter(new THREE.BoxGeometry(.06 + r() * .02, .022, .012), .004, 40 + i + (s > 0 ? 20 : 0)), i % 2 ? mPiedra : mPiedra2, [x, .018 + (i % 2) * .016, z + s * .022]);
+  }
+  put(group, rbox(L + .01, .018, .052, .006, 1), mRemate, [0, .058, z]);            // remate (color del jugador)
+  // setos en las puntas
+  mirror(e => put(group, jitter(new THREE.IcosahedronGeometry(.032, 1), .006, 9 + e + s), e > 0 ? mSeto : mSeto2, [e * (L / 2 + .015), .03, z], [0, 0, 0], [1, .9, 1]));
+});
+// letrero de camino en una punta
+const mMadera = mat(0x6b4a2b, {r: .9}), mCartel = mat(0xe8dcc0, {r: .85});
+put(group, rbox(.01, .1, .01, .002, 1), mMadera, [-L / 2 + .03, .05, -.075]);
+put(group, rbox(.07, .02, .006, .002, 1), mCartel, [-L / 2 + .055, .088, -.075], [0, 0, .08]);
+put(group, extrude([[0, 0], [.014, .01], [0, .02]], .006, 0), mCartel, [-L / 2 + .09, .081, -.075]);
+return group;
+
+}),
+es:mkR(function(K){
+// Sendero castellano — puente de piedra en arco con pretil de azulejos del color del jugador. Largo 0,74 (eje X), base en y=0
+const {THREE, mat, put, rbox, extrude, jitter, rng, mirror} = K;
+const group = new THREE.Group();
+const L = 0.74, W = 0.2, r = rng(7);
+const mArenisca = mat(0xd8b27a, {r: .9}), mArenisca2 = mat(0xc49a63, {r: .9});
+const mAdoquin = mat(0xb9946a, {r: 1}), mJunta = mat(0x7d5f3d, {r: 1});
+const mTerracota = mat(0xb5573a, {r: .85});
+const mAzulejo = mat(0xcc3333, {r: .45});                     // color del jugador
+const mBlanco = mat(0xf2ede2, {r: .8});
+group.userData.setColorJugador = c => { mAzulejo.color.set(c); };
+
+// tablero del puente con leve lomo (más alto al centro)
+const N = 7, H0 = .045, H1 = .075;
+const perfil = [];
+for (let i = 0; i <= N; i++) { const t = i / N; perfil.push([-L / 2 + t * L, H0 + (H1 - H0) * Math.sin(Math.PI * t)]); }
+// cuerpo con arco: silueta lateral con el ojo del puente recortado abajo
+const ra = .15, arco = [];
+for (let i = 0; i <= 10; i++) { const a = Math.PI - Math.PI * i / 10; arco.push([Math.cos(a) * ra, Math.sin(a) * ra * .32]); }
+const silueta = [[-L / 2, 0], ...arco, [L / 2, 0], ...perfil.slice().reverse()];
+const cuerpo = extrude(silueta, W, 0);
+put(group, cuerpo, mArenisca, [0, 0, 0]);
+// dovelas del arco (color más oscuro) y sombra bajo el arco
+mirror(s => {
+  for (let i = 0; i < 7; i++) {
+    const a = Math.PI * (i + .5) / 7;
+    put(group, rbox(.026, .02, .012, .003, 1), mArenisca2, [Math.cos(a) * ra * 1.04, Math.sin(a) * ra * .32 + .006, s * (W / 2 + .002)], [0, 0, a - Math.PI / 2]);
+  }
+});
+put(group, new THREE.BoxGeometry(ra * 1.6, .01, W * .9), mJunta, [0, .004, 0]);
+// adoquinado sobre el tablero (sigue el lomo)
+for (let i = 0; i < N; i++) {
+  const x0 = perfil[i][0], x1 = perfil[i + 1][0], y0 = perfil[i][1], y1 = perfil[i + 1][1];
+  const xm = (x0 + x1) / 2, ym = (y0 + y1) / 2, ang = Math.atan2(y1 - y0, x1 - x0), len = Math.hypot(x1 - x0, y1 - y0);
+  for (let k = 0; k < 3; k++) put(group, rbox(len - .006, .008, .036, .003, 1), k === 1 ? mAdoquin : mArenisca2, [xm, ym + .004, (k - 1) * .04], [0, 0, ang]);
+  // pretiles bajos encalados con remate de azulejo
+  mirror(s => {
+    put(group, rbox(len + .002, .03, .022, .003, 1), mBlanco, [xm, ym + .018, s * (W / 2 - .011)], [0, 0, ang]);
+    put(group, rbox(len + .002, .01, .028, .003, 1), mAzulejo, [xm, ym + .038, s * (W / 2 - .011)], [0, 0, ang]);
+  });
+}
+// pilares de terracota en las cuatro puntas, con bola
+mirror(sx => mirror(sz => {
+  const x = sx * (L / 2 - .02);
+  put(group, rbox(.034, .07, .034, .004, 1), mTerracota, [x, H0 + .035, sz * (W / 2 - .011)]);
+  put(group, new THREE.SphereGeometry(.014, 8, 6), mAzulejo, [x, H0 + .082, sz * (W / 2 - .011)]);
+}));
+// rampas de tierra a los extremos
+mirror(s => put(group, extrude([[0, 0], [.035, 0], [0, H0]], W, 0), mJunta, [s * (L / 2), 0, 0], [0, s > 0 ? 0 : Math.PI, 0]));
+return group;
+
+}),
+fr:mkR(function(K){
+// Sendero francés — alameda de jardín: grava clara, bordillos de piedra, setos recortados y parterres del color del jugador
+const {THREE, mat, put, rbox, lathe, jitter, rng, mirror} = K;
+const group = new THREE.Group();
+const L = 0.74, r = rng(5);
+const mGrava = mat(0xe8dfca, {r: 1}), mBord = mat(0xf4f1ea, {r: .8});
+const mBoj = mat(0x3f6e34, {r: .95}), mBoj2 = mat(0x527f3f, {r: .95});
+const mFlor = mat(0xcc3333, {r: .8});                         // color del jugador
+const mTierra = mat(0x6b5236, {r: 1}), mMaceta = mat(0xdcd6c8, {r: .75}), mHierro = mat(0x2b2f33, {m: .6, r: .4});
+group.userData.setColorJugador = c => { mFlor.color.set(c); };
+
+// paseo de grava clara con bordillos blancos
+put(group, rbox(L + .04, .012, .11, .004, 1), mGrava, [0, .006, 0]);
+mirror(s => put(group, rbox(L + .04, .02, .014, .004, 1), mBord, [0, .01, s * .062]));
+// setos de boj recortados, con parterres de flores del color del jugador entre tramos
+mirror(s => {
+  const z = s * .108;
+  put(group, rbox(L + .04, .01, .07, .004, 1), mTierra, [0, .005, z]);
+  const tramos = 3, lt = (L - .02) / tramos;
+  for (let i = 0; i < tramos; i++) {
+    const x = -L / 2 + .01 + lt * (i + .5);
+    put(group, rbox(lt * .52, .04, .05, .012, 2), i % 2 ? mBoj2 : mBoj, [x, .03, z]);
+    if (i < tramos - 1) {                                       // parterre de flores entre setos
+      const xf = x + lt / 2;
+      put(group, rbox(lt * .42, .016, .05, .008, 1), mFlor, [xf, .014, z]);
+      for (let k = 0; k < 4; k++) put(group, new THREE.IcosahedronGeometry(.008, 0), mFlor, [xf + (k - 1.5) * .018, .026, z + (k % 2 ? .012 : -.012)]);
+    }
+  }
+});
+// conos de boj en maceta en las cuatro puntas
+mirror(sx => mirror(sz => {
+  const x = sx * (L / 2 - .005), z = sz * .108;
+  put(group, lathe([[0, 0], [.018, 0], [.024, .028], [0, .028]], 8), mMaceta, [x, 0, z]);
+  put(group, lathe([[0, 0], [.022, 0], [.016, .03], [0, .07]], 8), mBoj, [x, .026, z]);
+}));
+// banco de hierro al centro de un lado
+put(group, rbox(.08, .006, .02, .002, 1), mHierro, [0, .03, -.075]);
+mirror(s => put(group, rbox(.006, .03, .02, .001, 1), mHierro, [s * .035, .015, -.075]));
+return group;
+
+}),
+de:mkR(function(K){
+// Sendero alemán — pasarela de entramado (Fachwerk) con pretiles encalados y portales techados del color del jugador
+const {THREE, mat, put, rbox, extrude, mirror} = K;
+const group = new THREE.Group();
+const L = 0.74, W = .17;
+const mMadera = mat(0x8a5a32, {r: .85}), mViga = mat(0x4a2e1a, {r: .85}), mBlanco = mat(0xf0ead8, {r: .9});
+const mPiedra = mat(0x9b968c, {r: .95}), mTejado = mat(0xcc3333, {r: .65});     // tejados: color del jugador
+const mTejaOsc = mat(0x991f1f, {r: .7});
+group.userData.setColorJugador = c => {
+  mTejado.color.set(c);
+  mTejaOsc.color.set(c).multiplyScalar(.72);
+};
+// estribos de piedra y tablero de tablas
+mirror(s => put(group, rbox(.07, .03, W + .03, .005, 1), mPiedra, [s * (L / 2 - .035), .015, 0]));
+put(group, rbox(L, .014, W, .003, 1), mMadera, [0, .034, 0]);
+for (let i = 0; i < 13; i++) put(group, new THREE.BoxGeometry(.004, .002, W * .96), mViga, [-L / 2 + .03 + i * (L - .06) / 12, .042, 0]);
+// pretiles de entramado: antepecho encalado con cruces de San Andrés
+const Y0 = .041, HP = .04, LP = L - .16, n = 4;
+mirror(s => {
+  const z = s * (W / 2 - .006);
+  put(group, new THREE.BoxGeometry(LP, HP, .006), mBlanco, [0, Y0 + HP / 2, z]);
+  put(group, rbox(LP + .01, .012, .02, .003, 1), mTejado, [0, Y0 + HP + .002, z]);           // pasamanos pintado (color del jugador)
+  put(group, rbox(LP + .01, .008, .012, .002, 1), mViga, [0, Y0 + .004, z]);
+  for (let i = 0; i <= n; i++) put(group, rbox(.01, HP, .012, .002, 1), mViga, [-LP / 2 + i * LP / n, Y0 + HP / 2, z]);
+  for (let i = 0; i < n; i++) {
+    const xc = -LP / 2 + (i + .5) * LP / n, w = LP / n, d = Math.hypot(w, HP);
+    for (const a of [1, -1]) put(group, new THREE.BoxGeometry(d * .9, .005, .008), mViga, [xc, Y0 + HP / 2, z + s * .002], [0, 0, a * Math.atan2(HP, w)]);
+  }
+});
+// portales techados en ambos extremos (tejado a dos aguas del color del jugador)
+mirror(sx => {
+  const x = sx * (L / 2 - .045), HPo = .085;
+  mirror(sz => put(group, rbox(.014, HPo, .014, .002, 1), mViga, [x, Y0 + HPo / 2, sz * (W / 2 - .006)]));
+  put(group, rbox(.016, .012, W + .01, .002, 1), mViga, [x, Y0 + HPo, 0]);
+  mirror(sz => put(group, new THREE.BoxGeometry(.006, .04, .006), mViga, [x, Y0 + HPo - .02, sz * (W / 2 - .03)], [sz * .7, 0, 0]));   // jabalcones
+  const yR = Y0 + HPo + .006, alto = .045, ancho = W / 2 + .025, ang = Math.atan2(alto, ancho), largo = Math.hypot(alto, ancho) + .006;
+  mirror(sz => {
+    put(group, rbox(.075, .01, largo, .003, 1), mTejado, [x, yR + alto / 2, sz * ancho / 2], [sz * ang, 0, 0]);
+    for (let i = 0; i < 3; i++) put(group, new THREE.BoxGeometry(.077, .003, .005), mTejaOsc, [x, yR + alto * (i + 1) / 4 + .006, sz * ancho * (1 - (i + 1) / 4)], [sz * ang, 0, 0]);
+  });
+  mirror(e => put(group, extrude([[-W / 2 - .005, 0], [W / 2 + .005, 0], [0, alto - .002]], .006, 0), mBlanco, [x + e * .03, yR, 0], [0, Math.PI / 2, 0]));
+  put(group, rbox(.08, .008, .012, .003, 1), mViga, [x, yR + alto + .003, 0]);
+});
+return group;
+
+}),
+got:mkR(function(K){
+// Sendero gótico — calzada de pizarra sobre arcos ojivales, con pretil oscuro, faroles y gallardetes del color del jugador
+const {THREE, mat, put, rbox, extrude, jitter, rng, mirror} = K;
+const group = new THREE.Group();
+const L = 0.74, W = .18, r = rng(13);
+const mPiedra = mat(0x5e5a63, {r: .95}), mPiedra2 = mat(0x47444c, {r: .95}), mLosa = mat(0x3c3f47, {r: .9});
+const mHierro = mat(0x1d1d22, {m: .7, r: .35}), mTrim = mat(0xcc3333, {r: .6});              // color del jugador
+const mVidrio = mat(0xffb85c, {r: .3});
+if (mVidrio.emissive) { mVidrio.emissive.set(0xff9a30); mVidrio.emissiveIntensity = .7; }
+group.userData.setColorJugador = c => { mTrim.color.set(c); };
+
+const H = .05;
+// cuerpo de la calzada con tres arcos ojivales en cada costado
+const sil = [[-L / 2, 0]];
+const arcos = 3, wa = .11, xs = [-.22, 0, .22];
+for (const xc of xs) {
+  sil.push([xc - wa / 2, 0]);
+  for (let i = 1; i < 6; i++) { const t = i / 6, a = Math.PI * t; sil.push([xc - wa / 2 + wa * t, Math.min(H - .012, Math.sin(a) ** .6 * (H - .014))]); }
+  sil.push([xc + wa / 2, 0]);
+}
+sil.push([L / 2, 0], [L / 2, H], [-L / 2, H]);
+put(group, extrude(sil, W, 0), mPiedra, [0, 0, 0]);
+// losas de pizarra irregulares
+for (let i = 0; i < 8; i++) for (let k = 0; k < 2; k++) {
+  const x = -L / 2 + .045 + i * (L - .09) / 7 + (k ? .02 : 0);
+  put(group, jitter(rbox(.08, .008, .058, .003, 1), .002, i * 3 + k), (i + k) % 2 ? mLosa : mPiedra2, [x, H + .004, (k - .5) * .064]);
+}
+// pretiles con remate del color del jugador
+mirror(s => {
+  const z = s * (W / 2 - .012);
+  put(group, rbox(L, .032, .022, .003, 1), mPiedra2, [0, H + .016, z]);
+  put(group, rbox(L + .004, .008, .028, .002, 1), mTrim, [0, H + .035, z]);
+  for (let i = 0; i < 6; i++) put(group, new THREE.ConeGeometry(.005, .03, 4), mHierro, [-L / 2 + .07 + i * (L - .14) / 5, H + .052, z]);   // puntas de hierro
+});
+// faroles en dos esquinas opuestas con gallardete
+for (const [sx, sz] of [[-1, 1], [1, -1]]) {
+  const x = sx * (L / 2 - .02), z = sz * (W / 2 - .012);
+  put(group, rbox(.03, .02, .03, .003, 1), mPiedra2, [x, H + .01, z]);
+  put(group, new THREE.CylinderGeometry(.004, .005, .07, 6), mHierro, [x, H + .055, z]);
+  put(group, rbox(.024, .026, .024, .003, 1), mVidrio, [x, H + .1, z]);
+  put(group, new THREE.ConeGeometry(.019, .022, 4), mHierro, [x, H + .124, z], [0, Math.PI / 4, 0]);
+  put(group, extrude([[0, 0], [.045, -.011], [0, -.022]], .002, 0), mTrim, [x, H + .082, z], [0, sz > 0 ? 0 : Math.PI, 0]);   // gallardete
+}
+return group;
+
+}),
+fut:mkR(function(K){
+// Sendero futurista — vía magnética: losa grafito flotante sobre pilones, carenado blanco con franja del color del jugador,
+// barandas de vidrio con pasamanos de luz, arco de acceso, pórtico de sensores, tótem, jardineras, aerogenerador y panel solar. Largo 0,74 (eje X), base en y=0
+const {THREE, mat, put, rbox, lathe, mirror} = K;
+const group = new THREE.Group();
+const L = 0.74;
+const mGrafito = mat(0x232a33, {r: .45, m: .35}), mPanel = mat(0x3c4757, {r: .4}), mMetal = mat(0x9aa5ae, {m: .75, r: .28});
+const mBlanco = mat(0xeef2f5, {r: .35}), mOscuro = mat(0x14181e, {r: .3, m: .4});
+const glow = (c, k = 1.1) => { const m = mat(c, {r: .3}); if (m.emissive) { m.emissive.set(c); m.emissiveIntensity = k; } return m; };
+const mCian = glow(0x3fe0ff), mJug = glow(0xcc3333);                                       // mJug: color del jugador
+const mVidrio = new THREE.MeshStandardMaterial({color: 0x9fe8ff, roughness: .05, metalness: .1, transparent: true, opacity: .32, depthWrite: false});
+const mSolar = mat(0x1b2f5c, {r: .2, m: .5});
+group.userData.setColorJugador = c => {
+  mJug.color.set(c); if (mJug.emissive) mJug.emissive.set(c);
+};
+
+const Y = .05;                                                     // altura de la losa
+// placa de anclaje en el suelo con anillo de luz bajo la vía
+put(group, rbox(L - .1, .006, .1, .003, 1), mOscuro, [0, .003, 0]);
+mirror(s => put(group, rbox(L - .14, .003, .006, .001, 1), mCian, [0, .007, s * .044]));
+// pilones de tres patas con anillo de levitación
+mirror(s => {
+  const x = s * (L / 2 - .11);
+  put(group, new THREE.CylinderGeometry(.028, .034, .01, 8), mGrafito, [x, .008, 0]);
+  put(group, lathe([[0, 0], [.016, 0], [.011, .02], [.011, Y - .03], [.018, Y - .022], [0, Y - .022]], 10), mMetal, [x, .012, 0]);
+  put(group, new THREE.TorusGeometry(.021, .0035, 4, 14), mCian, [x, Y - .02, 0], [Math.PI / 2, 0, 0]);
+  mirror(z => put(group, rbox(.008, .02, .05, .002, 1), mGrafito, [x, .02, z * .02], [z * .5, 0, 0]));   // aletas
+});
+// losa flotante: núcleo grafito + carenado blanco a los costados con franja del color del jugador
+put(group, rbox(L, .018, .17, .008, 2), mGrafito, [0, Y, 0]);
+mirror(s => {
+  put(group, rbox(L - .02, .024, .022, .009, 2), mBlanco, [0, Y - .002, s * .086]);
+  put(group, rbox(L - .06, .006, .004, .001, 1), mJug, [0, Y - .002, s * .098]);            // franja lateral (color del jugador)
+  for (let i = 0; i < 7; i++) put(group, new THREE.SphereGeometry(.0035, 6, 4), mCian, [-L / 2 + .07 + i * (L - .14) / 6, Y - .013, s * .095]);   // luces de posición
+});
+// cubierta: paneles con juntas
+for (let i = 0; i < 6; i++) put(group, rbox((L - .04) / 6 - .006, .004, .12, .002, 1), mPanel, [-L / 2 + .02 + (L - .04) / 6 * (i + .5), Y + .011, 0]);
+// carril central: dos líneas y chevrones del color del jugador
+mirror(s => put(group, rbox(L - .08, .004, .006, .002, 1), mJug, [0, Y + .0135, s * .026]));
+for (let i = 0; i < 6; i++) {
+  const x = -L / 2 + .09 + i * (L - .18) / 5;
+  mirror(s => put(group, rbox(.03, .005, .008, .002, 1), mJug, [x - .009, Y + .014, s * .009], [0, s * .75, 0]));
+}
+// barandas de vidrio con postes y pasamanos de luz cian
+mirror(s => {
+  const z = s * .076, HV = .04;
+  put(group, new THREE.BoxGeometry(L - .14, HV, .003), mVidrio, [0, Y + .01 + HV / 2, z]);
+  put(group, rbox(L - .13, .006, .008, .002, 1), mCian, [0, Y + .012 + HV, z]);
+  for (let i = 0; i < 5; i++) put(group, rbox(.006, HV + .004, .01, .002, 1), mBlanco, [-(L - .14) / 2 + i * (L - .14) / 4, Y + .01 + HV / 2, z]);
+});
+// arco de acceso en una punta: marco blanco, aro interior del color del jugador y antena
+{
+  const x = L / 2 - .035, HA = .12, W = .16;
+  mirror(s => put(group, rbox(.026, HA, .016, .005, 2), mBlanco, [x, Y + HA / 2, s * (W / 2)]));
+  put(group, rbox(.026, .02, W + .016, .006, 2), mBlanco, [x, Y + HA, 0]);
+  put(group, rbox(.028, .006, W - .02, .002, 1), mJug, [x, Y + HA - .015, 0]);
+  mirror(s => put(group, rbox(.012, HA - .03, .004, .0015, 1), mJug, [x, Y + (HA - .03) / 2 + .005, s * (W / 2 - .01)]));
+  put(group, rbox(.03, .01, .03, .003, 1), mOscuro, [x, Y + HA + .015, 0]);
+  put(group, new THREE.CylinderGeometry(.0018, .0018, .05, 4), mMetal, [x, Y + HA + .045, 0]);
+  put(group, new THREE.SphereGeometry(.006, 8, 6), mJug, [x, Y + HA + .072, 0]);
+}
+// pórtico de sensores a media vía: arco blanco con aro interior del color del jugador
+{
+  const x = -.12;
+  put(group, new THREE.TorusGeometry(.088, .007, 6, 24, Math.PI), mBlanco, [x, Y + .004, 0], [0, Math.PI / 2, 0]);
+  put(group, new THREE.TorusGeometry(.079, .0028, 4, 24, Math.PI), mJug, [x, Y + .004, 0], [0, Math.PI / 2, 0]);
+  put(group, rbox(.016, .008, .016, .003, 1), mOscuro, [x, Y + .095, 0]);                          // sensor en la clave
+  put(group, new THREE.SphereGeometry(.0045, 8, 6), mCian, [x, Y + .09, 0]);
+  mirror(s => put(group, rbox(.02, .012, .02, .004, 1), mOscuro, [x, Y + .01, s * .088]));        // zapatas
+}
+// tótem holográfico junto al arco de acceso
+{
+  const x = L / 2 - .1, z = -.118;
+  put(group, rbox(.03, .008, .03, .003, 1), mOscuro, [x, .004, z]);
+  put(group, rbox(.012, .085, .028, .004, 2), mGrafito, [x, .05, z]);
+  put(group, rbox(.002, .05, .02, .001, 1), mCian, [x + .007, .056, z]);                           // pantalla
+  put(group, rbox(.014, .008, .03, .003, 1), mJug, [x, .096, z]);                                  // remate del color del jugador
+}
+// jardineras ecológicas a ambos costados
+mirror(s => {
+  const x = .09, z = s * .12;
+  put(group, lathe([[0, 0], [.014, 0], [.02, .018], [.018, .022], [0, .022]], 12), mBlanco, [x, 0, z]);
+  put(group, rbox(.034, .003, .004, .001, 1), mJug, [x, .012, z + s * .016]);
+  put(group, new THREE.IcosahedronGeometry(.02, 1), mat(0x3fae6a, {r: .7}), [x, .034, z], [0, 0, 0], [1, .8, 1]);
+  put(group, new THREE.IcosahedronGeometry(.012, 0), mat(0x5fd08a, {r: .7}), [x + .008, .046, z - s * .004]);
+});
+// en la otra punta: aerogenerador (como el del pueblo) y panel solar
+{
+  const x = -L / 2 + .035, z = .118;
+  put(group, rbox(.03, .008, .03, .003, 1), mOscuro, [x, .004, z]);
+  put(group, new THREE.CylinderGeometry(.0028, .0045, .17, 8), mBlanco, [x, .093, z]);
+  put(group, rbox(.022, .009, .01, .004, 2), mBlanco, [x + .004, .178, z]);
+  put(group, new THREE.SphereGeometry(.0045, 8, 6), mJug, [x + .016, .178, z]);
+  for (let k = 0; k < 3; k++) {
+    const a = k * Math.PI * 2 / 3 + .3;
+    put(group, rbox(.003, .062, .008, .0015, 1), mBlanco, [x + .018, .178 + Math.cos(a) * .031, z + Math.sin(a) * .031], [a, 0, 0]);
+  }
+}
+{
+  const x = -L / 2 + .04, z = -.118;
+  put(group, rbox(.006, .03, .006, .001, 1), mMetal, [x, .015, z]);
+  put(group, rbox(.062, .002, .046, .001, 1), mBlanco, [x, .0295, z], [.45, 0, 0]);
+  put(group, rbox(.058, .004, .042, .001, 1), mSolar, [x, .032, z], [.45, 0, 0]);
+  for (let k = 1; k < 3; k++) put(group, new THREE.BoxGeometry(.001, .005, .04), mMetal, [x - .029 + k * .0193, .032, z], [.45, 0, 0]);
+}
+// balizas en las puntas del lado sin arco
+[-1].forEach(sz => {
+  put(group, new THREE.CylinderGeometry(.006, .008, .03, 6), mPanel, [-(L / 2 - .012), Y + .022, sz * .072]);
+  put(group, new THREE.SphereGeometry(.006, 6, 4), mJug, [-(L / 2 - .012), Y + .04, sz * .072]);
+});
+return group;
+
+}),
+ori:mkR(function(K){
+// Sendero original — la ficha clásica: un listón rectangular de madera, delgado y alargado, del color del jugador.
+// Largo 0,74 sobre el eje X (un lado de hexágono = 1), base en y=0.
+const {THREE, mat, put, rbox} = K;
+const group = new THREE.Group();
+const mMadera = mat(0x2f6fc0, {r: .78});                       // pintura del jugador
+group.userData.setColorJugador = c => { mMadera.color.set(c); };
+const L = .74, A = .09, H = .085;                              // largo, ancho, alto
+put(group, rbox(L, H, A, .012, 2), mMadera, [0, H / 2, 0]);
+return group;
+
+})};
+MK.ORI=()=>{const o=(function(K){
+// Ladrón original — el peón gris torneado de las primeras ediciones: base redonda, cuerpo ovalado y cabeza en forma de cúpula.
+// Alto ≈ 1, una sola pieza de madera gris mate. No usa color de jugador.
+const {THREE, mat, put, lathe} = K;
+const group = new THREE.Group();
+const mGris = mat(0x8e948f, {r: .82, flat: false});
+const seg = Math.max(16, Math.round(28 * (K.D || 1)));
+// perfil (radio, altura) de abajo hacia arriba
+const perfil = [
+  [0, 0], [.2, 0], [.225, .008], [.235, .03], [.232, .05], [.22, .066], [.19, .074],   // base con canto redondeado
+  [.17, .08], [.168, .11], [.175, .17], [.178, .24], [.172, .31], [.158, .38], [.14, .44], [.125, .48],   // cuerpo ovalado
+  [.118, .5], [.122, .53],                                                              // cuello apenas marcado
+  [.128, .58], [.13, .65], [.127, .72], [.117, .79], [.1, .85], [.076, .9], [.045, .935], [.018, .95], [0, .953]   // cabeza
+];
+put(group, lathe(perfil, seg), mGris, [0, 0, 0]);
+return group;
+
+})({...KB});
+  o.traverse(m=>{if(m.isMesh){m.castShadow=true;}});const b=new THREE.Box3().setFromObject(o);o.position.y-=b.min.y;
+  const w=new THREE.Group();w.add(o);w.scale.setScalar(.5/Math.max(.01,b.max.y-b.min.y));return w;};
 MK.ROB=()=>{const o=(function(K){
 // Ladrón encapuchado v2 (Taller 3D, id umx8hk4vs) — low-poly facetado, alto ≈ 1
 const {THREE, mat, put, rbox, sculpt, jitter, smooth, lerp, mirror, lathe, D} = K;
@@ -2427,10 +2886,38 @@ group.userData.animate = (t) => {
 
 return group;
 
-},0.32)}};})();
+},0.32)},
+ori:{c:mkG(function(K){
+// Castillo original — la ficha clásica de madera pintada: un cuerpo alto a dos aguas con un cuerpo bajo de techo plano al costado,
+// todo de una pieza y del color del jugador. Alto ≈ 1 (caballete), +Z al frente.
+const {THREE, mat, put, extrude} = K;
+const group = new THREE.Group();
+const mMadera = mat(0x2f6fc0, {r: .78});                       // pintura del jugador
+group.userData.setColorJugador = c => { mMadera.color.set(c); };
+const b = .022, F = .72;                                       // bisel y fondo de la pieza
+// silueta frontal: cuerpo bajo (izquierda, techo plano) + cuerpo alto con frontón (derecha)
+const x0 = -.6, xm = -.1, x1 = .6, hb = .52, hp = .86, pico = 1.18;   // el cuerpo alto sobresale claramente del bajo
+const perfil = [[x0 + b, b], [x1 - b, b], [x1 - b, hp], [(xm + x1) / 2, pico - b * 1.6], [xm, hp], [xm, hb - b], [x0 + b, hb - b]];
+put(group, extrude(perfil, F - 2 * b, b), mMadera, [0, 0, 0]);
+return group;
+
+},0.36),t:mkG(function(K){
+// Pueblo original — la ficha clásica de madera pintada: casita de cinco caras (paredes y techo a dos aguas), toda del color del jugador.
+// Alto ≈ 0,72 (proporción real junto al castillo de alto 1), +Z al frente; el caballete corre de adelante hacia atrás.
+const {THREE, mat, put, extrude} = K;
+const group = new THREE.Group();
+const mMadera = mat(0x2f6fc0, {r: .78});                       // pintura del jugador
+group.userData.setColorJugador = c => { mMadera.color.set(c); };
+const W = .52, H = .45, P = .72, F = .78, b = .02;            // ancho (frontón), alto de pared, alto del caballete, largo, bisel (castillo ≈ 1 de alto)
+const perfil = [[-W / 2 + b, b], [W / 2 - b, b], [W / 2 - b, H], [0, P - b * 1.6], [-W / 2 + b, H]];
+put(group, extrude(perfil, F - 2 * b, b), mMadera, [0, 0, 0], [0, 0, 0]);
+
+return group;
+
+},0.31)}};})();
 const sknSafe=(f,d)=>c=>{try{return f(c)}catch(e){console.error('skin',e);return wrap(d,.082)(c)}};
 /* ===== fin SKINS ===== */
-MK.STYB=null;return {t:{...mk({en:H.en,es:H.es,fr:H.fr,de:H.de,def:H.def},.082),got:sknSafe(SKN.got.t,H.def),fut:sknSafe(SKN.fut.t,H.def)},c:{...mk({en:C.en,es:C.es,fr:C.fr,de:C.de,def:C.def},.082),got:sknSafe(SKN.got.c,C.def),fut:sknSafe(SKN.fut.c,C.def)}};})();
+MK.STYB=null;return {t:{...mk({en:H.en,es:H.es,fr:H.fr,de:H.de,def:H.def},.082),got:sknSafe(SKN.got.t,H.def),fut:sknSafe(SKN.fut.t,H.def),ori:sknSafe(SKN.ori.t,H.def)},c:{...mk({en:C.en,es:C.es,fr:C.fr,de:C.de,def:C.def},.082),got:sknSafe(SKN.got.c,C.def),fut:sknSafe(SKN.fut.c,C.def),ori:sknSafe(SKN.ori.c,C.def)}};})();
 
   MK.STYB=STYB;
   if(!LV)chosen.forEach((c,i)=>{const p=i%4,city=i%2===1;
@@ -2438,7 +2925,7 @@ MK.STYB=null;return {t:{...mk({en:H.en,es:H.es,fr:H.fr,de:H.de,def:H.def},.082),
     g.position.set(c.x,top+.03,c.z);g.rotation.y=hash2(i,3,9)*6;g.scale.setScalar(city?1.35:1.9);world.add(g);
     buildings.push({g,p,city,tiles:c.tiles,x:c.x,z:c.z,top});
     const nb=[...c.nb].map(k=>cmap.get(k)).filter(o=>o.tiles.length>=2);const o=nb[Math.floor(hash2(i,7,2)*nb.length)%nb.length];
-    if(o)mkRoad(c,o,p,PCOL[p]);
+    if(o)mkRoad(c,o,p,PCOL[p],_d);
   });
   MK.apply=(st,first)=>{
     const Vs=st.B.V,Es=st.B.E,own=new Set();
@@ -2449,16 +2936,16 @@ MK.STYB=null;return {t:{...mk({en:H.en,es:H.es,fr:H.fr,de:H.de,def:H.def},.082),
       g.position.set(c.x,top+.03,c.z);g.rotation.y=hash2(v.id,3,9)*6;const s1=city?1.35:1.9;ownMark(g,col,city,(st.G.players[p]||{}).name);world.add(g);
       if(first)g.scale.setScalar(s1);else popIn(g,s1);
       const rec={g,p:p%4,owner:p,city,tiles:c.tiles,x:c.x,z:c.z,top};buildings.push(rec);LB.set(v.id,{g,type:v.b.type,owner:p,rec,sk:_sk});}
-    for(const e of Es){if(e.owner==null||!e.kind||LRD.has(e.id))continue;
+    for(const e of Es){if(e.owner==null||!e.kind)continue;const _rk=(((st.G.players[e.owner]||{}).sty)||{}).t||'def';{const old=LRD.get(e.id);if(old){if(old.sk===_rk)continue;world.remove(old.g);const mi=moored.indexOf(old.g);if(mi>=0)moored.splice(mi,1);LRD.delete(e.id);}}
       const va=Vs[e.a],vb=Vs[e.b];let ca=nearC(va.x/54,va.y/54),cb=nearC(vb.x/54,vb.y/54);
       // un barco puede tener un extremo en mar abierto (sin esquina de tierra cerca): se usa la posición exacta del tablero
       if(e.kind==='ship'){ca=ca||{x:va.x/54,z:va.y/54};cb=cb||{x:vb.x/54,z:vb.y/54};}
       if(!ca||!cb)continue;const col=PCs(e.owner);let g;
       if(e.kind==='ship'){const A=[ca.x,ca.z],B=[cb.x,cb.z],bt=makeBoat(col,1.0,.34,false,(((st.G.players[e.owner]||{}).sty)||{}).t);bt.scale.setScalar(.8);bt.position.set((A[0]+B[0])/2,0,(A[1]+B[1])/2);bt.rotation.y=Math.atan2(-(B[1]-A[1]),B[0]-A[0]);
         bt.userData={base:bt.position.clone(),ph:e.id*1.3,ry:bt.rotation.y,player:true};if(MESA)bt.userData.base.y=SHIPY_MESA;world.add(bt);moored.push(bt);g=bt;}
-      else{g=mkRoad(ca,cb,e.owner,col);}
+      else{g=mkRoad(ca,cb,e.owner,col,_rk);}
       if(!first&&e.kind!=='ship'){const s0=g.scale.clone();g.scale.set(.01,.01,.01);tween(.5,u=>g.scale.setScalar(Math.max(.01,u)),()=>g.scale.set(1,1,1));}
-      LRD.set(e.id,{g});}
+      LRD.set(e.id,{g,sk:_rk});}
     const rt=tiles.find(t=>t.hid===st.G.robber);
     if(rt&&robber&&robber.userData.tile!==rt){
       if(first){robber.position.set(rt.x,rt.top,rt.z);robber.userData.tile=rt;}
@@ -2515,7 +3002,8 @@ MK.STYB=null;return {t:{...mk({en:H.en,es:H.es,fr:H.fr,de:H.de,def:H.def},.082),
    const tail=pm(new THREE.CylinderGeometry(.018,.014,.26,8),fur,0,.22,-.27);tail.rotation.x=-1.0;
    pm(new THREE.SphereGeometry(.022,8,6),furD,0,.31,-.38);
    pumaG.scale.setScalar(1.3);pumaG.visible=false;}
-  window.setRobSkin=k=>{const p=k==='puma';pumaG.visible=p;thiefKids.forEach(o=>o.visible=!p);};
+  /*ORIROB*/const oriG=new THREE.Group();robber.add(oriG);try{if(MK.ORI)oriG.add(MK.ORI());}catch(e){console.error('ladron original',e);}oriG.visible=false;
+  window.setRobSkin=k=>{const p=k==='puma',q=k==='ori';pumaG.visible=p;oriG.visible=q;thiefKids.forEach(o=>o.visible=!p&&!q);};
   if(window.__robSkin)window.setRobSkin(window.__robSkin);
   robber.scale.setScalar(1.7);
   robber.rotation.x=0;
@@ -3153,6 +3641,120 @@ function mz_setMesa(on){
 }
 document.querySelectorAll('#env button').forEach(b=>b.onclick=()=>mz_setMesa(b.dataset.v==='mesa'));
 
+/* ---------- fusión de la decoración fija del tablero (rendimiento en teléfonos) ----------
+   Junta en un solo objeto por material todas las piezas que nunca se mueven (árboles sueltos, cercas, muelles,
+   rocas, montañas…). Quedan aparte: lo animado, lo que se toca o se resalta, lo invisible y lo transparente.
+   ?nomerge en la URL la desactiva (para comparar). */
+function mergeWorldStatic(){
+  if(/[?&]nomerge/.test(location.search))return 0;
+  const keep=new Set();const add=o=>{if(o&&o.isObject3D)keep.add(o);};
+  tileMeshes.forEach(add);tokens.forEach(add);boats.forEach(add);moored.forEach(add);birds.forEach(add);flags.forEach(add);wakes.forEach(add);routeHits.forEach(add);
+  buildings.forEach(b=>add(b.g));shoreFoam.forEach(f=>add(f.m));sheepA.forEach(sp=>add(sp.g));(window.__spin||[]).forEach(add);
+  smokes.forEach(h=>{add(h.g&&h.g.isObject3D&&h.sm?null:h.g);(h.sm||[]).forEach(add);});
+  add(robber);add(diceRaft);add(hlGroup);
+  const r=mergeInto(world,keep);
+  /* lo que se mueve como un bloque (ovejas, fichas, botes) se fusiona por dentro, en su propio espacio */
+  for(const G of [...sheepA.map(sp=>sp.g),...tokens,...boats,...moored]){if(!G||!G.isObject3D)continue;const q=mergeInto(G,keep);r.antes+=q.antes;r.despues+=q.despues;}
+  return r;
+}
+/* materiales con el mismo aspecto se tratan como uno (muchas piezas se crearon con su propia copia);
+   las lámparas (cambian de noche) conservan el suyo */
+const _sigC=new Map();
+function matSig(mt){if(lampMats.includes(mt))return mt.uuid;if(_sigC.has(mt))return _sigC.get(mt);
+  const h=c=>c&&c.getHexString?c.getHexString():'';const u=t=>t?t.uuid:'';
+  const k=[mt.type,h(mt.color),h(mt.emissive),mt.emissiveIntensity,mt.roughness,mt.metalness,u(mt.map),u(mt.bumpMap),mt.bumpScale,u(mt.normalMap),u(mt.emissiveMap),u(mt.alphaMap),mt.flatShading?1:0,mt.side,mt.vertexColors?1:0,mt.opacity,mt.alphaTest,mt.fog?1:0,mt.wireframe?1:0].join(',');
+  _sigC.set(mt,k);return k;}
+function mergeInto(root,keep){
+  root.updateMatrixWorld(true);
+  const inv=new THREE.Matrix4().copy(root.matrixWorld).invert(),by=new Map(),rm=[];
+  root.traverse(m=>{
+    if(!m.isMesh||m.isInstancedMesh||m.isSkinnedMesh||Array.isArray(m.material)||m.renderOrder||m.morphTargetInfluences)return;
+    const mt=m.material;if(!mt||mt.transparent||mt.isShaderMaterial||mt.isRawShaderMaterial||mt.onBeforeCompile&&mt.onBeforeCompile.toString().length>40)return;
+    for(let q=m;q&&q!==root;q=q.parent){if(keep.has(q)||!q.visible)return;}
+    const g0=m.geometry;if(!g0||!g0.attributes.position||!g0.attributes.normal||g0.morphAttributes&&Object.keys(g0.morphAttributes).length)return;
+    const col=!!mt.vertexColors;if(col&&!g0.attributes.color)return;
+    const key=matSig(mt)+'|'+(m.castShadow?1:0)+(m.receiveShadow?1:0)+(m.frustumCulled?1:0);
+    if(!by.has(key))by.set(key,{mt,col,cs:m.castShadow,rs:m.receiveShadow,list:[]});by.get(key).list.push(m);rm.push(m);});
+  let antes=rm.length,despues=0;
+  for(const e of by.values()){
+    if(e.list.length<2){continue;}
+    const P=[],N=[],U=[],C=[];
+    for(const m of e.list){let g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();
+      const M=new THREE.Matrix4().multiplyMatrices(inv,m.matrixWorld);g.applyMatrix4(M);
+      const pos=g.attributes.position.array,nor=g.attributes.normal.array,n=pos.length/3;
+      const uv=g.attributes.uv?g.attributes.uv.array:new Float32Array(n*2),cc=e.col?g.attributes.color.array:null,ck=e.col?g.attributes.color.itemSize:0;
+      if(M.determinant()<0){const sw=(A,k)=>{for(let i=0;i+2<n;i+=3)for(let j=0;j<k;j++){const t=A[(i+1)*k+j];A[(i+1)*k+j]=A[(i+2)*k+j];A[(i+2)*k+j]=t;}};sw(pos,3);sw(nor,3);sw(uv,2);if(cc)sw(cc,ck);}
+      P.push(pos);N.push(nor);U.push(uv);if(cc)C.push(ck===3?cc:(()=>{const o=new Float32Array(n*3);for(let i=0;i<n;i++){o[i*3]=cc[i*ck];o[i*3+1]=cc[i*ck+1];o[i*3+2]=cc[i*ck+2];}return o;})());
+      g.dispose();m.parent.remove(m);}
+    const cat=a=>{let L=0;a.forEach(x=>L+=x.length);const r=new Float32Array(L);let o=0;a.forEach(x=>{r.set(x,o);o+=x.length;});return r;};
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(cat(P),3));g.setAttribute('normal',new THREE.BufferAttribute(cat(N),3));g.setAttribute('uv',new THREE.BufferAttribute(cat(U),2));
+    if(e.col)g.setAttribute('color',new THREE.BufferAttribute(cat(C),3));g.computeBoundingSphere();g.computeBoundingBox();
+    const mm=new THREE.Mesh(g,e.mt);mm.castShadow=e.cs;mm.receiveShadow=e.rs;mm.name='decoracion-fusionada';root.add(mm);despues++;}
+  despues+=[...by.values()].filter(e=>e.list.length<2).length;
+  return {antes,despues};
+}
+/* ===== Vista 3D de civilización (menú Apariencia): /3d/?civ=<id>&col=<hex>&demo ===== */
+const CIVPV=(()=>{const m=location.search.match(/[?&]civ=([a-z]+)/);return m?m[1]:null;})();
+if(CIVPV)document.documentElement.classList.add('civpv');
+let civPv=null;
+function civPvBuild(id,colRaw){
+  const T=THREE,k=new T.Color(colRaw||'#d13b3b'),h={};k.getHSL(h);k.setHSL(h.h,Math.min(1,h.s*1.08),h.l*.66);const col='#'+k.getHexString();
+  const tl=[];world.traverse(o=>{if(o.isMesh&&o.userData.tile)tl.push(o)});
+  const base=tl.find(o=>o.userData.tile.type==='wool')||tl[0];
+  const ring=world.children.find(o=>o.isMesh&&o.geometry&&o.geometry.type==='ExtrudeGeometry'&&Math.abs(o.position.x-base.position.x)<1e-3&&Math.abs(o.position.z-base.position.z)<1e-3);
+  if(!mesaGrp)mesaGrp=mz_buildMesa();
+  const mesa=mesaGrp.children.find(o=>o.isMesh&&o.geometry.type==='PlaneGeometry'&&o.geometry.parameters.width===100);
+  const mar=mesaGrp.children.find(o=>o.isMesh&&o!==mesa&&o.geometry.type!=='PlaneGeometry');
+  const s=new T.Scene();s.background=new T.Color(0x2a180c);s.fog=new T.Fog(0x2a180c,7,15);
+  s.add(new T.HemisphereLight(0xfff4e0,0x5a6a4a,1.1));const L=new T.DirectionalLight(0xfff1d6,2.5);L.position.set(-2.4,4.2,2.2);L.castShadow=true;
+  L.shadow.mapSize.set(COARSE?1024:2048,COARSE?1024:2048);Object.assign(L.shadow.camera,{left:-3.2,right:3.2,top:3.2,bottom:-3.2,near:.1,far:14});L.shadow.bias=-.0004;s.add(L);
+  base.geometry.computeBoundingBox();const top=base.geometry.boundingBox.max.y,P=base.geometry.attributes.position,cs=[],ry=base.position.y;
+  for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i),z=P.getZ(i),r=Math.hypot(x,z);if(y>top-.02&&r>.9)cs.push([Math.atan2(z,x),x,z,r]);}
+  const ang=[];for(const c of cs.sort((a,b)=>b[3]-a[3])){if(ang.every(a=>Math.abs(Math.atan2(Math.sin(a[0]-c[0]),Math.cos(a[0]-c[0])))>.5))ang.push(c);if(ang.length===6)break;}
+  ang.sort((a,b)=>a[0]-b[0]);const C=ang.map(a=>new T.Vector3(a[1],0,a[2]));
+  const mid=(a,b)=>a.clone().add(b).multiplyScalar(.5);
+  const NB=[0,1,2,3,4,5].map(i=>mid(C[i],C[(i+1)%6]).multiplyScalar(2)),cen=[new T.Vector3(),NB[5],NB[0],NB[1],NB[2]];   // solo los hexágonos que tocan las piezas (sin los dos vecinos vacíos del otro lado)
+  if(mesa){const m=new T.Mesh(mesa.geometry,mesa.material);m.rotation.copy(mesa.rotation);m.position.set(0,mesa.position.y-ry,0);m.receiveShadow=true;s.add(m);}
+  for(const p of cen){const m=new T.Mesh(base.geometry,base.material);m.position.set(p.x,0,p.z);m.castShadow=m.receiveShadow=true;s.add(m);
+    if(ring){const r=new T.Mesh(ring.geometry,ring.material);r.rotation.copy(ring.rotation);r.position.set(p.x,ring.position.y-ry,p.z);r.receiveShadow=true;s.add(r);}}
+  if(mar){const kk=v=>Math.round(v.x*40)+','+Math.round(v.z*40),hay=new Set(cen.map(kk)),vis=new Set(),D=NB[0].length();
+    for(const c of cen)for(let i=0;i<6;i++){const a=i*Math.PI/3,v=new T.Vector3(c.x+Math.cos(a)*D,0,c.z+Math.sin(a)*D);if(hay.has(kk(v))||vis.has(kk(v)))continue;vis.add(kk(v));
+      const m=new T.Mesh(mar.geometry,mar.material);m.position.set(v.x,mar.position.y-ry,v.z);m.receiveShadow=true;s.add(m);}}
+  const an=[],piezas=new T.Group();s.add(piezas);
+  const put=(g,p,r,sc)=>{g.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;}if(m.userData&&m.userData.animate)an.push(m.userData.animate);});
+    g.position.set(p.x,top+.03,p.z);g.rotation.y=r;if(sc)g.scale.multiplyScalar(sc);piezas.add(g);};
+  const sty=MK.STYB.t[id]?id:'def';
+  put(MK.STYB.t[sty](col),C[0],.6,1.9);put(MK.STYB.c[sty](col),C[2],-.4,1.35);
+  for(const [a,b] of [[C[0],C[1]],[C[1],C[2]]]){const e=mid(a,b),rd=(MK.RD&&MK.RD[sty])?MK.RD[sty](col):null;if(!rd)continue;const dir=b.clone().sub(a);rd.scale.setScalar(dir.length());
+    rd.traverse(m=>{if(m.isMesh){m.castShadow=m.receiveShadow=true;}});rd.position.set(e.x,top+.022,e.z);rd.rotation.y=-Math.atan2(dir.z,dir.x);piezas.add(rd);}
+  const out=C[1].clone().normalize(),tg=new T.Vector3(C[1].x*.62,top+.14,C[1].z*.62),side=new T.Vector3(-out.z,0,out.x);
+  const pos=tg.clone().addScaledVector(out,-2.6).addScaledVector(side,.25).add(new T.Vector3(0,2.55,0));
+  return {s,an,tg,pos};
+}
+function civPvSet(id,col){
+  const keep=civPv&&civPv.cam?{p:civPv.cam.position.clone(),t:civPv.ctl.target.clone()}:null;
+  const b=civPvBuild(id,col);
+  if(!civPv){const cam=new THREE.PerspectiveCamera(32,innerWidth/Math.max(1,innerHeight),.05,60);
+    const ctl=new OrbitControls(cam,canvas);ctl.enableDamping=true;ctl.enablePan=false;ctl.minDistance=1.6;ctl.maxDistance=5.5;ctl.maxPolarAngle=1.38;ctl.minPolarAngle=.25;
+    ctl.autoRotate=!REDUCED;ctl.autoRotateSpeed=.55;const stop=()=>{ctl.autoRotate=false;};canvas.addEventListener('pointerdown',stop);canvas.addEventListener('wheel',stop,{passive:true});
+    civPv={cam,ctl,t:0};}
+  civPv.s=b.s;civPv.an=b.an;
+  if(keep){civPv.cam.position.copy(keep.p);civPv.ctl.target.copy(keep.t);}else{civPv.cam.position.copy(b.pos);civPv.ctl.target.copy(b.tg);}
+  civPv.ctl.update();
+}
+async function civPvStart(){
+  controls.enabled=false;
+  civPvSet(CIVPV,(location.search.match(/[?&]col=%23?([0-9a-fA-F]{6})/)||[])[1]?'#'+location.search.match(/[?&]col=%23?([0-9a-fA-F]{6})/)[1]:null);
+  addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.data;if(d&&d.t==='civ')civPvSet(d.id,d.col);});
+  addEventListener('resize',()=>{civPv.cam.aspect=innerWidth/Math.max(1,innerHeight);civPv.cam.updateProjectionMatrix();});
+  const L=$('#load');if(L)L.remove();
+  const ck=new THREE.Clock();
+  const tick=()=>{requestAnimationFrame(tick);const dt=Math.min(ck.getDelta(),.05);civPv.t+=dt;
+    for(const f of civPv.an){try{f(civPv.t)}catch(e){}}civPv.ctl.update();renderer.render(civPv.s,civPv.cam);};
+  tick();
+  window.__civPv=()=>civPv;try{parent.postMessage({t:'civready'},location.origin);}catch(e){}
+}
+/* ===== fin vista 3D de civilización ===== */
 /* ---------- arranque ---------- */
 (async()=>{
   try{
@@ -3162,7 +3764,7 @@ document.querySelectorAll('#env button').forEach(b=>b.onclick=()=>mz_setMesa(b.d
     todSet('dia');
     try{await Promise.all([document.fonts.load('900 100px Cinzel'),document.fonts.load('700 20px Cinzel')]);}catch(e){}
     buildChips();
-    await buildIsland();if(LV){LVST=LV;MK.apply(LV,true);liveHUD(LV);document.body.classList.add('live');READY=true;if(LVNEXT){LVST=LVNEXT;MK.apply(LVNEXT,false);liveHUD(LVNEXT);LVNEXT=null;}if(LVNUI)applyUI(LVNUI);if(EMBED){document.body.classList.add('embed');parent.postMessage({t:'ready'},location.origin);}}else{renderPlayers();$('#hint').textContent='Vista de demostración · abre una partida en otra pestaña y aparecerá aquí en 3D';$('#hint').style.opacity=1;}
+    await buildIsland();if(CIVPV){await civPvStart();return;}try{window.__merge=mergeWorldStatic();}catch(e){console.error('fusion decoracion',e);}if(LV){LVST=LV;MK.apply(LV,true);liveHUD(LV);document.body.classList.add('live');READY=true;if(LVNEXT){LVST=LVNEXT;MK.apply(LVNEXT,false);liveHUD(LVNEXT);LVNEXT=null;}if(LVNUI)applyUI(LVNUI);if(EMBED){document.body.classList.add('embed');parent.postMessage({t:'ready'},location.origin);}}else{renderPlayers();$('#hint').textContent='Vista de demostración · abre una partida en otra pestaña y aparecerá aquí en 3D';$('#hint').style.opacity=1;}
     try{if(/[?&]mesa/.test(location.search)||localStorage.getItem('ta3d-env')==='mesa')mz_setMesa(true);}catch(e){}
     setProgress(.95,'Último ajuste de luces…');await sleep(30);
     todSet('dia');
@@ -3270,7 +3872,7 @@ function liveHUD(st){
   const cur=st.G.players[st.G.cur];if(EMBED){let ep=$('#endp');if(!ep){ep=document.createElement('div');ep.id='endp';ep.innerHTML='<b>Partida terminada</b><button class="pill" id="endNew">Nueva partida</button><button class="pill" id="endBack">Tablero 2D</button>';document.body.appendChild(ep);const go=(f)=>{f();};ep.querySelector('#endNew').addEventListener('click',()=>cmd('showMenu'));ep.querySelector('#endBack').addEventListener('click',()=>parent.postMessage({t:'close'},location.origin));}ep.style.display=st.G.over?'flex':'none';}
   $('#stat').textContent=st.G.over?'Partida terminada':((cur?cur.name+' · ':'')+(st.G.msg||'')).slice(0,140);
 }
-addEventListener('storage',e=>{if(EMBED||e.key!=='ta-3d'||!e.newValue)return;
+addEventListener('storage',e=>{if(EMBED||CIVPV||e.key!=='ta-3d'||!e.newValue)return;
   try{const st=JSON.parse(e.newValue);if(!LV||st.G.id!==LV.G.id||st.B.H.length!==LV.B.H.length){location.reload();return;}if(!READY){LVNEXT=st;return;}LVST=st;MK.apply(st,false);liveHUD(st);}catch(err){console.error(err);}});
 
 /* ---- acciones reales desde el 3D (dentro del juego) ---- */
