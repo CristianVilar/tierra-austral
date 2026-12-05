@@ -79,6 +79,19 @@ if MARK not in html:
     old = html[a:b]
     body = old[old.index('{') + 1: old.rstrip().rindex('}')]
     html = html[:a] + '  ' + MARK + '\n  {let ok=false;try{if(MK.ROB){robber.add(MK.ROB());ok=true;}}catch(e){console.error(\'ladron\',e);}\n   if(!ok){' + body + '}}\n' + html[b:]
+CVM = '/* ===== Vista 3D de civilización'
+cv = open(tools + '/civpv/civpv.js', encoding='utf8').read()
+html = re.sub(r'/\* ===== Vista 3D de civilización.*?/\* ===== fin vista 3D de civilización ===== \*/\n', '', html, flags=re.S)
+a = html.index('/* ---------- arranque ---------- */')
+html = html[:a] + cv + html[a:]
+if 'await buildIsland();if(CIVPV)' not in html:
+    old = 'await buildIsland();try{window.__merge'
+    assert old in html
+    html = html.replace(old, 'await buildIsland();if(CIVPV){await civPvStart();return;}try{window.__merge', 1)
+if 'html.civpv body>' not in html:
+    html = html.replace('</head>', '<style>html.civpv body>*:not(#c){display:none!important}html.civpv,html.civpv body{background:#2a180c}html.civpv #c{touch-action:none}</style>'
+      '<script>if(/[?&]civ=/.test(location.search))document.documentElement.classList.add("civpv")</script>\n</head>', 1)
+html = html.replace("addEventListener('storage',e=>{if(EMBED||e.key!=='ta-3d'", "addEventListener('storage',e=>{if(EMBED||CIVPV||e.key!=='ta-3d'", 1)
 ORM = '/*ORIROB*/'
 if ORM not in html:
     a = html.index('pumaG.scale.setScalar(1.3);pumaG.visible=false;}') + len('pumaG.scale.setScalar(1.3);pumaG.visible=false;}')

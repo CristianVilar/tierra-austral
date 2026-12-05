@@ -188,7 +188,11 @@ def menu_una_sola_civilizacion(b):
     assert r['despues'] == '{"t":"ori","c":"ori"}', f'elegir la civilización no cambió pueblo y castillo: {r}'
     assert r['grupos'] == 1 and not r['pueblo'], f'el menú aún separa pueblo y castillo: {r}'
     assert r['img'] and r['img'].endswith('/v-ori.jpg'), f'la imagen de la civilización no corresponde: {r}'
-    informe('menu_una_sola_civilizacion', 'OK', 'una fila de civilización e imagen de pueblo, castillo y sendero')
+    vivo = esperar(pg, "()=>!!document.querySelector('.civbox.vivo iframe.civ3d')", 60000)
+    assert vivo, 'el visor 3D de la civilización no cargó en el menú'
+    f = [x for x in pg.frames if 'civ=' in x.url]
+    assert f and f[-1].evaluate("()=>{const c=window.__civPv&&window.__civPv();return !!(c&&c.s&&c.s.children.length>20)}"), 'el visor 3D no armó la escena'
+    informe('menu_una_sola_civilizacion', 'OK', 'una fila de civilización; visor 3D en vivo que se puede girar')
     ctx.close()
 
 

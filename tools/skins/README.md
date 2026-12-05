@@ -62,3 +62,10 @@ hoy Gótico y Futurista, listadas en `CIVVID` del juego). Muestra el pueblo y el
 del propio tablero, sin recursos, números ni puertos, apoyados en la mesa de madera con fichas de mar (modo «mesa»), con los modelos reales del renderer:
 `python3 tools/skins/civ_previews.py [ids]`. Al agregar una civilización: generarla, sumar su descripción a `CIVD` y, si se
 anima, su id a `CIVVID`. Con «reducir movimiento» activo en el sistema se muestra la imagen fija.
+
+### Visor 3D en vivo del menú
+Sobre la imagen de la civilización se monta un iframe `/3d-prueba/?civ=<id>&col=<color>&demo` (código en
+`tools/civpv/civpv.js`, que `build.py` inserta en el renderer). Ese modo arma solo la escena de siete hexágonos con las
+piezas y la mesa, con OrbitControls (girar, acercar; gira solo hasta que el jugador lo toca, salvo «reducir movimiento»).
+Al cambiar de civilización o de jugador el menú no recarga el iframe: le manda `postMessage({t:'civ',id,col})`.
+La imagen o video `v-<id>` queda debajo como respaldo mientras carga o si WebGL falla.
