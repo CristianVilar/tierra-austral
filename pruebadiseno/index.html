@@ -1243,7 +1243,7 @@ const RCOL={wood:'#4a9a57',brick:'#c86a47',wool:'#9ccf63',grain:'#e9c548',ore:'#
 const HEXCOL={wood:'#2a6b3c',brick:'#a6523a',wool:'#86b95a',grain:'#d3ae3b',ore:'#6d7b8b',desert:'#c9b47c'};
 const PAL={std:['#ef6a5b','#4aa3ff','#8fd14f','#b78cff'],cb:['#E69F00','#56B4E9','#009E73','#CC79A7','#F0E442','#D55E00']};
 const MYCOLS=[['Rojo','#ef6a5b'],['Azul','#4aa3ff'],['Verde','#8fd14f'],['Violeta','#b78cff'],['Ámbar','#f2b84b'],['Turquesa','#2ec4b6']];
-const STYN={def:'Clásico',en:'Inglés',es:'Castellano',fr:'Francés',de:'Alemán',got:'Gótico',fut:'Futurista'};
+const STYN={def:'Clásico',en:'Inglés',es:'Castellano',fr:'Francés',de:'Alemán',got:'Gótico',fut:'Futurista',ori:'Original'};
 let STYS={};try{STYS=JSON.parse(localStorage.getItem('ta-sty')||'{}')||{};}catch(e){STYS={};}
 const styOk=o=>({t:o&&STYN[o.t]?o.t:'def',c:o&&STYN[o.c]?o.c:'def'});
 const styOf=seat=>styOk(STYS[seat]);
@@ -3144,7 +3144,7 @@ function boardSVG(){
       walk=`<animateTransform attributeName="transform" type="translate" from="${(G.pumaPrev.x-pp.x).toFixed(1)} ${(G.pumaPrev.y-pp.y).toFixed(1)}" to="0 0" dur=".9s" begin="${(-el).toFixed(2)}s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".4 0 .2 1"/>`;
       hop=`<animateTransform attributeName="transform" type="translate" values="0 0;0 -7;0 0;0 -7;0 0;0 -7;0 0" dur=".9s" begin="${(-el).toFixed(2)}s" fill="freeze"/>`;
     }
-    s+=`<g pointer-events="none" filter="url(#sh)" transform="translate(${pp.x},${pp.y})"><g>${walk}<g>${hop}${ROBSKIN==='puma'?'<path d="M-9 14 Q-10 4 -5 1 L-7 -6 L-3 -4 Q0 -6 3 -4 L7 -6 L5 1 Q10 4 9 14 Z" fill="#1a1a20" stroke="#f0f4f7" stroke-width="1.5" stroke-linejoin="round"/><circle cx="-2.6" cy="-0.4" r="1" fill="#ffd34d"/><circle cx="2.6" cy="-0.4" r="1" fill="#ffd34d"/>':'<path d="M-7.5 15 L-7.5 5 Q-7.5 1.5 -4 1.5 L4 1.5 Q7.5 1.5 7.5 5 L7.5 15 Z" fill="#1a1c21" stroke="#f0f4f7" stroke-width="1.4" stroke-linejoin="round"/><path d="M-7 6h14M-7 10h14" stroke="#f0eadb" stroke-width="2"/><circle cx="0" cy="-4" r="5.6" fill="#e0aa80" stroke="#f0f4f7" stroke-width="1.2"/><rect x="-5.6" y="-5.4" width="11.2" height="2.8" rx="1.2" fill="#121317"/><circle cx="-2.3" cy="-4" r=".9" fill="#fff"/><circle cx="2.3" cy="-4" r=".9" fill="#fff"/><path d="M-5.7 -6.4 Q0 -13 5.7 -6.4 Z" fill="#121317" stroke="#f0f4f7" stroke-width="1"/><path d="M-5.5 -7.2h11" stroke="#c23a2c" stroke-width="1.6"/><circle cx="0" cy="-11.4" r="1.5" fill="#c23a2c"/>'}</g></g></g>`;
+    s+=`<g pointer-events="none" filter="url(#sh)" transform="translate(${pp.x},${pp.y})"><g>${walk}<g>${hop}${ROBSKIN==='ori'?'<path d="M-6.5 15 Q-7.5 12.5 -4.2 11.6 Q-5.6 7 -5 3 Q-4.4 -0.6 -2.6 -2 Q-4.6 -4.6 -4.2 -8.4 Q-3.4 -13.6 0 -13.6 Q3.4 -13.6 4.2 -8.4 Q4.6 -4.6 2.6 -2 Q4.4 -0.6 5 3 Q5.6 7 4.2 11.6 Q7.5 12.5 6.5 15 Z" fill="#8e948f" stroke="#f0f4f7" stroke-width="1.4" stroke-linejoin="round"/><path d="M-6 13.4h12" stroke="#6f756f" stroke-width="1"/>':ROBSKIN==='puma'?'<path d="M-9 14 Q-10 4 -5 1 L-7 -6 L-3 -4 Q0 -6 3 -4 L7 -6 L5 1 Q10 4 9 14 Z" fill="#1a1a20" stroke="#f0f4f7" stroke-width="1.5" stroke-linejoin="round"/><circle cx="-2.6" cy="-0.4" r="1" fill="#ffd34d"/><circle cx="2.6" cy="-0.4" r="1" fill="#ffd34d"/>':'<path d="M-7.5 15 L-7.5 5 Q-7.5 1.5 -4 1.5 L4 1.5 Q7.5 1.5 7.5 5 L7.5 15 Z" fill="#1a1c21" stroke="#f0f4f7" stroke-width="1.4" stroke-linejoin="round"/><path d="M-7 6h14M-7 10h14" stroke="#f0eadb" stroke-width="2"/><circle cx="0" cy="-4" r="5.6" fill="#e0aa80" stroke="#f0f4f7" stroke-width="1.2"/><rect x="-5.6" y="-5.4" width="11.2" height="2.8" rx="1.2" fill="#121317"/><circle cx="-2.3" cy="-4" r=".9" fill="#fff"/><circle cx="2.3" cy="-4" r=".9" fill="#fff"/><path d="M-5.7 -6.4 Q0 -13 5.7 -6.4 Z" fill="#121317" stroke="#f0f4f7" stroke-width="1"/><path d="M-5.5 -7.2h11" stroke="#c23a2c" stroke-width="1.6"/><circle cx="0" cy="-11.4" r="1.5" fill="#c23a2c"/>'}</g></g></g>`;
   }
   // resaltados
   const m=G.mode,pid=G.cur;
@@ -4259,7 +4259,7 @@ function logoSrc(){return LANG==='en'?'/assets/logo-en.png?v=1':LANG==='pt'?'/as
 function logoAlt(){return LOGON[LANG]||LOGON.es;}
 function syncLogoImgs(){document.querySelectorAll('img[data-logo]').forEach(im=>{const s=logoSrc();if(im.getAttribute('src')!==s)im.setAttribute('src',s);im.setAttribute('alt',logoAlt());});}
 var MARKS=true;try{if(localStorage.getItem('ta-marks')==='0')MARKS=false;}catch(e){}
-var ROBSKIN='thief';try{if(localStorage.getItem('ta-rob')==='puma')ROBSKIN='puma';}catch(e){}
+var ROBSKIN='thief';try{const _r=localStorage.getItem('ta-rob');if(_r==='puma'||_r==='ori')ROBSKIN=_r;}catch(e){}
 const TR={ex:{en:{},pt:{}},map:{en:{},pt:{}},re:{en:null,pt:null},cache:{en:new Map(),pt:new Map()},ready:false};
 /*I18N_BEGIN*/
 const I18N_RAW=`(Cosechadores) recibe 1 Trigo de consuelo.|(Harvesters) receive 1 consolation Grain.|(Colhedores) recebe 1 Trigo de consolo.
@@ -5498,14 +5498,14 @@ function robTxt(s){
   if(ROBSKIN!=='puma'||!s)return s;
   return s.replace(/(?<![\p{L}])(L|l)adr(ón|on|ão)(?![\p{L}])/gu,(m,c)=>c==='L'?'Puma':'puma').replace(/(?<![\p{L}])(T|t)hief(?![\p{L}])/gu,(m,c)=>c==='T'?'Puma':'puma');
 }
-function setRobSkin(k){ROBSKIN=k==='puma'?'puma':'thief';try{localStorage.setItem('ta-rob',ROBSKIN);}catch(e){}
+function setRobSkin(k){ROBSKIN=(k==='puma'||k==='ori')?k:'thief';try{localStorage.setItem('ta-rob',ROBSKIN);}catch(e){}
   TR.dirty=true;try{for(const l in TR.cache)TR.cache[l].clear&&TR.cache[l].clear();}catch(e){}
   try{trAll();}catch(e){}try{if(G&&G.players)render();}catch(e){}try{pad3d();}catch(e){}}
 function setMarks(on){MARKS=!!on;try{localStorage.setItem('ta-marks',MARKS?'1':'0');}catch(e){}try{pad3d();}catch(e){}showSettings('look');}
 function persTab(){
   let h=persHTML();
   h=h.replace(/^<h2>Personalizar<\/h2><p>[\s\S]*?<\/p>/,'').replace(/<h3>Idioma<\/h3>[\s\S]*?(?=<h3>Tema del tablero)/,'').replace(/<div class="mact">[\s\S]*$/,'');
-  const rs=`<h3>Ficha del ladrón</h3><p style="color:var(--muted);font-size:13px;margin:0 0 8px">Cambia solo el aspecto y el nombre; cumple la misma función en el juego.</p><div class="seg" role="group"><button class="${ROBSKIN==='thief'?'on':''}" onclick="setRobSkin('thief');showSettings('look')">Ladrón</button><button class="${ROBSKIN==='puma'?'on':''}" onclick="setRobSkin('puma');showSettings('look')">Puma</button></div>`;
+  const rs=`<h3>Ficha del ladrón</h3><p style="color:var(--muted);font-size:13px;margin:0 0 8px">Cambia solo el aspecto y el nombre; cumple la misma función en el juego.</p><div class="seg" role="group"><button class="${ROBSKIN==='thief'?'on':''}" onclick="setRobSkin('thief');showSettings('look')">Ladrón</button><button class="${ROBSKIN==='puma'?'on':''}" onclick="setRobSkin('puma');showSettings('look')">Puma</button><button class="${ROBSKIN==='ori'?'on':''}" onclick="setRobSkin('ori');showSettings('look')">Original</button></div>`;
   const mk=`<h3>Iniciales sobre pueblos y castillos</h3><p style="color:var(--muted);font-size:13px;margin:0 0 8px">Muestra la inicial de cada jugador encima de sus construcciones en la vista 3D.</p><div class="seg" role="group"><button class="${MARKS?'on':''}" onclick="setMarks(true)">Sí</button><button class="${!MARKS?'on':''}" onclick="setMarks(false)">No</button></div>`;
   return `<div class="spers">${rs}${mk}${h}</div>`;
 }

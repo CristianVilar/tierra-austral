@@ -47,3 +47,9 @@ se arma y fusiona un molde por estilo y color, y cada sendero es una copia que c
 `mkRoad(..., sk)` usa ese molde (y el sendero antiguo como respaldo si falla); si un jugador cambia de estilo a mitad
 de partida, sus senderos se rehacen. El visor `tools/senderos/visor.html` (`visor_build.py`) muestra todos.
 Prueba: `senderos_por_estilo_en_3d` en `tests/regresion.py`.
+
+## Civilización «Original»
+Las fichas clásicas de madera (tools/original: pueblo.js, castillo.js, ladron.js, sendero.js), modeladas a partir de las fotos de Cristian.
+En skins.json la casa usa el campo `casa` (`pueblo.js`). El ladrón original es una tercera ficha de ladrón (`ta-rob`='ori',
+botón «Original» en Apariencia): `build.py` lo expone como `MK.ORI()` y `setRobSkin` alterna ladrón / puma / original.
+`render.py` en esa carpeta dibuja las cuatro piezas juntas para revisarlas. Prueba: `civilizacion_original_en_3d`.

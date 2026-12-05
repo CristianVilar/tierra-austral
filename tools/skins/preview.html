@@ -39,7 +39,7 @@ const L=new THREE.DirectionalLight(0xfff0d8,2.2);L.position.set(-2,4,3);L.castSh
 const o=SRC[k]({...KB});
 if(o.userData.setColorJugador)o.userData.setColorJugador(0xd13b3b);
 o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;}});
-const b=new THREE.Box3().setFromObject(o);o.position.y-=b.min.y;
+let b=new THREE.Box3().setFromObject(o);{const ext=Math.max(b.max.x-b.min.x,b.max.y-b.min.y,b.max.z-b.min.z);if(ext>1.02){o.scale.setScalar(.95/ext);b=new THREE.Box3().setFromObject(o);}}o.position.y-=b.min.y;
 const gnd=new THREE.Mesh(new THREE.CylinderGeometry(.75,.78,.04,6),new THREE.MeshStandardMaterial({color:0x7fae4a}));gnd.position.y=-.02-0.0;gnd.receiveShadow=true;s.add(gnd);
 s.add(o);if(o.userData.animate)o.userData.animate(1.3);
 const cam=new THREE.PerspectiveCamera(30,640/480,.1,50);const h=k==='c'?1.1:.9;

@@ -11,13 +11,14 @@ i0 = next(i for i, l in enumerate(taller) if l.startswith('const clamp = '))
 i1 = next(i for i, l in enumerate(taller) if l.startswith('const mirror = '))
 shim = '\n'.join(taller[i0:i1 + 1])
 rob = open(tools + '/ladron/ladron.js', encoding='utf8').read()  # ladrón del Taller 3D
+robo = open(tools + '/original/ladron.js', encoding='utf8').read()  # ladrón original (peón gris)
 # senderos por civilización (tools/senderos): estilo del pueblo del dueño -> archivo del modelo
-SENDEROS = {'def': 'clasico2', 'en': 'ingles', 'es': 'castellano', 'fr': 'frances', 'de': 'aleman', 'got': 'gotico', 'fut': 'futurista'}
+SENDEROS = {'def': 'clasico2', 'en': 'ingles', 'es': 'castellano', 'fr': 'frances', 'de': 'aleman', 'got': 'gotico', 'fut': 'futurista', 'ori': '../original/sendero'}
 rds = ',\n'.join(f"{k}:mkR(function(K){{\n{open(tools + '/senderos/' + f + '.js', encoding='utf8').read()}\n}})" for k, f in SENDEROS.items())
 parts = []
 for s in skins:
     d = f"{tools}/{s['dir']}"
-    c = open(d + '/castillo.js', encoding='utf8').read(); t = open(d + '/casa.js', encoding='utf8').read()
+    c = open(d + '/castillo.js', encoding='utf8').read(); t = open(d + '/' + s.get('casa', 'casa.js'), encoding='utf8').read()
     parts.append(f"{s['id']}:{{c:mkG(function(K){{\n{c}\n}},{s['escalaCastillo']}),t:mkG(function(K){{\n{t}\n}},{s['escalaCasa']})}}")
 snippet = ("/* ===== SKINS del Taller 3D (tools/skins) ===== */\nconst SKN=(()=>{\n" + shim +
   "\nconst KB={THREE,mat,put,rbox,frame,lathe,extrude,sculpt,jitter,facet,smooth,lerp,clamp,rng,mirror,D:1};\n"
@@ -47,6 +48,9 @@ snippet = ("/* ===== SKINS del Taller 3D (tools/skins) ===== */\nconst SKN=(()=>
   "    try{sknMerge(t);}catch(e){console.error('sendero merge',e);}cache.set(k,t);}\n"
   "  return t.clone(true);};};\n"
   "MK.RD={" + rds + "};\n"
+  "MK.ORI=()=>{const o=(function(K){\n" + robo + "\n})({...KB});\n"
+  "  o.traverse(m=>{if(m.isMesh){m.castShadow=true;}});const b=new THREE.Box3().setFromObject(o);o.position.y-=b.min.y;\n"
+  "  const w=new THREE.Group();w.add(o);w.scale.setScalar(.5/Math.max(.01,b.max.y-b.min.y));return w;};\n"
   "MK.ROB=()=>{const o=(function(K){\n" + rob + "\n})({...KB,D:2});\n"
   "  o.traverse(m=>{if(m.isMesh){m.castShadow=true;}});const b=new THREE.Box3().setFromObject(o);o.position.y-=b.min.y;\n"
   "  const w=new THREE.Group();w.add(o);w.scale.setScalar(.55/Math.max(.01,b.max.y-b.min.y));return w;};\n"
@@ -75,6 +79,13 @@ if MARK not in html:
     old = html[a:b]
     body = old[old.index('{') + 1: old.rstrip().rindex('}')]
     html = html[:a] + '  ' + MARK + '\n  {let ok=false;try{if(MK.ROB){robber.add(MK.ROB());ok=true;}}catch(e){console.error(\'ladron\',e);}\n   if(!ok){' + body + '}}\n' + html[b:]
+ORM = '/*ORIROB*/'
+if ORM not in html:
+    a = html.index('pumaG.scale.setScalar(1.3);pumaG.visible=false;}') + len('pumaG.scale.setScalar(1.3);pumaG.visible=false;}')
+    html = html[:a] + "\n  " + ORM + "const oriG=new THREE.Group();robber.add(oriG);try{if(MK.ORI)oriG.add(MK.ORI());}catch(e){console.error('ladron original',e);}oriG.visible=false;" + html[a:]
+    old = "window.setRobSkin=k=>{const p=k==='puma';pumaG.visible=p;thiefKids.forEach(o=>o.visible=!p);};"
+    assert old in html
+    html = html.replace(old, "window.setRobSkin=k=>{const p=k==='puma',q=k==='ori';pumaG.visible=p;oriG.visible=q;thiefKids.forEach(o=>o.visible=!p&&!q);};", 1)
 RDM = '/*RDSKIN*/'
 if RDM not in html:
     a = html.index('function mkRoad(c,o,p,col){')

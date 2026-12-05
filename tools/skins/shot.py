@@ -12,7 +12,7 @@ try:
     for s in skins:
       if s['id'] not in ids:continue
       d=R+'/tools/'+s['dir']
-      open(here+'/src.js','w').write('window.SRC={c:function(K){\n'+open(d+'/castillo.js').read()+'\n},t:function(K){\n'+open(d+'/casa.js').read()+'\n}};')
+      open(here+'/src.js','w').write('window.SRC={c:function(K){\n'+open(d+'/castillo.js').read()+'\n},t:function(K){\n'+open(d+'/'+s.get('casa','casa.js')).read()+'\n}};')
       for k in 'ct':
         pg.goto(f'http://localhost:8790/tools/skins/preview.html?k={k}');pg.wait_for_function('window.DONE',timeout=60000)
         pg.screenshot(path=f'/tmp/{k}-{s["id"]}.png')

@@ -114,7 +114,7 @@ def estilos_y_ladron_en_3d(b):
     n = f.evaluate("()=>TA3D.buildings.length")
     assert n >= 6, f'solo {n} edificios en el tablero 3D'
     rob = f.evaluate("()=>{let m=0;TA3D.robber.traverse(o=>{if(o.isMesh)m++});return {hijos:TA3D.robber.children.length,mallas:m}}")
-    assert rob['hijos'] == 2 and rob['mallas'] > 20, f'el ladrón del taller no está: {rob}'
+    assert rob['hijos'] >= 2 and rob['mallas'] > 20, f'el ladrón del taller no está: {rob}'
     fus = f.evaluate("()=>window.__merge||null")
     if MODO.startswith('prueba') or fus is not None:
         assert fus and fus['despues'] < fus['antes'], f'no se fusionó la decoración del tablero: {fus}'
@@ -150,6 +150,30 @@ def senderos_por_estilo_en_3d(b):
     malos = [e for e in pg._errs if 'sendero' in e or 'skin' in e or 'Content Security' in e]
     assert not malos, f'errores de senderos: {malos[:2]}'
     informe('senderos_por_estilo_en_3d', 'OK', 'estilos ' + ', '.join(f'{k}: {v} piezas' for k, v in sorted(r.items())) + '; cambia al cambiar estilo')
+    ctx.close()
+
+
+@prueba
+def civilizacion_original_en_3d(b):
+    sty = {'0': {'t': 'ori', 'c': 'ori'}, '1': {'t': 'got', 'c': 'got'}}
+    ctx, pg = pagina(b, sty=sty, extra_init="localStorage.setItem('ta-rob','ori');")
+    assert pg.evaluate("()=>STYN.ori==='Original'&&ROBSKIN==='ori'"), 'la civilización o el ladrón Original no están en el menú'
+    pg.evaluate("()=>{landHide();launch({name:'Tú',bots:3,speed:1,spectate:false,rules:{},diff:['normal','normal','normal','normal']})}")
+    pg.wait_for_timeout(800)
+    pg.evaluate("()=>open3d(true)")
+    ok = esperar(pg, "()=>{const f=[...document.querySelectorAll('iframe')].find(x=>x.src.includes('/3d'));return !!(f&&f.contentWindow&&f.contentWindow.TA3D)}", 90000)
+    assert ok, 'la vista 3D no cargó'
+    pg.evaluate("""()=>{const ids=V.map((v,i)=>i).filter(i=>!V[i].isl);const v=ids[5];placeSettle(0,v,true);
+      const e=E.findIndex(x=>(x.a===v||x.b===v)&&x.owner==null);if(e>=0)placeRoad(0,e,true);placeSettle(0,ids[30],true);placeCity(0,ids[30]);sync3d();render();}""")
+    pg.wait_for_timeout(4000)
+    f = frame3d(pg)
+    r = f.evaluate("""()=>{const out={rd:0,ladron:null};for(const v of __TA.MK.LRD.values())if(v.sk==='ori')out.rd++;
+      const R=TA3D.robber;const vis=R.children.filter(o=>o.visible).length;let m=0;R.traverse(o=>{if(o.isMesh&&o.visible)m++});out.ladron={visibles:vis,hijos:R.children.length};return out}""")
+    assert r['rd'] >= 1, f'no hay sendero Original: {r}'
+    assert r['ladron']['visibles'] == 1 and r['ladron']['hijos'] >= 3, f'el ladrón Original no se muestra solo: {r}'
+    malos = [e for e in pg._errs if 'skin' in e or 'ladron' in e or 'sendero' in e or 'Content Security' in e]
+    assert not malos, f'errores: {malos[:2]}'
+    informe('civilizacion_original_en_3d', 'OK', f"sendero Original x{r['rd']}; ladrón Original visible")
     ctx.close()
 
 
@@ -251,7 +275,7 @@ time.sleep(1)
 try:
     with sync_playwright() as p:
         b = p.chromium.launch(args=GL)
-        for t in [carga_sin_errores, partida_completa_bots, estilos_y_ladron_en_3d, senderos_por_estilo_en_3d, sync_cambio_local_pendiente_gana,
+        for t in [carga_sin_errores, partida_completa_bots, estilos_y_ladron_en_3d, senderos_por_estilo_en_3d, civilizacion_original_en_3d, sync_cambio_local_pendiente_gana,
                   sync_cambio_de_otro_dispositivo_llega, retomar_partida_aplica_estilos, rivales_al_azar, columna_derecha_notebook, sorteo_de_quien_empieza]:
             t(b)
         b.close()
