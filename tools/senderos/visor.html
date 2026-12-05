@@ -431,19 +431,18 @@ return group;
 },
 futurista:function(K){
 // Sendero futurista — vía magnética: losa grafito flotante sobre pilones, carenado blanco con franja del color del jugador,
-// barandas de vidrio con pasamanos de luz, arco de acceso, cápsula de transporte y paneles solares. Largo 0,74 (eje X), base en y=0
+// barandas de vidrio con pasamanos de luz, arco de acceso, pórtico de sensores, tótem, jardineras, aerogenerador y panel solar. Largo 0,74 (eje X), base en y=0
 const {THREE, mat, put, rbox, lathe, mirror} = K;
 const group = new THREE.Group();
 const L = 0.74;
 const mGrafito = mat(0x232a33, {r: .45, m: .35}), mPanel = mat(0x3c4757, {r: .4}), mMetal = mat(0x9aa5ae, {m: .75, r: .28});
 const mBlanco = mat(0xeef2f5, {r: .35}), mOscuro = mat(0x14181e, {r: .3, m: .4});
 const glow = (c, k = 1.1) => { const m = mat(c, {r: .3}); if (m.emissive) { m.emissive.set(c); m.emissiveIntensity = k; } return m; };
-const mCian = glow(0x3fe0ff), mJug = glow(0xcc3333), mJugMate = mat(0xcc3333, {r: .4});      // color del jugador
+const mCian = glow(0x3fe0ff), mJug = glow(0xcc3333);                                       // mJug: color del jugador
 const mVidrio = new THREE.MeshStandardMaterial({color: 0x9fe8ff, roughness: .05, metalness: .1, transparent: true, opacity: .32, depthWrite: false});
-const mSolar = mat(0x1b2f5c, {r: .2, m: .5}), mVentana = mat(0x0f1a26, {r: .1, m: .6});
+const mSolar = mat(0x1b2f5c, {r: .2, m: .5});
 group.userData.setColorJugador = c => {
   mJug.color.set(c); if (mJug.emissive) mJug.emissive.set(c);
-  mJugMate.color.set(c);
 };
 
 const Y = .05;                                                     // altura de la losa
@@ -491,25 +490,31 @@ mirror(s => {
   put(group, new THREE.CylinderGeometry(.0018, .0018, .05, 4), mMetal, [x, Y + HA + .045, 0]);
   put(group, new THREE.SphereGeometry(.006, 8, 6), mJug, [x, Y + HA + .072, 0]);
 }
-// cápsula de transporte que va y vuelve por la vía (parte móvil: no se fusiona)
-const capsula = new THREE.Group();
+// pórtico de sensores a media vía: arco blanco con aro interior del color del jugador
 {
-  const mCasco = mat(0xf4f7fa, {r: .25, flat: false}), mCabina = mat(0x0d1824, {r: .08, m: .5, flat: false});
-  // casco aerodinámico: perfil torneado acostado a lo largo de X (punta delantera más aguda)
-  const perfil = [[0, -.062], [.008, -.06], [.016, -.052], [.021, -.038], [.023, -.015], [.023, .02], [.021, .04], [.016, .054], [.009, .063], [0, .068]];
-  put(capsula, lathe(perfil, 20), mCasco, [0, 0, 0], [0, 0, -Math.PI / 2], [1, 1, .82]);
-  // cabina de vidrio oscuro en la parte delantera superior
-  put(capsula, new THREE.SphereGeometry(.019, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), mCabina, [.02, .013, 0], [0, 0, 0], [2.1, .95, .86]);
-  mirror(z => put(capsula, rbox(.07, .004, .002, .001, 1), mJugMate, [-.012, .003, z * .0185]));             // filete lateral
-  // falda del color del jugador y colchón magnético
-  put(capsula, rbox(.104, .007, .04, .003, 2), mJugMate, [0, -.012, 0]);
-  put(capsula, rbox(.08, .003, .026, .0015, 1), mCian, [0, -.018, 0]);
-  // faro delantero y luz trasera del color del jugador
-  put(capsula, new THREE.SphereGeometry(.0045, 10, 8), mCian, [.066, -.002, 0]);
-  put(capsula, rbox(.003, .005, .022, .001, 1), mJug, [-.06, -.001, 0]);
+  const x = -.12;
+  put(group, new THREE.TorusGeometry(.088, .007, 6, 24, Math.PI), mBlanco, [x, Y + .004, 0], [0, Math.PI / 2, 0]);
+  put(group, new THREE.TorusGeometry(.079, .0028, 4, 24, Math.PI), mJug, [x, Y + .004, 0], [0, Math.PI / 2, 0]);
+  put(group, rbox(.016, .008, .016, .003, 1), mOscuro, [x, Y + .095, 0]);                          // sensor en la clave
+  put(group, new THREE.SphereGeometry(.0045, 8, 6), mCian, [x, Y + .09, 0]);
+  mirror(s => put(group, rbox(.02, .012, .02, .004, 1), mOscuro, [x, Y + .01, s * .088]));        // zapatas
 }
-capsula.position.set(0, Y + .036, 0);
-group.add(capsula);
+// tótem holográfico junto al arco de acceso
+{
+  const x = L / 2 - .1, z = -.118;
+  put(group, rbox(.03, .008, .03, .003, 1), mOscuro, [x, .004, z]);
+  put(group, rbox(.012, .085, .028, .004, 2), mGrafito, [x, .05, z]);
+  put(group, rbox(.002, .05, .02, .001, 1), mCian, [x + .007, .056, z]);                           // pantalla
+  put(group, rbox(.014, .008, .03, .003, 1), mJug, [x, .096, z]);                                  // remate del color del jugador
+}
+// jardineras ecológicas a ambos costados
+mirror(s => {
+  const x = .09, z = s * .12;
+  put(group, lathe([[0, 0], [.014, 0], [.02, .018], [.018, .022], [0, .022]], 12), mBlanco, [x, 0, z]);
+  put(group, rbox(.034, .003, .004, .001, 1), mJug, [x, .012, z + s * .016]);
+  put(group, new THREE.IcosahedronGeometry(.02, 1), mat(0x3fae6a, {r: .7}), [x, .034, z], [0, 0, 0], [1, .8, 1]);
+  put(group, new THREE.IcosahedronGeometry(.012, 0), mat(0x5fd08a, {r: .7}), [x + .008, .046, z - s * .004]);
+});
 // en la otra punta: aerogenerador (como el del pueblo) y panel solar
 {
   const x = -L / 2 + .035, z = .118;
@@ -534,18 +539,6 @@ group.add(capsula);
   put(group, new THREE.CylinderGeometry(.006, .008, .03, 6), mPanel, [-(L / 2 - .012), Y + .022, sz * .072]);
   put(group, new THREE.SphereGeometry(.006, 6, 4), mJug, [-(L / 2 - .012), Y + .04, sz * .072]);
 });
-// movimiento: va y vuelve entre las dos puntas con frenado suave; da media vuelta en cada extremo
-const RECORRIDO = .22, PERIODO = 9, fase = Math.random() * PERIODO;
-group.userData.dyn = [capsula];
-group.userData.animate = t => {
-  const u = ((t + fase) % PERIODO) / PERIODO;                      // 0..1
-  const ida = u < .5, k = ida ? u * 2 : (u - .5) * 2;               // tramo 0..1
-  const e = k < .12 ? 0 : k > .88 ? 1 : (k - .12) / .76;            // pausa breve en cada punta
-  const s = e * e * (3 - 2 * e);                                    // aceleración y frenado
-  capsula.position.x = ida ? -RECORRIDO + 2 * RECORRIDO * s : RECORRIDO - 2 * RECORRIDO * s;
-  capsula.rotation.y = ida ? 0 : Math.PI;
-  capsula.position.y = Y + .036 + Math.sin((t + fase) * 3.1) * .0018;   // flota
-};
 return group;
 
 }};

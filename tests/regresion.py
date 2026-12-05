@@ -124,6 +124,35 @@ def estilos_y_ladron_en_3d(b):
     ctx.close()
 
 
+@prueba
+def senderos_por_estilo_en_3d(b):
+    sty = {'0': {'t': 'fut', 'c': 'fut'}, '1': {'t': 'got', 'c': 'got'}, '2': {'t': 'def', 'c': 'def'}, '3': {'t': 'es', 'c': 'es'}}
+    ctx, pg = pagina(b, sty=sty)
+    pg.evaluate("()=>{landHide();launch({name:'Tú',bots:3,speed:1,spectate:false,rules:{},diff:['normal','normal','normal','normal']})}")
+    pg.wait_for_timeout(800)
+    pg.evaluate("()=>open3d(true)")
+    ok = esperar(pg, "()=>{const f=[...document.querySelectorAll('iframe')].find(x=>x.src.includes('/3d'));return !!(f&&f.contentWindow&&f.contentWindow.TA3D)}", 90000)
+    assert ok, 'la vista 3D no cargó'
+    puestos = pg.evaluate("""()=>{const ids=V.map((v,i)=>i).filter(i=>!V[i].isl);const out=[];
+      for(const k of[0,1,2,3]){const v=ids[6+k*9];placeSettle(k,v,true);const e=E.findIndex(x=>(x.a===v||x.b===v)&&x.owner==null);if(e>=0){placeRoad(k,e,true);out.push(e);}}
+      sync3d();render();return out.length}""")
+    assert puestos == 4, f'solo se pudieron poner {puestos} senderos'
+    f = frame3d(pg)
+    esperar(f, "()=>window.__TA&&__TA.MK.LRD&&__TA.MK.LRD.size>=4", 15000)
+    r = f.evaluate("()=>{const out={};if(!__TA.MK.LRD)return null;for(const [id,v] of __TA.MK.LRD){let m=0;v.g.traverse(o=>{if(o.isMesh)m++});out[v.sk]=m;}return out}")
+    assert r, 'el tablero 3D no expone los senderos (MK.LRD)'
+    for k in ['fut', 'got', 'def', 'es']:
+        assert k in r and r[k] >= 3, f'falta el sendero de estilo {k}: {r}'
+    pg.evaluate("()=>{setSty(0,'t','en');sync3d();render();}")
+    pg.wait_for_timeout(1500)
+    r2 = f.evaluate("()=>[...__TA.MK.LRD.values()].map(v=>v.sk).sort().join(',')")
+    assert 'en' in r2.split(',') and 'fut' not in r2.split(','), f'el sendero no cambió al cambiar el estilo del pueblo: {r2}'
+    malos = [e for e in pg._errs if 'sendero' in e or 'skin' in e or 'Content Security' in e]
+    assert not malos, f'errores de senderos: {malos[:2]}'
+    informe('senderos_por_estilo_en_3d', 'OK', 'estilos ' + ', '.join(f'{k}: {v} piezas' for k, v in sorted(r.items())) + '; cambia al cambiar estilo')
+    ctx.close()
+
+
 SYNC_JS = """async([local,nube,edadNube])=>{
   AUTH.user=null; if(local){setSty(0,'t',local[0]);setSty(0,'c',local[1]);}
   const row={k:'prefs',v:JSON.parse(JSON.stringify(await CLOUD.pack('prefs'))),updated_at:new Date(Date.now()-edadNube).toISOString()};
@@ -222,7 +251,7 @@ time.sleep(1)
 try:
     with sync_playwright() as p:
         b = p.chromium.launch(args=GL)
-        for t in [carga_sin_errores, partida_completa_bots, estilos_y_ladron_en_3d, sync_cambio_local_pendiente_gana,
+        for t in [carga_sin_errores, partida_completa_bots, estilos_y_ladron_en_3d, senderos_por_estilo_en_3d, sync_cambio_local_pendiente_gana,
                   sync_cambio_de_otro_dispositivo_llega, retomar_partida_aplica_estilos, rivales_al_azar, columna_derecha_notebook, sorteo_de_quien_empieza]:
             t(b)
         b.close()

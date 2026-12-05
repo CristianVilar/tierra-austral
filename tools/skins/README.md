@@ -38,3 +38,12 @@ y volver a correr `build.py`. La ficha «Puma» de Ajustes sigue funcionando igu
 `group.userData.dyn = [grupos que se animan]` (banderas, humo, aerogenerador…); si un modelo tiene `animate`
 pero no declara `dyn`, no se fusiona (queda correcto, pero más pesado). Al integrar una skin nueva con animación,
 agregar esa línea.
+
+## Senderos por civilización
+Cada sendero del tablero 3D sigue el estilo del **pueblo** de su dueño (`sty.t`). Los modelos están en
+`tools/senderos/<archivo>.js` (formato Taller, largo 0,74 sobre X, base en y=0) y la tabla estilo→archivo está en
+`build.py` (`SENDEROS`; Clásico usa `clasico2`, el «Clásico B»). `build.py` los expone como `MK.RD.<estilo>(color)`:
+se arma y fusiona un molde por estilo y color, y cada sendero es una copia que comparte geometría y materiales.
+`mkRoad(..., sk)` usa ese molde (y el sendero antiguo como respaldo si falla); si un jugador cambia de estilo a mitad
+de partida, sus senderos se rehacen. El visor `tools/senderos/visor.html` (`visor_build.py`) muestra todos.
+Prueba: `senderos_por_estilo_en_3d` en `tests/regresion.py`.

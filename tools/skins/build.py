@@ -11,6 +11,9 @@ i0 = next(i for i, l in enumerate(taller) if l.startswith('const clamp = '))
 i1 = next(i for i, l in enumerate(taller) if l.startswith('const mirror = '))
 shim = '\n'.join(taller[i0:i1 + 1])
 rob = open(tools + '/ladron/ladron.js', encoding='utf8').read()  # ladrón del Taller 3D
+# senderos por civilización (tools/senderos): estilo del pueblo del dueño -> archivo del modelo
+SENDEROS = {'def': 'clasico2', 'en': 'ingles', 'es': 'castellano', 'fr': 'frances', 'de': 'aleman', 'got': 'gotico', 'fut': 'futurista'}
+rds = ',\n'.join(f"{k}:mkR(function(K){{\n{open(tools + '/senderos/' + f + '.js', encoding='utf8').read()}\n}})" for k, f in SENDEROS.items())
 parts = []
 for s in skins:
     d = f"{tools}/{s['dir']}"
@@ -38,6 +41,12 @@ snippet = ("/* ===== SKINS del Taller 3D (tools/skins) ===== */\nconst SKN=(()=>
   "  const b=new THREE.Box3().setFromObject(o);o.position.y-=b.min.y;\n"
   "  const g=new THREE.Group(),inner=new THREE.Group();inner.add(o);inner.scale.setScalar(sc);g.add(inner);\n"
   "  if(o.userData.animate)sknAnim.push({g,f:o.userData.animate});return g;};\n"
+  "/* senderos: un molde fusionado por estilo y color; cada sendero es una copia que comparte geometría y materiales */\n"
+  "const mkR=src=>{const cache=new Map();return col=>{const k=String(col);let t=cache.get(k);\n"
+  "  if(!t){t=src({...KB});t.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;}});if(t.userData.setColorJugador)t.userData.setColorJugador(col);\n"
+  "    try{sknMerge(t);}catch(e){console.error('sendero merge',e);}cache.set(k,t);}\n"
+  "  return t.clone(true);};};\n"
+  "MK.RD={" + rds + "};\n"
   "MK.ROB=()=>{const o=(function(K){\n" + rob + "\n})({...KB,D:2});\n"
   "  o.traverse(m=>{if(m.isMesh){m.castShadow=true;}});const b=new THREE.Box3().setFromObject(o);o.position.y-=b.min.y;\n"
   "  const w=new THREE.Group();w.add(o);w.scale.setScalar(.55/Math.max(.01,b.max.y-b.min.y));return w;};\n"
@@ -66,6 +75,25 @@ if MARK not in html:
     old = html[a:b]
     body = old[old.index('{') + 1: old.rstrip().rindex('}')]
     html = html[:a] + '  ' + MARK + '\n  {let ok=false;try{if(MK.ROB){robber.add(MK.ROB());ok=true;}}catch(e){console.error(\'ladron\',e);}\n   if(!ok){' + body + '}}\n' + html[b:]
+RDM = '/*RDSKIN*/'
+if RDM not in html:
+    a = html.index('function mkRoad(c,o,p,col){')
+    html = html[:a] + html[a:].replace('function mkRoad(c,o,p,col){', 'function mkRoad(c,o,p,col,sk){', 1)
+    a = html.index('function mkRoad(c,o,p,col,sk){'); b = html.index('tiles[ti].top));', a) + len('tiles[ti].top));')
+    inj = (RDM + "if(sk&&MK.RD&&MK.RD[sk]){try{const rd=new THREE.Group(),sg=MK.RD[sk](col);sg.scale.setScalar(len);rd.add(sg);"
+      "if(LV){const pcn=new THREE.Color(col),L=len*.74;const gl=new THREE.Mesh(new THREE.BoxGeometry(L+.08,.01,.27),new THREE.MeshBasicMaterial({color:pcn.getHex(),transparent:true,opacity:.6,toneMapped:false,depthWrite:false}));gl.position.y=.004;rd.add(gl);"
+      "const gb=new THREE.Mesh(new THREE.BoxGeometry(L+.1,.008,.31),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.55,toneMapped:false,depthWrite:false}));gb.position.y=.002;rd.add(gb);}"
+      "rd.position.set(mx,tt+.022,mz);rd.rotation.y=-Math.atan2(o.z-c.z,o.x-c.x);world.add(rd);return rd;}catch(e){console.error('sendero',e);}}\n      ")
+    html = html[:b] + inj + html[b:]
+    html = html.replace('if(o)mkRoad(c,o,p,PCOL[p]);', 'if(o)mkRoad(c,o,p,PCOL[p],_d);', 1)
+    old = 'for(const e of Es){if(e.owner==null||!e.kind||LRD.has(e.id))continue;'
+    assert old in html
+    html = html.replace(old, "for(const e of Es){if(e.owner==null||!e.kind)continue;const _rk=(((st.G.players[e.owner]||{}).sty)||{}).t||'def';"
+      "{const old=LRD.get(e.id);if(old){if(old.sk===_rk)continue;world.remove(old.g);const mi=moored.indexOf(old.g);if(mi>=0)moored.splice(mi,1);LRD.delete(e.id);}}", 1)
+    html = html.replace('else{g=mkRoad(ca,cb,e.owner,col);}', 'else{g=mkRoad(ca,cb,e.owner,col,_rk);}', 1)
+    html = html.replace('      LRD.set(e.id,{g});}', '      LRD.set(e.id,{g,sk:_rk});}', 1)
+    html = html.replace('const LB=new Map(),LRD=new Map();', 'const LB=new Map(),LRD=new Map();MK.LRD=LRD;', 1)
+    assert "LRD.set(e.id,{g,sk:_rk})" in html and 'MK.LRD=LRD;' in html and 'mkRoad(ca,cb,e.owner,col,_rk)' in html and 'mkRoad(c,o,p,PCOL[p],_d)' in html
 assert 'new Function' not in html
 open(html_path, 'w', encoding='utf8').write(html)
 print('ok', html_path, len(html), [s['id'] for s in skins])
