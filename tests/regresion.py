@@ -115,9 +115,12 @@ def estilos_y_ladron_en_3d(b):
     assert n >= 6, f'solo {n} edificios en el tablero 3D'
     rob = f.evaluate("()=>{let m=0;TA3D.robber.traverse(o=>{if(o.isMesh)m++});return {hijos:TA3D.robber.children.length,mallas:m}}")
     assert rob['hijos'] == 2 and rob['mallas'] > 20, f'el ladrón del taller no está: {rob}'
-    malos = [e for e in pg._errs if 'skin' in e or 'ladron' in e or 'Content Security' in e]
+    fus = f.evaluate("()=>window.__merge||null")
+    if MODO.startswith('prueba') or fus is not None:
+        assert fus and fus['despues'] < fus['antes'], f'no se fusionó la decoración del tablero: {fus}'
+    malos = [e for e in pg._errs if 'skin' in e or 'ladron' in e or 'Content Security' in e or 'fusion' in e]
     assert not malos, f'errores de skins/ladrón: {malos[:2]}'
-    informe('estilos_y_ladron_en_3d', 'OK', f'{n} edificios; ladrón {rob["mallas"]} piezas')
+    informe('estilos_y_ladron_en_3d', 'OK', f'{n} edificios; ladrón {rob["mallas"]} piezas' + (f'; decoración {fus["antes"]}→{fus["despues"]} objetos' if fus else ''))
     ctx.close()
 
 
