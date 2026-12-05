@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Genera la vista previa de cada civilización para el menú Apariencia: pueblo, castillo y sendero puestos sobre tres
 hexágonos de pradera del propio tablero (sin recursos, números ni puertos), con los modelos reales del renderer 3D.
-Pueblo y castillo a dos senderos de distancia sobre siete hexágonos de pradera rodeados de mar.
+Pueblo y castillo a dos senderos de distancia sobre cinco hexágonos de pradera rodeados de mar.
 Salida: assets/sty3/v-<id>.jpg (siempre) y v-<id>.mp4 (bucle de 4 s, solo si la civilización tiene animaciones).
 Uso: civ_previews.py [ids...]"""
 import base64,io,os,shutil,subprocess,sys,tempfile,time
@@ -27,8 +27,8 @@ SETUP="""(id)=>{const A=window.__TA,T=A.THREE,MK=A.MK,col='#b33a2c';
   const ang=[];for(const c of cs.sort((a,b)=>b[3]-a[3])){if(ang.every(a=>Math.abs(Math.atan2(Math.sin(a[0]-c[0]),Math.cos(a[0]-c[0])))>.5))ang.push(c);if(ang.length===6)break;}
   ang.sort((a,b)=>a[0]-b[0]);const C=ang.map(a=>new T.Vector3(a[1],0,a[2]));
   const mid=(a,b)=>a.clone().add(b).multiplyScalar(.5);
-  // siete hexágonos de pradera (el central y sus seis vecinos) y una corona de fichas de mar
-  const NB=[0,1,2,3,4,5].map(i=>mid(C[i],C[(i+1)%6]).multiplyScalar(2)),cen=[new T.Vector3(),...NB];
+  // cinco hexágonos de pradera (el central y sus seis vecinos) y una corona de fichas de mar
+  const NB=[0,1,2,3,4,5].map(i=>mid(C[i],C[(i+1)%6]).multiplyScalar(2)),cen=[new T.Vector3(),NB[5],NB[0],NB[1],NB[2]];   // solo los hexágonos que tocan las piezas (sin los dos vecinos vacíos del otro lado)
   const ry=base.position.y;
   for(const p of cen){const m=new T.Mesh(base.geometry,base.material);m.position.set(p.x,0,p.z);m.castShadow=m.receiveShadow=true;s.add(m);
     if(ring){const r=new T.Mesh(ring.geometry,ring.material);r.rotation.copy(ring.rotation);r.position.set(p.x,ring.position.y-ry,p.z);r.receiveShadow=true;s.add(r);}}
