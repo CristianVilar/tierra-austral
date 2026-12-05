@@ -966,7 +966,7 @@ body.a-hc small,body.a-hc .muted{color:#e3edf3!important}
 .h2stat b{display:block;font:800 22px var(--font-display);color:var(--gold)}.h2stat small{color:var(--muted);font-size:12px}
 .h2foot{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted);font-size:12px;flex-wrap:wrap}
 .h2tabs{display:none}
-.landin.hub2m>.h2tabs{display:none}
+/* la barra vive fuera de #land (contenedor con scroll): en iOS una barra fija dentro de él puede dejar de pintarse al cerrar un modal con el visor 3D */
 @media(max-width:720px){
  .landin.hub2m{padding:10px 10px 96px}
  .hub2{border-radius:20px;padding:14px;gap:14px}
@@ -976,7 +976,7 @@ body.a-hc small,body.a-hc .muted{color:#e3edf3!important}
  .h2hero{min-height:220px;padding:18px}.h2heroimg{width:260px;height:230px;right:-70px;opacity:.5}
  .h2modes{grid-template-columns:1fr}
  .h2guest{font-size:13px}
- .landin.hub2m>.h2tabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;background:#0d1a23f5;border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+ body.landon:has(#landin.hub2m):not(:has(#modal.open)) #h2nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:9;transform:translateZ(0);background:#0d1a23f5;border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
  .h2tabs button{flex:1;min-height:58px;border:0;background:transparent;color:var(--muted);font:700 12px var(--font-body);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
  .h2tabs button .mi{width:22px;height:22px}
  .h2tabs button[aria-current="page"]{color:var(--gold)}
@@ -1094,6 +1094,17 @@ details.adv[open]{padding-bottom:10px}
 .sets h2{margin:0 0 4px}
 .sets .stabs{flex:none}
 .sets .sbody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:4px}
+/* grupos de botones del menú: cuadrícula pareja, mismo ancho y alto, selección con anillo interior para que no se corte en el borde */
+#modal .thm{display:grid;grid-template-columns:repeat(var(--c,4),minmax(0,1fr));gap:10px;margin:8px 0 14px}
+#modal .thm .btn{min-width:0;width:100%;min-height:52px;padding:8px 6px;justify-content:center;text-align:center;white-space:normal;overflow-wrap:normal;word-break:keep-all;hyphens:none;line-height:1.1;font-size:14px;letter-spacing:.02em}
+#modal .thm .btn.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent),0 3px 0 #0f2030}
+#modal .thm .btn:focus-visible{outline:2px solid var(--accent);outline-offset:-4px}
+#modal .thm .sw{width:100%;max-width:54px}
+#modal .thm.civp .btn{flex-direction:row;gap:6px;min-height:44px}
+#modal .thm.civp .sw{width:14px;height:14px;border-radius:50%;flex:none}
+.sets .sbody{padding:2px 4px 4px 2px}
+@media(max-width:400px){.sets .stabs{display:flex}.sets .stabs button{flex:1 1 auto;min-width:0;font-size:13px;padding:0 3px;letter-spacing:0;white-space:nowrap}}
+
 .sets>.mact{flex:none;margin-top:10px;position:static}
 .spers h3{margin:16px 0 8px}.spers h3:first-child{margin-top:12px}
 @media(max-width:720px){#modal.open:has(.sets){align-items:flex-end;padding:0}#modal .mbox:has(.sets){height:calc(var(--vvh,100svh) - 56px);border-radius:20px 20px 0 0;max-height:none}.stabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;overflow:visible}.stabs button{padding:0 2px;font-size:12.5px;white-space:normal;line-height:1.15}}
@@ -3485,8 +3496,14 @@ window.addEventListener('resize',()=>{MOBZOOM_GEN=-1;fitBoardMobile();});
 window.addEventListener('orientationchange',()=>setTimeout(()=>{MOBZOOM_GEN=-1;fitBoardMobile();},300));
 
 /* ===================== Modales ===================== */
-function openModal(html,wide){try{if(document.body.classList.contains('pside-open'))togglePside(false);}catch(e){}const m=$('#modal');m.classList.remove('sheet');m.innerHTML=`<div class="mbox${wide?' wide':''}">${html}</div>`;m.classList.add('open');NETH.modalOpen();}
-function closeModal(){const m=$('#modal');m.classList.remove('open','remote','kb');m.style.top=m.style.bottom=m.style.height='';m.innerHTML='';NETH.modalClose();}
+/* columnas parejas: la cantidad que reparte los botones en filas completas y en la que ninguna palabra queda cortada */
+function fitGroups(root){(root||document).querySelectorAll('#modal .thm').forEach(g=>{const n=g.children.length;if(!n)return;
+  const pref=n<=4?n:(n%4===0?4:(n%3===0?3:4)),opts=[pref,...[4,3,2].filter(c=>c<pref&&n%c===0),1];
+  for(const c of opts){g.style.setProperty('--c',c);if(![...g.children].some(b=>b.scrollWidth>b.clientWidth+1))break;}});}
+addEventListener('resize',()=>{clearTimeout(fitGroups._t);fitGroups._t=setTimeout(()=>fitGroups(),120);});
+try{document.fonts&&document.fonts.ready.then(()=>fitGroups());}catch(e){}
+function openModal(html,wide){try{if(document.body.classList.contains('pside-open'))togglePside(false);}catch(e){}const m=$('#modal');m.classList.remove('sheet');m.innerHTML=`<div class="mbox${wide?' wide':''}">${html}</div>`;m.classList.add('open');fitGroups(m);NETH.modalOpen();}
+function closeModal(){const m=$('#modal');try{if(typeof CIV3D!=='undefined'&&CIV3D){CIV3D.src='about:blank';CIV3D.remove();CIV3D=null;}}catch(e){}m.classList.remove('open','remote','kb');m.style.top=m.style.bottom=m.style.height='';m.innerHTML='';NETH.modalClose();}
 function costRow(label,c){return `<span class="cl">${label}</span><span class="rqs">${Object.keys(c).map(r=>`<span class="rq">${icon(r,16)}<span>${RNAME[r]}</span><b>×${c[r]}</b></span>`).join('')}</span>`;}
 function showRules(){
   const T=G.rules.target;
@@ -6940,7 +6957,7 @@ function avatarHTML(sz){
 }
 let HUBTAB='play',SETTAB=null;
 {const mb=document.getElementById('mbar'),bw=document.querySelector('main.boardwrap');if(mb&&bw)bw.appendChild(mb);}
-function hubTab(t){HUBTAB=t;const h=$('#landin .hub2');if(h)h.dataset.tab=t;document.querySelectorAll('#landin .h2tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t?'page':'false'));const l=$('#land');if(l)l.scrollTop=0;}
+function hubTab(t){HUBTAB=t;const h=$('#landin .hub2');if(h)h.dataset.tab=t;document.querySelectorAll('#h2nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t?'page':'false'));const l=$('#land');if(l)l.scrollTop=0;}
 function showMenu(){
   if(NET.role){landHide();if(NET.role==='host'&&NET.lobby&&!NET.started)showLobby();else showRoomMenu();return;}
   closeModal();
@@ -6994,6 +7011,7 @@ function showMenu(){
    <div class="h2foot"><span>v${APPVER} · versión de prueba de diseño</span></div>
   </div>
   <nav class="h2tabs" aria-label="Secciones">${tabB('play','home','Jugar',"hubTab('play')")}${tabB('prog','trophy','Progreso',"hubTab('prog')")}${tabB('net','users','En línea','showNetMenu()')}${tabB('set','gear','Ajustes',"showSettings('board')")}</nav>`;
+  {const nv=li.querySelector('nav.h2tabs'),old=document.getElementById('h2nav');if(old)old.remove();if(nv){nv.id='h2nav';document.body.appendChild(nv);}}
   l.scrollTop=0;
   if(SETTAB)showSettings(SETTAB);
 }

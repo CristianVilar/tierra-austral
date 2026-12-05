@@ -83,6 +83,29 @@ def carga_sin_errores(b):
 
 
 @prueba
+def menu_inferior_y_botones_de_ajustes(b):
+    """La barra inferior del menú vuelve tras cerrar Ajustes → Apariencia, y los botones de cada grupo quedan parejos y sin cortes."""
+    if MODO.startswith('prod') and 'h2nav' not in open(os.path.join(R, PAG.lstrip('/')), encoding='utf-8').read():
+        informe('menu_inferior_y_botones_de_ajustes', 'OK', 'no aplica a esta versión'); return
+    for vp in ({'width': 320, 'height': 568}, {'width': 390, 'height': 780}):
+        ctx, pg = pagina(b, vp, movil=True)
+        pg.evaluate("()=>{PNAME=PNAME||'Prueba';showMenu()}"); pg.wait_for_timeout(400)
+        vis = "()=>{const n=document.getElementById('h2nav');if(!n)return false;const r=n.getBoundingClientRect();return getComputedStyle(n).display!=='none'&&Math.abs(r.bottom-innerHeight)<2}"
+        assert pg.evaluate(vis), f'{vp["width"]}px: no se ve la barra inferior del menú'
+        pg.evaluate("()=>showSettings('look')"); pg.wait_for_timeout(600)
+        g = pg.evaluate("""()=>{const sb=document.getElementById('sbody').getBoundingClientRect();return [...document.querySelectorAll('#modal .thm')].map(x=>{const bs=[...x.children].map(c=>c.getBoundingClientRect());
+          return {w:new Set(bs.map(r=>Math.round(r.width))).size,cut:bs.some(r=>r.left<sb.left-0.5||r.right>sb.right+0.5),over:[...x.children].some(c=>c.scrollWidth>c.clientWidth+1)}})}""")
+        assert all(x['w'] == 1 for x in g), f'{vp["width"]}px: botones de distinto ancho en un grupo: {g}'
+        assert not any(x['cut'] or x['over'] for x in g), f'{vp["width"]}px: algún botón queda cortado: {g}'
+        pg.evaluate("()=>{const c=document.querySelector('.civw [data-civ]:last-child');c&&c.click()}"); pg.wait_for_timeout(300)
+        pg.click('#modal .mact .btn.primary'); pg.wait_for_timeout(400)
+        assert pg.evaluate(vis), f'{vp["width"]}px: la barra inferior desapareció al cerrar Ajustes'
+        assert not pg._errs, f'errores: {pg._errs[:2]}'
+        ctx.close()
+    informe('menu_inferior_y_botones_de_ajustes', 'OK', '320 y 390 px')
+
+
+@prueba
 def partida_completa_bots(b):
     ctx, pg = pagina(b)
     r = pg.evaluate("""async()=>{landHide();window.showWin=()=>{};
@@ -294,7 +317,7 @@ time.sleep(1)
 try:
     with sync_playwright() as p:
         b = p.chromium.launch(args=GL)
-        for t in [carga_sin_errores, partida_completa_bots, estilos_y_ladron_en_3d, senderos_por_estilo_en_3d, civilizacion_original_en_3d, menu_una_sola_civilizacion, sync_cambio_local_pendiente_gana,
+        for t in [carga_sin_errores, menu_inferior_y_botones_de_ajustes, partida_completa_bots, estilos_y_ladron_en_3d, senderos_por_estilo_en_3d, civilizacion_original_en_3d, menu_una_sola_civilizacion, sync_cambio_local_pendiente_gana,
                   sync_cambio_de_otro_dispositivo_llega, retomar_partida_aplica_estilos, rivales_al_azar, columna_derecha_notebook, sorteo_de_quien_empieza]:
             t(b)
         b.close()
