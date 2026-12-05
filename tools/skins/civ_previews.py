@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Genera la vista previa de cada civilización para el menú Apariencia: pueblo, castillo y sendero puestos sobre tres
 hexágonos de pradera del propio tablero (sin recursos, números ni puertos), con los modelos reales del renderer 3D.
+Pueblo y castillo a dos senderos de distancia sobre siete hexágonos de pradera rodeados de mar.
 Salida: assets/sty3/v-<id>.jpg (siempre) y v-<id>.mp4 (bucle de 4 s, solo si la civilización tiene animaciones).
 Uso: civ_previews.py [ids...]"""
 import base64,io,os,shutil,subprocess,sys,tempfile,time
@@ -26,23 +27,23 @@ SETUP="""(id)=>{const A=window.__TA,T=A.THREE,MK=A.MK,col='#b33a2c';
   const ang=[];for(const c of cs.sort((a,b)=>b[3]-a[3])){if(ang.every(a=>Math.abs(Math.atan2(Math.sin(a[0]-c[0]),Math.cos(a[0]-c[0])))>.5))ang.push(c);if(ang.length===6)break;}
   ang.sort((a,b)=>a[0]-b[0]);const C=ang.map(a=>new T.Vector3(a[1],0,a[2]));
   const mid=(a,b)=>a.clone().add(b).multiplyScalar(.5);
-  const c0=C[0],c1=C[1],c5=C[5];const n1=mid(c5,c0).multiplyScalar(2),n2=mid(c0,c1).multiplyScalar(2);
+  // siete hexágonos de pradera (el central y sus seis vecinos) y una corona de fichas de mar
+  const NB=[0,1,2,3,4,5].map(i=>mid(C[i],C[(i+1)%6]).multiplyScalar(2)),cen=[new T.Vector3(),...NB];
   const ry=base.position.y;
-  for(const p of [new T.Vector3(),n1,n2]){const m=new T.Mesh(base.geometry,base.material);m.position.set(p.x,0,p.z);m.castShadow=m.receiveShadow=true;s.add(m);
+  for(const p of cen){const m=new T.Mesh(base.geometry,base.material);m.position.set(p.x,0,p.z);m.castShadow=m.receiveShadow=true;s.add(m);
     if(ring){const r=new T.Mesh(ring.geometry,ring.material);r.rotation.copy(ring.rotation);r.position.set(p.x,ring.position.y-ry,p.z);r.receiveShadow=true;s.add(r);}}
-  // corona de fichas de mar alrededor de los tres hexágonos, como en la mesa del juego
-  if(mar){const cen=[new T.Vector3(),n1,n2],k=v=>Math.round(v.x*40)+','+Math.round(v.z*40),hay=new Set(cen.map(k)),vis=new Set(),D=n1.length();
+  if(mar){const k=v=>Math.round(v.x*40)+','+Math.round(v.z*40),hay=new Set(cen.map(k)),vis=new Set(),D=NB[0].length();
     for(const c of cen)for(let i=0;i<6;i++){const a=i*Math.PI/3,v=new T.Vector3(c.x+Math.cos(a)*D,0,c.z+Math.sin(a)*D);if(hay.has(k(v))||vis.has(k(v)))continue;vis.add(k(v));
-      const m=new T.Mesh(mar.geometry,mar.material);m.position.set(v.x,mar.position.y-base.position.y,v.z);m.receiveShadow=true;s.add(m);}}
+      const m=new T.Mesh(mar.geometry,mar.material);m.position.set(v.x,mar.position.y-ry,v.z);m.receiveShadow=true;s.add(m);}}
   const anims=[];const put=(g,p,ryy,sc)=>{g.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;}if(m.userData&&m.userData.animate)anims.push(m.userData.animate);});
     g.position.set(p.x,top+.03,p.z);g.rotation.y=ryy;if(sc)g.scale.multiplyScalar(sc);s.add(g);};
-  put(MK.STYB.t[id](col),c0,.6,1.9);put(MK.STYB.c[id](col),c1,-.4,1.35);
-  const e=mid(c0,c1),rd=MK.RD[id](col),dir=c1.clone().sub(c0),len=dir.length();rd.scale.setScalar(len);
-  rd.traverse(m=>{if(m.isMesh){m.castShadow=m.receiveShadow=true;}});rd.position.set(e.x,top+.022,e.z);rd.rotation.y=-Math.atan2(dir.z,dir.x);s.add(rd);
-  // cámara: mira el borde con las piezas, desde el lado de afuera del hexágono base
-  const ctr=n1.clone().add(n2).multiplyScalar(1/3),out=e.clone().normalize(),tg=new T.Vector3(e.x,top+.2,e.z).addScaledVector(e.clone().normalize(),-.12);
-  const side=new T.Vector3(-out.z,0,out.x);
-  const cam=new T.PerspectiveCamera(30,16/9,.05,60);cam.position.copy(tg).addScaledVector(out,-2.9).addScaledVector(side,.45).add(new T.Vector3(0,2.35,0));
+  // pueblo y castillo a dos senderos de distancia, como en el juego: pueblo en una esquina, dos senderos seguidos, castillo
+  put(MK.STYB.t[id](col),C[0],.6,1.9);put(MK.STYB.c[id](col),C[2],-.4,1.35);
+  for(const [a,b] of [[C[0],C[1]],[C[1],C[2]]]){const e=mid(a,b),rd=MK.RD[id](col),dir=b.clone().sub(a);rd.scale.setScalar(dir.length());
+    rd.traverse(m=>{if(m.isMesh){m.castShadow=m.receiveShadow=true;}});rd.position.set(e.x,top+.022,e.z);rd.rotation.y=-Math.atan2(dir.z,dir.x);s.add(rd);}
+  // cámara: desde el centro del hexágono base hacia la esquina del medio, para ver los dos senderos de lado
+  const out=C[1].clone().normalize(),tg=new T.Vector3(C[1].x*.62,top+.12,C[1].z*.62),side=new T.Vector3(-out.z,0,out.x);
+  const cam=new T.PerspectiveCamera(32,16/9,.05,60);cam.position.copy(tg).addScaledVector(out,-2.6).addScaledVector(side,.25).add(new T.Vector3(0,2.55,0));
   cam.lookAt(tg);cam.updateMatrixWorld(true);
   window.__pv={s,cam,anims};return anims.length;}"""
 FRAME="""(t)=>{const A=window.__TA,T=A.THREE,{s,cam,anims}=window.__pv;anims.forEach(f=>{try{f(t)}catch(e){}});

@@ -58,7 +58,7 @@ botón «Original» en Apariencia): `build.py` lo expone como `MK.ORI()` y `setR
 Desde diciembre se elige una sola civilización por jugador: `setCiv(asiento, id)` fija pueblo, castillo y sendero, y `styOk`
 iguala siempre el castillo al pueblo (también para estilos guardados antes o recibidos en partidas en línea).
 La vista previa del menú es `assets/sty3/v-<id>.jpg` (y `v-<id>.mp4`, bucle de 4 s, si la civilización tiene animaciones:
-hoy Gótico y Futurista, listadas en `CIVVID` del juego). Muestra pueblo, castillo y sendero sobre tres hexágonos de pradera
+hoy Gótico y Futurista, listadas en `CIVVID` del juego). Muestra el pueblo y el castillo a dos senderos de distancia (como exige la regla) sobre siete hexágonos de pradera
 del propio tablero, sin recursos, números ni puertos, apoyados en la mesa de madera con fichas de mar (modo «mesa»), con los modelos reales del renderer:
 `python3 tools/skins/civ_previews.py [ids]`. Al agregar una civilización: generarla, sumar su descripción a `CIVD` y, si se
 anima, su id a `CIVVID`. Con «reducir movimiento» activo en el sistema se muestra la imagen fija.
