@@ -6,7 +6,7 @@ const mMadera = mat(0x2f6fc0, {r: .78});                       // pintura del ju
 group.userData.setColorJugador = c => { mMadera.color.set(c); };
 const b = .022, F = .72;                                       // bisel y fondo de la pieza
 // silueta frontal: cuerpo bajo (izquierda, techo plano) + cuerpo alto con frontón (derecha)
-const x0 = -.6, xm = -.1, x1 = .6, hb = .6, hp = .66, pico = 1.0;
+const x0 = -.6, xm = -.1, x1 = .6, hb = .54, hp = .74, pico = 1.06;   // el cuerpo alto sobresale claramente del bajo
 const perfil = [[x0 + b, b], [x1 - b, b], [x1 - b, hp], [(xm + x1) / 2, pico - b * 1.6], [xm, hp], [xm, hb - b], [x0 + b, hb - b]];
 put(group, extrude(perfil, F - 2 * b, b), mMadera, [0, 0, 0]);
 return group;
