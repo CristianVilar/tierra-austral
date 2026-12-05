@@ -424,7 +424,7 @@ h2{letter-spacing:.02em}
   #pchips .pct u{text-decoration:none;font:600 10.5px/1.5 var(--font-body);background:#ffffff14;border:1px solid #ffffff22;border-radius:99px;padding:0 7px;color:#f3dfa4}
   #pchips .pc b{font-size:28px!important;flex:none}
   /* columna derecha flotante: duración, dados, crónica */
-  body.compact .sidecol{display:block;position:fixed;right:16px;top:var(--rt,80px);bottom:calc(var(--mbh,90px) + 12px);width:var(--colw);height:auto;z-index:5;overflow:hidden;pointer-events:none}
+  body.compact .sidecol{display:block;position:fixed;right:16px;top:var(--rt,80px);bottom:var(--sbot,calc(var(--mbh,90px) + 12px));width:var(--colw);height:auto;z-index:5;overflow:hidden;pointer-events:none}
   body.compact .sidecol>.side{display:flex!important;flex-direction:column;gap:10px;height:100%;pointer-events:none}
   body.compact .sidecol>.side>*{pointer-events:auto}
   body.compact .side>section{display:none}
@@ -503,8 +503,10 @@ h2{letter-spacing:.02em}
   body.compact #pchips:not(:empty){justify-content:center}
   #pchips .pc{flex:1 1 0!important;max-width:330px}
   body.compact.m3d #mobtop{right:calc(var(--colw) + 32px + 152px)}
-  body.compact .side>#sec-log{flex:1 1 40%}
-  body.compact .side>#sec-dev{flex:0 0 auto;max-height:46%;min-height:170px}
+  /* columna derecha en notebook: la Crónica nunca se aplasta; las cartas ceden alto y hacen scroll */
+  body.compact .side>#sec-log{flex:1 1 40%;min-height:150px;overflow:hidden}
+  body.compact .side>#sec-dev{flex:0 1 auto;max-height:40%;min-height:0}
+  body.compact .side>#sec-dev:not(.devempty){min-height:120px}
   body.compact .side>#sec-dev .devs{display:flex;flex-direction:column;gap:6px}
   body.compact .side>#sec-dev .dev small{font-size:12.5px;line-height:1.3}
   body.compact .side>#sec-dev .dev b{font-size:15px}
@@ -1241,10 +1243,13 @@ const RCOL={wood:'#4a9a57',brick:'#c86a47',wool:'#9ccf63',grain:'#e9c548',ore:'#
 const HEXCOL={wood:'#2a6b3c',brick:'#a6523a',wool:'#86b95a',grain:'#d3ae3b',ore:'#6d7b8b',desert:'#c9b47c'};
 const PAL={std:['#ef6a5b','#4aa3ff','#8fd14f','#b78cff'],cb:['#E69F00','#56B4E9','#009E73','#CC79A7','#F0E442','#D55E00']};
 const MYCOLS=[['Rojo','#ef6a5b'],['Azul','#4aa3ff'],['Verde','#8fd14f'],['Violeta','#b78cff'],['Ámbar','#f2b84b'],['Turquesa','#2ec4b6']];
-const STYN={def:'Clásico',en:'Inglés',es:'Castellano',fr:'Francés',de:'Alemán'};
+const STYN={def:'Clásico',en:'Inglés',es:'Castellano',fr:'Francés',de:'Alemán',got:'Gótico',fut:'Futurista'};
 let STYS={};try{STYS=JSON.parse(localStorage.getItem('ta-sty')||'{}')||{};}catch(e){STYS={};}
 const styOk=o=>({t:o&&STYN[o.t]?o.t:'def',c:o&&STYN[o.c]?o.c:'def'});
 const styOf=seat=>styOk(STYS[seat]);
+const styRnd=()=>!!STYS.rnd;
+function styRoll(){if(!G||!G.players)return;const ks=Object.keys(STYN);G.styR=G.players.map((p,i)=>{if(!i)return null;const k=ks[Math.floor(Math.random()*ks.length)];return {t:k,c:k};});}
+const stySeat=i=>(i>0&&styRnd()&&G&&G.styR&&G.styR[i])?styOk(G.styR[i]):styOf(i);
 let STYSEAT=0;
 let MYCOL=0;try{MYCOL=Math.max(0,Math.min(5,parseInt(localStorage.getItem('ta-mycol'))||0));}catch(e){}
 const palStd=()=>{const b=MYCOLS.map(x=>x[1]);return [b[MYCOL],...b.filter((_,i)=>i!==MYCOL)];};
@@ -1856,7 +1861,8 @@ function newGame(cfg){
   for(let i=0;i<nBots;i++)names.push(BOTNAMES[i%6]);
   if(cfg.spectate){G.cfg.humanSeat=-1;}else{G.cfg.humanSeat=0;if(hn>1){G.cfg.humans=[...Array(hn).keys()];G.cfg.net=true;}}
   G.players=names.map((name,i)=>({id:i,name,color:PCOL[i],res:{wood:0,brick:0,wool:0,grain:0,ore:0},dev:[],knights:0,left:{road:15,settle:5,city:4,ship:10}}));
-  G.players.forEach((p,i)=>{p.sty=styOf(i);});
+  G.styR=null;if(styRnd()&&!G.cfg.net)styRoll();
+  G.players.forEach((p,i)=>{p.sty=stySeat(i);});
   if(G.cfg.net&&typeof NET!=='undefined'&&NET.roster){G.players.forEach(p=>{const r=NET.roster.find(x=>!x.spec&&x.seat===p.id);p.sty=r?(r.id===NET.id?styOf(0):styOk(r.sty)):styOk(null);});}
   G.prodStat=G.players.map(()=>({wood:0,brick:0,wool:0,grain:0,ore:0}));G.thief=G.players.map(()=>({stole:0,robbed:0}));ZOOM.s=1;ZOOM.cx=null;ZOOM.cy=null;
   G.limits=(cfg.limits&&cfg.limits.length===G.n)?cfg.limits.slice():Array(G.n).fill(60);
@@ -3425,13 +3431,16 @@ function hudBox(){
 }
 function layoutHud(){
   const R=document.documentElement.style;
-  if(!FB()){['--rt','--mt','--dt','--bl'].forEach(v=>R.removeProperty(v));return;}
+  if(!FB()){['--rt','--mt','--dt','--bl','--sbot'].forEach(v=>R.removeProperty(v));return;}
   const mt=$('#mobtop'),tr=$('#mtopres'),ms=$('#msg');
   let y=(mt?mt.getBoundingClientRect().bottom:0)+6;R.setProperty('--rt',y+'px');
   if(tr&&tr.innerHTML){y=tr.getBoundingClientRect().bottom+6;}R.setProperty('--mt',y+'px');
   if(ms&&!ms.classList.contains('blank')&&ms.textContent.trim()){const r=ms.getBoundingClientRect();if(r.height)y=r.bottom+6;}
   R.setProperty('--dt',y+'px');
   const d=$('#dicepos'),dr=d?d.getBoundingClientRect():null;R.setProperty('--bl',(dr&&dr.width?dr.right+6:8)+'px');
+  /* si la barra de acciones no queda debajo de la columna derecha, la columna usa todo el alto */
+  const mb=$('#mbar'),sc=document.querySelector('.sidecol');
+  if(mb&&sc){const a=mb.getBoundingClientRect(),b=sc.getBoundingClientRect();if(a.width&&b.width&&a.right<b.left-8)R.setProperty('--sbot','12px');else R.removeProperty('--sbot');}
 }
 try{const _ro=new ResizeObserver(()=>{try{layoutHud();pad3d();}catch(e){}});window.addEventListener('DOMContentLoaded',()=>{const m=$('#mobtop');if(m)_ro.observe(m);const t=$('#mtopres');if(t)_ro.observe(t);});if(document.readyState!=='loading')setTimeout(()=>{const m=$('#mobtop');if(m)_ro.observe(m);const t=$('#mtopres');if(t)_ro.observe(t);},0);}catch(e){}
 function pad3d(){
@@ -4166,6 +4175,7 @@ function loadSerial(txt){
   G=o.G;G.id=nid;BIG=!!G.big;NMAIN=BIG?37:19;G.tok=0;G.busy=false;G.dsc=null;G.pend=null;G.paused=false;G.beep=null;G.tradeAsk=null;G.undo=null;G.mode=null;G.flash=null;G.fresh=null;G.refused={};
   G.t0=Date.now()-(o.ms||0);G.tEnd=G.over?G.t0+(o.ms||0):null;
   G.players.forEach(p=>{p.color=PCOL[p.id];});
+  if(!(G.cfg&&G.cfg.net)){if(styRnd()&&!G.styR)styRoll();G.players.forEach((p,i)=>{p.sty=stySeat(i);});}
   SPEED=(G.cfg&&G.cfg.speed)??1;ZOOM.s=1;ZOOM.cx=ZOOM.cy=null;
   TUT.on=false;tutDraw();updateSub();
 }
@@ -5451,18 +5461,21 @@ function setMyColor(i){
 }
 function setSty(seat,k,v){STYS[seat]=Object.assign(styOf(seat),{[k]:v});try{localStorage.setItem('ta-sty',JSON.stringify(STYS));}catch(e){}applySty();showPersonalize();}
 function setStySeat(i){STYSEAT=i;showPersonalize();}
+function setStyRnd(v){STYS.rnd=!!v;try{localStorage.setItem('ta-sty',JSON.stringify(STYS));}catch(e){}if(v&&typeof G!=='undefined'&&G&&G.players&&!(G.cfg&&G.cfg.net)&&!G.styR)styRoll();if(v&&STYSEAT>0)STYSEAT=0;applySty();showPersonalize();}
 function applySty(){
   if(typeof G==='undefined'||!G||!G.players||!G.players.length)return;
   const net=typeof NET!=='undefined'&&NET.role;
   if(net){if(NET.role==='host'&&G.players[0])G.players[0].sty=styOf(0);if(NET.role==='guest')try{netSend({t:'sty',id:NET.id,sty:styOf(0)});}catch(e){}}
-  else G.players.forEach((p,i)=>{p.sty=styOf(i);});
+  else G.players.forEach((p,i)=>{p.sty=stySeat(i);});
   try{sync3d();}catch(e){}
 }
 function styHTML(){
   const net=typeof NET!=='undefined'&&NET.role,seat=net?0:Math.min(STYSEAT,5),o=styOf(seat);
   const row=(k,lab)=>`<div class="styr"><small style="display:block;margin:4px 0 2px;color:var(--muted)">${lab}</small><div class="thm" role="group" aria-label="${lab}">${Object.keys(STYN).map(id=>`<button class="btn${o[k]===id?' on':''}" onclick="setSty(${seat},'${k}','${id}')" aria-pressed="${o[k]===id}">${STYN[id]}</button>`).join('')}</div></div>`;
-  const tabs=net?'':`<div class="thm" role="group" aria-label="Jugador">${[0,1,2,3,4,5].map(i=>`<button class="btn${i===seat?' on':''}" onclick="setStySeat(${i})" aria-pressed="${i===seat}"><span class="sw" style="background:${PCOL[i]}"></span>${i===0?'Tú':'Jugador '+(i+1)}</button>`).join('')}</div>`;
-  return `<h3>Estilo de pueblo y castillo</h3><p style="color:var(--muted);font-size:13px;margin:0 0 6px">${net?'Tu estilo en la sala; los demás jugadores lo ven en la vista 3D.':'Elige cómo se ven los pueblos y castillos de cada jugador en la vista 3D. Los jugadores 2 a 6 son los rivales de la IA.'}</p>${tabs}<div class="stypv"><figure><img src="/assets/sty3/t-${o.t}.jpg" alt="Pueblo ${STYN[o.t]}" width="320" height="240"><figcaption>Pueblo · ${STYN[o.t]}</figcaption></figure><figure><img src="/assets/sty3/c-${o.c}.jpg" alt="Castillo ${STYN[o.c]}" width="320" height="240"><figcaption>Castillo · ${STYN[o.c]}</figcaption></figure></div>${row('t','Pueblo')}${row('c','Castillo')}`;
+  const rnd=!net&&styRnd();
+  const rrow=net?'':`<div class="styr"><small style="display:block;margin:4px 0 2px;color:var(--muted)">Rivales de la IA</small><div class="thm" role="group" aria-label="Rivales de la IA"><button class="btn${rnd?'':' on'}" onclick="setStyRnd(false)" aria-pressed="${!rnd}">Siempre los que elijo</button><button class="btn${rnd?' on':''}" onclick="setStyRnd(true)" aria-pressed="${rnd}">Al azar cada partida</button></div>${rnd?'<small style="display:block;margin:4px 0 6px;color:var(--muted)">Cada rival recibe una civilización al azar (pueblo y castillo del mismo estilo) al empezar la partida.</small>':''}</div>`;
+  const tabs=net||rnd?'':`<div class="thm" role="group" aria-label="Jugador">${[0,1,2,3,4,5].map(i=>`<button class="btn${i===seat?' on':''}" onclick="setStySeat(${i})" aria-pressed="${i===seat}"><span class="sw" style="background:${PCOL[i]}"></span>${i===0?'Tú':'Jugador '+(i+1)}</button>`).join('')}</div>`;
+  return `<h3>Estilo de pueblo y castillo</h3><p style="color:var(--muted);font-size:13px;margin:0 0 6px">${net?'Tu estilo en la sala; los demás jugadores lo ven en la vista 3D.':(styRnd()?'Elige cómo se ven tus pueblos y castillos en la vista 3D.':'Elige cómo se ven los pueblos y castillos de cada jugador en la vista 3D. Los jugadores 2 a 6 son los rivales de la IA.')}</p>${rrow}${tabs}<div class="stypv"><figure><img src="/assets/sty3/t-${o.t}.jpg" alt="Pueblo ${STYN[o.t]}" width="320" height="240"><figcaption>Pueblo · ${STYN[o.t]}</figcaption></figure><figure><img src="/assets/sty3/c-${o.c}.jpg" alt="Castillo ${STYN[o.c]}" width="320" height="240"><figcaption>Castillo · ${STYN[o.c]}</figcaption></figure></div>${row('t','Pueblo')}${row('c','Castillo')}`;
 }
 function showPersonalize(){if(SETTAB){showSettings('look');return;}openModal(persHTML());}
 function persHTML(){
@@ -5818,7 +5831,7 @@ const CLOUD={
   linked(){try{return localStorage.getItem('ta-uid');}catch(e){return null;}},
   mark(k){
     const g=SYNCK[k];if(!g||this.applying)return;
-    if(!this.uid()){if(this.linked())this.setPend(g,true);return;}
+    if(!this.uid()){if(this.linked()){this.setPend(g,true);this.setTs(g,Date.now());}return;}
     this.setPend(g,true);this.dirty.add(g);this.setTs(g,Date.now());clearTimeout(this.tm);this.tm=setTimeout(()=>this.flush(),2500);
   },
   /* contadores: lo que se jugó en este dispositivo desde la última sincronización */
@@ -5937,7 +5950,9 @@ const CLOUD={
           }
           else{
             const ct=Date.parse(cloud[g].updated_at)||0,lt=+ts[g]||0;
-            if(ct>lt){this.write(g,cl);this.setTs(g,ct);if(g==='stats'||g==='friends')this.setBase(g,cl);}else if(lt>ct&&!this.empty(loc))this.dirty.add(g);
+            /* un cambio local que aún no se subió (p. ej. hecho antes de que cargara la sesión) gana a la nube */
+            if(pend[g]&&!this.empty(loc)&&g!=='save')this.dirty.add(g);
+            else if(ct>lt){this.write(g,cl);this.setTs(g,ct);if(g==='stats'||g==='friends')this.setBase(g,cl);}else if(lt>ct&&!this.empty(loc))this.dirty.add(g);
           }
         }
         try{localStorage.setItem('ta-uid',uid);}catch(e){}

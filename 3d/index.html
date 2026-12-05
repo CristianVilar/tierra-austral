@@ -447,7 +447,7 @@ function scatter(t,n,rand,minR,maxR,sep=.17){
   return out;
 }
 let treeCone,treeTrunk,wheat,peak,snow,boulder,sheepBody,sheepHead,brickI,tuft,blob,beam,gem;
-const portSprites=[],flags=[],portRings=[],smokes=[],shoreFoam=[],birds=[],sheepA=[],wakes=[];let sheepTick=2,nightK=0;
+const sknAnim=[];const portSprites=[],flags=[],portRings=[],smokes=[],shoreFoam=[],birds=[],sheepA=[],wakes=[];let sheepTick=2,nightK=0;
 let robber,tokens=[],buildings=[],boats=[],piers=[],lampsM=[],moored=[],routeHits=[];
 let diceRaft,dice=[];
 
@@ -1237,7 +1237,1183 @@ const wrap=(f,sc)=>col=>{SMKQ.length=0;
     smokes.push({g:an,sm,ph:Math.random()*6});}
   SMKQ.length=0;return g;};
 const mk=(o,sc)=>{const r={};for(const k in o)r[k]=wrap(o[k],sc);return r;};
-MK.STYB=null;return {t:mk({en:H.en,es:H.es,fr:H.fr,de:H.de,def:H.def},.082),c:mk({en:C.en,es:C.es,fr:C.fr,de:C.de,def:C.def},.082)};})();
+/* ===== SKINS del Taller 3D (tools/skins) ===== */
+const SKN=(()=>{
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const smooth = (a, b, x) => {const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t);};
+const lerp = (a, b, t) => a + (b - a) * t;
+const rng = seed => {let s = (seed >>> 0) || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;};
+const hash3 = (x, y, z, seed) => {let h = Math.imul(Math.round(x * 1e4) | 0, 73856093) ^ Math.imul(Math.round(y * 1e4) | 0, 19349663) ^ Math.imul(Math.round(z * 1e4) | 0, 83492791) ^ Math.imul(seed | 0, 2654435761); h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^ (h >>> 16)) >>> 0) / 4294967296;};
+function facet(geo){const g = geo.index ? geo.toNonIndexed() : geo; g.deleteAttribute && g.computeVertexNormals(); return g;}
+function sculpt(geo, fn){const g = geo.index ? geo.toNonIndexed() : geo; const p = g.attributes.position, uv = g.attributes.uv, v = new THREE.Vector3(), u = new THREE.Vector2(), cache = new Map();
+  for (let i = 0; i < p.count; i++){v.fromBufferAttribute(p, i); const key = v.x.toFixed(5)+','+v.y.toFixed(5)+','+v.z.toFixed(5)+(uv ? ','+uv.getX(i).toFixed(4) : '');
+    if (cache.has(key)){const c = cache.get(key); p.setXYZ(i, c[0], c[1], c[2]); continue;}
+    if (uv) u.fromBufferAttribute(uv, i); fn(v, u, i); cache.set(key, [v.x, v.y, v.z]); p.setXYZ(i, v.x, v.y, v.z);}
+  p.needsUpdate = true; g.computeVertexNormals(); return g;}
+function jitter(geo, amt = .01, seed = 1){const g = geo.index ? geo.toNonIndexed() : geo; const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++){const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    p.setXYZ(i, x + (hash3(x, y, z, seed) - .5) * 2 * amt, y + (hash3(x, y, z, seed + 7) - .5) * 2 * amt, z + (hash3(x, y, z, seed + 13) - .5) * 2 * amt);}
+  p.needsUpdate = true; g.computeVertexNormals(); return g;}
+const rbox = (w, h, d, r = .01, seg = 1) => new RoundedBoxGeometry(w, h, d, seg, Math.min(r, w / 2 - 1e-4, h / 2 - 1e-4, d / 2 - 1e-4));
+function frame(ow, oh, iw, ih, depth, diamond){const sh = new THREE.Shape(), ho = new THREE.Path();
+  if (diamond){sh.moveTo(0, oh/2); sh.lineTo(ow/2, 0); sh.lineTo(0, -oh/2); sh.lineTo(-ow/2, 0); sh.closePath(); ho.moveTo(0, ih/2); ho.lineTo(-iw/2, 0); ho.lineTo(0, -ih/2); ho.lineTo(iw/2, 0); ho.closePath();}
+  else {sh.moveTo(-ow/2, -oh/2); sh.lineTo(ow/2, -oh/2); sh.lineTo(ow/2, oh/2); sh.lineTo(-ow/2, oh/2); sh.closePath(); ho.moveTo(-iw/2, -ih/2); ho.lineTo(-iw/2, ih/2); ho.lineTo(iw/2, ih/2); ho.lineTo(iw/2, -ih/2); ho.closePath();}
+  sh.holes.push(ho); const g = new THREE.ExtrudeGeometry(sh, {depth, bevelEnabled:true, bevelThickness:depth * .25, bevelSize:depth * .25, bevelSegments:1}); g.translate(0, 0, -depth / 2); return g;}
+const lathe = (pts, segs = 16, a0 = 0, al = Math.PI * 2) => new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), segs, a0, al);
+function extrude(pts, depth, bevel = 0){const sh = new THREE.Shape(pts.map(p => new THREE.Vector2(p[0], p[1]))); const g = new THREE.ExtrudeGeometry(sh, {depth, bevelEnabled:bevel > 0, bevelThickness:bevel, bevelSize:bevel, bevelSegments:1}); g.translate(0, 0, -depth / 2); return g;}
+const mat = (c, o = {}) => new THREE.MeshStandardMaterial({color:c, roughness:o.r ?? .85, metalness:o.m ?? 0, flatShading:o.flat ?? true, side:o.side ?? THREE.FrontSide, transparent:!!o.opacity, opacity:o.opacity ?? 1});
+function put(parent, geo, m, p = [0,0,0], r = [0,0,0], s){const o = new THREE.Mesh(geo, m); o.position.set(p[0], p[1], p[2]); o.rotation.set(r[0], r[1], r[2]); if (s) Array.isArray(s) ? o.scale.set(s[0], s[1], s[2]) : o.scale.setScalar(s); parent.add(o); return o;}
+const mirror = fn => {fn(-1); fn(1);};
+const KB={THREE,mat,put,rbox,frame,lathe,extrude,sculpt,jitter,facet,smooth,lerp,clamp,rng,mirror,D:1};
+const mkG=(src,sc)=>col=>{const o=src({...KB});
+  o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;}});
+  if(o.userData.setColorJugador)o.userData.setColorJugador(col);
+  const b=new THREE.Box3().setFromObject(o);o.position.y-=b.min.y;
+  const g=new THREE.Group(),inner=new THREE.Group();inner.add(o);inner.scale.setScalar(sc);g.add(inner);
+  if(o.userData.animate)sknAnim.push({g,f:o.userData.animate});return g;};
+MK.ROB=()=>{const o=(function(K){
+// Ladrón encapuchado v2 (Taller 3D, id umx8hk4vs) — low-poly facetado, alto ≈ 1
+const {THREE, mat, put, rbox, sculpt, jitter, smooth, lerp, mirror, lathe, D} = K;
+const g = new THREE.Group();
+const cloak = mat(0x4a4446, {r:.95}), lining = mat(0x2c2829, {r:1, side:THREE.BackSide});
+const tunic = mat(0x6e4630), pants = mat(0x5c3a26), leather = mat(0x3d2a1d), boot = mat(0x4a3527), cuff = mat(0x3c2b20);
+const skin = mat(0xd99a6c, {r:.75}), ink = mat(0x141110, {r:.45}), blush = mat(0xd47f66, {r:.85});
+const gold = mat(0xd09a3e, {r:.3, m:.8}), bronze = mat(0x8f6b45, {r:.42, m:.6});
+
+// segmentos para piezas redondeadas de extremidades
+const LS = D >= 3 ? 16 : D == 2 ? 11 : 7;
+const SS = D >= 3 ? 18 : D == 2 ? 12 : 8;
+
+// botas redondeadas: esfera esculpida con suela plana, puntera baja y talón marcado
+const bootGeo = sculpt(new THREE.SphereGeometry(1, SS, Math.round(SS * .75)), v => {
+  if (v.y < -.55) v.y = -.55 + (v.y + .55) * .15;                  // suela plana
+  if (v.z > 0 && v.y > -.2) v.y -= v.z * (v.y + .2) * .45;          // puntera más baja
+  if (v.z < -.3) v.y += (v.z + .3) * .08;                           // talón algo recogido
+  v.x *= 1 - .12 * Math.max(0, -v.z);                               // talón más estrecho que la puntera
+});
+bootGeo.scale(.088, .076, .112);
+// caña de la bota: anillo torneado
+const cuffGeo = lathe([[0,-.025],[.066,-.025],[.077,-.012],[.079,.006],[.07,.025],[0,.025]], LS);
+// pierna: perfil torneado levemente cónico
+const legGeo = lathe([[0,-.088],[.05,-.088],[.056,-.06],[.059,0],[.062,.06],[.056,.088],[0,.09]], LS);
+legGeo.scale(1, 1, 1.06);
+mirror(s => {
+  put(g, bootGeo, boot, [s*.095,.047,.03], [0,s*-.06,0]);
+  put(g, cuffGeo, cuff, [s*.088,.135,0]);
+  put(g, legGeo, pants, [s*.07,.215,0]);
+});
+// torso con vuelo bajo el cinturón
+put(g, sculpt(rbox(.31,.24,.2,.03,2), v => { const t = smooth(.04,-.12,v.y); v.x *= 1 + t*.06; v.z *= 1 + t*.05; }), tunic, [0,.43,0]);
+put(g, sculpt(rbox(.32,.07,.205,.02,1), v => { if (v.y < 0) { v.x *= 1.06; v.z *= 1.06; } }), tunic, [0,.285,0]);
+// cinturón y hebilla cuadrada
+put(g, rbox(.33,.052,.214,.012,1), leather, [0,.315,0]);
+put(g, K.frame(.078,.058,.046,.028,.016), bronze, [0,.315,.11]);
+// correa diagonal con rombo dorado
+put(g, rbox(.40,.048,.014,.005,1), leather, [-.005,.435,.103], [0,0,-.66]);
+put(g, rbox(.34,.048,.014,.005,1), leather, [.01,.44,-.103], [0,0,.66]);
+put(g, K.frame(.08,.08,.044,.044,.018, true), gold, [.075,.485,.113]);
+// brazos: manga torneada con hombro redondo y puño algo acampanado
+const armGeo = lathe([[0,.092],[.03,.09],[.046,.075],[.051,.04],[.052,-.02],[.056,-.065],[.058,-.086],[0,-.09]], LS);
+armGeo.scale(1, 1, 1.12);
+// manos: manopla de esfera esculpida, más ancha abajo, con pulgar
+const handGeo = sculpt(new THREE.SphereGeometry(1, SS, Math.round(SS * .75)), v => {
+  v.x *= 1 - v.y * .1;
+  v.z *= 1 - v.y * .06;
+  if (v.y < -.6) v.y = -.6 + (v.y + .6) * .5;                       // nudillos un poco planos
+});
+handGeo.scale(.05, .052, .052);
+const thumbGeo = new THREE.SphereGeometry(1, Math.max(6, SS - 4), Math.max(4, Math.round(SS * .5)));
+thumbGeo.scale(.019, .026, .019);
+mirror(s => {
+  put(g, armGeo, tunic, [s*.195,.42,.005], [0,0,s*.08]);
+  put(g, handGeo, skin, [s*.205,.31,.012]);
+  put(g, thumbGeo, skin, [s*.19,.322,.056], [.3,0,s*-.25]);
+});
+// cara: esfera esculpida, coronilla suave, mejillas llenas y mentón redondeado
+const FS = D >= 3 ? 28 : D == 2 ? 20 : 12;
+const face = sculpt(new THREE.SphereGeometry(1, FS, Math.round(FS * .75)), v => {
+  if (v.y > .6) v.y = .6 + (v.y - .6) * .75;                       // coronilla algo plana
+  const lo = smooth(.1, -.9, v.y);                                  // 0 arriba, 1 en el mentón
+  v.x *= 1 + .06 * smooth(.4, -.3, v.y) - .2 * lo * lo;             // pómulos anchos, mentón estrecho
+  v.z *= 1 - .08 * lo * lo;
+  const ch = Math.exp(-((Math.abs(v.x) - .6) ** 2 + (v.y + .3) ** 2 + (v.z - .6) ** 2) / .12);
+  v.x += Math.sign(v.x) * ch * .05; v.z += ch * .06;                // mejillas abultadas
+  if (v.z > 0) v.z *= .92;                                          // frente algo aplanado
+});
+face.scale(.15, .13, .125);
+put(g, face, skin, [0,.705,.02]);
+// nariz pequeña y redonda
+put(g, new THREE.SphereGeometry(.022, 8, 6), skin, [0,.672,.134], [0,0,0], [1,.85,.7]);
+// ojos, cejas y rubor siguiendo la curva de la cara
+mirror(s => {
+  put(g, rbox(.034,.05,.014,.016,3), ink, [s*.056,.70,.127], [0,s*.32,0]);
+  put(g, sculpt(rbox(.08,.026,.014,.008,1), v => { v.y *= 1 + v.x * s * -6; }), ink, [s*.062,.765,.113], [-.35,s*.36,s*.42]);
+  put(g, new THREE.SphereGeometry(1, 10, 6), blush, [s*.096,.664,.099], [0,s*.62,0], [.026,.016,.01]);
+});
+// capucha: icosaedro esculpido, punta hacia atrás y abertura justa para la cara
+const HD = D >= 3 ? 3 : D == 2 ? 2 : 1;
+const tip = new THREE.Vector3(0,.6,-.8).normalize(), n = new THREE.Vector3();
+let hood = sculpt(new THREE.IcosahedronGeometry(1, HD), v => {
+  n.copy(v).normalize();
+  const w = Math.pow(Math.max(0, n.dot(tip)), 4); v.addScaledVector(tip, w * .62);
+  const k = lerp(1.3, .9, (Math.min(v.y, 1) + 1) / 2); v.x *= k; v.z *= lerp(1.12, .95, (Math.min(v.y, 1) + 1) / 2);
+  if (v.y < -.8) v.y = -.8 + (v.y + .8) * .3;
+  if (v.z > 0) { const m = smooth(.6,.47,Math.abs(v.x)) * smooth(.3,.16,v.y); v.z = lerp(v.z, .02, m); }
+});
+hood.scale(.272,.245,.26);
+put(g, jitter(hood, .01, 11), cloak, [0,.785,-.05]);
+put(g, hood.clone(), lining, [0,.785,-.05]);
+// capa: nace bajo la capucha, cerrada en el cuello, abierta adelante y más larga atrás
+const RS = D >= 3 ? 30 : D == 2 ? 22 : 14, HS = D >= 3 ? 8 : D == 2 ? 6 : 3;
+let cape = sculpt(new THREE.CylinderGeometry(1,1,1,RS,HS,true), (v, uv) => {
+  const t = .5 - v.y, b = uv.x * Math.PI * 2 - Math.PI, s = b < 0 ? 1 : -1;
+  const gap = lerp(.25, 1.62, smooth(0,.75,t)), fa = gap + (Math.PI - Math.abs(b)) * (Math.PI - gap) / Math.PI;
+  const a = s * fa, back = fa / Math.PI;
+  const r = (.15 + .185 * (1 - Math.pow(1 - t, 2.4))) * (1 + .045 * Math.sin(a * 7) * t);
+  v.x = Math.sin(a) * r * lerp(1.06, 1.16, t); v.z = Math.cos(a) * r * .97;
+  v.y = .63 - t * lerp(.43, .5, back);
+});
+cape = jitter(cape, .007, 5);
+put(g, cape, cloak, [0,0,-.03]); put(g, cape, lining, [0,0,-.03]);
+return g;
+
+})({...KB,D:2});
+  o.traverse(m=>{if(m.isMesh){m.castShadow=true;}});const b=new THREE.Box3().setFromObject(o);o.position.y-=b.min.y;
+  const w=new THREE.Group();w.add(o);w.scale.setScalar(.55/Math.max(.01,b.max.y-b.min.y));return w;};
+return {got:{c:mkG(function(K){
+const T = K.THREE, D = K.D;
+const group = new T.Group();
+
+// ===== Calidad según detalle =====
+const S = [8, 12, 16][D - 1];   // segmentos radiales
+const NA = D + 1;               // segmentos de cada arco ojival
+
+// ===== Paleta (7 colores) =====
+const mPiedra  = K.mat('#6e6a74', { r: .9 });
+const mPiedraC = K.mat('#948f99', { r: .85 });
+const mTejado  = K.mat('#5e1a1f', { r: .6 });           // tejas rojo oscuro
+const mOscuro  = K.mat('#1c1d24', { r: .9 });           // huecos oscuros (separado del tejado)
+const mVidrio  = K.mat('#e7a94c', { r: .35 });
+if (mVidrio.emissive) { mVidrio.emissive.set('#a85a14'); mVidrio.emissiveIntensity = .7; }
+const mRoca    = K.mat('#4e4944', { r: 1 });           // roca cálida de la base
+const mMetal   = K.mat('#5a5f66', { m: .7, r: .3 });
+const mBandera = K.mat('#c8202c', { r: .8, side: T.DoubleSide }); // color del jugador
+
+// ===== Color de jugador (Tierra Austral) =====
+// Todas las banderas comparten mBandera: cambiar su color las cambia a todas.
+group.userData.materialJugador = mBandera;
+group.userData.materialVidrio = mVidrio;
+group.userData.setColorJugador = (c) => { mBandera.color.set(c); mTejado.color.set(c).multiplyScalar(.75); };
+
+// ===== Utilidades =====
+// Silueta de arco ojival (equilátero): ancho w, alto total h, base en y=0
+function arco(w, h, n) {
+  const hs = Math.max(.002, h - .866 * w);
+  const p = [[-w / 2, 0], [w / 2, 0]];
+  for (let i = 0; i <= n; i++) {
+    const a = i / n * Math.PI / 3;
+    p.push([-w / 2 + w * Math.cos(a), hs + w * Math.sin(a)]);
+  }
+  for (let i = 1; i <= n; i++) {
+    const a = 2 * Math.PI / 3 + i / n * Math.PI / 3;
+    p.push([w / 2 + w * Math.cos(a), hs + w * Math.sin(a)]);
+  }
+  return p;
+}
+
+// Ventana ojival con marco de piedra, vidrio cálido y parteluz
+function ventana(par, w, h, x, y, z, ry) {
+  const v = new T.Group();
+  v.position.set(x, y, z);
+  v.rotation.y = ry;
+  par.add(v);
+  K.put(v, K.extrude(arco(w + .012, h + .01, NA), .005, 0), mPiedraC, [0, -.004, 0]);
+  K.put(v, K.extrude(arco(w, h, NA), .005, 0), mVidrio, [0, 0, .003]);
+  if (w > .026) K.put(v, new T.BoxGeometry(.003, h * .75, .004), mPiedraC, [0, h * .375, .008]);
+  return v;
+}
+
+// ===== Estandartes animables =====
+// Cada bandera es una cadena de tiras articuladas: cada tira cuelga de la
+// bisagra de la anterior, así el giro escalonado produce una onda de viento.
+const banderas = [];
+const NT = 3;                                   // tiras por bandera
+const ondaZ = u => Math.sin(u * 6) * .006 * u;   // ondulado de reposo
+
+function bandera(par, x, y, z, sx, ancho) {
+  const w = ancho || .07, h = w * .5;
+  K.put(par, new T.CylinderGeometry(.002, .002, .06, 4), mMetal, [x, y + .025, z]);
+
+  // Raíz en el mástil, orientada hacia el lado en que ondea
+  const raiz = new T.Group();
+  raiz.position.set(x, y + .036, z);
+  raiz.rotation.y = sx > 0 ? 0 : Math.PI;
+  par.add(raiz);
+
+  const bisagras = [];
+  let padre = raiz;
+  const wt = w / NT;
+  for (let i = 0; i < NT; i++) {
+    const u0 = i / NT;
+    const b = new T.Group();
+    // La primera bisagra queda junto al mástil; las demás en el borde de la tira previa
+    if (i === 0) b.position.set(w * .01, 0, 0);
+    else b.position.set(wt, 0, ondaZ(u0) - ondaZ((i - 1) / NT));
+    padre.add(b);
+
+    const g = new T.PlaneGeometry(wt, h, 2, 2);
+    g.translate(wt / 2, 0, 0);
+    const gs = K.sculpt(g, v => {
+      const u = u0 + v.x / w;
+      v.y *= 1 - u * .6;
+      v.z += ondaZ(u) - ondaZ(u0);
+    }) || g;
+    K.put(b, gs, mBandera, [0, 0, 0]);
+
+    bisagras.push(b);
+    padre = b;
+  }
+  banderas.push({ raiz, bisagras, fase: banderas.length * 1.7 });
+}
+
+const gAspillera = new T.BoxGeometry(.008, .045, .004);
+const gAlmena = new T.BoxGeometry(.022, .03, .016);
+const gMensula = new T.BoxGeometry(.009, .018, .016);
+
+// ===== Torre redonda con almenas y aguja cónica =====
+function torre(x, z, r, h, hc, y0, voladiza) {
+  const t = new T.Group();
+  t.position.set(x, 0, z);
+  group.add(t);
+
+  // Cuerpo torneado (con ménsula si es voladiza)
+  const p = voladiza
+    ? [[0, y0 - .07], [r * .2, y0 - .07], [r * .6, y0 - .045], [r * 1.08, y0]]
+    : [[0, y0], [r * 1.16, y0], [r * 1.08, y0 + .025]];
+  p.push([r, y0 + .05], [r, h - .035], [r * 1.22, h], [r * 1.22, h + .03], [0, h + .03]);
+  K.put(t, K.lathe(p, S), mPiedra, [0, 0, 0]);
+
+  // Moldura intermedia
+  K.put(t, new T.TorusGeometry(r * 1.01, .004, 4, S), mPiedraC, [0, (y0 + h) / 2 + .02, 0], [Math.PI / 2, 0, 0]);
+
+  // Almenas en corona
+  const n = Math.max(6, Math.round(r * 110));
+  const gm = new T.BoxGeometry(r * .4, .028, .014);
+  for (let i = 0; i < n; i++) {
+    const a = (i + .5) / n * Math.PI * 2;
+    K.put(t, gm, mPiedra, [Math.sin(a) * r * 1.14, h + .044, Math.cos(a) * r * 1.14], [0, a, 0]);
+  }
+
+  // Aguja de tejas con base acampanada
+  const yb = h + .025, m = 3 + D * 2;
+  const q = [[0, yb], [r * 1.05, yb], [r * 1.02, yb + .01]];
+  for (let i = 1; i <= m; i++) {
+    const u = i / m;
+    q.push([i === m ? 0 : r * Math.pow(1 - u, 1.5), yb + .01 + (hc - .01) * u]);
+  }
+  K.put(t, K.lathe(q, S), mTejado, [0, 0, 0]);
+
+  // Remate metálico
+  const top = yb + hc;
+  K.put(t, new T.CylinderGeometry(.0018, .0018, .04, 4), mMetal, [0, top + .012, 0]);
+  K.put(t, new T.SphereGeometry(.005, 6, 4), mMetal, [0, top + .002, 0]);
+  return t;
+}
+
+// ===== Base rocosa y patio =====
+K.put(group, K.jitter(K.rbox(.98, .06, .88, .02, 2), .006, 3), mRoca, [0, .03, 0]);
+K.put(group, new T.BoxGeometry(.7, .012, .56), mPiedraC, [0, .065, 0]);
+K.put(group, new T.BoxGeometry(.09, .012, .07), mPiedraC, [0, .064, .42]); // camino a la puerta
+
+const rng = K.rng(11);
+const nR = [10, 16, 24][D - 1];
+for (let i = 0; i < nR; i++) {
+  const u = rng();
+  let x, z;
+  if (u < .25)      { x = -.49 + rng() * .98; z = .44; }
+  else if (u < .5)  { x = -.49 + rng() * .98; z = -.44; }
+  else if (u < .75) { x = .49;  z = -.44 + rng() * .88; }
+  else              { x = -.49; z = -.44 + rng() * .88; }
+  if (z > .4 && Math.abs(x) < .09) continue;
+  const rr = .022 + rng() * .025;
+  K.put(group, K.jitter(new T.DodecahedronGeometry(rr, 0), rr * .3, i + 1), mRoca,
+    [x, rr * .9, z], [rng() * 3, rng() * 3, 0]);
+}
+
+// ===== Murallas almenadas con talud, ménsulas y contrafuertes =====
+function muro(x, z, len, ry, hueco, refuerzo) {
+  const w = new T.Group();
+  w.position.set(x, 0, z);
+  w.rotation.y = ry;
+  group.add(w);
+
+  // Lienzo y talud inclinado en la base
+  K.put(w, new T.BoxGeometry(len, .22, .05), mPiedra, [0, .17, 0]);
+  const gt0 = new T.BoxGeometry(len, .07, .08);
+  const gt = K.sculpt(gt0, v => { if (v.y > 0) v.z *= .62; }) || gt0;
+  K.put(w, gt, mPiedra, [0, .095, 0]);
+  K.put(w, new T.BoxGeometry(len, .008, .056), mPiedraC, [0, .134, 0]); // imposta
+
+  // Adarve volado sobre ménsulas
+  K.put(w, new T.BoxGeometry(len, .016, .072), mPiedraC, [0, .272, .006]);
+  const lim = len / 2 - .085;
+  const n = Math.floor(lim * 2 / .042);
+  for (let i = 0; i <= n; i++) {
+    const px = -lim + i * (2 * lim / n);
+    if (Math.abs(px) < hueco) continue;
+    K.put(w, gAlmena, mPiedra, [px, .295, .03]);
+    K.put(w, gMensula, mPiedraC, [px, .256, .033]);
+  }
+
+  // Aspilleras simétricas
+  const ns = Math.floor(lim / .11);
+  for (let k = -ns; k <= ns; k++) {
+    const px = k * .11;
+    if (Math.abs(px) < hueco) continue;
+    K.put(w, gAspillera, mOscuro, [px, .19, .026]);
+  }
+
+  // Contrafuertes en talud
+  if (refuerzo) {
+    for (const s of [-1, 1]) {
+      const gb0 = new T.BoxGeometry(.026, .15, .03);
+      const gb = K.sculpt(gb0, v => { if (v.y > 0 && v.z > 0) v.z = -.008; }) || gb0;
+      K.put(w, gb, mPiedra, [s * .165, .135, .04]);
+    }
+  }
+}
+muro(0, .3, .74, 0, .15, false);
+muro(0, -.3, .74, Math.PI, 0, true);
+muro(.37, 0, .6, Math.PI / 2, 0, true);
+muro(-.37, 0, .6, -Math.PI / 2, 0, true);
+
+// ===== Torres de esquina =====
+for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+  const r = .08;
+  const t = torre(sx * .37, sz * .3, r, .46, .26, .06, false);
+  const out = Math.atan2(sx, sz);
+  for (const da of [-.55, .55]) {
+    const a = out + da;
+    ventana(t, .026, .09, Math.sin(a) * (r - .001), .32, Math.cos(a) * (r - .001), a);
+  }
+  // Ventana baja hacia afuera y aspillera
+  ventana(t, .02, .055, Math.sin(out) * (r - .001), .19, Math.cos(out) * (r - .001), out);
+  K.put(t, gAspillera, mOscuro, [Math.sin(out) * r, .12, Math.cos(out) * r], [0, out, 0]);
+
+  // Estandartes en las cuatro torres de esquina
+  bandera(t, 0, .46 + .025 + .26, 0, sx, .07);
+}
+
+// ===== Cubos intermedios en laterales =====
+for (const sx of [-1, 1]) {
+  const r = .05;
+  const t = torre(sx * .37, 0, r, .36, .15, .06, false);
+  const a = sx * Math.PI / 2;
+  ventana(t, .02, .065, Math.sin(a) * (r - .001), .24, 0, a);
+  K.put(t, gAspillera, mOscuro, [Math.sin(a) * r, .14, 0], [0, a, 0]);
+}
+
+// ===== Cubo trasero con poterna =====
+{
+  const r = .055;
+  const t = torre(0, -.3, r, .38, .16, .06, false);
+  ventana(t, .022, .075, 0, .25, -(r - .001), Math.PI);
+  K.put(group, K.extrude(arco(.044, .075, NA), .012, 0), mPiedraC, [0, .06, -.348], [0, Math.PI, 0]);
+  K.put(group, K.extrude(arco(.032, .066, NA), .0125, 0), mOscuro, [0, .06, -.3485], [0, Math.PI, 0]);
+}
+
+// ===== Puerta principal (barbacana) =====
+K.put(group, new T.BoxGeometry(.2, .3, .1), mPiedra, [0, .21, .34]);
+for (const sx of [-1, 1]) {
+  const r = .055;
+  const t = torre(sx * .11, .35, r, .38, .17, .06, false);
+  ventana(t, .022, .08, 0, .22, r - .001, 0);
+  const a = sx * Math.PI / 2;
+  K.put(t, gAspillera, mOscuro, [Math.sin(a) * r, .14, Math.cos(a) * r], [0, a, 0]);
+}
+
+// Arco de entrada con dovelas
+K.put(group, K.extrude(arco(.11, .165, NA), .004, 0), mPiedraC, [0, .06, .389]);
+K.put(group, K.extrude(arco(.09, .15, NA), .004, 0), mOscuro, [0, .06, .391]);
+
+// Rastrillo de hierro
+const wA = .09, hsA = .15 - .866 * wA;
+for (let i = -2; i <= 2; i++) {
+  const x = i * .015;
+  const hb = hsA + Math.sqrt(Math.max(0, wA * wA - Math.pow(Math.abs(x) + wA / 2, 2))) - .006;
+  K.put(group, new T.CylinderGeometry(.0025, .0025, hb, 4), mMetal, [x, .06 + hb / 2, .397]);
+}
+for (const hy of [.035, .07, .105]) {
+  K.put(group, new T.BoxGeometry(.075, .004, .004), mMetal, [0, .06 + hy, .398]);
+}
+
+// Ventana sobre la puerta, matacanes y almenas
+ventana(group, .03, .07, 0, .245, .391, 0);
+K.put(group, new T.BoxGeometry(.22, .03, .02), mPiedra, [0, .35, .395]);
+for (let i = 0; i < 7; i++) {
+  K.put(group, new T.BoxGeometry(.01, .02, .015), mPiedraC, [-.09 + i * .03, .328, .392]);
+}
+for (let i = 0; i < 5; i++) {
+  K.put(group, gAlmena, mPiedra, [-.08 + i * .04, .38, .395]);
+}
+
+// ===== Torre del homenaje =====
+const kz = -.06;
+K.put(group, new T.BoxGeometry(.34, .5, .28), mPiedra, [0, .31, kz]);
+K.put(group, new T.BoxGeometry(.35, .012, .29), mPiedraC, [0, .29, kz]);
+K.put(group, new T.BoxGeometry(.35, .014, .29), mPiedraC, [0, .553, kz]);
+
+// Almenas del parapeto
+for (let i = 0; i < 7; i++) {
+  const x = -.12 + i * .04;
+  K.put(group, gAlmena, mPiedra, [x, .575, kz + .135]);
+  K.put(group, gAlmena, mPiedra, [x, .575, kz - .135]);
+}
+for (let i = 0; i < 6; i++) {
+  const z = kz - .1 + i * .04;
+  K.put(group, gAlmena, mPiedra, [.165, .575, z], [0, Math.PI / 2, 0]);
+  K.put(group, gAlmena, mPiedra, [-.165, .575, z], [0, Math.PI / 2, 0]);
+}
+
+// Tejado piramidal (rojo oscuro, esbelto)
+const gTe = new T.ConeGeometry(1, 1, 4, 1);
+gTe.rotateY(Math.PI / 4);
+gTe.scale(.155 / .7071, .26, .125 / .7071);
+K.put(group, gTe, mTejado, [0, .69, kz]);
+
+// Buhardillas en el tejado (frente y espalda)
+for (const sz of [1, -1]) {
+  const d = new T.Group();
+  d.position.set(0, .585, kz + sz * .1);
+  d.rotation.y = sz > 0 ? 0 : Math.PI;
+  group.add(d);
+  K.put(d, new T.BoxGeometry(.044, .05, .05), mPiedra, [0, .025, 0]);
+  const gp = new T.CylinderGeometry(.034, .034, .056, 3);
+  gp.rotateX(-Math.PI / 2);
+  K.put(d, gp, mTejado, [0, .067, 0]);
+  ventana(d, .016, .034, 0, .006, .0255, 0);
+  K.put(d, new T.CylinderGeometry(.0015, .0015, .025, 4), mMetal, [0, .095, .02]);
+}
+
+// Linterna con vidrio y aguja central
+K.put(group, new T.CylinderGeometry(.036, .042, .08, 8), mPiedra, [0, .795, kz]);
+for (let i = 0; i < 4; i++) {
+  const a = i * Math.PI / 2;
+  K.put(group, new T.BoxGeometry(.012, .03, .006), mVidrio,
+    [Math.sin(a) * .038, .8, kz + Math.cos(a) * .038], [0, a, 0]);
+}
+K.put(group, new T.CylinderGeometry(.046, .046, .008, 8), mPiedraC, [0, .838, kz]);
+const qa = [[0, .842], [.04, .842]];
+const ma = 3 + D * 2;
+for (let i = 1; i <= ma; i++) {
+  const u = i / ma;
+  qa.push([i === ma ? 0 : .036 * Math.pow(1 - u, 1.4), .842 + .17 * u]);
+}
+K.put(group, K.lathe(qa, 8), mTejado, [0, 0, kz]);
+K.put(group, new T.CylinderGeometry(.002, .002, .03, 4), mMetal, [0, 1.022, kz]);
+K.put(group, new T.BoxGeometry(.014, .003, .003), mMetal, [0, 1.027, kz]);
+
+// Torrecillas voladizas en las esquinas del homenaje
+for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+  torre(sx * .17, kz + sz * .14, .04, .62, .15, .37, true);
+}
+
+// Rosetón frontal
+const rosa = new T.Group();
+rosa.position.set(0, .43, kz + .14);
+group.add(rosa);
+K.put(rosa, new T.CylinderGeometry(.064, .064, .01, S * 2), mPiedraC, [0, 0, 0], [Math.PI / 2, 0, 0]);
+K.put(rosa, new T.CircleGeometry(.053, S * 2), mVidrio, [0, 0, .0055]);
+K.put(rosa, new T.TorusGeometry(.053, .0045, 4, S * 2), mPiedraC, [0, 0, .006]);
+K.put(rosa, new T.TorusGeometry(.02, .004, 4, S), mPiedraC, [0, 0, .007]);
+K.put(rosa, new T.SphereGeometry(.008, 8, 6), mPiedraC, [0, 0, .007]);
+const nRadios = D > 1 ? 12 : 8;
+for (let i = 0; i < nRadios; i++) {
+  const a = i / nRadios * Math.PI * 2;
+  K.put(rosa, new T.BoxGeometry(.003, .033, .004), mPiedraC,
+    [Math.sin(a) * .036, Math.cos(a) * .036, .007], [0, 0, -a]);
+  const b = a + Math.PI / nRadios;
+  K.put(rosa, new T.TorusGeometry(.008, .0022, 3, 8), mPiedraC,
+    [Math.sin(b) * .04, Math.cos(b) * .04, .007]);
+}
+K.put(rosa, new T.TorusGeometry(.07, .005, 4, S, Math.PI), mPiedraC, [0, 0, .005]); // guardapolvo
+
+// Ventanales y portal del frente
+for (const sx of [-1, 1]) ventana(group, .028, .13, sx * .105, .31, kz + .141, 0);
+K.put(group, K.extrude(arco(.074, .135, NA), .004, 0), mPiedraC, [0, .06, kz + .14]);
+K.put(group, K.extrude(arco(.06, .12, NA), .004, 0), mOscuro, [0, .06, kz + .142]);
+
+// Contrafuertes laterales con pináculos y ventanales
+K.mirror(s => {
+  const x = s * .17;
+  K.put(group, new T.BoxGeometry(.06, .26, .04), mPiedra, [x + s * .02, .19, kz]);
+  K.put(group, new T.BoxGeometry(.035, .16, .034), mPiedraC, [x + s * .012, .40, kz]);
+  K.put(group, new T.ConeGeometry(.018, .07, 4), mTejado, [x + s * .012, .515, kz]);
+  for (const dz of [.07, -.07]) {
+    ventana(group, .03, .11, x + s * .001, .34, kz + dz, s * Math.PI / 2);
+  }
+});
+
+// Ventanales traseros
+for (const sx of [-1, 1]) ventana(group, .03, .12, sx * .08, .33, kz - .141, Math.PI);
+
+// ===== Animación: banderas al viento =====
+// Ciclo de 4 s: ráfaga lenta (0,5 Hz) + aleteo (1 Hz), ambos múltiplos de 2π/4.
+const LOOP = 4;
+const w1 = 2 * Math.PI / LOOP * 2;   // ráfaga
+const w2 = 2 * Math.PI / LOOP * 4;   // aleteo
+group.userData.loop = LOOP;
+group.userData.animate = (t) => {
+  for (const b of banderas) {
+    const f = b.fase;
+    b.bisagras[0].rotation.y = .12 * Math.sin(w1 * t + f);
+    for (let i = 1; i < b.bisagras.length; i++) {
+      b.bisagras[i].rotation.y =
+        (.2 + .1 * i) * Math.sin(w2 * t + f - i * 1.1) +
+        .06 * Math.sin(w1 * t + f - i * .6);
+    }
+  }
+};
+
+return group;
+
+},0.5),t:mkG(function(K){
+const THREE = K.THREE;
+const group = new THREE.Group();
+const n = 2 + 2 * K.D; // segmentos de los arcos ojivales
+const rnd = K.rng(31);
+
+// ===== Texturas pintadas =====
+function lienzo(dibujar) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  dibujar(c.getContext('2d'));
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+// Sillares de piedra oscura
+const texPiedra = lienzo(g => {
+  g.fillStyle = '#3c3842'; g.fillRect(0, 0, 128, 128);
+  for (let j = 0; j < 8; j++) {
+    const off = (j % 2) * 16;
+    for (let i = -1; i < 4; i++) {
+      const v = 150 + Math.floor(rnd() * 60);
+      g.fillStyle = `rgb(${v},${v - 8},${v + 4})`;
+      g.fillRect(i * 32 + off + 1, j * 16 + 1, 30, 14);
+    }
+  }
+});
+texPiedra.repeat.set(2, 2);
+// Tejas de pizarra en escama
+function tejas(girar) {
+  const t = lienzo(g => {
+    g.fillStyle = '#3a3c42'; g.fillRect(0, 0, 128, 128);
+    for (let j = 0; j < 8; j++) {
+      const off = (j % 2) * 8;
+      for (let i = -1; i < 8; i++) {
+        const v = 175 + Math.floor(rnd() * 45);   // escamas claras: el color del jugador las tiñe
+        g.fillStyle = `rgb(${v},${v},${v})`;
+        const x = i * 16 + off, y = j * 16;
+        g.beginPath();
+        g.moveTo(x + 1, y); g.lineTo(x + 15, y); g.lineTo(x + 15, y + 11);
+        g.quadraticCurveTo(x + 8, y + 16, x + 1, y + 11);
+        g.closePath(); g.fill();
+      }
+    }
+  });
+  if (girar) { t.center.set(0.5, 0.5); t.rotation = Math.PI / 2; }
+  return t;
+}
+
+// ===== Paleta =====
+const mPiedra = K.mat(0xd8d2dc, { r: .95 }); mPiedra.map = texPiedra;
+const mTeja = K.mat(0x4a5060, { r: .7 }); mTeja.map = tejas(true); mTeja.map.repeat.set(3, 3);
+const mTejaT = K.mat(0x4a5060, { r: .7 }); mTejaT.map = tejas(false); mTejaT.map.repeat.set(4, 2);
+// Color de jugador (Tierra Austral): tejado y chapitel de pizarra teñidos
+group.userData.setColorJugador = (c) => { mTeja.color.set(c).multiplyScalar(.85); mTejaT.color.set(c).multiplyScalar(.85); };
+const mMoldura = K.mat(0x8c8579, { r: .9 });
+const mZocalo = K.mat(0x4b4650, { r: .95 });
+const mMadera = K.mat(0x4a2c1c, { r: .8 });
+const mHierro = K.mat(0x1d1d22, { m: .7, r: .35 });
+const mVidrio = K.mat(0xffb85c, { r: .3 });
+if (mVidrio.emissive) { mVidrio.emissive.set(0xff9a30); mVidrio.emissiveIntensity = 0.6; }
+const mHumo = K.mat(0xb9b5c0, { r: 1, opacity: 0.55 });
+mHumo.transparent = true; mHumo.depthWrite = false;
+
+// ===== Utilidades de forma =====
+function prisma(pts, prof) {
+  const s = new THREE.Shape();
+  s.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) s.lineTo(pts[i][0], pts[i][1]);
+  s.closePath();
+  const g = new THREE.ExtrudeGeometry(s, { depth: prof, bevelEnabled: false, curveSegments: 1 });
+  g.translate(0, 0, -prof / 2);
+  return g;
+}
+// Arco ojival equilátero: base en y=0, arranque en hs, altura total hs+0.866w
+function arco(w, hs) {
+  const p = [[-w / 2, 0], [w / 2, 0], [w / 2, hs]];
+  for (let i = 1; i <= n; i++) {
+    const f = (Math.PI / 3) * i / n;
+    p.push([-w / 2 + w * Math.cos(f), hs + w * Math.sin(f)]);
+  }
+  for (let i = n - 1; i >= 0; i--) {
+    const f = (Math.PI / 3) * i / n;
+    p.push([w / 2 - w * Math.cos(f), hs + w * Math.sin(f)]);
+  }
+  return p;
+}
+// Marco ojival con hueco
+function marco(wo, wi, hs, b, prof) {
+  const s = new THREE.Shape();
+  const po = arco(wo, hs + b).map(p => [p[0], p[1] - b]);
+  s.moveTo(po[0][0], po[0][1]);
+  for (let i = 1; i < po.length; i++) s.lineTo(po[i][0], po[i][1]);
+  s.closePath();
+  const pi = arco(wi, hs);
+  const h = new THREE.Path();
+  h.moveTo(pi[0][0], pi[0][1]);
+  for (let i = 1; i < pi.length; i++) h.lineTo(pi[i][0], pi[i][1]);
+  h.closePath();
+  s.holes.push(h);
+  const g = new THREE.ExtrudeGeometry(s, { depth: prof, bevelEnabled: false, curveSegments: 1 });
+  g.translate(0, 0, -prof / 2);
+  return g;
+}
+// Ventana ojival: origen en la base del hueco sobre la pared, +Z hacia afuera
+function ventana(padre, w, hs, pos, ry, travesano) {
+  const g = new THREE.Group();
+  g.position.set(pos[0], pos[1], pos[2]);
+  g.rotation.y = ry;
+  padre.add(g);
+  const h = hs + 0.866 * w;
+  K.put(g, prisma(arco(w, hs), 0.01), mVidrio, [0, 0, 0.005]);
+  K.put(g, marco(w + 0.03, w, hs, 0.012, 0.025), mMoldura, [0, 0, 0.0125]);
+  K.put(g, new THREE.BoxGeometry(0.007, h, 0.008), mHierro, [0, h / 2, 0.012]);
+  if (travesano) K.put(g, new THREE.BoxGeometry(w, 0.007, 0.008), mHierro, [0, hs * 0.6, 0.012]);
+  K.put(g, new THREE.BoxGeometry(w + 0.05, 0.016, 0.035), mMoldura, [0, -0.016, 0.017]);
+  return g;
+}
+// Contrafuerte escalonado para un solo piso: origen al pie del muro, +Z hacia afuera
+function contrafuerte(pos, ry) {
+  const g = new THREE.Group();
+  g.position.set(pos[0], pos[1], pos[2]);
+  g.rotation.y = ry;
+  group.add(g);
+  K.put(g, new THREE.BoxGeometry(0.05, 0.15, 0.07), mPiedra, [0, 0.075, 0.02]);
+  K.put(g, new THREE.BoxGeometry(0.052, 0.018, 0.074), mMoldura, [0, 0.155, 0.02]);
+  K.put(g, new THREE.BoxGeometry(0.044, 0.08, 0.045), mPiedra, [0, 0.2, 0.008]);
+  K.put(g, new THREE.BoxGeometry(0.048, 0.012, 0.06), mMoldura, [0, 0.245, 0.0], [-0.6, 0, 0]);
+}
+
+// ===== Medidas principales =====
+const cx = 0.08;          // centro X del cuerpo
+const W = 0.5, Dp = 0.5;  // ancho y fondo del cuerpo
+const y0 = 0.05;          // nivel sobre el zócalo
+const yE = 0.30;          // altura del alero (un solo piso)
+const GH = 0.30;          // altura del hastial
+const zF = Dp / 2;        // cara frontal
+const dy = yE - 0.45;     // desplazamiento respecto a la versión de dos pisos
+
+// ===== Zócalo =====
+K.put(group, K.rbox(0.76, 0.05, 0.66, 0.01, 2), mZocalo, [0, 0.025, 0.02]);
+
+// ===== Cuerpo principal (un piso) =====
+K.put(group, new THREE.BoxGeometry(W, yE - y0, Dp), mPiedra, [cx, (yE + y0) / 2, 0]);
+K.put(group, new THREE.BoxGeometry(W + 0.02, 0.045, Dp + 0.02), mZocalo, [cx, y0 + 0.0225, 0]);
+K.put(group, new THREE.BoxGeometry(W + 0.03, 0.025, Dp + 0.03), mMoldura, [cx, yE, 0]);
+K.put(group, prisma([[-W / 2, 0], [W / 2, 0], [0, GH]], Dp), mPiedra, [cx, yE, 0]);
+
+// ===== Tejado empinado =====
+const a = Math.atan2(GH, W / 2), sl = Math.hypot(W / 2, GH);
+const th = 0.025, ov = 0.05, L = sl + ov, Dz = Dp + 0.08;
+K.mirror(s => {
+  const px = cx + s * (W / 4 + Math.sin(a) * th / 2 + Math.cos(a) * ov / 2);
+  const py = yE + GH / 2 + Math.cos(a) * th / 2 - Math.sin(a) * ov / 2;
+  K.put(group, new THREE.BoxGeometry(L, th, Dz), mTeja, [px, py, 0], [0, 0, -s * a]);
+});
+// Cumbrera con crestería de hierro
+const yR = yE + GH + th / Math.cos(a) - 0.005;
+K.put(group, new THREE.BoxGeometry(0.035, 0.035, Dz), mHierro, [cx, yR, 0]);
+const nc = 5 + 2 * K.D;
+for (let i = 0; i < nc; i++) {
+  const z = -Dz / 2 + 0.04 + (Dz - 0.08) * i / (nc - 1);
+  K.put(group, new THREE.ConeGeometry(0.008, 0.045, 4), mHierro, [cx, yR + 0.04, z]);
+  K.put(group, new THREE.SphereGeometry(0.008, 6, 4), mHierro, [cx, yR + 0.022, z]);
+}
+// Pináculos en los extremos del hastial
+const pinaculo = K.lathe([[0, 0], [0.016, 0.004], [0.01, 0.025], [0.02, 0.04], [0.008, 0.06], [0, 0.1]], 6 + 2 * K.D);
+K.put(group, pinaculo, mHierro, [cx, yR + 0.01, Dz / 2 - 0.01]);
+K.put(group, pinaculo, mHierro, [cx, yR + 0.01, -Dz / 2 + 0.01]);
+
+// ===== Buhardilla ojival en el faldón derecho =====
+const buh = new THREE.Group();
+buh.position.set(cx + 0.21, 0, 0.06);
+buh.rotation.y = Math.PI / 2;
+group.add(buh);
+const yB = 0.62 + dy, yBb = 0.47 + dy, hB = 0.07, wB = 0.12;
+K.put(buh, new THREE.BoxGeometry(wB, yB - yBb, 0.16), mPiedra, [0, (yB + yBb) / 2, -0.08]);
+K.put(buh, prisma([[-wB / 2, 0], [wB / 2, 0], [0, hB]], 0.16), mPiedra, [0, yB, -0.08]);
+K.put(buh, new THREE.BoxGeometry(wB + 0.015, 0.014, 0.17), mMoldura, [0, yB, -0.08]);
+const b = Math.atan2(hB, wB / 2), Lb = Math.hypot(wB / 2, hB) + 0.02, tb = 0.014;
+K.mirror(s => {
+  K.put(buh, new THREE.BoxGeometry(Lb, tb, 0.2), mTeja,
+    [s * (wB / 4 + Math.sin(b) * tb / 2), yB + hB / 2 + Math.cos(b) * tb / 2, -0.08], [0, 0, -s * b]);
+});
+K.put(buh, pinaculo, mHierro, [0, yB + hB + 0.005, 0.01], [0, 0, 0], 0.6);
+ventana(buh, 0.05, 0.03, [0, 0.52 + dy, 0], 0, false);
+
+// ===== Chimenea =====
+const xC = cx + 0.12, zC = -0.12;
+K.put(group, new THREE.BoxGeometry(0.07, 0.31, 0.07), mPiedra, [xC, 0.555, zC]);
+K.put(group, new THREE.BoxGeometry(0.09, 0.025, 0.09), mMoldura, [xC, 0.71, zC]);
+K.mirror(s => {
+  K.put(group, new THREE.CylinderGeometry(0.012, 0.015, 0.05, 6), mZocalo, [xC + s * 0.018, 0.745, zC]);
+});
+
+// ===== Humo animado =====
+const humo = new THREE.Group();
+humo.position.set(xC, 0.765, zC);
+group.add(humo);
+const nH = 4 + 2 * K.D;
+const geoH = K.jitter(new THREE.IcosahedronGeometry(0.03, K.D > 1 ? 1 : 0), 0.005, 7);
+const bocanadas = [];
+for (let i = 0; i < nH; i++) {
+  const p = K.put(humo, geoH, mHumo, [0, 0, 0]);
+  p.scale.setScalar(0.001);
+  bocanadas.push(p);
+}
+
+// ===== Torre octogonal con chapitel =====
+const torre = new THREE.Group();
+torre.position.set(-0.2, 0, 0.18);
+torre.rotation.y = Math.PI / 8;
+group.add(torre);
+const rT = 0.12, yT = 0.47;
+K.put(torre, new THREE.CylinderGeometry(0.13, 0.135, 0.045, 8), mZocalo, [0, y0 + 0.0225, 0]);
+K.put(torre, new THREE.CylinderGeometry(rT, rT, yT - y0, 8), mPiedra, [0, (yT + y0) / 2, 0]);
+K.put(torre, new THREE.CylinderGeometry(rT + 0.008, rT + 0.008, 0.014, 8), mMoldura, [0, 0.22, 0]);
+K.put(torre, new THREE.CylinderGeometry(0.14, 0.125, 0.035, 8), mMoldura, [0, yT + 0.015, 0]);
+K.put(torre, new THREE.ConeGeometry(0.15, 0.3, 8), mTejaT, [0, yT + 0.03 + 0.15, 0]);
+K.put(torre, K.lathe([[0, 0], [0.02, 0.005], [0.012, 0.02], [0.022, 0.035], [0, 0.07]], 6 + 2 * K.D), mHierro, [0, yT + 0.315, 0]);
+const ap = rT * Math.cos(Math.PI / 8);
+ventana(group, 0.05, 0.05, [-0.2, 0.27, 0.18 + ap], 0, false);
+ventana(group, 0.04, 0.04, [-0.2, 0.10, 0.18 + ap], 0, false);
+ventana(group, 0.05, 0.05, [-0.2 - ap, 0.27, 0.18], -Math.PI / 2, false);
+ventana(group, 0.04, 0.04, [-0.2 - ap, 0.10, 0.18], -Math.PI / 2, false);
+
+// ===== Puerta principal =====
+const puerta = new THREE.Group();
+puerta.position.set(cx + 0.02, y0, zF);
+group.add(puerta);
+const wP = 0.11, hsP = 0.1;
+K.put(puerta, prisma(arco(wP, hsP), 0.012), mMadera, [0, 0, 0.006]);
+K.put(puerta, marco(wP + 0.04, wP, hsP, 0.01, 0.032), mMoldura, [0, 0, 0.016]);
+for (let i = -1; i <= 1; i++) {
+  K.put(puerta, new THREE.BoxGeometry(0.003, hsP + 0.06, 0.004), mZocalo, [i * wP / 4, (hsP + 0.06) / 2, 0.013]);
+}
+[0.04, 0.12].forEach(y => {
+  K.put(puerta, new THREE.BoxGeometry(wP * 0.9, 0.008, 0.006), mHierro, [0, y, 0.015]);
+});
+K.put(puerta, new THREE.TorusGeometry(0.01, 0.0025, 4, 8 + 2 * K.D), mHierro, [0.025, 0.085, 0.018]);
+K.put(group, new THREE.BoxGeometry(0.17, 0.02, 0.06), mMoldura, [cx + 0.02, y0 + 0.01, zF + 0.03]);
+// Farol a la izquierda de la puerta
+const xF = cx - 0.075;
+K.put(group, new THREE.BoxGeometry(0.006, 0.006, 0.04), mHierro, [xF, 0.21, zF + 0.02]);
+K.put(group, new THREE.BoxGeometry(0.026, 0.036, 0.026), mVidrio, [xF, 0.19, zF + 0.04]);
+K.put(group, new THREE.ConeGeometry(0.022, 0.025, 4), mHierro, [xF, 0.22, zF + 0.04], [0, Math.PI / 4, 0]);
+K.put(group, new THREE.BoxGeometry(0.03, 0.006, 0.03), mHierro, [xF, 0.17, zF + 0.04]);
+
+// ===== Ventanas del cuerpo (una sola planta) =====
+const hsV = 0.08;
+ventana(group, 0.07, hsV, [cx + 0.15, 0.10, zF], 0, false);
+ventana(group, 0.09, 0.05, [cx, yE + 0.04, zF], 0, true);
+[-0.1, 0.1].forEach(z => {
+  ventana(group, 0.07, hsV, [cx + W / 2, 0.10, z], Math.PI / 2, false);
+});
+ventana(group, 0.07, hsV, [cx - 0.1, 0.10, -zF], Math.PI, false);
+ventana(group, 0.07, hsV, [cx + 0.1, 0.10, -zF], Math.PI, false);
+ventana(group, 0.09, 0.05, [cx, yE + 0.04, -zF], Math.PI, true);
+ventana(group, 0.07, hsV, [cx - W / 2, 0.10, -0.12], -Math.PI / 2, false);
+
+// ===== Contrafuertes =====
+contrafuerte([cx + W / 2 - 0.025, 0.05, -zF], Math.PI);
+contrafuerte([cx - W / 2 + 0.025, 0.05, -zF], Math.PI);
+contrafuerte([cx + W / 2, 0.05, 0.0], Math.PI / 2);
+contrafuerte([cx + W / 2 - 0.02, 0.05, zF], 0);
+
+// ===== Animación del humo =====
+const LOOP = 4;
+group.userData.loop = LOOP;
+group.userData.animate = (t) => {
+  for (let i = 0; i < nH; i++) {
+    const f = ((t / LOOP + i / nH) % 1 + 1) % 1;
+    const p = bocanadas[i];
+    const ondula = Math.sin(f * Math.PI * 2 + i * 1.7) * 0.012;
+    p.position.set(f * 0.07 + ondula, f * 0.26, -f * 0.03 + ondula * 0.5);
+    const crece = K.smooth(0, 0.15, f) * (1 - K.smooth(0.7, 1, f));
+    p.scale.setScalar(Math.max(0.001, crece * (0.5 + f * 1.4)));
+    p.rotation.set(f * Math.PI * 2, f * Math.PI * 2 + i, 0);
+  }
+};
+
+return group;
+
+},0.36)},
+fut:{c:mkG(function(K){
+// Ciudadela Neón (Taller 3D, id umx82k7yw) + color de jugador en cúpulas de torres, cabeza del núcleo y marquesina
+const T = K.THREE;
+const group = new T.Group();
+const D = K.D;
+const seg = [8, 12, 16][D - 1];
+const tSeg = D === 1 ? 6 : 8; // lados de las torres de esquina
+
+// ----- Paleta (más contraste: blanco, pizarra, oscuro, metal, vidrio, cian, naranja) -----
+const mBlanco = K.mat(0xe8ecf1, { r: .35 });
+const mPanel  = K.mat(0x4a5668, { r: .45 });
+const mOscuro = K.mat(0x1e232b, { r: .6 });
+const mMetal  = K.mat(0xa7b3c2, { m: .7, r: .3 });
+const mVidrio = K.mat(0x16324a, { m: .6, r: .15 });
+const mTecho  = K.mat(0xa7b3c2, { m: .35, r: .35 });   // techos: color del jugador
+const glow = (c, i, op) => new T.MeshStandardMaterial({
+  color: c, emissive: c, emissiveIntensity: i, flatShading: true,
+  transparent: op !== undefined, opacity: op === undefined ? 1 : op
+});
+const mCian    = glow(0x3ef2ff, 2.0);
+const mPuerta  = glow(0x3ef2ff, 1.6, 0.75);
+const mNaranja = glow(0xff8a3d, 1.6);
+
+// Color de jugador (Tierra Austral)
+group.userData.setColorJugador = (c) => { mTecho.color.set(c); };
+
+// ----- Plataforma base octogonal escalonada -----
+K.put(group, K.lathe([[0, 0], [0.5, 0], [0.5, 0.012], [0.49, 0.03], [0.47, 0.06], [0, 0.06]], 8), mOscuro, [0, 0, 0]);
+K.put(group, K.lathe([[0, 0.058], [0.45, 0.058], [0.44, 0.075], [0.42, 0.085], [0, 0.085]], 8), mBlanco, [0, 0, 0]);
+// Franja luminosa del borde
+K.put(group, new T.CylinderGeometry(0.497, 0.502, 0.01, 8, 1, true),
+  new T.MeshStandardMaterial({ color: 0x3ef2ff, emissive: 0x3ef2ff, emissiveIntensity: 2, side: T.DoubleSide }),
+  [0, 0.02, 0]);
+const B = 0.085; // nivel del suelo del patio
+
+// ----- Torres de las esquinas (cuerpo blanco + cúpula del color del jugador) -----
+const esquinas = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
+const geoTorre = K.lathe([[0, 0], [0.09, 0], [0.09, 0.03], [0.072, 0.06], [0.064, 0.36], [0.092, 0.39],
+  [0.092, 0.44], [0, 0.44]], tSeg);
+const geoCupula = K.lathe([[0, 0.44], [0.092, 0.44], [0.07, 0.47], [0.03, 0.5], [0, 0.505]], tSeg);
+esquinas.forEach(([sx, sz]) => {
+  const torre = new T.Group();
+  torre.position.set(sx * 0.28, B, sz * 0.28);
+  K.put(torre, geoTorre, mBlanco, [0, 0, 0]);
+  K.put(torre, geoCupula, mTecho, [0, 0, 0]);
+  // Faldón metálico de la base
+  K.put(torre, new T.CylinderGeometry(0.076, 0.092, 0.025, tSeg), mPanel, [0, 0.045, 0]);
+  // Anillo de energía del fuste
+  K.put(torre, new T.CylinderGeometry(0.07, 0.07, 0.012, tSeg), mCian, [0, 0.25, 0]);
+  // Mirador de vidrio y anillo luminoso
+  K.put(torre, new T.CylinderGeometry(0.094, 0.094, 0.03, tSeg), mVidrio, [0, 0.418, 0]);
+  K.put(torre, new T.CylinderGeometry(0.095, 0.095, 0.01, tSeg), mCian, [0, 0.393, 0]);
+  // Ventana vertical hacia afuera
+  const a = Math.atan2(sx, sz);
+  K.put(torre, new T.BoxGeometry(0.018, 0.14, 0.012), mCian, [Math.sin(a) * 0.066, 0.19, Math.cos(a) * 0.066], [0, a, 0]);
+  // Antena con baliza
+  K.put(torre, new T.CylinderGeometry(0.004, 0.008, 0.09, 6), mMetal, [0, 0.545, 0]);
+  K.put(torre, new T.SphereGeometry(0.011, seg, seg / 2), mNaranja, [0, 0.595, 0]);
+  group.add(torre);
+});
+
+// ----- Murallas con cara exterior inclinada -----
+const geoMuro = K.sculpt(K.rbox(0.46, 0.22, 0.08, 0.012, 2), (v) => {
+  const t = K.clamp((v.y + 0.11) / 0.22);
+  if (v.z > 0) v.z *= K.lerp(1, 0.4, t);
+});
+const nBloques = [3, 4, 5][D - 1] * 2 - 1; // número impar: uno queda centrado
+const geoAlmena = K.rbox(0.04, 0.035, 0.022, 0.006, 1);
+[0, Math.PI / 2, Math.PI, -Math.PI / 2].forEach((ry, i) => {
+  const muro = new T.Group();
+  muro.position.set(Math.sin(ry) * 0.28, B, Math.cos(ry) * 0.28);
+  muro.rotation.y = ry;
+  K.put(muro, geoMuro, mPanel, [0, 0.11, 0]);
+  K.put(muro, K.rbox(0.46, 0.018, 0.064, 0.006, 1), mBlanco, [0, 0.228, -0.006]);
+  for (let k = 0; k < nBloques; k++) {
+    const x = K.lerp(-0.18, 0.18, k / (nBloques - 1));
+    if (i === 2 && Math.abs(x) < 0.05) continue; // hueco para la antena parabólica
+    K.put(muro, geoAlmena, mBlanco, [x, 0.25, 0.012]);
+  }
+  K.put(muro, new T.BoxGeometry(0.42, 0.008, 0.01), mCian, [0, 0.13, 0.026]);
+  K.mirror((s) => {
+    K.put(muro, K.rbox(0.026, 0.2, 0.02, 0.005, 1), mBlanco, [s * 0.15, 0.1, 0.03], [-0.11, 0, 0]);
+  });
+
+  if (i === 0) {
+    // ----- Portal principal -----
+    K.put(muro, K.frame(0.17, 0.17, 0.11, 0.12, 0.06), mOscuro, [0, 0.085, 0.04]);
+    K.put(muro, new T.BoxGeometry(0.11, 0.12, 0.01), mPuerta, [0, 0.07, 0.035]);
+    // Marquesina sobre el portal (color del jugador)
+    K.put(muro, K.rbox(0.21, 0.025, 0.08, 0.008, 2), mTecho, [0, 0.18, 0.05]);
+    K.put(muro, new T.BoxGeometry(0.17, 0.006, 0.01), mCian, [0, 0.166, 0.085]);
+    K.mirror((s) => {
+      K.put(muro, new T.CylinderGeometry(0.016, 0.02, 0.2, 6), mOscuro, [s * 0.105, 0.1, 0.06]);
+      K.put(muro, new T.CylinderGeometry(0.017, 0.017, 0.012, 6), mCian, [s * 0.105, 0.205, 0.06]);
+    });
+  } else if (i === 2) {
+    // ----- Antena parabólica en la muralla trasera -----
+    K.put(muro, new T.CylinderGeometry(0.012, 0.018, 0.05, 6), mMetal, [0, 0.26, 0]);
+    const plato = new T.Group();
+    plato.position.set(0, 0.285, 0);
+    plato.rotation.x = 0.9;
+    K.put(plato, K.lathe([[0, 0], [0.03, 0.005], [0.06, 0.02], [0.075, 0.035], [0.07, 0.038],
+      [0.055, 0.026], [0.028, 0.012], [0, 0.008]], seg), mBlanco, [0, 0, 0]);
+    K.put(plato, new T.CylinderGeometry(0.003, 0.004, 0.05, 6), mMetal, [0, 0.03, 0]);
+    K.put(plato, new T.SphereGeometry(0.008, seg, seg / 2), mNaranja, [0, 0.056, 0]);
+    muro.add(plato);
+  } else {
+    // ----- Troneras de vidrio en los laterales -----
+    [-0.075, 0, 0.075].forEach((x) => {
+      K.put(muro, new T.BoxGeometry(0.03, 0.09, 0.014), mVidrio, [x, 0.1, 0.03], [-0.11, 0, 0]);
+      K.put(muro, new T.BoxGeometry(0.03, 0.006, 0.016), mCian, [x, 0.148, 0.026], [-0.11, 0, 0]);
+    });
+  }
+  group.add(muro);
+});
+
+// ----- Rampa de acceso frontal -----
+K.put(group, new T.BoxGeometry(0.13, 0.01, 0.13), mOscuro, [0, B + 0.004, 0.385]);
+K.mirror((s) => {
+  K.put(group, new T.BoxGeometry(0.006, 0.012, 0.13), mCian, [s * 0.06, B + 0.005, 0.385]);
+});
+
+// ----- Pilones emisores exteriores -----
+[0, Math.PI / 2, Math.PI, -Math.PI / 2].forEach((ry) => {
+  [-0.13, 0.13].forEach((off) => {
+    const x = Math.sin(ry) * 0.385 + Math.cos(ry) * off;
+    const z = Math.cos(ry) * 0.385 - Math.sin(ry) * off;
+    K.put(group, new T.CylinderGeometry(0.013, 0.02, 0.06, 6), mOscuro, [x, B + 0.03, z]);
+    K.put(group, new T.SphereGeometry(0.012, seg, seg / 2), mCian, [x, B + 0.065, z]);
+  });
+});
+
+// ----- Torre central (núcleo de mando) -----
+const nucleo = new T.Group();
+nucleo.position.set(0, B, 0);
+K.put(nucleo, K.lathe([[0, 0], [0.18, 0], [0.18, 0.03], [0.14, 0.07], [0, 0.07]], 6), mOscuro, [0, 0, 0]);
+K.put(nucleo, K.lathe([[0, 0.06], [0.13, 0.06], [0.12, 0.1], [0.095, 0.55], [0, 0.55]], 6), mBlanco, [0, 0, 0]);
+for (let i = 0; i < 6; i++) {
+  const a = (i + 0.5) * Math.PI / 3;
+  K.put(nucleo, new T.BoxGeometry(0.014, 0.3, 0.018), mCian, [Math.sin(a) * 0.092, 0.33, Math.cos(a) * 0.092], [0, a, 0]);
+}
+K.put(nucleo, new T.TorusGeometry(0.17, 0.01, 6, seg * 2), mCian, [0, 0.43, 0], [Math.PI / 2, 0, 0]);
+for (let i = 0; i < 4; i++) {
+  const a = i * Math.PI / 2;
+  K.put(nucleo, new T.BoxGeometry(0.012, 0.012, 0.09), mMetal, [Math.sin(a) * 0.135, 0.43, Math.cos(a) * 0.135], [0, a, 0]);
+}
+// Cabeza de mando (color del jugador) con banda de vidrio
+K.put(nucleo, K.lathe([[0, 0.54], [0.1, 0.54], [0.16, 0.59], [0.16, 0.66], [0.1, 0.72], [0, 0.73]], 6), mTecho, [0, 0, 0]);
+K.put(nucleo, new T.CylinderGeometry(0.162, 0.162, 0.035, 6), mVidrio, [0, 0.628, 0]);
+K.put(nucleo, new T.CylinderGeometry(0.163, 0.163, 0.01, 6), mCian, [0, 0.598, 0]);
+K.put(nucleo, new T.CylinderGeometry(0.035, 0.035, 0.01, 6), mCian, [0, 0.73, 0]);
+K.put(nucleo, new T.CylinderGeometry(0.004, 0.03, 0.18, 6), mMetal, [0, 0.82, 0]);
+K.put(nucleo, new T.SphereGeometry(0.012, seg, seg / 2), mNaranja, [0, 0.91, 0]);
+group.add(nucleo);
+
+// ----- Puentes tubulares núcleo-torres -----
+esquinas.forEach(([sx, sz]) => {
+  const puente = new T.Group();
+  puente.position.set(0, B + 0.3, 0);
+  puente.rotation.y = Math.atan2(sx, sz);
+  K.put(puente, new T.CylinderGeometry(0.016, 0.016, 0.25, seg), mPanel, [0, 0, 0.215], [Math.PI / 2, 0, 0]);
+  K.put(puente, new T.BoxGeometry(0.008, 0.006, 0.23), mCian, [0, -0.016, 0.215]);
+  K.put(puente, new T.CylinderGeometry(0.024, 0.024, 0.02, seg), mMetal, [0, 0, 0.33], [Math.PI / 2, 0, 0]);
+  group.add(puente);
+});
+
+return group;
+
+},0.5),t:mkG(function(K){
+// Hábitat Austral Nexo (Taller 3D, id umx83sy6g) + color de jugador en cúpula, collar y acentos
+const T = K.THREE;
+const group = new T.Group();
+const D = K.D;
+const S = [0, 12, 20, 32][D]; // segmentos según detalle
+const HEX = Math.PI / 6;      // giro para que el hexágono muestre un lado plano al frente
+
+// ===== Paleta =====
+const blanco  = K.mat(0xe9edf1, { r: .35, m: .1 });
+const grafito = K.mat(0x2a3038, { r: .5, m: .3 });
+const metal   = K.mat(0x9aa5ae, { m: .7, r: .3 });
+const naranja = K.mat(0xff7a2f, { r: .4 });                 // acentos: color del jugador
+const techo   = K.mat(0xff7a2f, { r: .35, m: .15 });        // collar de la cúpula: color del jugador
+const piedra  = K.mat(0x6d675e, { r: .9 });
+const tinte   = K.mat(0x1e3a4a, { r: .1, m: .5 });          // vidrio oscuro envolvente
+const vidrio  = K.mat(0x7fd8ff, { r: .1, m: .2, opacity: .5 });
+vidrio.transparent = true;
+const vidrioDomo = K.mat(0x7fd8ff, { r: .1, m: .2, opacity: .6 }); // cúpula teñida con el color del jugador
+vidrioDomo.transparent = true;
+
+// Color de jugador (Tierra Austral)
+group.userData.setColorJugador = (c) => {
+  const col = new T.Color(c);
+  naranja.color.copy(col);
+  techo.color.copy(col);
+  vidrioDomo.color.copy(col).lerp(new T.Color(0xffffff), .3);
+};
+
+// Materiales luminosos (emisivos si el material lo permite)
+function brillo(c, i) {
+  const m = K.mat(c, { r: .3 });
+  if (m.emissive) { m.emissive.set(c); m.emissiveIntensity = i; }
+  return m;
+}
+const luz       = brillo(0x3fe0ff, .9);
+const luzAnillo = brillo(0x3fe0ff, 1);
+const luzPunta  = brillo(0xff4a3a, 1);
+
+// Textura de celdas solares
+const cv = document.createElement('canvas');
+cv.width = cv.height = 64;
+const cx = cv.getContext('2d');
+cx.fillStyle = '#1b2a4a'; cx.fillRect(0, 0, 64, 64);
+cx.strokeStyle = '#5b7fb8'; cx.lineWidth = 1;
+for (let i = 0; i <= 64; i += 8) {
+  cx.beginPath(); cx.moveTo(i, 0); cx.lineTo(i, 64); cx.stroke();
+  cx.beginPath(); cx.moveTo(0, i); cx.lineTo(64, i); cx.stroke();
+}
+const texSol = new T.CanvasTexture(cv);
+texSol.colorSpace = T.SRGBColorSpace;
+const solar = K.mat(0xffffff, { r: .3, m: .4 });
+solar.map = texSol; solar.needsUpdate = true;
+
+// Afinado del módulo: se estrecha hacia el techo (silueta aerodinámica)
+const Y0 = 0.205, ALTO = 0.2;
+const afinar = (geo, cy) => K.sculpt(geo, v => {
+  const f = 1 - 0.1 * K.clamp((v.y + cy - Y0) / ALTO);
+  v.x *= f; v.z *= f;
+});
+
+// ===== Base de piedra hexagonal =====
+K.put(group, K.jitter(new T.CylinderGeometry(0.52, 0.54, 0.04, 6), 0.006, 3), piedra, [0, 0.02, 0], [0, HEX, 0]);
+
+// ===== Pilotes en los vértices del hexágono + núcleo central =====
+for (let i = 0; i < 6; i++) {
+  const a = HEX + i * Math.PI / 3;
+  const x = Math.sin(a) * 0.3, z = Math.cos(a) * 0.3;
+  K.put(group, new T.CylinderGeometry(0.02, 0.032, 0.125, Math.max(6, S / 2)), metal, [x, 0.1, z]);
+  K.put(group, new T.CylinderGeometry(0.038, 0.042, 0.012, 8), grafito, [x, 0.046, z]);
+}
+K.put(group, K.lathe([[0.09, 0], [0.09, 0.02], [0.06, 0.04], [0.055, 0.1], [0.08, 0.125], [0.001, 0.125]], S), grafito, [0, 0.038, 0]);
+K.put(group, new T.TorusGeometry(0.058, 0.006, 5, S), luz, [0, 0.1, 0], [Math.PI / 2, 0, 0]);
+
+// ===== Plataforma hexagonal con anillo de luz =====
+K.put(group, new T.CylinderGeometry(0.46, 0.44, 0.04, 6), grafito, [0, 0.18, 0], [0, HEX, 0]);
+K.put(group, new T.CylinderGeometry(0.466, 0.466, 0.008, 6), luz, [0, 0.172, 0], [0, HEX, 0]);
+
+// ===== Módulo habitable (cápsula afinada) =====
+K.put(group, afinar(K.rbox(0.56, ALTO, 0.4, 0.09, D + 1), 0.305), blanco, [0, 0.305, 0]);
+K.put(group, K.rbox(0.54, 0.016, 0.39, 0.09, 2), naranja, [0, 0.208, 0]);           // zócalo de acento
+K.put(group, afinar(K.rbox(0.572, 0.07, 0.412, 0.095, D + 1), 0.32), tinte, [0, 0.32, 0]);
+K.put(group, afinar(K.rbox(0.576, 0.006, 0.416, 0.095, 2), 0.357), luz, [0, 0.357, 0]); // línea de luz superior
+K.put(group, K.rbox(0.3, 0.052, 0.01, 0.01, 2), vidrio, [-0.08, 0.32, 0.2]);
+
+// Puerta presurizada
+const px = 0.12;
+K.put(group, K.rbox(0.11, 0.165, 0.08, 0.012, 2), grafito, [px, 0.29, 0.17]);
+K.put(group, new T.CylinderGeometry(0.022, 0.022, 0.01, S), vidrio, [px, 0.33, 0.212], [Math.PI / 2, 0, 0]);
+K.mirror(s => K.put(group, new T.BoxGeometry(0.006, 0.16, 0.006), luz, [px + s * 0.06, 0.29, 0.212]));
+
+// ===== Cúpula de observación (hemisferio con nervios) =====
+const domo = new T.Group();
+domo.position.set(-0.04, 0, 0);
+group.add(domo);
+K.put(domo, new T.CylinderGeometry(0.16, 0.175, 0.05, S), techo, [0, 0.4, 0]);   // collar encastrado
+K.put(domo, new T.TorusGeometry(0.162, 0.008, 6, S), luzAnillo, [0, 0.425, 0], [Math.PI / 2, 0, 0]);
+const perfil = [[0.155, 0], [0.155, 0.012]];
+const nA = D * 3 + 3;
+for (let i = 1; i <= nA; i++) {
+  const a = (i / nA) * Math.PI / 2;
+  perfil.push([Math.max(0.001, 0.155 * Math.cos(a)), 0.012 + 0.155 * Math.sin(a)]);
+}
+K.put(domo, K.lathe(perfil, S), vidrioDomo, [0, 0.425, 0]);
+for (let i = 0; i < 2; i++) {
+  K.put(domo, new T.TorusGeometry(0.157, 0.0035, 4, S, Math.PI), metal, [0, 0.437, 0], [0, i * Math.PI / 2, 0]);
+}
+// Columna de control interior
+K.put(domo, K.lathe([[0.075, 0], [0.075, 0.015], [0.05, 0.03], [0.035, 0.09], [0.05, 0.11], [0.001, 0.12]], S), grafito, [0, 0.425, 0]);
+K.put(domo, new T.TorusGeometry(0.05, 0.006, 5, S), luz, [0, 0.528, 0], [Math.PI / 2, 0, 0]);
+// Antena con baliza
+K.put(domo, new T.CylinderGeometry(0.016, 0.022, 0.02, 8), metal, [0, 0.592, 0]);
+K.put(domo, new T.CylinderGeometry(0.005, 0.007, 0.13, 6), metal, [0, 0.66, 0]);
+K.put(domo, new T.SphereGeometry(0.015, 8, 6), luzPunta, [0, 0.73, 0]);
+// Anillo sensor giratorio
+const sensor = new T.Group();
+sensor.position.set(0, 0.64, 0);
+domo.add(sensor);
+K.put(sensor, new T.TorusGeometry(0.04, 0.005, 5, S), metal, [0, 0, 0], [Math.PI / 2, 0, 0]);
+K.mirror(s => K.put(sensor, new T.BoxGeometry(0.012, 0.01, 0.02), naranja, [s * 0.042, 0, 0]));
+
+// ===== Paneles solares en el techo =====
+for (const z of [-0.07, 0.06]) {
+  K.put(group, new T.CylinderGeometry(0.006, 0.006, 0.05, 6), metal, [0.2, 0.425, z]);
+  K.put(group, new T.BoxGeometry(0.1, 0.008, 0.095), solar, [0.2, 0.452, z], [0.35, 0, 0]);
+}
+
+// ===== Tanque trasero de agua/oxígeno =====
+const tx = -0.12, ty = 0.245, tz = -0.3;
+K.put(group, new T.CapsuleGeometry(0.045, 0.11, 4, S), blanco, [tx, ty, tz], [0, 0, Math.PI / 2]);
+K.mirror(s => {
+  K.put(group, new T.TorusGeometry(0.046, 0.005, 4, S), naranja, [tx + s * 0.045, ty, tz], [0, Math.PI / 2, 0]);
+  K.put(group, new T.BoxGeometry(0.02, 0.025, 0.06), grafito, [tx + s * 0.045, 0.21, tz]);
+});
+K.put(group, new T.CylinderGeometry(0.012, 0.012, 0.1, 8), metal, [tx, ty, -0.21], [Math.PI / 2, 0, 0]);
+
+// ===== Aerogenerador (vientos australes) =====
+const mx = 0.27, mz = -0.27, my = 0.69;
+K.put(group, new T.CylinderGeometry(0.03, 0.035, 0.015, 8), grafito, [mx, 0.205, mz]);
+K.put(group, new T.CylinderGeometry(0.009, 0.016, 0.48, Math.max(6, S / 2)), blanco, [mx, 0.44, mz]);
+K.put(group, new T.SphereGeometry(1, S, S / 2).scale(0.022, 0.022, 0.05), blanco, [mx, my, mz - 0.005]);
+const rotor = new T.Group();
+rotor.position.set(mx, my, mz + 0.045);
+group.add(rotor);
+K.put(rotor, new T.ConeGeometry(0.018, 0.035, S), naranja, [0, 0, 0.01], [Math.PI / 2, 0, 0]);
+const palaGeo = K.sculpt(new T.BoxGeometry(0.028, 0.17, 0.005, 1, 4, 1), v => {
+  const t = (v.y + 0.085) / 0.17;
+  v.x *= 1 - 0.65 * t;          // pala afinada
+  v.z += v.x * 0.6 * t;         // leve torsión
+});
+for (let i = 0; i < 3; i++) {
+  const brazo = new T.Group();
+  brazo.rotation.z = i * Math.PI * 2 / 3;
+  rotor.add(brazo);
+  K.put(brazo, palaGeo, blanco, [0, 0.095, 0], [0, 0.3, 0]);
+}
+
+// ===== Rampa de acceso (pendiente suave hasta el suelo) =====
+const ang = Math.atan2(0.2, 0.3), largo = Math.hypot(0.2, 0.3);
+K.put(group, K.rbox(0.12, 0.012, largo, 0.004, 1), metal, [px, 0.1, 0.398 + 0.15], [ang, 0, 0]);
+K.mirror(s => K.put(group, new T.BoxGeometry(0.006, 0.006, largo), luz, [px + s * 0.058, 0.108, 0.398 + 0.15], [ang, 0, 0]));
+
+// ===== Baranda de vidrio en el borde frontal =====
+K.put(group, new T.BoxGeometry(0.24, 0.05, 0.006), vidrio, [-0.08, 0.225, 0.385]);
+K.put(group, new T.BoxGeometry(0.24, 0.008, 0.012), metal, [-0.08, 0.252, 0.385]);
+K.mirror(s => K.put(group, new T.CylinderGeometry(0.005, 0.005, 0.055, 6), metal, [-0.08 + s * 0.12, 0.225, 0.385]));
+
+// ===== Animación =====
+group.userData.loop = 4;
+group.userData.animate = (t) => {
+  const w = 2 * Math.PI / 4;
+  rotor.rotation.z = -t * w * 2;     // turbina: 2 vueltas por ciclo
+  sensor.rotation.y = t * w;         // sensor: 1 vuelta por ciclo
+  if (luzPunta.emissive) luzPunta.emissiveIntensity = 0.3 + 0.9 * Math.max(0, Math.sin(t * w * 2));
+  if (luzAnillo.emissive) luzAnillo.emissiveIntensity = 0.7 + 0.3 * Math.sin(t * w);
+  if (luz.emissive) luz.emissiveIntensity = 0.75 + 0.2 * Math.sin(t * w + 1);
+};
+
+return group;
+
+},0.32)}};})();
+const sknSafe=(f,d)=>c=>{try{return f(c)}catch(e){console.error('skin',e);return wrap(d,.082)(c)}};
+/* ===== fin SKINS ===== */
+MK.STYB=null;return {t:{...mk({en:H.en,es:H.es,fr:H.fr,de:H.de,def:H.def},.082),got:sknSafe(SKN.got.t,H.def),fut:sknSafe(SKN.fut.t,H.def)},c:{...mk({en:C.en,es:C.es,fr:C.fr,de:C.de,def:C.def},.082),got:sknSafe(SKN.got.c,C.def),fut:sknSafe(SKN.fut.c,C.def)}};})();
 
   MK.STYB=STYB;
   if(!LV)chosen.forEach((c,i)=>{const p=i%4,city=i%2===1;
@@ -1285,8 +2461,9 @@ MK.STYB=null;return {t:mk({en:H.en,es:H.es,fr:H.fr,de:H.de,def:H.def},.082),c:mk
     x.fillStyle='#f2c14e';x.beginPath();x.arc(32,32,30,0,7);x.fill();x.strokeStyle='#8a6414';x.lineWidth=4;x.stroke();
     x.fillStyle='#5a3f0c';x.font='800 42px Cinzel,Georgia,serif';x.textAlign='center';x.textBaseline='middle';x.fillText('$',32,35);
     const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;})();
-  // ladrón encapuchado low-poly (hoja de referencia)
-  {const F=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r,flatShading:true});
+  /* ladrón del Taller 3D (tools/ladron) */
+  {let ok=false;try{if(MK.ROB){robber.add(MK.ROB());ok=true;}}catch(e){console.error('ladron',e);}
+   if(!ok){const F=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r,flatShading:true});
    const cloak=F(0x4a4648,.95),tunic=F(0x6e4428),tunicD=F(0x5a3620),boot=F(0x3b2a1e),skin=F(0xe8b88e,.8),blk=F(0x141110,.6),gold=new THREE.MeshStandardMaterial({color:0xc99a3c,metalness:.6,roughness:.35,flatShading:true});
    const rm=(geo,mat,x,y,z,rx,ry,rz)=>{const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);if(rx)o.rotation.x=rx;if(ry)o.rotation.y=ry;if(rz)o.rotation.z=rz;robber.add(o);return o;};
    const BX=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
@@ -1305,7 +2482,7 @@ MK.STYB=null;return {t:mk({en:H.en,es:H.es,fr:H.fr,de:H.de,def:H.def},.082),c:mk
    const hood=rm(new THREE.DodecahedronGeometry(.13,0),cloak,0,.41,-.06);hood.scale.set(1.05,1.08,1.0);
    rm(new THREE.ConeGeometry(.07,.13,5),cloak,0,.49,-.13,-1.1);
    for(const sx of[-1,1])rm(BX(.03,.17,.09),cloak,sx*.087,.385,.05);
-   rm(BX(.17,.035,.09),cloak,0,.47,.05);}
+   rm(BX(.17,.035,.09),cloak,0,.47,.05);}}
   const thiefKids=[...robber.children],pumaG=new THREE.Group();robber.add(pumaG);
   {const fur=flatMat(0xa8743e,.85),furD=flatMat(0x6e4826,.9),muz=flatMat(0xf1e2c6,.9),nose=flatMat(0x3a2418,.8),eye=flatMat(0x1b1410,.4);
    const pm=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);pumaG.add(o);return o;};
@@ -1854,6 +3031,7 @@ function loop(){
     b.position.set(p0[0],Math.sin(T*1.3+u.ph)*.03+.0,p0[1]);b.rotation.y=Math.atan2(-(p1[1]-p0[1]),p1[0]-p0[0]);b.rotation.z=Math.sin(T*1.1+u.ph)*.05*(1+WX.storm*2.5);b.rotation.x=Math.sin(T*.9+u.ph)*.04*(1+WX.storm*2.5);}
   for(const h of window.__spin||[])h.rotation.z+=dt*1.1;
   nightK=Math.min(1,Math.max(0,cur.lamp));
+  for(let gi=sknAnim.length-1;gi>=0;gi--){const a=sknAnim[gi];if(!a.g.parent&&a.seen){sknAnim.splice(gi,1);continue;}a.seen=a.seen||!!a.g.parent;if(a.g.parent)a.f(T);}
   for(const h of smokes){h.sm.forEach((p,i)=>{const u=((T*(.35-nightK*.1)+h.ph+i/3)%1);p.position.y=.27+u*(.22+nightK*.1);p.position.x=.07+u*.05+Math.sin(T+i)*.01;p.scale.setScalar((.6+u*1.6)*(1+nightK*.35));
     p.material.opacity=(.5+nightK*.28)*(1-u)*Math.min(1,u*6);if(p.material.color)p.material.color.setRGB(1,1-nightK*.07,1-nightK*.16);});}
   for(const s of shoreFoam){const k=Math.sin(T*1.15+s.ph);s.m.scale.set(1+k*.05,1+k*.32,1);s.m.position.x=s.x+s.ux*k*.07;s.m.position.z=s.z+s.uz*k*.07;}
