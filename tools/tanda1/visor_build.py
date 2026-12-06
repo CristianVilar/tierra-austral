@@ -5,8 +5,8 @@ H=os.path.dirname(os.path.abspath(__file__));T=os.path.dirname(H)
 t=open('/home/claude/taller3d/index.html',encoding='utf8').read().split('\n')
 i0=next(i for i,l in enumerate(t) if l.startswith('const clamp = '));i1=next(i for i,l in enumerate(t) if l.startswith('const mirror = '))
 shim='\n'.join(t[i0:i1+1])
-CIV=[('rom','roma','Roma','Domus con atrio, castrum con torres y estandartes, y calzada de losas con miliario.'),
-     ('egi','egipto','Egipto','Casa encalada con toldo, templo con pilono y obelisco, y avenida de esfinges.'),
+CIV=[('rom','roma','Roma','Domus con atrio y taberna, castrum con torres, puerta de doble arco y pretorio, y calzada de losas con miliario.'),
+     ('egi','egipto','Egipto','Casa encalada con toldo, gran pirámide con templo y obeliscos, y avenida de esfinges.'),
      ('inc','inca','Inca','Casa de pirca con techo de ichu, fortaleza de terrazas y puente colgante del Qhapaq Ñan.'),
      ('chi','china','China (Qing)','Casa de patio con aleros curvos, torre de puerta de muralla y calzada con faroles.')]
 f=lambda p:open(os.path.join(T,p),encoding='utf8').read()
