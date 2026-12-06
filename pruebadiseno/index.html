@@ -1254,7 +1254,7 @@ const RCOL={wood:'#4a9a57',brick:'#c86a47',wool:'#9ccf63',grain:'#e9c548',ore:'#
 const HEXCOL={wood:'#2a6b3c',brick:'#a6523a',wool:'#86b95a',grain:'#d3ae3b',ore:'#6d7b8b',desert:'#c9b47c'};
 const PAL={std:['#ef6a5b','#4aa3ff','#8fd14f','#b78cff'],cb:['#E69F00','#56B4E9','#009E73','#CC79A7','#F0E442','#D55E00']};
 const MYCOLS=[['Rojo','#ef6a5b'],['Azul','#4aa3ff'],['Verde','#8fd14f'],['Violeta','#b78cff'],['Ámbar','#f2b84b'],['Turquesa','#2ec4b6']];
-const STYN={def:'Clásico',en:'Inglés',es:'Castellano',fr:'Francés',de:'Alemán',got:'Gótico',fut:'Futurista',ori:'Original',rom:'Roma',egi:'Egipto',inc:'Inca',chi:'China'};
+const STYN={def:'Clásico',en:'Inglés',es:'Castellano',fr:'Francés',de:'Alemán',got:'Gótico',fut:'Futurista',ori:'Original',rom:'Roma',egi:'Egipto',inc:'Inca',chi:'China',gre:'Grecia',may:'Maya',azt:'Azteca',rus:'Ruso'};
 let STYS={};try{STYS=JSON.parse(localStorage.getItem('ta-sty')||'{}')||{};}catch(e){STYS={};}
 const styOk=o=>{const t=o&&STYN[o.t]?o.t:'def';return {t,c:t};};   // una civilización: pueblo, castillo y sendero del mismo estilo
 const styOf=seat=>styOk(STYS[seat]);
@@ -1285,7 +1285,11 @@ const BOTN={def:BOTNAMES,
   rom:['Marco','Livia','Cayo','Julia','Lucio','Cornelia'],
   egi:['Ahmose','Neferet','Kamose','Merit','Senusret','Iset'],
   inc:['Manco','Mama Ocllo','Túpac','Chaska','Wayna','Kusi'],
-  chi:['Wei','Mei','Hao','Lan','Liang','Xiu']};
+  chi:['Wei','Mei','Hao','Lan','Liang','Xiu'],
+  gre:['Leónidas','Helena','Pericles','Aspasia','Temístocles','Ismene'],
+  may:['Pakal','Ixchel','Kʼinich','Sak Kʼukʼ','Yax Pasaj','Ixmucané'],
+  azt:['Cuauhtémoc','Citlali','Tizoc','Xóchitl','Axayácatl','Tecuichpo'],
+  rus:['Iván','Anastasia','Dmitri','Natalia','Alexéi','Yekaterina']};
 const BOTALL=new Set(Object.values(BOTN).flat());
 /* nombre de cada asiento: el primero libre de la lista de su civilización, empezando por su posición, así no se repiten */
 function botNames(civs,skip){const used=new Set(),out=[];let j=0;civs.forEach((c,i)=>{if(skip&&skip(i)){out.push(null);return;}const L=BOTN[c]||BOTN.def;let n=null;
@@ -5499,7 +5503,7 @@ function setMyColor(i){
   setPalette(CBP.on,true);if(G&&G.players&&G.players.length&&!G.over)render();showPersonalize();
 }
 function setSty(seat,k,v){STYS[seat]=Object.assign(styOf(seat),{[k]:v});try{localStorage.setItem('ta-sty',JSON.stringify(STYS));}catch(e){}applySty();showPersonalize();}
-const CIVD={def:'Casita de tejas, castillo de piedra con torres y camino empedrado.',en:'Cottage de tejas, castillo almenado y camino de grava entre muros de piedra.',es:'Casa encalada con balcones, alcázar de arenisca y puente de piedra en arco.',fr:'Casa con buhardillas, château con jardines y alameda con setos.',de:'Casa de tejas, castillo de entramado y pasarela con portales techados.',got:'Piedra oscura y ventanas encendidas; calzada de pizarra sobre arcos.',fut:'Domo con aerogenerador, ciudadela blanca y vía magnética flotante.',ori:'Las fichas clásicas de madera, lisas y del color del jugador.',rom:'Domus con taberna, castrum con torres y puerta de doble arco, y calzada de losas.',egi:'Casa encalada con toldo, gran pirámide con templo y obeliscos, y avenida de esfinges.',inc:'Casa de pirca con techo de ichu, fortaleza de terrazas y puente colgante del Qhapaq Ñan.',chi:'Casa de patio con aleros curvos, torre de puerta de muralla y calzada con faroles.'};
+const CIVD={def:'Casita de tejas, castillo de piedra con torres y camino empedrado.',en:'Cottage de tejas, castillo almenado y camino de grava entre muros de piedra.',es:'Casa encalada con balcones, alcázar de arenisca y puente de piedra en arco.',fr:'Casa con buhardillas, château con jardines y alameda con setos.',de:'Casa de tejas, castillo de entramado y pasarela con portales techados.',got:'Piedra oscura y ventanas encendidas; calzada de pizarra sobre arcos.',fut:'Domo con aerogenerador, ciudadela blanca y vía magnética flotante.',ori:'Las fichas clásicas de madera, lisas y del color del jugador.',rom:'Domus con taberna, castrum con torres y puerta de doble arco, y calzada de losas.',egi:'Casa encalada con toldo, gran pirámide con templo y obeliscos, y avenida de esfinges.',inc:'Casa de pirca con techo de ichu, fortaleza de terrazas y puente colgante del Qhapaq Ñan.',chi:'Casa de patio con aleros curvos, torre de puerta de muralla y calzada con faroles.',gre:'Casa blanca con pérgola, acrópolis con templo de columnas y camino de mármol con hermas.',may:'Casa ovalada de palma, pirámide escalonada con templo y sacbé de piedra blanca.',azt:'Casa de adobe junto a una chinampa, Templo Mayor con dos santuarios y calzada sobre el lago.',rus:'Izba de troncos con marcos tallados, kremlin con cúpulas de cebolla y camino de tablones.'};
 const CIVVID={got:1,fut:1};   // civilizaciones con animación: vista previa en video (assets/sty3/v-<id>.mp4)
 function civPv(civ){const n=STYN[civ],alt=`Pueblo, castillo y sendero ${n} sobre el tablero`,quieto=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const m=CIVVID[civ]&&!quieto?`<video src="/assets/sty3/v-${civ}.mp4" poster="/assets/sty3/v-${civ}.jpg" autoplay muted loop playsinline aria-label="${alt}" width="640" height="360"></video>`:`<img src="/assets/sty3/v-${civ}.jpg" alt="${alt}" width="640" height="360">`;

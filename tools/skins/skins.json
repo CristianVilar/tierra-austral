@@ -5,5 +5,9 @@
   {"id": "rom", "nombre": "Roma", "dir": "roma", "escalaCastillo": 0.5, "escalaCasa": 0.36},
   {"id": "egi", "nombre": "Egipto", "dir": "egipto", "escalaCastillo": 0.56, "escalaCasa": 0.36},
   {"id": "inc", "nombre": "Inca", "dir": "inca", "escalaCastillo": 0.46, "escalaCasa": 0.36},
-  {"id": "chi", "nombre": "China", "dir": "china", "escalaCastillo": 0.5, "escalaCasa": 0.36}
+  {"id": "chi", "nombre": "China", "dir": "china", "escalaCastillo": 0.5, "escalaCasa": 0.36},
+  {"id": "gre", "nombre": "Grecia", "dir": "grecia", "escalaCastillo": 0.42, "escalaCasa": 0.36},
+  {"id": "may", "nombre": "Maya", "dir": "maya", "escalaCastillo": 0.5, "escalaCasa": 0.36},
+  {"id": "azt", "nombre": "Azteca", "dir": "azteca", "escalaCastillo": 0.5, "escalaCasa": 0.36},
+  {"id": "rus", "nombre": "Ruso", "dir": "ruso", "escalaCastillo": 0.5, "escalaCasa": 0.36}
 ]

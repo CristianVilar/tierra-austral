@@ -9,7 +9,7 @@ const mOlivo = mat(0x7d8f55, {r: .95}), mOlivo2 = mat(0x95a66a, {r: .95}), mTron
 const mJug = mat(0xb33a2c, {r: .6}), mToldo = mat(0xb33a2c, {r: .7, side: THREE.DoubleSide});
 group.userData.setColorJugador = c => { mJug.color.set(c); mToldo.color.set(c); };
 const W = .5, D = .44, H = .32, x0 = -.08;
-put(group, rbox(.86, .04, D + .16, .01, 1), mZocalo, [.04, .02, .02]);
+put(group, rbox(.74, .04, D + .16, .01, 1), mZocalo, [-.02, .02, .02]);
 put(group, jitter(rbox(W, H, D, .014, 2), .003, 4), mCal, [x0, .04 + H / 2, 0]);
 // friso del color del jugador con triglifos blancos y cornisa
 put(group, rbox(W + .02, .045, D + .02, .004, 1), mJug, [x0, .04 + H - .02, 0]);
@@ -34,17 +34,17 @@ mirror(s => {
   mirror(k => put(group, rbox(.024, .062, .008, .002, 1), mJug, [x0 + s * .17 + k * .04, .04 + .2, D / 2 + .008]));
 });
 // terraza con pérgola: cuatro postes, vigas y toldo del color del jugador
-const px = x0 + W / 2 + .14, pz = .06, PW = .22, PD = .34, PH = .26;
+const px = x0 + W / 2 + .08, pz = .06, PW = .12, PD = .34, PH = .26;
 for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) put(group, lathe([[0, 0], [.012, 0], [.01, PH], [0, PH]], seg), mMarmol, [px + sx * PW / 2, .04, pz + sz * PD / 2]);
 mirror(s => put(group, rbox(.012, .014, PD + .04, .002, 1), mMadera, [px + s * PW / 2, .04 + PH + .007, pz]));
-for (let i = 0; i < 5; i++) put(group, rbox(PW + .04, .01, .01, .002, 1), mMadera, [px, .04 + PH + .018, pz - PD / 2 + i * PD / 4]);
+for (let i = 0; i < 5; i++) put(group, rbox(PW + .03, .01, .01, .002, 1), mMadera, [px, .04 + PH + .018, pz - PD / 2 + i * PD / 4]);
 const tela = new THREE.PlaneGeometry(PW + .02, PD * .7, 6, 6); tela.rotateX(-Math.PI / 2);
 const P = tela.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i) / (PW / 2); P.setY(i, -.01 * (1 - x * x)); }
 tela.computeVertexNormals();
 put(group, tela, mToldo, [px, .04 + PH + .025, pz + .04]);
 // ánforas y olivo
 const anf = lathe([[0, 0], [.005, 0], [.016, .02], [.022, .05], [.018, .08], [.008, .09], [.009, .11], [0, .11]], 10);
-for (const [dx, dz] of [[-.05, .16], [-.02, .19], [.05, -.12]]) put(group, anf, mBarro, [px + dx, .04, pz + dz]);
+for (const [dx, dz] of [[-.025, .21], [.02, .23]]) put(group, anf, mBarro, [px + dx, .04, pz + dz]);
 const ox = x0 - W / 2 - .1, oz = .14;
 put(group, jitter(lathe([[0, 0], [.022, 0], [.018, .08], [.024, .14], [.012, .18], [0, .18]], 7), .006, 2), mTronco, [ox, .04, oz], [0, 0, .12]);
 for (let k = 0; k < 6; k++) { const a = k * 1.05; put(group, jitter(new THREE.IcosahedronGeometry(.05 + (k % 2) * .012, 0), .01, k), k % 2 ? mOlivo : mOlivo2, [ox + .02 + Math.cos(a) * .05, .04 + .22 + (k % 3) * .025, oz + Math.sin(a) * .05], [0, 0, 0], [1, .7, 1]); }
