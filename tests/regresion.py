@@ -219,6 +219,25 @@ def menu_una_sola_civilizacion(b):
     ctx.close()
 
 
+@prueba
+def nombres_de_bots_por_civilizacion(b):
+    sty = {'1': {'t': 'de', 'c': 'de'}, '2': {'t': 'de', 'c': 'de'}, '3': {'t': 'def', 'c': 'def'}, '4': {'t': 'es', 'c': 'es'}}
+    ctx, pg = pagina(b, sty=sty)
+    pg.evaluate("()=>{landHide();launch({name:'Tú',bots:4,speed:1,spectate:false,rules:{},diff:['normal','normal','normal','normal','normal']})}")
+    pg.wait_for_timeout(800)
+    r = pg.evaluate("()=>G.players.map(p=>[p.name,p.sty.t])")
+    nombres = [n for n, _ in r[1:]]
+    assert len(set(nombres)) == len(nombres), f'nombres repetidos: {r}'
+    for n, c in r[1:]:
+        assert pg.evaluate(f"()=>BOTN['{c}'].includes({n!r})"), f'{n} no es un nombre de la civilización {c}: {r}'
+    pg.evaluate("()=>{STYS[3]={t:'fut',c:'fut'};applySty();}")
+    n3 = pg.evaluate("()=>G.players[3].name")
+    assert pg.evaluate(f"()=>BOTN.fut.includes({n3!r})"), f'el bot no cambió de nombre al cambiar de civilización: {n3}'
+    assert r[0][0] == 'Tú', 'cambió el nombre del jugador humano'
+    informe('nombres_de_bots_por_civilizacion', 'OK', ', '.join(f'{n} ({c})' for n, c in r[1:]) + f'; al pasar a Futurista: {n3}')
+    ctx.close()
+
+
 SYNC_JS = """async([local,nube,edadNube])=>{
   AUTH.user=null; if(local){setSty(0,'t',local[0]);setSty(0,'c',local[1]);}
   const row={k:'prefs',v:JSON.parse(JSON.stringify(await CLOUD.pack('prefs'))),updated_at:new Date(Date.now()-edadNube).toISOString()};
@@ -317,7 +336,7 @@ time.sleep(1)
 try:
     with sync_playwright() as p:
         b = p.chromium.launch(args=GL)
-        for t in [carga_sin_errores, menu_inferior_y_botones_de_ajustes, partida_completa_bots, estilos_y_ladron_en_3d, senderos_por_estilo_en_3d, civilizacion_original_en_3d, menu_una_sola_civilizacion, sync_cambio_local_pendiente_gana,
+        for t in [carga_sin_errores, menu_inferior_y_botones_de_ajustes, partida_completa_bots, estilos_y_ladron_en_3d, senderos_por_estilo_en_3d, civilizacion_original_en_3d, menu_una_sola_civilizacion, nombres_de_bots_por_civilizacion, sync_cambio_local_pendiente_gana,
                   sync_cambio_de_otro_dispositivo_llega, retomar_partida_aplica_estilos, rivales_al_azar, columna_derecha_notebook, sorteo_de_quien_empieza]:
             t(b)
         b.close()
