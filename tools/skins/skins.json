@@ -1,5 +1,9 @@
 [
   {"id": "got", "nombre": "Gótico", "dir": "gotico", "escalaCastillo": 0.5, "escalaCasa": 0.36},
   {"id": "fut", "nombre": "Futurista", "dir": "futurista", "escalaCastillo": 0.5, "escalaCasa": 0.32},
-  {"id": "ori", "nombre": "Original", "dir": "original", "casa": "pueblo.js", "escalaCastillo": 0.36, "escalaCasa": 0.31}
+  {"id": "ori", "nombre": "Original", "dir": "original", "casa": "pueblo.js", "escalaCastillo": 0.36, "escalaCasa": 0.31},
+  {"id": "rom", "nombre": "Roma", "dir": "roma", "escalaCastillo": 0.5, "escalaCasa": 0.36},
+  {"id": "egi", "nombre": "Egipto", "dir": "egipto", "escalaCastillo": 0.56, "escalaCasa": 0.36},
+  {"id": "inc", "nombre": "Inca", "dir": "inca", "escalaCastillo": 0.46, "escalaCasa": 0.36},
+  {"id": "chi", "nombre": "China", "dir": "china", "escalaCastillo": 0.5, "escalaCasa": 0.36}
 ]
