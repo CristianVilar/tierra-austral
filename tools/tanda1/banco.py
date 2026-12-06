@@ -9,7 +9,11 @@ CIVS={'got':('gotico/casa.js','gotico/castillo.js','senderos/gotico.js',.36,.5),
       'rom':('roma/casa.js','roma/castillo.js','senderos/roma.js',.36,.5),
       'egi':('egipto/casa.js','egipto/castillo.js','senderos/egipto.js',.36,.5),
       'inc':('inca/casa.js','inca/castillo.js','senderos/inca.js',.36,.5),
-      'chi':('china/casa.js','china/castillo.js','senderos/china.js',.36,.5)}
+      'chi':('china/casa.js','china/castillo.js','senderos/china.js',.36,.5),
+      'gre':('grecia/casa.js','grecia/castillo.js','senderos/grecia.js',.36,.5),
+      'may':('maya/casa.js','maya/castillo.js','senderos/maya.js',.36,.5),
+      'azt':('azteca/casa.js','azteca/castillo.js','senderos/azteca.js',.36,.5),
+      'rus':('ruso/casa.js','ruso/castillo.js','senderos/ruso.js',.36,.5)}
 sk=open(R+'/tools/skins/skins.json').read()
 t=open('/home/claude/taller3d/index.html',encoding='utf8').read().split('\n')
 i0=next(i for i,l in enumerate(t) if l.startswith('const clamp = '));i1=next(i for i,l in enumerate(t) if l.startswith('const mirror = '))

@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tanda 2 — Grecia, Maya, Azteca y Ruso</title>
+<style>
+:root{color-scheme:dark;--bg:#0f1b26;--panel:#172836;--line:#2a4256;--ink:#e9eef3;--muted:#93a7b8;--gold:#f2c14e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 320px;height:100vh;overflow:hidden}
+#stage{position:relative;min-height:0}canvas{display:block;width:100%;height:100%;touch-action:none}
+.bar{position:absolute;left:12px;right:12px;top:12px;display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;font-size:14px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;min-height:40px}
+button:hover,button:focus-visible{border-color:var(--gold);outline:none}button.on{border-color:var(--gold);color:var(--gold)}
+#hint{position:absolute;left:12px;bottom:10px;color:#fff;background:#0f1b26b3;padding:4px 8px;border-radius:6px;font-size:13px}
+aside{background:var(--panel);border-left:1px solid var(--line);padding:16px;overflow:auto}
+h1{font-size:19px;margin:0 0 4px}h2{font-size:13px;color:var(--muted);margin:18px 0 8px;font-weight:600}p{margin:0 0 8px;color:var(--muted)}
+#civs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.row{display:flex;flex-wrap:wrap;gap:8px}.sw{width:32px;height:32px;min-height:32px;border-radius:50%;padding:0;border:2px solid transparent}.sw.on{border-color:#fff}
+#desc b{display:block;color:var(--ink);margin-bottom:2px}
+@media (max-width:760px){body{grid-template-columns:1fr;grid-template-rows:62vh auto;height:auto;overflow:auto}aside{border-left:0;border-top:1px solid var(--line)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body>
+<div id="stage"><canvas id="c"></canvas>
+<div class="bar" id="views"><button data-v="iso" class="on">Como en el menú</button><button data-v="cerca">Sendero de cerca</button><button data-v="pueblo">Pueblo</button><button data-v="castillo">Castillo</button><button data-v="arriba">Desde arriba</button></div>
+<div id="hint">Arrastra para girar · rueda o pellizco para acercar</div></div>
+<aside><h1>Tanda 2</h1><p>Pueblo, dos senderos y castillo de cada civilización nueva, sobre hexágonos como en el juego. Cuando des el visto bueno, las integro en /pruebadiseno.</p>
+<h2>Civilización</h2><div id="civs"></div>
+<h2>Color del jugador</h2><div class="row" id="cols"></div>
+<h2>Descripción</h2><p id="desc"></p></aside>
+<script type="module">
+import * as THREE from 'three';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+{
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const smooth = (a, b, x) => {const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t);};
+const lerp = (a, b, t) => a + (b - a) * t;
+const rng = seed => {let s = (seed >>> 0) || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;};
+const hash3 = (x, y, z, seed) => {let h = Math.imul(Math.round(x * 1e4) | 0, 73856093) ^ Math.imul(Math.round(y * 1e4) | 0, 19349663) ^ Math.imul(Math.round(z * 1e4) | 0, 83492791) ^ Math.imul(seed | 0, 2654435761); h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^ (h >>> 16)) >>> 0) / 4294967296;};
+function facet(geo){const g = geo.index ? geo.toNonIndexed() : geo; g.deleteAttribute && g.computeVertexNormals(); return g;}
+function sculpt(geo, fn){const g = geo.index ? geo.toNonIndexed() : geo; const p = g.attributes.position, uv = g.attributes.uv, v = new THREE.Vector3(), u = new THREE.Vector2(), cache = new Map();
+  for (let i = 0; i < p.count; i++){v.fromBufferAttribute(p, i); const key = v.x.toFixed(5)+','+v.y.toFixed(5)+','+v.z.toFixed(5)+(uv ? ','+uv.getX(i).toFixed(4) : '');
+    if (cache.has(key)){const c = cache.get(key); p.setXYZ(i, c[0], c[1], c[2]); continue;}
+    if (uv) u.fromBufferAttribute(uv, i); fn(v, u, i); cache.set(key, [v.x, v.y, v.z]); p.setXYZ(i, v.x, v.y, v.z);}
+  p.needsUpdate = true; g.computeVertexNormals(); return g;}
+function jitter(geo, amt = .01, seed = 1){const g = geo.index ? geo.toNonIndexed() : geo; const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++){const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    p.setXYZ(i, x + (hash3(x, y, z, seed) - .5) * 2 * amt, y + (hash3(x, y, z, seed + 7) - .5) * 2 * amt, z + (hash3(x, y, z, seed + 13) - .5) * 2 * amt);}
+  p.needsUpdate = true; g.computeVertexNormals(); return g;}
+const rbox = (w, h, d, r = .01, seg = 1) => new RoundedBoxGeometry(w, h, d, seg, Math.min(r, w / 2 - 1e-4, h / 2 - 1e-4, d / 2 - 1e-4));
+function frame(ow, oh, iw, ih, depth, diamond){const sh = new THREE.Shape(), ho = new THREE.Path();
+  if (diamond){sh.moveTo(0, oh/2); sh.lineTo(ow/2, 0); sh.lineTo(0, -oh/2); sh.lineTo(-ow/2, 0); sh.closePath(); ho.moveTo(0, ih/2); ho.lineTo(-iw/2, 0); ho.lineTo(0, -ih/2); ho.lineTo(iw/2, 0); ho.closePath();}
+  else {sh.moveTo(-ow/2, -oh/2); sh.lineTo(ow/2, -oh/2); sh.lineTo(ow/2, oh/2); sh.lineTo(-ow/2, oh/2); sh.closePath(); ho.moveTo(-iw/2, -ih/2); ho.lineTo(-iw/2, ih/2); ho.lineTo(iw/2, ih/2); ho.lineTo(iw/2, -ih/2); ho.closePath();}
+  sh.holes.push(ho); const g = new THREE.ExtrudeGeometry(sh, {depth, bevelEnabled:true, bevelThickness:depth * .25, bevelSize:depth * .25, bevelSegments:1}); g.translate(0, 0, -depth / 2); return g;}
+const lathe = (pts, segs = 16, a0 = 0, al = Math.PI * 2) => new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), segs, a0, al);
+function extrude(pts, depth, bevel = 0){const sh = new THREE.Shape(pts.map(p => new THREE.Vector2(p[0], p[1]))); const g = new THREE.ExtrudeGeometry(sh, {depth, bevelEnabled:bevel > 0, bevelThickness:bevel, bevelSize:bevel, bevelSegments:1}); g.translate(0, 0, -depth / 2); return g;}
+const mat = (c, o = {}) => new THREE.MeshStandardMaterial({color:c, roughness:o.r ?? .85, metalness:o.m ?? 0, flatShading:o.flat ?? true, side:o.side ?? THREE.FrontSide, transparent:!!o.opacity, opacity:o.opacity ?? 1});
+function put(parent, geo, m, p = [0,0,0], r = [0,0,0], s){const o = new THREE.Mesh(geo, m); o.position.set(p[0], p[1], p[2]); o.rotation.set(r[0], r[1], r[2]); if (s) Array.isArray(s) ? o.scale.set(s[0], s[1], s[2]) : o.scale.setScalar(s); parent.add(o); return o;}
+const mirror = fn => {fn(-1); fn(1);};
+const KB={THREE,mat,put,rbox,frame,lathe,extrude,sculpt,jitter,facet,smooth,lerp,clamp,rng,mirror,D:2};
+const SRC={gre:{t:function(K){
+// Pueblo griego — casa blanca de muros lisos con techo de tejas terracota a poca pendiente, pórtico de dos columnas
+// dóricas, friso y puerta del color del jugador, pérgola con toldo del color del jugador sobre la terraza, ánforas y un olivo.
+const {THREE, mat, put, rbox, lathe, extrude, jitter, mirror} = K;
+const group = new THREE.Group();
+const seg = 6 + 4 * K.D;
+const mCal = mat(0xf3f0e8, {r: .85}), mZocalo = mat(0xc9c1b0, {r: .95}), mTeja = mat(0xc0643f, {r: .8}), mTeja2 = mat(0xa5502f, {r: .8});
+const mMarmol = mat(0xfaf7f0, {r: .5}), mOscuro = mat(0x2a1d14, {r: .9}), mMadera = mat(0x7a5634, {r: .9}), mBarro = mat(0xc07040, {r: .8});
+const mOlivo = mat(0x7d8f55, {r: .95}), mOlivo2 = mat(0x95a66a, {r: .95}), mTronco = mat(0x6e5a44, {r: 1});
+const mJug = mat(0xb33a2c, {r: .6}), mToldo = mat(0xb33a2c, {r: .7, side: THREE.DoubleSide});
+group.userData.setColorJugador = c => { mJug.color.set(c); mToldo.color.set(c); };
+const W = .5, D = .44, H = .32, x0 = -.08;
+put(group, rbox(.86, .04, D + .16, .01, 1), mZocalo, [.04, .02, .02]);
+put(group, jitter(rbox(W, H, D, .014, 2), .003, 4), mCal, [x0, .04 + H / 2, 0]);
+// friso del color del jugador con triglifos blancos y cornisa
+put(group, rbox(W + .02, .045, D + .02, .004, 1), mJug, [x0, .04 + H - .02, 0]);
+for (let i = 0; i < 8; i++) put(group, rbox(.012, .036, .004, .001, 1), mMarmol, [x0 - W / 2 + .03 + i * (W - .06) / 7, .04 + H - .02, D / 2 + .012]);
+put(group, rbox(W + .05, .016, D + .05, .004, 1), mMarmol, [x0, .04 + H + .008, 0]);
+// techo a dos aguas de poca pendiente con tejas y antefijas
+const HR = .09, vuelo = .04, an = Math.hypot(D / 2 + vuelo, HR), ang = Math.atan2(HR, D / 2 + vuelo);
+mirror(s => {
+  put(group, rbox(W + .08, .025, an, .005, 1), mTeja, [x0, .04 + H + .02 + HR / 2, s * (D / 2 + vuelo) / 2], [s * ang, 0, 0]);
+  for (let i = 0; i < 9; i++) put(group, new THREE.CylinderGeometry(.006, .006, an, 5), mTeja2, [x0 - W / 2 - .02 + i * (W + .04) / 8, .04 + H + .036 + HR / 2, s * (D / 2 + vuelo) / 2], [-s * (Math.PI / 2 - ang), 0, 0]);
+  for (let i = 0; i < 9; i++) put(group, extrude([[-.008, 0], [.008, 0], [0, .02]], .004, 0), mMarmol, [x0 - W / 2 - .02 + i * (W + .04) / 8, .04 + H + .03, s * (D / 2 + vuelo + .002)]);
+});
+put(group, rbox(W + .1, .02, .03, .006, 1), mTeja2, [x0, .04 + H + .03 + HR, 0]);
+mirror(s => put(group, extrude([[-(D / 2 + vuelo), 0], [D / 2 + vuelo, 0], [0, HR]], .01, 0), mCal, [x0 + s * (W / 2 + .035), .04 + H + .02, 0], [0, Math.PI / 2, 0]));
+// pórtico: dos columnas dóricas, puerta del color del jugador y ventanas con postigos
+mirror(s => put(group, lathe([[0, 0], [.02, 0], [.018, .2], [.026, .21], [.026, .225], [0, .225]], seg), mMarmol, [x0 + s * .09, .04, D / 2 + .07]));
+put(group, rbox(.26, .02, .1, .004, 1), mMarmol, [x0, .04 + .235, D / 2 + .045]);
+put(group, rbox(.11, .19, .02, .004, 1), mJug, [x0, .04 + .095, D / 2 + .006]);
+put(group, rbox(.002, .18, .022, .001, 1), mOscuro, [x0, .04 + .095, D / 2 + .008]);
+mirror(s => {
+  put(group, rbox(.05, .06, .02, .003, 1), mOscuro, [x0 + s * .17, .04 + .2, D / 2 + .003]);
+  mirror(k => put(group, rbox(.024, .062, .008, .002, 1), mJug, [x0 + s * .17 + k * .04, .04 + .2, D / 2 + .008]));
+});
+// terraza con pérgola: cuatro postes, vigas y toldo del color del jugador
+const px = x0 + W / 2 + .14, pz = .06, PW = .22, PD = .34, PH = .26;
+for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) put(group, lathe([[0, 0], [.012, 0], [.01, PH], [0, PH]], seg), mMarmol, [px + sx * PW / 2, .04, pz + sz * PD / 2]);
+mirror(s => put(group, rbox(.012, .014, PD + .04, .002, 1), mMadera, [px + s * PW / 2, .04 + PH + .007, pz]));
+for (let i = 0; i < 5; i++) put(group, rbox(PW + .04, .01, .01, .002, 1), mMadera, [px, .04 + PH + .018, pz - PD / 2 + i * PD / 4]);
+const tela = new THREE.PlaneGeometry(PW + .02, PD * .7, 6, 6); tela.rotateX(-Math.PI / 2);
+const P = tela.attributes.position; for (let i = 0; i < P.count; i++) { const x = P.getX(i) / (PW / 2); P.setY(i, -.01 * (1 - x * x)); }
+tela.computeVertexNormals();
+put(group, tela, mToldo, [px, .04 + PH + .025, pz + .04]);
+// ánforas y olivo
+const anf = lathe([[0, 0], [.005, 0], [.016, .02], [.022, .05], [.018, .08], [.008, .09], [.009, .11], [0, .11]], 10);
+for (const [dx, dz] of [[-.05, .16], [-.02, .19], [.05, -.12]]) put(group, anf, mBarro, [px + dx, .04, pz + dz]);
+const ox = x0 - W / 2 - .1, oz = .14;
+put(group, jitter(lathe([[0, 0], [.022, 0], [.018, .08], [.024, .14], [.012, .18], [0, .18]], 7), .006, 2), mTronco, [ox, .04, oz], [0, 0, .12]);
+for (let k = 0; k < 6; k++) { const a = k * 1.05; put(group, jitter(new THREE.IcosahedronGeometry(.05 + (k % 2) * .012, 0), .01, k), k % 2 ? mOlivo : mOlivo2, [ox + .02 + Math.cos(a) * .05, .04 + .22 + (k % 3) * .025, oz + Math.sin(a) * .05], [0, 0, 0], [1, .7, 1]); }
+return group;
+
+},c:function(K){
+// Castillo griego — acrópolis: roca escarpada con muro de contención, escalinata y propileo, y en la cima un templo
+// dórico períptero (6 × 9 columnas) con friso y frontones del color del jugador y tejado de mármol. Altar humeante delante.
+const {THREE, mat, put, rbox, lathe, extrude, jitter, rng, mirror} = K;
+const group = new THREE.Group();
+const r = rng(17), seg = 6 + 4 * K.D;
+const mRoca = mat(0xa39882, {r: 1}), mRoca2 = mat(0x8c826e, {r: 1}), mMuro = mat(0xc9bea6, {r: .9}), mMarmol = mat(0xf6f2e8, {r: .45}), mMarmol2 = mat(0xe4ddcd, {r: .5});
+const mTeja = mat(0xdcd3c2, {r: .55}), mOscuro = mat(0x2a221a, {r: .9}), mOlivo = mat(0x7d8f55, {r: .95}), mBronce = mat(0xb07a3a, {r: .4, m: .6});
+const mJug = mat(0xb33a2c, {r: .55});
+group.userData.setColorJugador = c => { mJug.color.set(c); };
+// roca: un bloque irregular de lados escarpados con meseta plana
+const roca = jitter(new THREE.CylinderGeometry(.44, .5, .24, 9, 2), .035, 5);
+const Pr = roca.attributes.position; for (let i = 0; i < Pr.count; i++) if (Pr.getY(i) > .11) Pr.setY(i, .12);
+roca.computeVertexNormals();
+put(group, roca, mRoca, [0, .12, 0], [0, .3, 0], [1.08, 1, 1]);
+for (let k = 0; k < 7; k++) { const a = k * .9 + .4; put(group, jitter(new THREE.DodecahedronGeometry(.06 + r() * .03, 0), .015, k), k % 2 ? mRoca : mRoca2, [Math.cos(a) * .5, .04, Math.sin(a) * .5]); }
+// muro de contención en el borde de la meseta y escalinata con propileo
+const Y = .24;
+put(group, rbox(.82, .03, .7, .006, 1), mMuro, [0, Y + .005, -.02]);
+for (let i = 0; i < 9; i++) put(group, rbox(.2, .03, .045, .004, 1), mMarmol2, [0, Y - i * .027, .36 + i * .035]);
+mirror(s => put(group, rbox(.03, .06, .36, .004, 1), mMuro, [s * .115, Y - .1, .5], [-.65, 0, 0]));
+// propileo: dos columnas y dintel en lo alto de la escalera
+mirror(s => put(group, lathe([[0, 0], [.016, 0], [.014, .14], [.02, .15], [0, .15]], seg), mMarmol, [s * .07, Y + .02, .32]));
+put(group, rbox(.2, .025, .05, .004, 1), mMarmol, [0, Y + .182, .32]);
+put(group, rbox(.2, .012, .05, .003, 1), mJug, [0, Y + .2, .32]);
+// templo dórico sobre crepidoma de tres gradas
+const TW = .5, TD = .7, cz = -.06;
+for (let i = 0; i < 3; i++) put(group, rbox(TW + .08 - i * .03, .02, TD + .08 - i * .03, .003, 1), mMarmol2, [0, Y + .03 + i * .02, cz]);
+const Yc = Y + .09, HC = .2;
+const col = lathe([[0, 0], [.02, 0], [.018, HC - .02], [.026, HC - .01], [.028, HC], [0, HC]], seg);
+const nx = 6, nz = 9;
+for (let i = 0; i < nx; i++) mirror(s => put(group, col, mMarmol, [-TW / 2 + .03 + i * (TW - .06) / (nx - 1), Yc, cz + s * (TD / 2 - .03)]));
+for (let j = 1; j < nz - 1; j++) mirror(s => put(group, col, mMarmol, [s * (TW / 2 - .03), Yc, cz - TD / 2 + .03 + j * (TD - .06) / (nz - 1)]));
+// naos (cella) con puerta
+put(group, rbox(TW - .16, HC - .02, TD - .2, .004, 1), mMarmol2, [0, Yc + (HC - .02) / 2, cz]);
+put(group, rbox(.06, .12, .01, .002, 1), mOscuro, [0, Yc + .06, cz + (TD - .2) / 2 + .002]);
+// arquitrabe blanco, friso del color del jugador con triglifos y cornisa
+put(group, rbox(TW + .01, .025, TD + .01, .003, 1), mMarmol, [0, Yc + HC + .0125, cz]);
+put(group, rbox(TW + .012, .035, TD + .012, .003, 1), mJug, [0, Yc + HC + .042, cz]);
+mirror(s => { for (let i = 0; i < 12; i++) put(group, rbox(.01, .03, .004, .001, 1), mMarmol, [-TW / 2 + .02 + i * (TW - .04) / 11, Yc + HC + .042, cz + s * (TD / 2 + .008)]); });
+mirror(s => { for (let i = 0; i < 16; i++) put(group, rbox(.004, .03, .01, .001, 1), mMarmol, [s * (TW / 2 + .008), Yc + HC + .042, cz - TD / 2 + .02 + i * (TD - .04) / 15]); });
+put(group, rbox(TW + .04, .014, TD + .04, .003, 1), mMarmol, [0, Yc + HC + .066, cz]);
+// tejado a dos aguas de mármol, frontones con tímpano del color del jugador y acroteras
+const yT = Yc + HC + .073, HR = .1, an = Math.hypot(TW / 2 + .03, HR), ang = Math.atan2(HR, TW / 2 + .03);
+mirror(s => put(group, rbox(an, .018, TD + .05, .004, 1), mTeja, [s * (TW / 2 + .03) / 2, yT + HR / 2, cz], [0, 0, -s * ang]));
+put(group, rbox(.02, .02, TD + .06, .004, 1), mMarmol, [0, yT + HR, cz]);
+mirror(s => {
+  put(group, extrude([[-TW / 2 - .02, 0], [TW / 2 + .02, 0], [0, HR - .004]], .012, 0), mMarmol, [0, yT, cz + s * (TD / 2 + .02)]);
+  put(group, extrude([[-TW / 2 + .02, .008], [TW / 2 - .02, .008], [0, HR - .02]], .006, 0), mJug, [0, yT, cz + s * (TD / 2 + .028)]);
+  put(group, extrude([[-.02, 0], [.02, 0], [0, .035]], .008, 0), mMarmol, [0, yT + HR, cz + s * (TD / 2 + .022)]);
+  mirror(k => put(group, extrude([[0, 0], [.02, 0], [0, .03]], .008, 0), mMarmol, [k * (TW / 2 + .02), yT, cz + s * (TD / 2 + .022)], [0, k > 0 ? Math.PI : 0, 0]));
+});
+// altar con trípode de bronce delante del templo y un olivo sagrado
+put(group, rbox(.08, .04, .05, .004, 1), mMarmol2, [.18, Y + .04, .22]);
+put(group, new THREE.CylinderGeometry(.02, .012, .02, 10), mBronce, [.18, Y + .07, .22]);
+put(group, jitter(new THREE.IcosahedronGeometry(.06, 0), .01, 3), mOlivo, [-.3, Y + .08, .22], [0, 0, 0], [1, .8, 1]);
+put(group, new THREE.CylinderGeometry(.01, .014, .06, 6), mRoca2, [-.3, Y + .03, .22]);
+return group;
+
+},r:function(K){
+// Sendero griego — camino de losas de mármol con bordes de greca (meandro) del color del jugador, hermas en las puntas
+// y olivos en macetas. Largo 0,74 sobre el eje X, base en y=0.
+const {THREE, mat, put, rbox, lathe, jitter, mirror} = K;
+const group = new THREE.Group();
+const L = .74, A = .15;
+const mTierra = mat(0xb9a986, {r: 1}), mLosa = mat(0xece6d8, {r: .6}), mLosa2 = mat(0xdcd4c2, {r: .6}), mMarmol = mat(0xf6f2e8, {r: .45});
+const mBarro = mat(0xc07040, {r: .8}), mOlivo = mat(0x7d8f55, {r: .95}), mTronco = mat(0x6e5a44, {r: 1});
+const mJug = mat(0xb33a2c, {r: .6});
+group.userData.setColorJugador = c => { mJug.color.set(c); };
+put(group, rbox(L + .03, .016, A + .08, .006, 1), mTierra, [0, .008, 0]);
+for (let i = 0; i < 9; i++) for (let j = 0; j < 2; j++) put(group, rbox(L / 9 - .006, .01, A / 2 - .006, .002, 1), (i + j) & 1 ? mLosa : mLosa2, [-L / 2 + (i + .5) * L / 9, .021, (j - .5) * A / 2]);
+// bordes con greca: franja continua y "dientes" alternados arriba/abajo
+mirror(s => {
+  const z = s * (A / 2 + .016);
+  put(group, rbox(L, .012, .022, .003, 1), mMarmol, [0, .018, z]);
+  put(group, rbox(L, .004, .004, .001, 1), mJug, [0, .025, z - s * .007]);
+  const n = 18;
+  for (let i = 0; i < n; i++) {
+    const x = -L / 2 + (i + .5) * L / n;
+    put(group, rbox(.004, .004, .014, .001, 1), mJug, [x - .008, .025, z]);
+    put(group, rbox(.016, .004, .004, .001, 1), mJug, [x, .025, z + s * .007]);
+    put(group, rbox(.004, .004, .008, .001, 1), mJug, [x + .008, .025, z + s * .003]);
+  }
+});
+// hermas: pilar con busto en las dos puntas, en lados opuestos
+const herma = (x, z) => {
+  put(group, rbox(.04, .015, .04, .003, 1), mMarmol, [x, .0075, z]);
+  put(group, rbox(.026, .11, .022, .003, 1), mMarmol, [x, .07, z]);
+  put(group, new THREE.SphereGeometry(.018, 10, 8), mMarmol, [x, .14, z]);
+  put(group, rbox(.03, .012, .024, .003, 1), mMarmol, [x, .12, z]);
+  put(group, rbox(.028, .006, .024, .002, 1), mJug, [x, .1, z]);                       // cinta atada a la herma
+};
+herma(-L / 2 + .04, A / 2 + .055); herma(L / 2 - .04, -(A / 2 + .055));
+// olivos en macetas
+const olivo = (x, z) => {
+  put(group, lathe([[0, 0], [.018, 0], [.024, .03], [.02, .034], [0, .034]], 10), mBarro, [x, 0, z]);
+  put(group, new THREE.CylinderGeometry(.005, .007, .05, 5), mTronco, [x, .055, z]);
+  put(group, jitter(new THREE.IcosahedronGeometry(.035, 0), .008, (x * 99) | 0), mOlivo, [x, .1, z], [0, 0, 0], [1, .8, 1]);
+};
+olivo(.08, A / 2 + .06); olivo(-.12, -(A / 2 + .06));
+return group;
+
+}},
+may:{t:function(K){
+// Pueblo maya — casa ovalada (na) de bajareque encalado sobre una plataforma baja de piedra, con techo alto de palma de
+// guano. Color del jugador: franja pintada en la base de los muros, manta de la puerta y la cumbrera del techo.
+// Al lado, una milpa (maíz) y un metate.
+const {THREE, mat, put, rbox, lathe, jitter, rng, mirror} = K;
+const group = new THREE.Group();
+const r = rng(9), seg = 10 + 6 * K.D;
+const mPiedra = mat(0xcfc6b1, {r: .95}), mCal = mat(0xf0eadb, {r: .9}), mPalma = mat(0xb89a52, {r: 1}), mPalma2 = mat(0x9c8040, {r: 1});
+const mOscuro = mat(0x24190f, {r: .9}), mMaiz = mat(0x6f9a3c, {r: .95}), mMazorca = mat(0xe8c25a, {r: .8}), mTierra = mat(0x7a5a3c, {r: 1});
+const mJug = mat(0xb33a2c, {r: .7}), mTela = mat(0xb33a2c, {r: .8, side: THREE.DoubleSide});
+group.userData.setColorJugador = c => { mJug.color.set(c); mTela.color.set(c); };
+const ox = -.08;
+// plataforma de piedra con escalón
+put(group, rbox(.62, .05, .46, .012, 1), mPiedra, [ox, .025, 0]);
+put(group, rbox(.16, .025, .06, .006, 1), mPiedra, [ox, .0125, .25]);
+// muro ovalado (cilindro escalado) con franja del color del jugador abajo
+const muro = new THREE.CylinderGeometry(.24, .24, .2, seg, 1);
+put(group, muro, mCal, [ox, .05 + .1, 0], [0, 0, 0], [1.25, 1, .78]);
+put(group, new THREE.CylinderGeometry(.242, .242, .04, seg, 1), mJug, [ox, .05 + .03, 0], [0, 0, 0], [1.25, 1, .78]);
+// puerta con manta del color del jugador
+put(group, rbox(.08, .14, .02, .004, 1), mOscuro, [ox, .05 + .07, .18]);
+const manta = new THREE.PlaneGeometry(.09, .11, 1, 3); manta.translate(0, -.055, 0);
+put(group, manta, mTela, [ox, .05 + .145, .195]);
+// techo alto de palma: casco ovalado muy empinado con capas de mechones
+const techo = lathe([[0, 0], [.3, 0], [.26, .06], [.17, .2], [.08, .3], [0, .33]], seg);
+put(group, jitter(techo, .006, 4), mPalma, [ox, .05 + .19, 0], [0, 0, 0], [1.25, 1, .78]);
+for (let k = 0; k < 3; k++) { const rr = .29 - k * .07, y = .02 + k * .085; put(group, new THREE.TorusGeometry(rr, .012, 4, seg), mPalma2, [ox, .05 + .19 + y, 0], [Math.PI / 2, 0, 0], [1.25, .78, 1]); }
+// cumbrera del color del jugador con amarres
+put(group, rbox(.2, .03, .04, .012, 2), mJug, [ox, .05 + .19 + .32, 0]);
+mirror(s => put(group, new THREE.ConeGeometry(.02, .05, 6), mPalma2, [ox + s * .1, .05 + .19 + .34, 0], [0, 0, s * -.6]));
+// milpa al costado: matas de maíz en surcos y un metate
+const mx = .28, mz = .02;
+put(group, rbox(.2, .015, .34, .006, 1), mTierra, [mx, .0075, mz]);
+for (let i = 0; i < 2; i++) for (let j = 0; j < 4; j++) {
+  const x = mx - .05 + i * .1, z = mz - .12 + j * .08;
+  put(group, new THREE.CylinderGeometry(.004, .006, .16, 5), mMaiz, [x, .09, z]);
+  for (let h = 0; h < 3; h++) put(group, new THREE.BoxGeometry(.06, .003, .014), mMaiz, [x, .06 + h * .035, z], [0, h * 1.7 + j, .5]);
+  put(group, new THREE.CapsuleGeometry(.007, .02, 2, 6), mMazorca, [x + .01, .11, z], [0, 0, .4]);
+}
+put(group, rbox(.07, .025, .045, .008, 1), mPiedra, [ox + .2, .0625, .16]);
+return group;
+
+},c:function(K){
+// Castillo maya — pirámide escalonada de nueve cuerpos con molduras, escalinata central con alfardas y, en la cima,
+// un templo de estuco del color del jugador con tres vanos y una crestería calada del color del jugador.
+const {THREE, mat, put, rbox, extrude, jitter, mirror} = K;
+const group = new THREE.Group();
+const mPiedra = mat(0xd6ccb4, {r: .95}), mPiedra2 = mat(0xc4b99d, {r: .95}), mMoldura = mat(0xe4dbc6, {r: .9}), mOscuro = mat(0x1e1610, {r: .9});
+const mSelva = mat(0x3f7a3a, {r: 1}), mSelva2 = mat(0x5a9446, {r: 1}), mBlanco = mat(0xf2ece0, {r: .8});
+const mJug = mat(0xb33a2c, {r: .65});
+group.userData.setColorJugador = c => { mJug.color.set(c); };
+// plaza de piedra
+put(group, rbox(1.0, .03, 1.0, .01, 1), mPiedra2, [0, .015, 0]);
+const Y = .03, n = 9, B0 = .82, B1 = .36, HC = .055;
+for (let i = 0; i < n; i++) {
+  const t = i / (n - 1), w = B0 + (B1 - B0) * t, y = Y + i * HC;
+  put(group, rbox(w, HC - .008, w, .006, 1), i % 2 ? mPiedra : mPiedra2, [0, y + (HC - .008) / 2, -.03]);
+  put(group, rbox(w + .012, .01, w + .012, .003, 1), mMoldura, [0, y + HC - .005, -.03]);          // moldura de cada cuerpo
+}
+// escalinata con alfardas (rampas laterales) que sube por el frente
+const yTop = Y + n * HC, zF = -.03 + B0 / 2, zT = -.03 + B1 / 2, pasos = 18;
+for (let i = 0; i < pasos; i++) { const t = (i + .5) / pasos; put(group, rbox(.16, .02, .04, .003, 1), mMoldura, [0, Y + t * (yTop - Y) - .006, zF + .02 - t * (zF - zT + .02)]); }
+const lenE = Math.hypot(yTop - Y, zF - zT), angE = Math.atan2(yTop - Y, zF - zT);
+mirror(s => put(group, rbox(.03, .035, lenE, .005, 1), mPiedra2, [s * .095, (Y + yTop) / 2 + .01, (zF + zT) / 2 + .01], [angE, 0, 0]));
+// templo superior: muros de estuco del color del jugador, friso blanco y tres vanos
+const tz = -.06, TW = .3, TD = .2, TH = .14;
+put(group, rbox(TW + .04, .02, TD + .04, .004, 1), mMoldura, [0, yTop + .01, tz]);
+put(group, rbox(TW, TH, TD, .006, 1), mJug, [0, yTop + .02 + TH / 2, tz]);
+for (const x of [-.09, 0, .09]) put(group, rbox(.05, .08, .01, .002, 1), mOscuro, [x, yTop + .02 + .04, tz + TD / 2 + .002]);
+put(group, rbox(TW + .02, .035, TD + .02, .004, 1), mBlanco, [0, yTop + .02 + TH - .01, tz]);
+put(group, rbox(TW + .04, .016, TD + .04, .004, 1), mMoldura, [0, yTop + .02 + TH + .016, tz]);
+// crestería calada: muro alto con huecos rectangulares y remates
+const yC = yTop + .02 + TH + .024, CH = .16, CW = .26;
+const silueta = [[-CW / 2, 0], [CW / 2, 0], [CW / 2 - .03, CH], [-CW / 2 + .03, CH]];
+const forma = new THREE.Shape(silueta.map(p => new THREE.Vector2(p[0], p[1])));
+for (const [hx, hy] of [[-.07, .04], [0, .04], [.07, .04], [-.035, .1], [.035, .1]]) {
+  const h = new THREE.Path(); h.moveTo(hx - .018, hy - .022); h.lineTo(hx + .018, hy - .022); h.lineTo(hx + .018, hy + .022); h.lineTo(hx - .018, hy + .022); h.closePath(); forma.holes.push(h);
+}
+const cg = new THREE.ExtrudeGeometry(forma, {depth: .03, bevelEnabled: false}); cg.translate(0, 0, -.015);
+put(group, cg, mJug, [0, yC, tz - .03]);
+put(group, rbox(CW - .04, .015, .04, .004, 1), mBlanco, [0, yC + CH + .007, tz - .03]);
+mirror(s => put(group, rbox(.03, .04, .03, .005, 1), mBlanco, [s * (CW / 2 - .04), yC + CH + .03, tz - .03]));
+// estela y selva alrededor de la plaza
+put(group, rbox(.05, .14, .03, .006, 1), mPiedra, [.36, Y + .07, .38]);
+put(group, rbox(.04, .1, .005, .002, 1), mJug, [.36, Y + .07, .396]);
+for (const [x, z, s] of [[-.42, .4, 1], [-.44, -.3, 1.2], [.43, -.38, 1.1]]) {
+  put(group, new THREE.CylinderGeometry(.01, .014, .08, 6), mPiedra2, [x, Y + .04, z]);
+  put(group, jitter(new THREE.IcosahedronGeometry(.06 * s, 1), .012, (x * 99) | 0), mSelva, [x, Y + .11, z]);
+  put(group, jitter(new THREE.IcosahedronGeometry(.04 * s, 0), .01, (z * 99) | 0), mSelva2, [x + .03, Y + .14, z + .02]);
+}
+return group;
+
+},r:function(K){
+// Sendero maya — sacbé: calzada elevada de piedra caliza blanca con bordes de estuco del color del jugador, helechos y
+// piedras sueltas a los costados. Largo 0,74 sobre el eje X, base en y=0.
+const {THREE, mat, put, rbox, jitter, rng, mirror} = K;
+const group = new THREE.Group();
+const r = rng(29), L = .74, A = .16, H = .045;
+const mMuro = mat(0xd8cfba, {r: .95}), mBlanco = mat(0xf4f0e6, {r: .85}), mBlanco2 = mat(0xe8e2d2, {r: .85}), mHelecho = mat(0x3f7a3a, {r: .95}), mHelecho2 = mat(0x5a9446, {r: .95});
+const mJug = mat(0xb33a2c, {r: .7});
+group.userData.setColorJugador = c => { mJug.color.set(c); };
+// terraplén con muros de piedra en talud
+put(group, rbox(L, H, A + .03, .006, 1), mMuro, [0, H / 2, 0]);
+for (let i = 0; i < 12; i++) mirror(s => put(group, jitter(rbox(L / 12 - .006, H - .012, .012, .004, 1), .002, i + (s > 0 ? 20 : 0)), i % 2 ? mMuro : mBlanco2, [-L / 2 + (i + .5) * L / 12, H / 2, s * (A / 2 + .016)]));
+// superficie de estuco blanco y bordes pintados del color del jugador
+put(group, rbox(L, .01, A, .003, 1), mBlanco, [0, H + .005, 0]);
+mirror(s => put(group, rbox(L, .014, .018, .003, 1), mJug, [0, H + .008, s * (A / 2 - .004)]));
+// helechos y piedras a los costados
+const helecho = (x, z, k) => { for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + k; put(group, new THREE.BoxGeometry(.05, .003, .012), i % 2 ? mHelecho : mHelecho2, [x + Math.cos(a) * .02, .02, z + Math.sin(a) * .02], [0, -a, .5]); } };
+helecho(-.24, A / 2 + .06, 0); helecho(.1, A / 2 + .065, 1); helecho(.28, -(A / 2 + .06), 2); helecho(-.06, -(A / 2 + .065), 3);
+for (let k = 0; k < 4; k++) put(group, jitter(new THREE.DodecahedronGeometry(.012 + r() * .008, 0), .004, k), mMuro, [-.3 + k * .2, .01, (k % 2 ? 1 : -1) * (A / 2 + .045)]);
+return group;
+
+}},
+azt:{t:function(K){
+// Pueblo azteca — casa de adobe encalada de techo plano con pretil y franja del color del jugador, puerta con manta del
+// color del jugador, junto a una chinampa (huerto rodeado de agua) con maíz y flores de cempasúchil, un ahuehuete y una canoa.
+const {THREE, mat, put, rbox, lathe, extrude, jitter, mirror} = K;
+const group = new THREE.Group();
+const mCal = mat(0xefe5d0, {r: .95}), mAdobe = mat(0xc9a77a, {r: 1}), mPiedra = mat(0x8f8576, {r: .95}), mOscuro = mat(0x24190f, {r: .9});
+const mAgua = mat(0x4f9fc7, {r: .2, m: .1}), mTierra = mat(0x5e4630, {r: 1}), mMaiz = mat(0x6f9a3c, {r: .95}), mFlor = mat(0xf0a020, {r: .8});
+const mArbol = mat(0x3f6e34, {r: .95}), mTronco = mat(0x5a4030, {r: .9}), mMadera = mat(0x7a5634, {r: .9});
+const mJug = mat(0xb33a2c, {r: .6}), mTela = mat(0xb33a2c, {r: .8, side: THREE.DoubleSide});
+group.userData.setColorJugador = c => { mJug.color.set(c); mTela.color.set(c); };
+const W = .44, D = .4, H = .26, x0 = -.16;
+// plataforma de piedra volcánica y casa de adobe encalada
+put(group, rbox(W + .08, .035, D + .08, .008, 1), mPiedra, [x0, .0175, 0]);
+put(group, jitter(rbox(W, H, D, .01, 2), .003, 6), mCal, [x0, .035 + H / 2, 0]);
+// franja del color del jugador bajo el pretil y pretil con almenas escalonadas
+put(group, rbox(W + .006, .035, D + .006, .003, 1), mJug, [x0, .035 + H - .03, 0]);
+mirror(s => {
+  put(group, rbox(W, .03, .025, .004, 1), mCal, [x0, .035 + H + .015, s * (D / 2 - .012)]);
+  put(group, rbox(.025, .03, D, .004, 1), mCal, [x0 + s * (W / 2 - .012), .035 + H + .015, 0]);
+  for (let i = 0; i < 5; i++) put(group, extrude([[-.018, 0], [.018, 0], [.018, .01], [.008, .01], [.008, .02], [-.008, .02], [-.008, .01], [-.018, .01]], .012, 0), mCal, [x0 - W / 2 + .05 + i * (W - .1) / 4, .035 + H + .03, s * (D / 2 - .012)]);
+});
+put(group, rbox(W - .05, .006, D - .05, .002, 1), mAdobe, [x0, .035 + H + .002, 0]);
+// puerta con manta y ventanita
+put(group, rbox(.09, .15, .02, .004, 1), mOscuro, [x0 - .06, .035 + .075, D / 2 + .004]);
+const manta = new THREE.PlaneGeometry(.1, .12, 1, 3); manta.translate(0, -.06, 0);
+put(group, manta, mTela, [x0 - .06, .035 + .155, D / 2 + .016]);
+for (let i = 0; i < 2; i++) put(group, new THREE.BoxGeometry(.1, .01, .004), mCal, [x0 - .06, .035 + .12 - i * .045, D / 2 + .019]);
+put(group, rbox(.05, .04, .02, .003, 1), mOscuro, [x0 + .1, .035 + .16, D / 2 + .004]);
+// mural geométrico (grecas escalonadas) en la fachada, sobre la franja
+for (let i = 0; i < 6; i++) put(group, extrude([[0, 0], [.03, 0], [.03, .012], [.015, .012], [.015, .024], [0, .024]], .004, 0), mJug, [x0 - W / 2 + .04 + i * .065, .035 + .2, D / 2 + .004]);
+// toldo de manta del color del jugador sobre la azotea, con cuatro varas
+const tx = x0 + .06, tz = -.04;
+for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) put(group, new THREE.CylinderGeometry(.005, .005, .13, 5), mMadera, [tx + sx * .1, .035 + H + .065, tz + sz * .09]);
+const toldo = new THREE.PlaneGeometry(.24, .22, 6, 6); toldo.rotateX(-Math.PI / 2);
+const Pt = toldo.attributes.position; for (let i = 0; i < Pt.count; i++) { const x = Pt.getX(i) / .12, z = Pt.getZ(i) / .11; Pt.setY(i, -.012 * (1 - x * x) * (1 - z * z)); }
+toldo.computeVertexNormals();
+put(group, toldo, mTela, [tx, .035 + H + .13, tz]);
+// escalera de mano apoyada en el muro lateral y ollas de barro con comal
+const escalera = new THREE.Group(); escalera.position.set(x0 - W / 2 - .05, .035 + .14, .06); escalera.rotation.set(0, Math.PI / 2, -.22); group.add(escalera);
+mirror(s => put(escalera, new THREE.CylinderGeometry(.004, .004, .3, 5), mMadera, [s * .025, 0, 0]));
+for (let i = 0; i < 6; i++) put(escalera, new THREE.CylinderGeometry(.003, .003, .05, 4), mMadera, [0, -.12 + i * .05, 0], [0, 0, Math.PI / 2]);
+const olla = lathe([[0, 0], [.02, 0], [.03, .025], [.022, .05], [.024, .056], [0, .056]], 10), mBarro = mat(0xb8743f, {r: .8});
+for (const [dx, dz] of [[.0, .26], [.05, .28]]) put(group, olla, mBarro, [x0 + .1 + dx, .035, dz]);
+put(group, new THREE.CylinderGeometry(.04, .04, .006, 12), mPiedra, [x0 + .16, .06, .25]);
+// temazcal (baño de vapor) en forma de domo a un costado
+put(group, new THREE.SphereGeometry(.09, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), mAdobe, [x0 - .05, .035, -.3], [0, 0, 0], [1.2, .9, 1]);
+put(group, rbox(.05, .05, .02, .006, 1), mOscuro, [x0 - .05, .06, -.205]);
+// chinampa: canal de agua y huerto rectangular con estacas
+const cx = .22, cz = 0;
+put(group, rbox(.3, .01, .52, .004, 1), mAgua, [cx, .005, cz]);
+put(group, rbox(.2, .03, .4, .006, 1), mTierra, [cx, .02, cz]);
+for (let i = 0; i < 6; i++) mirror(s => put(group, new THREE.CylinderGeometry(.004, .004, .05, 4), mMadera, [cx + s * .1, .025, cz - .18 + i * .072]));
+for (let i = 0; i < 2; i++) for (let j = 0; j < 4; j++) {
+  const x = cx - .045 + i * .09, z = cz - .14 + j * .09;
+  if ((i + j) % 2) { put(group, new THREE.CylinderGeometry(.004, .005, .14, 5), mMaiz, [x, .1, z]); for (let h = 0; h < 3; h++) put(group, new THREE.BoxGeometry(.05, .003, .012), mMaiz, [x, .07 + h * .03, z], [0, h * 1.9 + j, .5]); }
+  else for (let f = 0; f < 3; f++) put(group, new THREE.IcosahedronGeometry(.014, 0), mFlor, [x + (f - 1) * .02, .045, z + (f % 2) * .015]);
+}
+// ahuehuete en la orilla y canoa amarrada del color del jugador
+put(group, new THREE.CylinderGeometry(.016, .024, .2, 7), mTronco, [cx + .13, .1, cz - .22]);
+for (let k = 0; k < 4; k++) put(group, jitter(new THREE.IcosahedronGeometry(.06, 0), .012, k), mArbol, [cx + .13 + Math.cos(k * 1.6) * .04, .22 + (k % 2) * .03, cz - .22 + Math.sin(k * 1.6) * .04], [0, 0, 0], [1, .8, 1]);
+const canoa = lathe([[0, -.11], [.016, -.08], [.022, 0], [.016, .08], [0, .11]], 8);
+put(group, canoa, mJug, [cx + .13, .012, cz + .17], [Math.PI / 2, 0, 0], [1, 1, .45]);
+return group;
+
+},c:function(K){
+// Castillo azteca — Templo Mayor: pirámide de cuatro cuerpos en talud con doble escalinata, cabezas de serpiente al pie,
+// y dos santuarios en la cima: el de Huitzilopochtli del color del jugador y el de Tláloc en azul y blanco.
+const {THREE, mat, put, rbox, extrude, jitter, mirror} = K;
+const group = new THREE.Group();
+const mPiedra = mat(0xbfb39a, {r: .95}), mPiedra2 = mat(0xa99d84, {r: .95}), mCal = mat(0xf0e8d6, {r: .85}), mOscuro = mat(0x1e1610, {r: .9});
+const mAzul = mat(0x3a7cc0, {r: .6}), mBlanco = mat(0xf4f0e6, {r: .8}), mVerde = mat(0x4a8a5a, {r: .6}), mAgua = mat(0x4f9fc7, {r: .2, m: .1});
+const mJug = mat(0xb33a2c, {r: .6});
+group.userData.setColorJugador = c => { mJug.color.set(c); };
+// recinto sobre el lago: plaza de piedra con un borde de agua
+put(group, rbox(1.06, .012, 1.06, .006, 1), mAgua, [0, .006, 0]);
+put(group, rbox(.98, .03, .98, .008, 1), mPiedra2, [0, .02, 0]);
+const Y = .035;
+// cuatro cuerpos en talud con moldura blanca
+const cuerpos = [[.8, .7, .09], [.68, .6, .085], [.56, .5, .08], [.46, .42, .075]];
+let y = Y;
+for (const [w, d, h] of cuerpos) {
+  put(group, extrude([[-w / 2, 0], [w / 2, 0], [w / 2 - .02, h], [-w / 2 + .02, h]], d, 0), mPiedra, [0, y, -.04]);
+  put(group, rbox(w - .03, .012, d + .004, .003, 1), mCal, [0, y + h - .004, -.04]);
+  y += h;
+}
+const yTop = y;
+// doble escalinata con alfardas al centro y a los costados
+const zF = -.04 + .35, zT = -.04 + .21, pasos = 16, lenE = Math.hypot(yTop - Y, zF - zT), angE = Math.atan2(yTop - Y, zF - zT);
+mirror(s => {
+  for (let i = 0; i < pasos; i++) { const t = (i + .5) / pasos; put(group, rbox(.13, .02, .03, .003, 1), mCal, [s * .1, Y + t * (yTop - Y) - .006, zF + .015 - t * (zF - zT + .015)]); }
+  put(group, rbox(.026, .03, lenE + .03, .005, 1), s > 0 ? mAzul : mJug, [s * .175, (Y + yTop) / 2 + .01, (zF + zT) / 2 + .01], [angE, 0, 0]);
+});
+put(group, rbox(.03, .03, lenE + .03, .005, 1), mPiedra2, [0, (Y + yTop) / 2 + .01, (zF + zT) / 2 + .01], [angE, 0, 0]);
+// cabezas de serpiente al pie de las alfardas
+for (const x of [-.175, 0, .175]) {
+  put(group, rbox(.05, .035, .06, .012, 2), mPiedra2, [x, Y + .018, zF + .05]);
+  put(group, rbox(.04, .01, .02, .003, 1), mOscuro, [x, Y + .012, zF + .081]);
+  put(group, rbox(.012, .012, .012, .003, 1), mVerde, [x, Y + .035, zF + .05]);
+}
+// santuarios en la cima: base, muros, techo y remates
+const santuario = (x, muro, techo, deco) => {
+  put(group, rbox(.17, .02, .17, .004, 1), mCal, [x, yTop + .01, -.06]);
+  put(group, rbox(.14, .12, .13, .004, 1), muro, [x, yTop + .02 + .06, -.06]);
+  put(group, rbox(.05, .08, .01, .002, 1), mOscuro, [x, yTop + .02 + .04, .007]);
+  put(group, rbox(.16, .07, .15, .004, 1), techo, [x, yTop + .14 + .035, -.06]);
+  for (let i = 0; i < 4; i++) put(group, rbox(.024, .03, .024, .004, 1), deco, [x - .06 + i * .04, yTop + .21 + .015, -.06]);
+  return x;
+};
+santuario(-.11, mCal, mJug, mJug);                   // Huitzilopochtli: color del jugador
+santuario(.11, mCal, mAzul, mBlanco);                // Tláloc: azul y blanco
+for (let i = 0; i < 4; i++) put(group, new THREE.TorusGeometry(.012, .004, 4, 8), mBlanco, [.11, yTop + .16, -.06 + .076], [0, 0, 0]);
+// tzompantli no; en su lugar braseros a los lados de la plaza
+mirror(s => {
+  put(group, rbox(.05, .05, .05, .006, 1), mPiedra2, [s * .4, Y + .025, .36]);
+  put(group, new THREE.CylinderGeometry(.03, .02, .03, 10), mPiedra, [s * .4, Y + .065, .36]);
+  put(group, new THREE.ConeGeometry(.02, .04, 6), mJug, [s * .4, Y + .095, .36]);
+});
+return group;
+
+},r:function(K){
+// Sendero azteca — calzada sobre el lago: camino de piedra con bordes del color del jugador y agua a ambos lados, un
+// pequeño puente de madera desmontable al centro y una canoa del color del jugador amarrada. Largo 0,74 sobre el eje X.
+const {THREE, mat, put, rbox, lathe, jitter, rng, mirror} = K;
+const group = new THREE.Group();
+const r = rng(13), L = .74, A = .13;
+const mAgua = mat(0x4f9fc7, {r: .2, m: .1}), mPiedra = mat(0x9a8f7c, {r: .95}), mPiedra2 = mat(0x857b6a, {r: .95}), mLosa = mat(0xc9bea6, {r: .9});
+const mMadera = mat(0x7a5634, {r: .9}), mTule = mat(0x6f8f3a, {r: .95});
+const mJug = mat(0xb33a2c, {r: .6});
+group.userData.setColorJugador = c => { mJug.color.set(c); };
+put(group, rbox(L, .008, A + .16, .003, 1), mAgua, [0, .004, 0]);
+// dos tramos de calzada de piedra con un hueco al centro cruzado por un puente de vigas
+const hueco = .1, tramo = (L - hueco) / 2;
+mirror(s => {
+  const x = s * (hueco / 2 + tramo / 2);
+  put(group, jitter(rbox(tramo, .035, A, .006, 1), .002, s > 0 ? 3 : 4), mPiedra, [x, .0175, 0]);
+  for (let i = 0; i < 5; i++) for (let j = 0; j < 2; j++) put(group, rbox(tramo / 5 - .006, .008, A / 2 - .01, .002, 1), (i + j) & 1 ? mLosa : mPiedra2, [x - tramo / 2 + (i + .5) * tramo / 5, .038, (j - .5) * (A / 2 - .004)]);
+  mirror(k => put(group, rbox(tramo, .014, .014, .003, 1), mJug, [x, .042, k * (A / 2 - .002)]));
+});
+for (let i = 0; i < 6; i++) put(group, rbox(.012, .01, A - .01, .002, 1), mMadera, [-hueco / 2 - .01 + i * (hueco + .02) / 5, .038, 0]);
+mirror(k => put(group, rbox(hueco + .03, .012, .012, .002, 1), mMadera, [0, .03, k * (A / 2 - .01)]));
+// tules en el agua y canoa amarrada a un poste
+for (let k = 0; k < 6; k++) { const x = -.32 + k * .13, z = (k % 2 ? 1 : -1) * (A / 2 + .05); for (let i = 0; i < 3; i++) put(group, new THREE.CylinderGeometry(.002, .003, .05 + r() * .03, 4), mTule, [x + (i - 1) * .008, .03, z + (r() - .5) * .01], [(r() - .5) * .3, 0, (r() - .5) * .3]); }
+put(group, new THREE.CylinderGeometry(.005, .006, .07, 5), mMadera, [.18, .035, A / 2 + .02]);
+const canoa = lathe([[0, -.09], [.012, -.065], [.018, 0], [.012, .065], [0, .09]], 8);
+put(group, canoa, mJug, [.18, .01, A / 2 + .055], [Math.PI / 2, 0, Math.PI / 2], [1, 1, .45]);
+return group;
+
+}},
+rus:{t:function(K){
+// Pueblo ruso — izba de troncos apilados con esquinas entrecruzadas, techo de chapa pintada del color del jugador a dos aguas con cumbrera tallada y
+// toalla (prichelina) del color del jugador, ventanas con marcos calados (nalíchniki) del color del jugador, porche, chimenea y leña.
+const {THREE, mat, put, rbox, extrude, jitter, mirror} = K;
+const group = new THREE.Group();
+const seg = 6 + 2 * K.D;
+const mTronco = mat(0x8a6238, {r: .9}), mTronco2 = mat(0x76522e, {r: .9}), mTabla2 = mat(0x4e443c, {r: .95});
+const mVidrio = mat(0x2a3a48, {r: .2, m: .4}), mPiedra = mat(0x8a857c, {r: .95}), mBlanco = mat(0xf2efe6, {r: .8}), mLena = mat(0xa07a4a, {r: .9});
+const mJug = mat(0xb33a2c, {r: .6}), mTabla = mat(0xb33a2c, {r: .55, m: .2}), mJunta = mat(0x7a2820, {r: .6});   // techo de chapa pintada: color del jugador
+group.userData.setColorJugador = c => { mJug.color.set(c); mTabla.color.set(c); mJunta.color.set(c).multiplyScalar(.6); };
+const W = .5, D = .42, H = .3, x0 = -.04;
+put(group, rbox(W + .06, .03, D + .06, .006, 1), mPiedra, [x0, .015, 0]);
+// troncos horizontales en las cuatro caras, con las puntas sobresaliendo en las esquinas
+const nT = 8, dT = H / nT;
+for (let i = 0; i < nT; i++) {
+  const y = .03 + dT * (i + .5), m = i % 2 ? mTronco : mTronco2;
+  mirror(s => {
+    put(group, new THREE.CylinderGeometry(dT / 2, dT / 2, W + .06, seg), m, [x0, y, s * (D / 2 - dT / 2)], [0, 0, Math.PI / 2]);
+    put(group, new THREE.CylinderGeometry(dT / 2, dT / 2, D + .06, seg), m, [x0 + s * (W / 2 - dT / 2), y + dT * .5 * (i % 2 ? 0 : 0), 0], [Math.PI / 2, 0, 0]);
+  });
+}
+put(group, rbox(W - .04, H, D - .04, .004, 1), mTronco2, [x0, .03 + H / 2, 0]);
+// ventanas con nalíchniki: marco calado del color del jugador con remate en arco y contraventanas
+const ventana = (x, z, ry) => {
+  const g = new THREE.Group(); g.position.set(x, .03 + .17, z); g.rotation.y = ry; group.add(g);
+  put(g, rbox(.07, .08, .01, .002, 1), mVidrio, [0, 0, .004]);
+  put(g, rbox(.09, .1, .008, .002, 1), mBlanco, [0, 0, .001]);
+  put(g, rbox(.11, .016, .016, .003, 1), mJug, [0, -.058, .008]);
+  put(g, extrude([[-.06, 0], [.06, 0], [.04, .025], [0, .04], [-.04, .025]], .014, 0), mJug, [0, .05, .008]);
+  mirror(s => put(g, rbox(.012, .1, .014, .002, 1), mJug, [s * .052, 0, .008]));
+  put(g, rbox(.004, .075, .006, .001, 1), mBlanco, [0, 0, .01]);
+};
+mirror(s => ventana(x0 + s * .13, D / 2 + .01, 0));
+ventana(x0 + W / 2 + .01, 0, Math.PI / 2);
+// techo de tablas a dos aguas, frontón con ventanita y cumbrera tallada con caballito (konek)
+const yT = .03 + H, HR = .2, an = Math.hypot(D / 2 + .05, HR), ang = Math.atan2(HR, D / 2 + .05);
+mirror(s => {
+  put(group, rbox(W + .1, .02, an, .004, 1), mTabla, [x0, yT + HR / 2, s * (D / 2 + .05) / 2], [s * ang, 0, 0]);
+  for (let i = 0; i < 10; i++) put(group, new THREE.BoxGeometry(.006, .008, an), mJunta, [x0 - W / 2 - .04 + i * (W + .08) / 9, yT + HR / 2 + .012, s * (D / 2 + .05) / 2], [s * ang, 0, 0]);
+});
+mirror(s => put(group, extrude([[-(D / 2), 0], [D / 2, 0], [0, HR - .01]], .02, 0), mTronco, [x0 + s * (W / 2 - .01), yT, 0], [0, Math.PI / 2, 0]));
+put(group, rbox(.012, .05, .04, .003, 1), mVidrio, [x0 + W / 2 + .002, yT + .07, 0]);
+put(group, rbox(W + .14, .025, .03, .005, 1), mTabla2, [x0, yT + HR + .006, 0]);
+// caballito tallado en la punta de la cumbrera y toallas talladas (prichelina) del color del jugador en el frontón
+put(group, extrude([[0, 0], [.06, 0], [.07, .03], [.05, .06], [.03, .05], [.02, .02]], .016, 0), mTronco, [x0 + W / 2 + .06, yT + HR, 0], [0, 0, 0]);
+mirror(s => put(group, extrude([[-.012, 0], [.012, 0], [.012, -.12], [0, -.14], [-.012, -.12]], .012, 0), mJug, [x0 + W / 2 + .02, yT + HR - .005, s * .025], [0, Math.PI / 2, 0]));
+mirror(s => put(group, rbox(.016, .02, an + .02, .003, 1), mBlanco, [x0 + W / 2 + .05, yT + HR / 2, s * (D / 2 + .05) / 2], [s * ang, 0, 0]));   // tablas de borde talladas
+// chimenea de ladrillo encalado
+put(group, rbox(.06, .14, .06, .006, 1), mBlanco, [x0 - .12, yT + .13, -.06]);
+put(group, rbox(.07, .015, .07, .004, 1), mPiedra, [x0 - .12, yT + .205, -.06]);
+// porche con dos postes y escalones
+mirror(s => put(group, new THREE.CylinderGeometry(.008, .01, .16, 6), mTronco, [x0 - W / 2 + .05 + (s > 0 ? .1 : 0), .03 + .08, D / 2 + .08]));
+put(group, rbox(.16, .015, .1, .003, 1), mTabla, [x0 - W / 2 + .1, .03 + .165, D / 2 + .05], [-.25, 0, 0]);
+put(group, rbox(.14, .02, .06, .003, 1), mTronco2, [x0 - W / 2 + .1, .04, D / 2 + .06]);
+// pila de leña
+for (let i = 0; i < 3; i++) for (let j = 0; j < 4 - i; j++) put(group, new THREE.CylinderGeometry(.014, .014, .1, 7), mLena, [x0 - W / 2 - .08, .03 + .014 + i * .025, -.12 + j * .03 + i * .015], [Math.PI / 2, 0, 0]);
+return group;
+
+},c:function(K){
+// Castillo ruso — kremlin: muralla de ladrillo rojo con almenas en cola de golondrina, dos torres con techo en punta
+// verde y águila dorada, torre de puerta, y dentro una iglesia blanca de cinco cúpulas de cebolla: la central dorada y
+// las cuatro del color del jugador.
+const {THREE, mat, put, rbox, lathe, extrude, mirror} = K;
+const group = new THREE.Group();
+const seg = 10 + 6 * K.D;
+const mLadrillo = mat(0xa8442f, {r: .85}), mLadrillo2 = mat(0x8e3726, {r: .85}), mBlanco = mat(0xf4f1ea, {r: .75}), mVerde = mat(0x2f6b4a, {r: .55});
+const mOro = mat(0xe0b040, {r: .25, m: .8}), mOscuro = mat(0x22180f, {r: .9}), mPiedra = mat(0xb8b0a0, {r: .95}), mPatio = mat(0xcfc6b2, {r: 1});
+const mJug = mat(0xb33a2c, {r: .35, m: .35});
+group.userData.setColorJugador = c => { mJug.color.set(c); };
+put(group, rbox(1.0, .03, 1.0, .008, 1), mPiedra, [0, .015, 0]);
+put(group, rbox(.86, .006, .86, .002, 1), mPatio, [0, .033, 0]);
+const Y = .03, S = .9, HM = .2, E = .045;
+// almenas en cola de golondrina (merlón con muesca en V)
+const merlon = extrude([[-.016, 0], [.016, 0], [.016, .045], [.008, .045], [0, .028], [-.008, .045], [-.016, .045]], .02, 0);
+const muro = (cx, cz, largo, rotY) => {
+  const g = new THREE.Group(); g.position.set(cx, Y, cz); g.rotation.y = rotY; group.add(g);
+  put(g, rbox(largo, HM, E, .004, 1), mLadrillo, [0, HM / 2, 0]);
+  for (let f = 1; f < 6; f++) put(g, new THREE.BoxGeometry(largo + .002, .003, E + .004), mLadrillo2, [0, f * HM / 6, 0]);
+  const n = Math.round(largo / .05);
+  for (let i = 0; i < n; i++) put(g, merlon, mLadrillo, [-largo / 2 + (i + .5) * largo / n, HM, 0]);
+};
+muro(0, -(S / 2 - E / 2), S - .16, 0);
+mirror(s => muro(s * (S / 2 - E / 2), 0, S - .16, Math.PI / 2));
+mirror(s => muro(s * .26, S / 2 - E / 2, .24, 0));
+// torres: cuerpo de ladrillo, cornisa blanca, techo en punta verde con remate dorado
+const torre = (x, z, w, h, hTecho) => {
+  put(group, rbox(w, h, w, .006, 1), mLadrillo, [x, Y + h / 2, z]);
+  for (let f = 1; f < 8; f++) put(group, new THREE.BoxGeometry(w + .003, .003, w + .003), mLadrillo2, [x, Y + f * h / 8, z]);
+  put(group, rbox(w + .02, .02, w + .02, .004, 1), mBlanco, [x, Y + h, z]);
+  for (const [ax, az] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) put(group, rbox(ax ? .006 : .02, .04, az ? .006 : .02, .002, 1), mOscuro, [x + ax * (w / 2 + .002), Y + h - .07, z + az * (w / 2 + .002)]);
+  const t = new THREE.ConeGeometry(w * .72, hTecho, 4); t.rotateY(Math.PI / 4);
+  put(group, t, mVerde, [x, Y + h + .01 + hTecho / 2, z]);
+  put(group, new THREE.CylinderGeometry(.002, .002, .05, 4), mOro, [x, Y + h + hTecho + .03, z]);
+  put(group, new THREE.SphereGeometry(.009, 8, 6), mOro, [x, Y + h + hTecho + .058, z]);
+};
+for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) torre(sx * (S / 2 - .04), sz * (S / 2 - .04), .12, .28, .18);
+// torre de puerta (más alta) con arco y escudo
+torre(0, S / 2 - .04, .14, .34, .24);
+put(group, extrude([[-.03, 0], [.03, 0], [.03, .07], [0, .1], [-.03, .07]], .02, 0), mOscuro, [0, Y, S / 2 + .03]);
+put(group, new THREE.CylinderGeometry(.018, .018, .006, 12), mOro, [0, Y + .2, S / 2 + .033], [Math.PI / 2, 0, 0]);
+// iglesia blanca: cuerpo, ábside, tambores y cinco cúpulas de cebolla
+const cz = -.08, CW = .3, CH = .2;
+put(group, rbox(CW, CH, CW, .006, 1), mBlanco, [0, Y + CH / 2, cz]);
+put(group, lathe([[0, 0], [.08, 0], [.08, CH * .8], [0, CH * .8]], seg), mBlanco, [0, Y, cz - CW / 2], [0, 0, 0], [1, 1, .6]);
+mirror(s => { put(group, extrude([[-.04, 0], [.04, 0], [.04, .05], [0, .09], [-.04, .05]], .012, 0), mBlanco, [s * .075, Y + CH, cz + CW / 2 - .006]); put(group, rbox(.03, .06, .01, .004, 1), mOscuro, [s * .075, Y + .1, cz + CW / 2 + .002]); });
+put(group, rbox(.05, .1, .01, .004, 1), mOscuro, [0, Y + .05, cz + CW / 2 + .002]);
+put(group, rbox(CW + .02, .02, CW + .02, .004, 1), mVerde, [0, Y + CH + .01, cz]);
+const cebolla = (h, rr) => lathe([[0, 0], [rr * .8, 0], [rr * 1.05, h * .28], [rr, h * .5], [rr * .55, h * .78], [rr * .12, h * .94], [0, h]], seg);
+const cupula = (x, z, hb, rr, m) => {
+  put(group, lathe([[0, 0], [rr * .8, 0], [rr * .8, hb], [0, hb]], seg), mBlanco, [x, Y + CH + .02, z]);
+  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; put(group, rbox(.006, hb * .6, .004, .001, 1), mOscuro, [x + Math.cos(a) * rr * .81, Y + CH + .02 + hb / 2, z + Math.sin(a) * rr * .81], [0, -a, 0]); }
+  put(group, cebolla(rr * 2.6, rr), m, [x, Y + CH + .02 + hb, z]);
+  const top = Y + CH + .02 + hb + rr * 2.6;
+  put(group, new THREE.CylinderGeometry(.002, .002, .05, 4), mOro, [x, top + .025, z]);
+  put(group, new THREE.BoxGeometry(.026, .003, .003), mOro, [x, top + .035, z]);
+};
+cupula(0, cz, .12, .055, mOro);
+for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) cupula(sx * .09, cz + sz * .09, .06, .035, mJug);
+return group;
+
+},r:function(K){
+// Sendero ruso — camino de tablones sobre troncos atravesados en el barro, con mojones de versta a rayas blancas y del
+// color del jugador en las puntas y abedules. Largo 0,74 sobre el eje X, base en y=0.
+const {THREE, mat, put, rbox, jitter, rng, mirror} = K;
+const group = new THREE.Group();
+const r = rng(31), L = .74, A = .15;
+const mBarro = mat(0x5e4a36, {r: 1}), mTronco = mat(0x7a5a38, {r: .9}), mTabla = mat(0x9a7a52, {r: .9}), mTabla2 = mat(0x86683f, {r: .9});
+const mBlanco = mat(0xf2efe6, {r: .8}), mAbedul = mat(0xece8dc, {r: .9}), mHoja = mat(0x7aa646, {r: .95}), mNegro = mat(0x2a2620, {r: .9});
+const mJug = mat(0xb33a2c, {r: .6});
+group.userData.setColorJugador = c => { mJug.color.set(c); };
+put(group, jitter(rbox(L + .04, .01, A + .1, .006, 2), .003, 2), mBarro, [0, .005, 0]);
+// troncos durmientes y tablones encima
+for (let i = 0; i < 6; i++) put(group, new THREE.CylinderGeometry(.01, .01, A + .04, 6), mTronco, [-L / 2 + .05 + i * (L - .1) / 5, .02, 0], [Math.PI / 2, 0, 0]);
+for (let i = 0; i < 16; i++) put(group, rbox(L / 16 - .006, .012, A, .002, 1), i % 2 ? mTabla : mTabla2, [-L / 2 + (i + .5) * L / 16, .036, (r() - .5) * .01], [0, (r() - .5) * .04, 0]);
+// mojones de versta: poste a rayas blanco y color del jugador con una tablilla
+const versta = (x, z) => {
+  put(group, rbox(.03, .015, .03, .003, 1), mTronco, [x, .0075, z]);
+  for (let i = 0; i < 6; i++) put(group, rbox(.02, .025, .02, .002, 1), i % 2 ? mJug : mBlanco, [x, .015 + .0125 + i * .025, z]);
+  put(group, rbox(.04, .025, .006, .002, 1), mBlanco, [x, .14, z + .014]);
+  put(group, rbox(.03, .006, .004, .001, 1), mNegro, [x, .14, z + .018]);
+};
+versta(-L / 2 + .04, A / 2 + .045); versta(L / 2 - .04, -(A / 2 + .045));
+// abedules a los costados
+const abedul = (x, z) => {
+  put(group, new THREE.CylinderGeometry(.008, .011, .2, 6), mAbedul, [x, .1, z]);
+  for (let i = 0; i < 3; i++) put(group, rbox(.018, .004, .018, .001, 1), mNegro, [x, .05 + i * .05, z]);
+  put(group, jitter(new THREE.IcosahedronGeometry(.045, 0), .01, (x * 77) | 0), mHoja, [x, .22, z], [0, 0, 0], [1, 1.2, 1]);
+};
+abedul(.12, A / 2 + .07); abedul(-.2, -(A / 2 + .07));
+return group;
+
+}}};const CIV=[{"k": "gre", "n": "Grecia", "d": "Casa blanca con pórtico y pérgola, acrópolis con templo dórico, y camino de mármol con hermas."}, {"k": "may", "n": "Maya", "d": "Casa ovalada de palma con milpa, pirámide escalonada con crestería, y sacbé blanco."}, {"k": "azt", "n": "Azteca", "d": "Casa de adobe junto a una chinampa, Templo Mayor con dos santuarios, y calzada sobre el lago."}, {"k": "rus", "n": "Ruso", "d": "Izba de troncos con marcos tallados, kremlin con cúpulas de cebolla, y camino de tablones."}];
+const COLS=[['Rojo','#ef6a5b'],['Azul','#4aa3ff'],['Verde','#8fd14f'],['Violeta','#b78cff'],['Ámbar','#f2b84b'],['Turquesa','#2ec4b6']];
+const darken=c=>{const k=new THREE.Color(c),h={};k.getHSL(h);k.setHSL(h.h,Math.min(1,h.s*1.08),h.l*.66);return '#'+k.getHexString();};
+const canvas=document.getElementById('c');const R=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
+R.setPixelRatio(Math.min(2,devicePixelRatio));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x2a180c);scene.fog=new THREE.Fog(0x2a180c,7,15);
+scene.add(new THREE.HemisphereLight(0xfff4e0,0x5a6a4a,1.1));const L=new THREE.DirectionalLight(0xfff1d6,2.5);L.position.set(-2.4,4.2,2.2);L.castShadow=true;L.shadow.mapSize.set(2048,2048);Object.assign(L.shadow.camera,{left:-3,right:3,top:3,bottom:-3});L.shadow.bias=-.0004;scene.add(L);
+const mesa=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.MeshStandardMaterial({color:0x7a4a26,roughness:.8}));mesa.rotation.x=-Math.PI/2;mesa.position.y=-.12;mesa.receiveShadow=true;scene.add(mesa);
+const C=[0,1,2,3,4,5].map(i=>{const a=Math.PI/3*i;return new THREE.Vector3(Math.cos(a),0,Math.sin(a));});const mid=(a,b)=>a.clone().add(b).multiplyScalar(.5);
+const NB=[0,1,2,3,4,5].map(i=>mid(C[i],C[(i+1)%6]).multiplyScalar(2)),cen=[new THREE.Vector3(),NB[5],NB[0],NB[1],NB[2]];
+const hg=new THREE.CylinderGeometry(.985,.985,.1,6).rotateY(Math.PI/6),hm=new THREE.MeshStandardMaterial({color:0x9cc45e,roughness:1}),rm=new THREE.MeshStandardMaterial({color:0x7a4a26,roughness:.9}),wm=new THREE.MeshStandardMaterial({color:0x3f8fb8,roughness:.35});
+for(const p of cen){const m=new THREE.Mesh(hg,hm);m.position.set(p.x,-.05,p.z);m.receiveShadow=true;scene.add(m);const b=new THREE.Mesh(new THREE.CylinderGeometry(1,1,.09,6).rotateY(Math.PI/6),rm);b.position.set(p.x,-.06,p.z);scene.add(b);}
+{const k=v=>Math.round(v.x*40)+','+Math.round(v.z*40),hay=new Set(cen.map(k)),vis=new Set(),D=NB[0].length();for(const c of cen)for(let i=0;i<6;i++){const a=Math.PI/6+i*Math.PI/3,v=new THREE.Vector3(c.x+Math.cos(a)*D,0,c.z+Math.sin(a)*D);if(hay.has(k(v))||vis.has(k(v)))continue;vis.add(k(v));const m=new THREE.Mesh(hg,wm);m.position.set(v.x,-.08,v.z);m.receiveShadow=true;scene.add(m);}}
+const piezas=new THREE.Group();scene.add(piezas);
+const fit=(o,sc)=>{const b=new THREE.Box3().setFromObject(o);o.position.y-=b.min.y;const g=new THREE.Group(),i=new THREE.Group();i.add(o);i.scale.setScalar(sc);g.add(i);return g;};
+const sh=o=>{o.traverse(m=>{if(m.isMesh){m.castShadow=m.receiveShadow=true;}});return o;};
+const st={k:'gre',col:COLS[1][1]};let pos={};
+function build(){piezas.traverse(o=>{if(o.isMesh)o.geometry.dispose();});piezas.clear();const S=SRC[st.k],col=darken(st.col);
+  const mk=(f,sc)=>{const o=f({...KB});o.userData.setColorJugador&&o.userData.setColorJugador(col);return sh(fit(o,sc));};
+  const tw=mk(S.t,.36*1.9);tw.position.copy(C[0]);tw.rotation.y=.6;piezas.add(tw);
+  const ct=mk(S.c,.5*1.35);ct.position.copy(C[2]);ct.rotation.y=-.4;piezas.add(ct);
+  for(const [a,b] of [[C[0],C[1]],[C[1],C[2]]]){const e=mid(a,b),rd=S.r({...KB});rd.userData.setColorJugador&&rd.userData.setColorJugador(col);sh(rd);const d=b.clone().sub(a);rd.scale.setScalar(d.length());rd.position.set(e.x,.012,e.z);rd.rotation.y=-Math.atan2(d.z,d.x);piezas.add(rd);}
+  const c=CIV.find(x=>x.k===st.k);document.getElementById('desc').innerHTML=`<b>${c.n}</b>${c.d}`;}
+const out=C[1].clone().normalize(),side=new THREE.Vector3(-out.z,0,out.x),tg=new THREE.Vector3(C[1].x*.62,.14,C[1].z*.62);
+const VIEWS={iso:[tg.clone().addScaledVector(out,-2.6).addScaledVector(side,.25).add(new THREE.Vector3(0,2.55,0)),tg],
+  cerca:[tg.clone().addScaledVector(out,-1.4).addScaledVector(side,.6).add(new THREE.Vector3(0,1.0,0)),tg],
+  pueblo:[C[0].clone().add(new THREE.Vector3(.9,.8,1.2)),C[0].clone().add(new THREE.Vector3(0,.25,0))],
+  castillo:[C[2].clone().add(new THREE.Vector3(1.1,1.0,1.4)),C[2].clone().add(new THREE.Vector3(0,.3,0))],
+  arriba:[new THREE.Vector3(tg.x,4.4,tg.z+.01),tg]};
+const cam=new THREE.PerspectiveCamera(32,1,.05,80);const ctl=new OrbitControls(cam,canvas);ctl.enableDamping=true;ctl.maxPolarAngle=1.45;ctl.minDistance=.6;ctl.maxDistance=7;
+let anim=null;function setView(v,now){const [p,t]=VIEWS[v];if(now){cam.position.copy(p);ctl.target.copy(t);ctl.update();return;}anim={p0:cam.position.clone(),t0:ctl.target.clone(),p1:p.clone(),t1:t.clone(),u:0};}
+document.querySelectorAll('#views button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#views button').forEach(x=>x.classList.toggle('on',x===b));setView(b.dataset.v);});
+const civs=document.getElementById('civs');civs.innerHTML=CIV.map(c=>`<button data-k="${c.k}">${c.n}</button>`).join('');
+const mark=()=>[...civs.children].forEach(b=>b.classList.toggle('on',b.dataset.k===st.k));
+civs.onclick=e=>{const b=e.target.closest('button');if(!b)return;st.k=b.dataset.k;mark();build();};
+const cols=document.getElementById('cols');COLS.forEach(([n,c])=>{const b=document.createElement('button');b.className='sw'+(c===st.col?' on':'');b.title=n;b.setAttribute('aria-label',n);b.style.background=c;b.onclick=()=>{st.col=c;[...cols.children].forEach(x=>x.classList.toggle('on',x===b));build();};cols.appendChild(b);});
+function size(){const r=canvas.parentElement.getBoundingClientRect();R.setSize(r.width,r.height,false);cam.aspect=r.width/Math.max(1,r.height);cam.updateProjectionMatrix();}
+new ResizeObserver(size).observe(canvas.parentElement);size();mark();build();setView('iso',true);
+window.__show=(k,v,c)=>{st.k=k;if(c)st.col=c;mark();build();setView(v,true);document.querySelectorAll('#views button').forEach(x=>x.classList.toggle('on',x.dataset.v===v));};
+let last=performance.now();R.setAnimationLoop(()=>{const n=performance.now(),dt=Math.min(.05,(n-last)/1000);last=n;
+  if(anim){anim.u=Math.min(1,anim.u+dt*2.2);const e=1-Math.pow(1-anim.u,3);cam.position.lerpVectors(anim.p0,anim.p1,e);ctl.target.lerpVectors(anim.t0,anim.t1,e);if(anim.u>=1)anim=null;}
+  ctl.update();R.render(scene,cam);});
+window.__ready=1;
+}
+</script></body></html>
