@@ -4530,7 +4530,7 @@ mirror(s => {
   put(group, rbox(W, .03, .02, .004, 1), mLad2, [x0, Y + H + .015, z0 + s * (D / 2 - .01)]);
   put(group, rbox(.02, .03, D, .004, 1), mLad2, [x0 + s * (W / 2 - .01), Y + H + .015, z0]);
 });
-put(group, rbox(W + .004, .012, D + .004, .002, 1), mJug, [x0, Y + H - .006, z0]);
+mirror(s => { put(group, rbox(W + .008, .014, .004, .001, 1), mJug, [x0, Y + H - .012, z0 + s * (D / 2 + .002)]); put(group, rbox(.004, .014, D + .008, .001, 1), mJug, [x0 + s * (W / 2 + .002), Y + H - .012, z0]); });   // franja pintada solo por fuera de los muros (sin tocar la azotea)
 // puerta lateral pequeña (sin ventanas a la calle) y canaleta de desagüe del techo
 put(group, rbox(.02, .13, .07, .003, 1), mOscuro, [x0 + W / 2 + .002, Y + .065, z0 - .08]);
 put(group, rbox(.03, .012, .02, .003, 1), mLad2, [x0 - .1, Y + H - .02, z0 + D / 2 + .015]);
