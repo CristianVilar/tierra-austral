@@ -9,5 +9,8 @@
   {"id": "gre", "nombre": "Grecia", "dir": "grecia", "escalaCastillo": 0.42, "escalaCasa": 0.36},
   {"id": "may", "nombre": "Maya", "dir": "maya", "escalaCastillo": 0.5, "escalaCasa": 0.36},
   {"id": "azt", "nombre": "Azteca", "dir": "azteca", "escalaCastillo": 0.5, "escalaCasa": 0.36},
-  {"id": "rus", "nombre": "Ruso", "dir": "ruso", "escalaCastillo": 0.5, "escalaCasa": 0.36}
+  {"id": "rus", "nombre": "Ruso", "dir": "ruso", "escalaCastillo": 0.5, "escalaCasa": 0.36},
+  {"id": "per", "nombre": "Persa", "dir": "persa", "escalaCastillo": 0.5, "escalaCasa": 0.36},
+  {"id": "mes", "nombre": "Mesopotamia", "dir": "mesopotamia", "escalaCastillo": 0.48, "escalaCasa": 0.36},
+  {"id": "ind", "nombre": "Valle del Indo", "dir": "indo", "escalaCastillo": 0.5, "escalaCasa": 0.36}
 ]

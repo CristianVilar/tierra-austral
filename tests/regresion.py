@@ -290,6 +290,32 @@ def tanda2_civilizaciones_en_3d(b):
     ctx.close()
 
 
+@prueba
+def tanda3_civilizaciones_en_3d(b):
+    sty = {'0': {'t': 'per', 'c': 'per'}, '1': {'t': 'mes', 'c': 'mes'}, '2': {'t': 'ind', 'c': 'ind'}, '3': {'t': 'rus', 'c': 'rus'}}
+    ctx, pg = pagina(b, sty=sty)
+    assert pg.evaluate("()=>['per','mes','ind'].every(k=>STYN[k]&&BOTN[k]&&BOTN[k].length===6&&CIVD[k])"), 'faltan nombres o descripciones de la tanda 3'
+    pg.evaluate("()=>{landHide();launch({name:'Tú',bots:3,speed:1,spectate:false,rules:{},diff:['normal','normal','normal','normal']})}")
+    pg.wait_for_timeout(800)
+    pg.evaluate("()=>open3d(true)")
+    ok = esperar(pg, "()=>{const f=[...document.querySelectorAll('iframe')].find(x=>x.src.includes('/3d'));return !!(f&&f.contentWindow&&f.contentWindow.TA3D)}", 90000)
+    assert ok, 'la vista 3D no cargó'
+    pg.evaluate("""()=>{const ids=V.map((v,i)=>i).filter(i=>!V[i].isl);
+      for(const k of[0,1,2,3]){const v=ids[6+k*9];placeSettle(k,v,true);const e=E.findIndex(x=>(x.a===v||x.b===v)&&x.owner==null);if(e>=0)placeRoad(k,e,true);placeSettle(k,ids[30+k*3],true);placeCity(k,ids[30+k*3]);}
+      sync3d();render();}""")
+    f = frame3d(pg)
+    esperar(f, "()=>window.__TA&&__TA.MK.LRD&&__TA.MK.LRD.size>=4", 15000)
+    r = f.evaluate("""()=>{const MK=__TA.MK,out={};for(const k of['per','mes','ind']){let m=0;const g=MK.STYB.c[k]('#ff0000');g.traverse(o=>{if(o.isMesh)m++});out[k]=m;}
+      out.rd=[...MK.LRD.values()].map(v=>v.sk).sort().join(',');return out}""")
+    for k in ['per', 'mes', 'ind']:
+        assert r[k] >= 3, f'el castillo {k} no cargó su modelo: {r}'
+        assert k in r['rd'].split(','), f'falta el sendero {k}: {r}'
+    malos = [e for e in pg._errs if 'skin' in e or 'sendero' in e or 'Content Security' in e]
+    assert not malos, f'errores: {malos[:2]}'
+    informe('tanda3_civilizaciones_en_3d', 'OK', 'Persa, Mesopotamia y Valle del Indo: castillos ' + ', '.join(f"{k} {r[k]} piezas" for k in ['per','mes','ind']) + '; senderos presentes')
+    ctx.close()
+
+
 SYNC_JS = """async([local,nube,edadNube])=>{
   AUTH.user=null; if(local){setSty(0,'t',local[0]);setSty(0,'c',local[1]);}
   const row={k:'prefs',v:JSON.parse(JSON.stringify(await CLOUD.pack('prefs'))),updated_at:new Date(Date.now()-edadNube).toISOString()};
@@ -388,7 +414,7 @@ time.sleep(1)
 try:
     with sync_playwright() as p:
         b = p.chromium.launch(args=GL)
-        for t in [carga_sin_errores, menu_inferior_y_botones_de_ajustes, partida_completa_bots, estilos_y_ladron_en_3d, senderos_por_estilo_en_3d, civilizacion_original_en_3d, menu_una_sola_civilizacion, nombres_de_bots_por_civilizacion, tanda1_civilizaciones_en_3d, tanda2_civilizaciones_en_3d, sync_cambio_local_pendiente_gana,
+        for t in [carga_sin_errores, menu_inferior_y_botones_de_ajustes, partida_completa_bots, estilos_y_ladron_en_3d, senderos_por_estilo_en_3d, civilizacion_original_en_3d, menu_una_sola_civilizacion, nombres_de_bots_por_civilizacion, tanda1_civilizaciones_en_3d, tanda2_civilizaciones_en_3d, tanda3_civilizaciones_en_3d, sync_cambio_local_pendiente_gana,
                   sync_cambio_de_otro_dispositivo_llega, retomar_partida_aplica_estilos, rivales_al_azar, columna_derecha_notebook, sorteo_de_quien_empieza]:
             t(b)
         b.close()

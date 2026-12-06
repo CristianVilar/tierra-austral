@@ -13,7 +13,7 @@ shim = '\n'.join(taller[i0:i1 + 1])
 rob = open(tools + '/ladron/ladron.js', encoding='utf8').read()  # ladrón del Taller 3D
 robo = open(tools + '/original/ladron.js', encoding='utf8').read()  # ladrón original (peón gris)
 # senderos por civilización (tools/senderos): estilo del pueblo del dueño -> archivo del modelo
-SENDEROS = {'def': 'clasico2', 'en': 'ingles', 'es': 'castellano', 'fr': 'frances', 'de': 'aleman', 'got': 'gotico', 'fut': 'futurista', 'ori': '../original/sendero', 'rom': 'roma', 'egi': 'egipto', 'inc': 'inca', 'chi': 'china', 'gre': 'grecia', 'may': 'maya', 'azt': 'azteca', 'rus': 'ruso'}
+SENDEROS = {'def': 'clasico2', 'en': 'ingles', 'es': 'castellano', 'fr': 'frances', 'de': 'aleman', 'got': 'gotico', 'fut': 'futurista', 'ori': '../original/sendero', 'rom': 'roma', 'egi': 'egipto', 'inc': 'inca', 'chi': 'china', 'gre': 'grecia', 'may': 'maya', 'azt': 'azteca', 'rus': 'ruso', 'per': 'persa', 'mes': 'mesopotamia', 'ind': 'indo'}
 rds = ',\n'.join(f"{k}:mkR(function(K){{\n{open(tools + '/senderos/' + f + '.js', encoding='utf8').read()}\n}})" for k, f in SENDEROS.items())
 parts = []
 for s in skins:
