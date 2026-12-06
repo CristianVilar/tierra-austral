@@ -316,6 +316,31 @@ def tanda3_civilizaciones_en_3d(b):
     ctx.close()
 
 
+@prueba
+def panel_de_jugadores_en_telefono(b):
+    """En teléfono con 6 jugadores: insignias de color, la ficha de quien juega muestra su nombre completo, y al tocar la barra baja el marcador con los 6."""
+    if MODO.startswith('prod') and 'pboard' not in open(os.path.join(R, PAG.lstrip('/')), encoding='utf-8').read():
+        informe('panel_de_jugadores_en_telefono', 'OK', 'no aplica a esta versión'); return
+    for vp in ({'width': 320, 'height': 640}, {'width': 390, 'height': 844}):
+        ctx, pg = pagina(b, vp, movil=True)
+        pg.evaluate("()=>{landHide();launch({name:'Tú',bots:5,speed:1,spectate:false,rules:{},diff:['normal','normal','normal','normal','normal','normal']});G.players[3].name='Mama Ocllo';G.cur=3;renderChips()}")
+        pg.wait_for_timeout(700)
+        r = pg.evaluate("""()=>{chipFit();const el=document.getElementById('pchips'),c=el.querySelector('.pc.cur small'),cr=el.getBoundingClientRect();
+          return {badge:el.classList.contains('badge'),name:c&&getComputedStyle(c).display!=='none'?c.querySelector('.nmm').textContent:'',cut:c?c.scrollWidth>c.clientWidth+1:true,
+                  fuera:[...el.children].some(x=>{const q=x.getBoundingClientRect();return q.right>cr.right+.5||q.left<cr.left-.5})}}""")
+        assert r['badge'], f'{vp["width"]}px: la barra no pasó a insignias'
+        if vp['width'] >= 390: assert r['name'] == 'Mama Ocllo' and not r['cut'], f'{vp["width"]}px: el nombre de quien juega no se ve completo: {r}'
+        else: assert r['name'] in ('', 'Mama Ocllo') and not r['cut'], f'{vp["width"]}px: el nombre de quien juega queda cortado: {r}'
+        assert not r['fuera'], f'{vp["width"]}px: alguna ficha se sale de la barra'
+        pg.click('#pchips'); pg.wait_for_timeout(400)
+        n = pg.evaluate("()=>document.body.classList.contains('pboard-open')?[...document.querySelectorAll('#pboard li')].map(l=>l.querySelector('b').textContent):[]")
+        assert len(n) == 6 and any('Mama Ocllo' in x for x in n), f'{vp["width"]}px: el marcador no muestra los 6 jugadores: {n}'
+        pg.click('#pboardbk', position={'x': 10, 'y': vp['height'] - 20}); pg.wait_for_timeout(300)
+        assert not pg.evaluate("()=>document.body.classList.contains('pboard-open')"), 'el marcador no se cierra al tocar fuera'
+        ctx.close()
+    informe('panel_de_jugadores_en_telefono', 'OK', 'insignias + nombre de quien juega + marcador desplegable en 320 y 390 px')
+
+
 SYNC_JS = """async([local,nube,edadNube])=>{
   AUTH.user=null; if(local){setSty(0,'t',local[0]);setSty(0,'c',local[1]);}
   const row={k:'prefs',v:JSON.parse(JSON.stringify(await CLOUD.pack('prefs'))),updated_at:new Date(Date.now()-edadNube).toISOString()};
@@ -414,7 +439,7 @@ time.sleep(1)
 try:
     with sync_playwright() as p:
         b = p.chromium.launch(args=GL)
-        for t in [carga_sin_errores, menu_inferior_y_botones_de_ajustes, partida_completa_bots, estilos_y_ladron_en_3d, senderos_por_estilo_en_3d, civilizacion_original_en_3d, menu_una_sola_civilizacion, nombres_de_bots_por_civilizacion, tanda1_civilizaciones_en_3d, tanda2_civilizaciones_en_3d, tanda3_civilizaciones_en_3d, sync_cambio_local_pendiente_gana,
+        for t in [carga_sin_errores, menu_inferior_y_botones_de_ajustes, partida_completa_bots, estilos_y_ladron_en_3d, senderos_por_estilo_en_3d, civilizacion_original_en_3d, menu_una_sola_civilizacion, nombres_de_bots_por_civilizacion, tanda1_civilizaciones_en_3d, tanda2_civilizaciones_en_3d, tanda3_civilizaciones_en_3d, panel_de_jugadores_en_telefono, sync_cambio_local_pendiente_gana,
                   sync_cambio_de_otro_dispositivo_llega, retomar_partida_aplica_estilos, rivales_al_azar, columna_derecha_notebook, sorteo_de_quien_empieza]:
             t(b)
         b.close()

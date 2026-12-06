@@ -407,6 +407,37 @@ h2{letter-spacing:.02em}
 
 /* === Computador: pantalla completa estilo proto (tablero de borde a borde, controles flotantes) === */
 #pchips .pav,#pchips .pcd,#pchips .pct,#pchips .nmd{display:none}
+#pchips .pvt{display:none}
+#pboard,#pboardbk{display:none}
+/* Teléfono con muchos jugadores: insignias de color con inicial y puntos; la ficha de quien juega se ensancha y muestra el nombre */
+#pchips.badge .pc{flex:1 1 0;min-width:0;align-items:center!important;padding:3px 2px 3px!important;gap:1px!important;border-top-width:1px;border-color:#ffffff1f}
+#pchips.badge .pc small{display:none}
+#pchips.badge .pav{display:grid;place-items:center;flex:none;box-sizing:border-box;width:24px!important;height:24px!important;min-width:0;padding:0!important;aspect-ratio:1;align-self:center;justify-self:center;border-radius:50%;font:700 12px/1 var(--font-display);font-style:normal;color:#10202b;box-shadow:inset 0 0 0 2px #ffffff40}
+#pchips.badge .pc.me .pvi{display:none}#pchips.badge .pc.me .pvt{display:inline;font-size:10px}
+#pchips.badge .pc.me .pav{box-shadow:0 0 0 2px #fff}#pchips.badge .pc.cur.me .pvt{display:none}#pchips.badge .pc.cur.me .pvi{display:inline}
+#pchips.badge .pc b{font-size:15px}#pchips.badge .pc b em{display:none}
+#pchips.badge .pc.cur{flex:3 1 0;display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"av nm" "av pt";column-gap:6px;align-items:center;justify-items:start;padding:3px 7px!important;border-color:var(--pc)}
+#pchips.badge .pc.cur .pcm{display:contents}
+#pchips.badge .pc.cur .pav{grid-area:av}
+#pchips.badge .pc.cur small{display:block;grid-area:nm;max-width:100%;font-size:13px!important;color:#fff!important;line-height:1.1}
+#pchips.badge .pc.cur b{grid-area:pt;font-size:14px}#pchips.badge .pc.cur b em{display:inline}
+#pchips.badge .pc.cur .nmm{display:inline}#pchips.badge .pc.cur .nmd{display:none}
+#pchips.badge.mini .pc.cur{flex:1 1 0;display:flex!important;flex-direction:column;padding:3px 2px!important}#pchips.badge.mini .pc.cur small,#pchips.badge.mini .pc.cur b em{display:none!important}#pchips.badge.mini .pc.cur .pav{box-shadow:0 0 0 2px var(--pc),0 0 10px var(--pc)}   /* sin espacio (vista 3D en teléfono): quien juega queda como insignia destacada; su nombre ya sale en el aviso de turno */
+body.pboard-open #pboardbk{display:block;position:fixed;inset:0;z-index:8;background:#0007}
+body.pboard-open #pboard{display:block;position:fixed;left:8px;right:8px;top:calc(60px + env(safe-area-inset-top));z-index:9;max-height:70dvh;overflow-y:auto;background:#0d1a23f7;border:1px solid #ffffff24;border-radius:16px;padding:6px 10px 10px;box-shadow:0 14px 34px #000c;animation:pbIn .16s ease-out}
+@keyframes pbIn{from{opacity:0;transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){body.pboard-open #pboard{animation:none}}
+#pboard ul{list-style:none;margin:0;padding:0}
+#pboard li{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid #ffffff14}
+#pboard li.cur{background:color-mix(in srgb,var(--pc) 14%,transparent);border-radius:10px;padding:8px 6px}
+#pboard .pav{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;font:700 13px/1 var(--font-display);font-style:normal;color:#10202b;box-shadow:inset 0 0 0 2px #ffffff40}
+#pboard .pbm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#pboard .pbm b{font:700 15px/1.2 var(--font-ui,system-ui);color:#fff}
+#pboard .pbm b em{font-style:normal;font-size:11px;color:#f2c14e;margin-left:4px}
+#pboard .pbm small{font:500 12px/1.3 var(--font-body);color:#9fb3c2}
+#pboard .pct{display:flex;gap:4px;flex-wrap:wrap}#pboard .pct u{text-decoration:none;font:600 10.5px/1.5 var(--font-body);background:#ffffff14;border:1px solid #ffffff22;border-radius:99px;padding:0 7px;color:#f3dfa4}
+#pboard strong{font:800 22px/1 var(--font-display);color:#fff;font-variant-numeric:tabular-nums}#pboard strong em{font:600 10px var(--font-ui,system-ui);font-style:normal;color:#9fb3c2;margin-left:2px}
+#pboard>.btn{width:100%;margin-top:8px;min-height:40px}
 @media(min-width:921px) and (orientation:landscape),(min-width:1101px){
   body.compact{--colw:300px}
   body.compact #mobtop{left:16px;right:16px;top:12px;gap:8px}
@@ -1240,8 +1271,8 @@ details.adv[open]{padding-bottom:10px}
 <div id="modal" role="dialog" aria-modal="true"></div>
 <div id="editor" role="dialog" aria-modal="true" aria-label="Creador de mapa"></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<div id="mobtop"><button id="cmenu" class="btn primary" onclick="showMenu()" aria-label="Menú"><b class="cmi" aria-hidden="true">☰</b><span class="cmt">Menú</span></button><button id="pchips" type="button" onclick="togglePside()" aria-label="Ver jugadores y puntos"></button><button id="psidebtn" class="btn" onclick="togglePside()" aria-label="Jugadores" aria-expanded="false">👥</button></div>
-<div id="psidebk" onclick="togglePside(false)" aria-hidden="true"></div>
+<div id="mobtop"><button id="cmenu" class="btn primary" onclick="showMenu()" aria-label="Menú"><b class="cmi" aria-hidden="true">☰</b><span class="cmt">Menú</span></button><button id="pchips" type="button" onclick="pboard()" aria-label="Ver jugadores y puntos" aria-expanded="false" aria-controls="pboard"></button><button id="psidebtn" class="btn" onclick="togglePside()" aria-label="Jugadores" aria-expanded="false">👥</button></div>
+<div id="psidebk" onclick="togglePside(false)" aria-hidden="true"></div><div id="pboardbk" onclick="pboard(false)" aria-hidden="true"></div><div id="pboard" role="region" aria-label="Marcador de jugadores"></div>
 <div id="mtopres" aria-label="Tus recursos"></div>
 <div id="mbar"></div>
 
@@ -3432,10 +3463,10 @@ addEventListener('message',e=>{
   }
 });
 function render(){if(NET.role==='guest')return;NETH.touch();try{sync3d();}catch(e){}musicRefresh();renderBoard();$('#side').innerHTML=actHTML()+sideHTML();moveDev();placeDice();$('#msg').textContent=G.msg||' ';$('#msg').classList.toggle('blank',!G.msg);updateClocks();tutHL();renderMbar();renderChips();refreshBizSheet();bumpRes();fitBoardMobile();}
-function renderChips(){const el=$('#pchips');if(!el)return;if(!G.players||!G.players.length||G.phase==='idle'){el.innerHTML='';return;}const hs=G.cfg.humanSeat;el.innerHTML=G.players.map(p=>{const mine=hs>=0&&p.id===hs,pts=mine?vp(p.id,true):vp(p.id,false),cur=p.id===G.cur&&!G.over;const ln=G.lens?G.lens[p.id]:0,tags=[G.lr===p.id?mi('route')+'Sendero más largo':'',G.la===p.id?mi('shield')+'Guardia mayor':''].filter(Boolean);return `<span class="pc${cur?' cur':''}${mine?' me':''}" style="--pc:${p.color}"><i class="pav" style="background:${p.color}">${esc(p.name[0].toUpperCase())}</i><span class="pcm"><small><span class="nmm">${esc(mine?'Tú':p.name)}</span><span class="nmd">${esc(p.name)}${mine?' (tú)':''}</span></small><span class="pcd"><span>${total(p)} cartas</span><span>${p.dev.length} desarr.</span><span>${p.knights} guardias</span>${ln?`<span>sendero ${ln}</span>`:''}</span>${tags.length?`<span class="pct">${tags.map(t=>`<u>${t}</u>`).join('')}</span>`:''}${G.rules.timer?`<span class="pctm" data-tp="${p.id}"><em></em><span><i></i></span></span>`:''}</span><b>${pts}<em>pts</em></b></span>`;}).join('');chipFit();}
+function renderChips(){const el=$('#pchips');if(!el)return;if(!G.players||!G.players.length||G.phase==='idle'){el.innerHTML='';return;}const hs=G.cfg.humanSeat;el.innerHTML=G.players.map(p=>{const mine=hs>=0&&p.id===hs,pts=mine?vp(p.id,true):vp(p.id,false),cur=p.id===G.cur&&!G.over;const ln=G.lens?G.lens[p.id]:0,tags=[G.lr===p.id?mi('route')+'Sendero más largo':'',G.la===p.id?mi('shield')+'Guardia mayor':''].filter(Boolean);return `<span class="pc${cur?' cur':''}${mine?' me':''}" style="--pc:${p.color}"><i class="pav" style="background:${p.color}"><span class="pvi">${esc(p.name[0].toUpperCase())}</span>${mine?'<span class="pvt">Tú</span>':''}</i><span class="pcm"><small><span class="nmm">${esc(mine?'Tú':p.name)}</span><span class="nmd">${esc(p.name)}${mine?' (tú)':''}</span></small><span class="pcd"><span>${total(p)} cartas</span><span>${p.dev.length} desarr.</span><span>${p.knights} guardias</span>${ln?`<span>sendero ${ln}</span>`:''}</span>${tags.length?`<span class="pct">${tags.map(t=>`<u>${t}</u>`).join('')}</span>`:''}${G.rules.timer?`<span class="pctm" data-tp="${p.id}"><em></em><span><i></i></span></span>`:''}</span><b>${pts}<em>pts</em></b></span>`;}).join('');chipFit();if(document.body.classList.contains('pboard-open'))pboardRender();}
 /* con muchas tarjetas angostas se usa la disposición en dos filas (.tight); se recalcula al cambiar el ancho */
 function chipFit(){const el=$('#pchips');if(!el)return;const n=el.children.length;if(!n){el.classList.remove('tight','tiny');return;}
-  const gap=parseFloat(getComputedStyle(el).columnGap)||8,per=(el.clientWidth-gap*(n-1))/n;el.classList.toggle('tight',per>0&&per<190);el.classList.toggle('tiny',per>0&&per<112);
+  const gap=parseFloat(getComputedStyle(el).columnGap)||8,per=(el.clientWidth-gap*(n-1))/n;el.classList.toggle('tight',per>0&&per<190);el.classList.toggle('tiny',per>0&&per<112);el.classList.toggle('badge',per>0&&per<112&&MOBW());el.classList.remove('mini');{const c=el.querySelector('.pc.cur small');if(el.classList.contains('badge')&&c&&c.scrollWidth>c.clientWidth+1)el.classList.add('mini');}
   if(!chipFit.ro&&window.ResizeObserver){chipFit.ro=new ResizeObserver(()=>chipFit());chipFit.ro.observe(el);}}
 function bizSheetHTML(){
   const t=document.createElement('div');t.innerHTML=sideHTML();
@@ -3528,7 +3559,7 @@ function fitGroups(root){(root||document).querySelectorAll('#modal .thm').forEac
   for(const c of opts){g.style.setProperty('--c',c);if(![...g.children].some(b=>b.scrollWidth>b.clientWidth+1))break;}});}
 addEventListener('resize',()=>{clearTimeout(fitGroups._t);fitGroups._t=setTimeout(()=>fitGroups(),120);});
 try{document.fonts&&document.fonts.ready.then(()=>fitGroups());}catch(e){}
-function openModal(html,wide){try{if(document.body.classList.contains('pside-open'))togglePside(false);}catch(e){}const m=$('#modal');m.classList.remove('sheet');m.innerHTML=`<div class="mbox${wide?' wide':''}">${html}</div>`;m.classList.add('open');fitGroups(m);NETH.modalOpen();}
+function openModal(html,wide){try{if(document.body.classList.contains('pside-open'))togglePside(false);pboard(false);}catch(e){}const m=$('#modal');m.classList.remove('sheet');m.innerHTML=`<div class="mbox${wide?' wide':''}">${html}</div>`;m.classList.add('open');fitGroups(m);NETH.modalOpen();}
 function closeModal(){const m=$('#modal');try{if(typeof CIV3D!=='undefined'&&CIV3D){CIV3D.src='about:blank';CIV3D.remove();CIV3D=null;}}catch(e){}m.classList.remove('open','remote','kb');m.style.top=m.style.bottom=m.style.height='';m.innerHTML='';NETH.modalClose();}
 function costRow(label,c){return `<span class="cl">${label}</span><span class="rqs">${Object.keys(c).map(r=>`<span class="rq">${icon(r,16)}<span>${RNAME[r]}</span><b>×${c[r]}</b></span>`).join('')}</span>`;}
 function showRules(){
@@ -5636,6 +5667,11 @@ function showWelcome(){
 
 const isCompact=()=>document.body.classList.contains('compact');
 function setCompact(on){document.body.classList.toggle('compact',!!on);if(!on)togglePside(false);try{localStorage.setItem('ta-fs',on?'1':'0');}catch(e){}try{if(G&&G.players){render();setTimeout(()=>{MOBZOOM_GEN=-1;fitBoardMobile();try{applyView();}catch(e){}},60);}}catch(e){}showMenu();}
+/* marcador desplegable (teléfono): al tocar la barra de jugadores baja una lista con nombres completos y detalle */
+function pboardRender(){const el=$('#pboard');if(!el||!G.players)return;const hs=G.cfg.humanSeat;
+  el.innerHTML=`<ul>${G.players.map(p=>{const mine=hs>=0&&p.id===hs,pts=mine?vp(p.id,true):vp(p.id,false),cur=p.id===G.cur&&!G.over,ln=G.lens?G.lens[p.id]:0,tags=[G.lr===p.id?mi('route')+'Sendero más largo':'',G.la===p.id?mi('shield')+'Guardia mayor':''].filter(Boolean);
+    return `<li class="${cur?'cur':''}" style="--pc:${p.color}"><i class="pav" style="background:${p.color}">${esc(p.name[0].toUpperCase())}</i><span class="pbm"><b>${esc(p.name)}${mine?' (tú)':''}${cur?' <em>juega</em>':''}</b><small>${total(p)} cartas · ${p.dev.length} desarr. · ${p.knights} guardias${ln?` · sendero ${ln}`:''}</small>${tags.length?`<span class="pct">${tags.map(t=>`<u>${t}</u>`).join('')}</span>`:''}</span><strong>${pts}<em>pts</em></strong></li>`;}).join('')}</ul><button class="btn" type="button" onclick="pboard(false);togglePside(true)">Ver panel completo</button>`;}
+function pboard(f){const on=f==null?!document.body.classList.contains('pboard-open'):!!f;if(on&&!MOBW())return;document.body.classList.toggle('pboard-open',on);const b=$('#pchips');if(b)b.setAttribute('aria-expanded',on?'true':'false');if(on)pboardRender();}
 function togglePside(f){if(f!==false&&!MOBW())return;const on=f==null?!document.body.classList.contains('pside-open'):!!f;document.body.classList.toggle('pside-open',on);const b=$('#psidebtn');if(b)b.setAttribute('aria-expanded',on?'true':'false');}
 try{
   /* Pantalla completa por defecto. Se ignora la preferencia antigua 'ta-compact';
