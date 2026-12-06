@@ -26,6 +26,7 @@ function fjArt(){
     <path d="M0 345L50 280 90 312 150 240 205 300 255 250 300 300 345 260 390 290V346H0z" fill="#1B3346"/>
     <path d="M150 240l18 20-12-3-10 9zM255 250l16 18-10-3z" fill="#D9EAF0" opacity=".85"/>
     <path d="M0 346L70 300 130 330 200 290 270 325 330 300 390 320V346z" fill="#132636"/>
+    <rect y="346" width="390" height="40" fill="#0B1D2A"/><rect y="346" width="390" height="3" fill="#F0A64A" opacity=".25"/>
    </g>
   </svg>`;
 }
