@@ -106,6 +106,33 @@ def menu_inferior_y_botones_de_ajustes(b):
 
 
 @prueba
+def menu_fiordo(b):
+    """Inicio y Ajustes con el diseño Fiordo: menú, teclas Q/E/Esc y lista de civilizaciones sin cortes."""
+    if 'fjmi' not in open(os.path.join(R, PAG.lstrip('/')), encoding='utf-8').read():
+        informe('menu_fiordo', 'OK', 'no aplica a esta versión'); return
+    for vp, mov in (({'width': 1440, 'height': 900}, False), ({'width': 390, 'height': 844}, True), ({'width': 320, 'height': 568}, True)):
+        ctx, pg = pagina(b, vp, movil=mov)
+        pg.evaluate("()=>{PNAME=PNAME||'Prueba';showMenu()}"); pg.wait_for_timeout(400)
+        n = pg.evaluate("()=>document.querySelectorAll('#landin .fjmi').length")
+        assert n >= 5, f'{vp["width"]}px: faltan opciones en el menú ({n})'
+        assert pg.evaluate("()=>[...document.querySelectorAll('#landin .fjmi')].every(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+0.5})"), f'{vp["width"]}px: el menú se sale de la pantalla'
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
+        assert pg.evaluate("()=>!!document.querySelector('#modal.open.fjs')&&SETTAB==='board'"), 'Esc no abrió Ajustes'
+        pg.keyboard.press('e'); pg.wait_for_timeout(600)
+        assert pg.evaluate("()=>SETTAB==='look'"), 'E no pasó a Apariencia'
+        c = pg.evaluate("""()=>{const bs=[...document.querySelectorAll('.fjcv .btn')];return {n:bs.length,cut:bs.filter(b=>b.scrollWidth>b.clientWidth+1).map(b=>b.textContent),
+          over:document.querySelector('.fjsb').scrollWidth>document.querySelector('.fjsb').clientWidth+1}}""")
+        assert c['n'] >= 19 and not c['cut'] and not c['over'], f'{vp["width"]}px: lista de civilizaciones: {c}'
+        pg.keyboard.press('q'); pg.wait_for_timeout(300)
+        assert pg.evaluate("()=>SETTAB==='board'"), 'Q no volvió a Juego'
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
+        assert pg.evaluate("()=>!document.querySelector('#modal.open')"), 'Esc no cerró Ajustes'
+        assert not pg._errs, f'errores: {pg._errs[:2]}'
+        ctx.close()
+    informe('menu_fiordo', 'OK', '1440, 390 y 320 px; teclas Esc, Q y E')
+
+
+@prueba
 def partida_completa_bots(b):
     ctx, pg = pagina(b)
     r = pg.evaluate("""async()=>{landHide();window.showWin=()=>{};
@@ -439,7 +466,7 @@ time.sleep(1)
 try:
     with sync_playwright() as p:
         b = p.chromium.launch(args=GL)
-        for t in [carga_sin_errores, menu_inferior_y_botones_de_ajustes, partida_completa_bots, estilos_y_ladron_en_3d, senderos_por_estilo_en_3d, civilizacion_original_en_3d, menu_una_sola_civilizacion, nombres_de_bots_por_civilizacion, tanda1_civilizaciones_en_3d, tanda2_civilizaciones_en_3d, tanda3_civilizaciones_en_3d, panel_de_jugadores_en_telefono, sync_cambio_local_pendiente_gana,
+        for t in [carga_sin_errores, menu_inferior_y_botones_de_ajustes, menu_fiordo, partida_completa_bots, estilos_y_ladron_en_3d, senderos_por_estilo_en_3d, civilizacion_original_en_3d, menu_una_sola_civilizacion, nombres_de_bots_por_civilizacion, tanda1_civilizaciones_en_3d, tanda2_civilizaciones_en_3d, tanda3_civilizaciones_en_3d, panel_de_jugadores_en_telefono, sync_cambio_local_pendiente_gana,
                   sync_cambio_de_otro_dispositivo_llega, retomar_partida_aplica_estilos, rivales_al_azar, columna_derecha_notebook, sorteo_de_quien_empieza]:
             t(b)
         b.close()

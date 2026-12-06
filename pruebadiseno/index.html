@@ -1232,6 +1232,189 @@ details.adv[open]{padding-bottom:10px}
 #mbar .devc.nw{border-color:var(--gold);animation:devp 1.4s ease-in-out 3}
 @keyframes devp{50%{box-shadow:0 0 0 5px #f2c14e40}}
 @media(max-width:920px),(max-width:1100px) and (orientation:portrait){#mbar .devc{flex-direction:column;gap:0;min-height:54px;font-size:11.5px;padding:2px 8px}#mbar .devc b{font-size:13px}#mbar .devc span{display:none}}
+/* ===================== Menú «Fiordo» ===================== */
+@font-face{font-family:'Big Shoulders Display';font-weight:700;font-display:swap;src:url(/pruebadiseno/fonts/big-shoulders-display-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Big Shoulders Display';font-weight:800;font-display:swap;src:url(/pruebadiseno/fonts/big-shoulders-display-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Big Shoulders Display';font-weight:900;font-display:swap;src:url(/pruebadiseno/fonts/big-shoulders-display-latin-900-normal.woff2) format('woff2')}
+@font-face{font-family:'Instrument Sans';font-weight:400;font-display:swap;src:url(/pruebadiseno/fonts/instrument-sans-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Instrument Sans';font-weight:500;font-display:swap;src:url(/pruebadiseno/fonts/instrument-sans-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Instrument Sans';font-weight:600;font-display:swap;src:url(/pruebadiseno/fonts/instrument-sans-latin-600-normal.woff2) format('woff2')}
+:root{--fj-abyss:#08131C;--fj-fjord:#163A52;--fj-glacier:#A9D8E8;--fj-aurora:#5FE0B0;--fj-ember:#F0A64A;--fj-snow:#EEF4F6;--fj-mist:#9FB8C6;--fj-dim:#6F8D9E;--fj-line:rgba(169,216,232,.14);
+ --fj-d:'Big Shoulders Display','Barlow Condensed','Arial Narrow',sans-serif;--fj-b:'Instrument Sans','Barlow',system-ui,sans-serif}
+.land:has(.fjm){background:var(--fj-abyss)}
+.land:has(.fjm) .landbg{display:none}
+.landin.fjm{display:block;max-width:none;padding:0;min-height:100%}
+.fj{position:relative;min-height:var(--vvh,100dvh);min-height:100dvh;overflow:hidden;font-family:var(--fj-b);color:var(--fj-snow)}
+.fjart{position:absolute;display:block;pointer-events:none}
+.fjpc{inset:0;width:100%;height:100%}
+.fjtel{display:none}
+.fjshade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,12,18,.85) 0%,rgba(5,12,18,.45) 40%,rgba(5,12,18,0) 60%);pointer-events:none}
+@media (prefers-reduced-motion:no-preference){.fjaur{animation:fjaur 14s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}.fjaur.b{animation-duration:19s}}
+@keyframes fjaur{from{opacity:.1}to{opacity:.22}}
+.fj kbd.fjk,.fjset kbd.fjk{font:600 12px/1 var(--fj-b);padding:4px 7px;border-radius:4px;box-shadow:inset 0 0 0 1px #4E6A7A;color:#C9DCE5;background:none}
+.fj kbd.fjk.on,.fjset kbd.fjk.on{background:var(--fj-ember);color:var(--fj-abyss);box-shadow:none}
+.fjtop{position:absolute;left:clamp(32px,6.7vw,96px);right:clamp(32px,6.7vw,96px);top:clamp(28px,7vh,64px);display:flex;justify-content:space-between;align-items:flex-start;gap:24px;z-index:1}
+.fjbrand h1{margin:0;line-height:0}
+.fjlogo{display:block;width:clamp(220px,23vw,330px);height:auto;filter:drop-shadow(0 6px 18px rgba(0,0,0,.55))}
+.fjtag{margin:10px 0 0;font-size:15px;color:var(--fj-glacier)}
+.fjme{all:unset;cursor:pointer;display:flex;align-items:center;gap:16px;margin-top:10px;padding:6px;border-radius:6px}
+.fjme:focus-visible{outline:2px solid var(--fj-ember);outline-offset:3px}
+.fjmt{display:flex;flex-direction:column;align-items:flex-end;text-align:right}
+.fjmt b{font:800 26px/1.1 var(--fj-d);letter-spacing:.04em;text-transform:uppercase}
+.fjmt>span{font-size:13px;color:var(--fj-glacier)}
+.fjxp{display:block;margin-top:7px;width:180px;height:3px;background:#22394A}.fjxp i{display:block;height:100%;background:var(--fj-aurora)}
+.fjme .avx{flex:none}
+.fjlv{display:none}
+.fjnavm{position:absolute;left:clamp(32px,6.7vw,96px);top:clamp(230px,33vh,300px);display:flex;flex-direction:column;align-items:flex-start;gap:clamp(6px,1.4vh,14px);z-index:1;max-width:min(560px,46vw)}
+.fjmi{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:flex-start;gap:16px;color:var(--fj-mist);font:800 clamp(30px,4.9vh,44px)/1 var(--fj-d);letter-spacing:.02em;text-transform:uppercase;padding:4px 10px 4px 0;transition:color .15s}
+.fjbar{flex:none;width:28px;height:4px;margin-top:.45em;background:transparent;transition:background .15s,width .15s}
+.fjmi:hover,.fjmi:focus-visible{color:var(--fj-snow)}
+.fjmi:hover .fjbar,.fjmi:focus-visible .fjbar{background:var(--fj-glacier);width:20px}
+.fjmi:focus-visible{outline:2px solid var(--fj-ember);outline-offset:4px}
+.fjmi.on{color:var(--fj-snow)}.fjmi.on .fjbar{background:var(--fj-ember);width:28px}
+.fjtx{display:block}
+.fjx{font:500 15px var(--fj-b);letter-spacing:0;text-transform:none;color:var(--fj-dim);vertical-align:middle}
+.fjsub{display:block;margin-top:6px;font:500 15px/1.3 var(--fj-b);letter-spacing:0;text-transform:none;color:var(--fj-ember)}
+.fjtri{display:none;fill:var(--fj-ember);flex:none}
+.fjguest{margin:14px 0 0 44px;font-size:13px;color:var(--fj-mist);max-width:380px;line-height:1.45}
+.fjlink{all:unset;cursor:pointer;color:var(--fj-ember);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.fjlink:focus-visible{outline:2px solid var(--fj-ember);outline-offset:2px}
+.fjsave{position:absolute;right:clamp(32px,10vw,148px);bottom:clamp(96px,25vh,225px);width:min(44vw,640px);z-index:1}
+.fjsv{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;background:rgba(8,19,28,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(169,216,232,.22);border-radius:4px;overflow:hidden;transition:box-shadow .15s}
+.fjsv:hover,.fjsv:focus-visible{box-shadow:inset 0 0 0 1px var(--fj-ember)}
+.fjthumb{display:block;height:clamp(110px,19vh,170px);background:radial-gradient(70% 90% at 50% 50%,#1d4a63,#0b2230);padding:10px 0}
+.fjsvb{display:block;padding:18px 22px 22px}
+.fjsvh{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.fjsvh b{font:800 24px var(--fj-d);letter-spacing:.03em;text-transform:uppercase}
+.fjsvh span{font-size:13px;color:var(--fj-glacier)}
+.fjpl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px;font-size:14px;color:#C9DCE5}
+.fjpl span{display:flex;gap:7px;align-items:center;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fjpl i{flex:none;width:8px;height:8px}
+.fjhint{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:14px;color:var(--fj-mist)}
+.fjfoot{position:absolute;left:clamp(32px,6.7vw,96px);right:clamp(32px,6.7vw,96px);bottom:clamp(20px,5vh,48px);display:flex;align-items:center;gap:28px;font-size:15px;z-index:1}
+.fjfoot button{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;color:var(--fj-mist)}
+.fjfoot button:hover,.fjfoot button:focus-visible{color:var(--fj-snow)}
+.fjfoot button:focus-visible{outline:2px solid var(--fj-ember);outline-offset:3px}
+.fjver{margin-left:auto;color:#4E6A7A;font-size:13px}
+#h2nav.fjtabs{display:none}
+@media (max-width:1100px){.fjsave{display:none}.fjnavm{max-width:none}}
+@media (max-height:640px) and (min-width:761px){.fjtag{display:none}.fjnavm{top:clamp(150px,27vh,230px)}}
+/* teléfono */
+@media (max-width:760px){
+ .fj{--hz:clamp(170px,min(84vw,39dvh),330px);min-height:auto;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+ .fjpc,.fjshade,.fjfoot,.fjtag,.fjmt{display:none}
+ .fjtel{display:block;left:0;right:0;top:0;width:100%;height:var(--hz)}
+ .fjtop{left:20px;right:20px;top:calc(20px + env(safe-area-inset-top))}
+ .fjlogo{width:min(210px,56vw)}
+ .fjme{flex-direction:column;gap:4px;margin:0;padding:2px}
+ .fjme .avx{width:44px!important;height:50px!important}
+ .fjlv{display:block;font-size:12px;font-weight:600;color:var(--fj-glacier)}
+ .fjnavm{position:relative;left:auto;top:auto;max-width:none;margin:0;padding:calc(var(--hz) - 8px) 24px 0;gap:0;align-items:stretch}
+ .fjmi{font-size:clamp(26px,8.2vw,32px);padding:9px 0;gap:0;letter-spacing:.03em}
+ .fjbar{display:none}
+ .fjmi.on{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:0 -14px 8px;background:rgba(240,166,74,.12);box-shadow:inset 3px 0 0 var(--fj-ember)}
+ .fjmi.on .fjtx{flex:1}
+ .fjmi.on .fjtri{display:block}
+ .fjsub{font-size:14px}
+ .fjx{font-size:13px}
+ .fjguest{margin:16px 0 0;font-size:13px}
+ body.landon:has(#landin.fjm):not(:has(#modal.open)) #h2nav.fjtabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:9;transform:translateZ(0);height:calc(72px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);border-top:1px solid var(--fj-line);background:rgba(5,12,18,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+ #h2nav.fjtabs button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;color:#C9DCE5;font:600 15px var(--fj-b)}
+ #h2nav.fjtabs button+button{border-left:1px solid var(--fj-line)}
+ #h2nav.fjtabs button:focus-visible{outline:2px solid var(--fj-ember);outline-offset:-4px}
+ #h2nav.fjtabs .mi{width:20px;height:20px}
+}
+/* ---------- Ajustes ---------- */
+#modal.fjs{padding:0;background:radial-gradient(90% 70% at 80% 30%,var(--fj-fjord),var(--fj-abyss) 70%);align-items:stretch}
+#modal.fjs .mbox{width:100%;max-width:none;max-height:none!important;height:var(--vvh,100dvh);height:100dvh;margin:0;padding:0!important;border:0;border-radius:0!important;background:none;box-shadow:none;overflow:hidden}
+.fjset{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;font-family:var(--fj-b);color:var(--fj-snow);max-width:1440px;margin:0 auto}
+.fjsh{display:flex;align-items:center;gap:28px;padding:clamp(20px,5vh,48px) clamp(20px,6.7vw,96px) 0}
+.fjst{display:flex;align-items:center;gap:14px}
+.fjst img{display:block;width:48px;height:auto}
+.fjst h2{margin:0;font:900 48px/1 var(--fj-d);letter-spacing:.04em;text-transform:uppercase}
+.fjsh .fjx{all:unset;cursor:pointer;display:none;place-items:center;width:44px;height:44px;margin-left:auto;box-shadow:inset 0 0 0 1px #4E6A7A;color:var(--fj-snow)}
+.fjtb{margin-left:auto;display:flex;align-items:center;gap:6px}
+.fjtb kbd.fjk:first-child{margin-right:8px}.fjtb kbd.fjk:last-child{margin-left:8px}
+.fjtb button{all:unset;cursor:pointer;padding:10px 16px;color:var(--fj-dim);font:800 20px/1 var(--fj-d);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.fjtb button:hover{color:var(--fj-snow)}
+.fjtb button.on{color:var(--fj-abyss);background:var(--fj-snow);font-weight:900}
+.fjtb button:focus-visible,.fjset button:focus-visible{outline:2px solid var(--fj-ember);outline-offset:2px}
+.fjsb{overflow-y:auto;overscroll-behavior:contain;padding:clamp(18px,4vh,40px) clamp(20px,6.7vw,96px) 24px}
+.fjset:not([data-tab="look"]) .fjsb>*{max-width:760px}
+.fjh{margin:28px 0 6px;padding:0 4px;font:800 24px var(--fj-d);letter-spacing:.05em;text-transform:uppercase}
+.fjsb>.fjh:first-child{margin-top:0}
+.fjr{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:56px;padding:8px 20px;border-bottom:1px solid rgba(169,216,232,.12)}
+.fjrl{display:flex;flex-direction:column;gap:2px;min-width:0}
+.fjrl b{font-size:16px;font-weight:600;color:#C9DCE5}
+.fjrl small{font-size:13px;color:var(--fj-dim);line-height:1.35}
+.fjcy{display:flex;align-items:center;gap:6px;flex:none}
+.fjcy button{all:unset;cursor:pointer;width:34px;height:34px;display:grid;place-items:center;font:600 22px/1 var(--fj-b);color:var(--fj-dim)}
+.fjcy button:hover{color:var(--fj-snow)}
+.fjcy b{min-width:130px;text-align:center;font-weight:600;font-size:16px;color:var(--fj-snow)}
+.fjrc{flex:none}
+.fjrc input[type=range]{width:180px;accent-color:var(--fj-ember)}
+.fjbtn{all:unset;cursor:pointer;padding:9px 16px;font-weight:600;font-size:15px;color:var(--fj-snow);box-shadow:inset 0 0 0 1px #4E6A7A}
+.fjbtn:hover{box-shadow:inset 0 0 0 1px var(--fj-glacier)}
+.fjbtn.on{background:var(--fj-ember);color:var(--fj-abyss);box-shadow:none}
+.fjsw{display:flex;gap:10px}
+.fjsw button{all:unset;cursor:pointer;width:24px;height:24px}
+.fjsw button.on{box-shadow:0 0 0 2px var(--fj-abyss),0 0 0 4px var(--fj-snow)}
+.fjsf{display:flex;justify-content:flex-end;align-items:center;gap:28px;margin:0 clamp(20px,6.7vw,96px);padding:18px 0 clamp(18px,4.5vh,40px);border-top:1px solid rgba(169,216,232,.12)}
+.fjkh{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--fj-mist)}
+.fjsf .btn.primary{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;color:var(--fj-snow);font-size:15px;font-weight:600}
+/* Apariencia: lista de civilizaciones + vista previa */
+.fjset{grid-template-columns:minmax(0,1fr)}.fjsh,.fjsb,.fjtb{min-width:0}
+.civw.fjlook{max-width:none;margin:0}
+.fjlook .fjcivs{min-width:0}
+#modal .fjlook .fjcv .btn{white-space:nowrap;line-height:1.1;text-wrap:nowrap}
+#modal .fjlook .fjcv .btn.lg{font-size:inherit}
+.fjlook .stypv figure{background:none;border:0;border-radius:0;overflow:visible}
+.fjrl{flex:1}
+
+.fjlook{display:grid;grid-template-columns:minmax(0,600px) minmax(0,620px);justify-content:space-between;gap:48px;align-items:start}
+.fjch{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 4px 10px}
+.fjch .fjh{margin:0}
+.fjch>span{font-size:13px;color:var(--fj-dim)}
+.fjlook .civp{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 10px}
+.fjlook .civp .btn{all:unset;cursor:pointer;display:flex;align-items:center;gap:7px;padding:6px 10px;font-size:13px;font-weight:600;color:var(--fj-mist);box-shadow:inset 0 0 0 1px rgba(169,216,232,.18)}
+.fjlook .civp .btn.on{color:var(--fj-abyss);background:var(--fj-snow);box-shadow:none}
+.fjlook .civp .sw{width:9px;height:9px;display:inline-block}
+.fjcv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:12px}
+.fjcv .btn{all:unset;box-sizing:border-box;cursor:pointer;height:38px;padding:0 12px;display:flex;align-items:center;font-size:15px;color:#C9DCE5;border-bottom:1px solid rgba(169,216,232,.14);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fjcv .btn:hover{color:var(--fj-snow);background:rgba(169,216,232,.06)}
+.fjcv .btn.on{font-weight:600;color:var(--fj-abyss);background:var(--fj-snow);box-shadow:inset 3px 0 0 var(--fj-ember)}
+.fjrows{margin-top:26px}
+.fjlook .stypv.civ{max-width:none!important;margin:10px 0 0!important}
+.fjlook .stypv.civ figure{margin:0}
+.fjlook .civbox{border-radius:0;box-shadow:inset 0 0 0 1px rgba(169,216,232,.25)}
+.fjlook .stypv.civ figcaption{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:4px 16px;margin-top:22px;padding:0;background:none;text-align:left}
+.fjlook .stypv.civ figcaption b{font:900 clamp(40px,4.4vw,64px)/1 var(--fj-d);letter-spacing:.04em;text-transform:uppercase;color:var(--fj-snow)}
+.fjlook .stypv.civ figcaption span{grid-column:1/-1;font-size:16px;color:#C9DCE5;line-height:1.45}
+@media (max-width:1100px){.fjlook{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}.fjtb kbd.fjk,.fjkh{display:none}}
+@media (max-width:760px){
+ .fjsh{flex-wrap:wrap;gap:12px 0;padding:calc(20px + env(safe-area-inset-top)) 20px 0}
+ .fjst img{width:35px}.fjst h2{font-size:34px}
+ .fjsh .fjx{display:grid}
+ .fjtb{order:3;flex-basis:100%;margin:0 -20px;padding:0 20px;gap:4px;overflow-x:auto;scrollbar-width:none}
+ .fjtb::-webkit-scrollbar{display:none}
+ .fjtb button{padding:9px 12px;font-size:17px;letter-spacing:.05em}
+ .fjsb{padding:14px 20px 20px}
+ .fjr{padding:8px 4px;gap:12px}
+ .fjcy b{min-width:92px;font-size:15px}
+ .fjrc input[type=range]{width:130px}
+ .fjlook{display:flex;flex-direction:column;align-items:stretch;gap:14px}
+ .fjlook .stypv.civ{order:-1;margin:-14px -20px 0!important;width:calc(100% + 40px)}
+ .fjlook .civbox{box-shadow:none}
+ .fjlook .stypv.civ figcaption{margin:12px 20px 0}
+ .fjlook .stypv.civ figcaption b{font-size:32px}
+ .fjlook .stypv.civ figcaption span{font-size:13px}
+ .fjcv{column-gap:8px}
+ .fjcv .btn{padding:0 8px;font-size:14px}
+ .fjsf{margin:0 20px;padding:12px 0 calc(16px + env(safe-area-inset-bottom));border-top:0}
+ .fjsf .btn.primary{flex:1;justify-content:center;height:54px;background:var(--fj-ember);color:var(--fj-abyss);font:900 22px var(--fj-d);letter-spacing:.06em;text-transform:uppercase}
+ .fjsf .btn.primary kbd{display:none}
+}
+@media (max-width:360px){.fjcv{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -3559,8 +3742,8 @@ function fitGroups(root){(root||document).querySelectorAll('#modal .thm').forEac
   for(const c of opts){g.style.setProperty('--c',c);if(![...g.children].some(b=>b.scrollWidth>b.clientWidth+1))break;}});}
 addEventListener('resize',()=>{clearTimeout(fitGroups._t);fitGroups._t=setTimeout(()=>fitGroups(),120);});
 try{document.fonts&&document.fonts.ready.then(()=>fitGroups());}catch(e){}
-function openModal(html,wide){try{if(document.body.classList.contains('pside-open'))togglePside(false);pboard(false);}catch(e){}const m=$('#modal');m.classList.remove('sheet');m.innerHTML=`<div class="mbox${wide?' wide':''}">${html}</div>`;m.classList.add('open');fitGroups(m);NETH.modalOpen();}
-function closeModal(){const m=$('#modal');try{if(typeof CIV3D!=='undefined'&&CIV3D){CIV3D.src='about:blank';CIV3D.remove();CIV3D=null;}}catch(e){}m.classList.remove('open','remote','kb');m.style.top=m.style.bottom=m.style.height='';m.innerHTML='';NETH.modalClose();}
+function openModal(html,wide){try{if(document.body.classList.contains('pside-open'))togglePside(false);pboard(false);}catch(e){}const m=$('#modal');m.classList.remove('sheet','fjs');m.innerHTML=`<div class="mbox${wide?' wide':''}">${html}</div>`;m.classList.add('open');fitGroups(m);NETH.modalOpen();}
+function closeModal(){const m=$('#modal');try{if(typeof CIV3D!=='undefined'&&CIV3D){CIV3D.src='about:blank';CIV3D.remove();CIV3D=null;}}catch(e){}m.classList.remove('open','remote','kb','fjs');m.style.top=m.style.bottom=m.style.height='';m.innerHTML='';NETH.modalClose();}
 function costRow(label,c){return `<span class="cl">${label}</span><span class="rqs">${Object.keys(c).map(r=>`<span class="rq">${icon(r,16)}<span>${RNAME[r]}</span><b>×${c[r]}</b></span>`).join('')}</span>`;}
 function showRules(){
   const T=G.rules.target;
@@ -5445,7 +5628,52 @@ Tirar dados|Roll dice|Jogar dados
 Toca una de las esquinas resaltadas del tablero.|Tap one of the highlighted corners of the board.|Toque em um dos cantos destacados do tabuleiro.
 Equilibrado|Balanced|Equilibrado
 Principiante (fijo)|Beginner (fixed)|Iniciante (fixo)
-Personalizado|Custom|Personalizado`;
+Personalizado|Custom|Personalizado
+Construye, comercia y conquista el fin del mundo.|Build, trade and conquer the end of the world.|Construa, negocie e conquiste o fim do mundo.
+Partida rápida: elige mapa, rivales y dificultad|Quick game: pick the map, rivals and difficulty|Partida rápida: escolha mapa, rivais e dificuldade
+Multijugador|Multiplayer|Multijogador
+Modo invitado: tu progreso queda solo en este dispositivo.|Guest mode: your progress stays only on this device.|Modo convidado: seu progresso fica só neste dispositivo.
+la partida está en pausa|the game is paused|a partida está pausada
+Ganada|Won|Vencida
+para continuar|to continue|para continuar
+Juego|Game|Jogo
+Cambiar sección|Switch section|Mudar seção
+Pueblos, castillos y senderos|Villages, castles and trails|Vilas, castelos e trilhas
+Los que elijo|The ones I pick|Os que eu escolho
+Rivales de la IA|AI rivals|Rivais da IA
+Iniciales sobre construcciones|Initials on buildings|Iniciais nas construções
+Cerrar ajustes|Close settings|Fechar ajustes
+Ver cuenta|View account|Ver conta
+Cambiar|Change|Mudar
+Instalar|Install|Instalar
+Sin nombre|No name|Sem nome
+máximo 14 caracteres.|14 characters max.|máximo 14 caracteres.
+Solo cambia su aspecto y su nombre.|Only changes its look and name.|Só muda a aparência e o nome.
+Cada rival recibe una civilización al azar en cada partida.|Each rival gets a random civilization every game.|Cada rival recebe uma civilização aleatória em cada partida.
+Elige arriba la civilización de cada rival.|Pick each rival's civilization above.|Escolha acima a civilização de cada rival.
+La inicial de cada jugador sobre sus pueblos y castillos en 3D.|Each player's initial over their villages and castles in 3D.|A inicial de cada jogador sobre suas vilas e castelos em 3D.
+Con el modo daltonismo se usan colores especiales.|Colorblind mode uses special colors.|O modo daltonismo usa cores especiais.
+Plano para jugar rápido o en relieve.|Flat for quick play, or in relief.|Plano para jogar rápido ou em relevo.
+Pantalla completa: el tablero ocupa todo con los controles encima.|Full screen: the board fills the screen with controls on top.|Tela cheia: o tabuleiro ocupa tudo com os controles por cima.
+Botón de chat y mensajes de la sala.|Chat button and room messages.|Botão de chat e mensagens da sala.
+Sonido y título de la pestaña cuando te toca.|Sound and tab title when it's your turn.|Som e título da aba quando for sua vez.
+Vibra el teléfono al empezar tu turno.|Vibrates the phone when your turn starts.|Vibra o celular quando começa sua vez.
+Avisa cuando te toca y la pestaña está en segundo plano.|Alerts you when it's your turn and the tab is in the background.|Avisa quando for sua vez e a aba estiver em segundo plano.
+Colores y símbolos que se distinguen sin depender del color.|Colors and symbols you can tell apart without relying on color.|Cores e símbolos que se distinguem sem depender da cor.
+Pantalla completa y sin conexión.|Full screen and offline.|Tela cheia e sem conexão.
+Anterior|Previous|Anterior
+Ver en 3D|View in 3D|Ver em 3D
+Ver en 2D|View in 2D|Ver em 2D
+Civilización|Civilization|Civilização
+Ficha del ladrón|Thief piece|Peça do ladrão
+Volumen de efectos|Effects volume|Volume dos efeitos
+Música|Music|Música
+Volumen de música|Music volume|Volume da música
+partidas|games|partidas
+victorias|wins|vitórias
+Pantalla completa|Full screen|Tela cheia
+Menú principal|Main menu|Menu principal
+Secciones|Sections|Seções`;
 /*I18N_END*/
 function trBuild(){
   if(TR.ready)return;TR.ready=true;
@@ -5582,7 +5810,7 @@ function styHTML(){
   const tabs=net||rnd?'':`<div class="thm civp" role="group" aria-label="Jugador">${[0,1,2,3,4,5].map(i=>`<button class="btn${i===seat?' on':''}" data-seat="${i}" onclick="setStySeat(${i})" aria-pressed="${i===seat}"><span class="sw" style="background:${PCOL[i]}"></span>${i===0?'Tú':'Jugador '+(i+1)}</button>`).join('')}</div>`;
   return `<h3>Civilización</h3><p style="color:var(--muted);font-size:13px;margin:0 0 6px">${net?'Tu civilización en la sala; los demás jugadores la ven en la vista 3D.':(styRnd()?'Elige tu civilización: cambia tus pueblos, castillos y senderos en la vista 3D.':'Elige la civilización de cada jugador: cambia sus pueblos, castillos y senderos en la vista 3D. Los jugadores 2 a 6 son los rivales de la IA.')}</p>${tabs}<div class="civw">${civPv(civ)}${row}</div>${rrow}`;
 }
-function showPersonalize(){if(SETTAB){showSettings('look');return;}openModal(persHTML());}
+function showPersonalize(){if(SETTAB){showSettings(SETTAB);return;}openModal(persHTML());}
 function persHTML(){
   return (`<h2>Personalizar</h2><p>Elige cómo se ve el tablero y tu color. Se guarda en este dispositivo.</p>
    <h3>Idioma</h3>${langChips()}
@@ -7021,90 +7249,175 @@ function avatarHTML(sz){
   const c=(MYCOLS[MYCOL]||MYCOLS[0])[1],n=(PNAME||'?').trim()[0]||'?';
   return `<span class="avx" style="--pc:${c};width:${sz}px;height:${Math.round(sz*1.14)}px"><b>${esc(n.toUpperCase())}</b></span>`;
 }
+/* ===================== Menú «Fiordo»: inicio y ajustes ===================== */
 let HUBTAB='play',SETTAB=null;
 {const mb=document.getElementById('mbar'),bw=document.querySelector('main.boardwrap');if(mb&&bw)bw.appendChild(mb);}
-function hubTab(t){HUBTAB=t;const h=$('#landin .hub2');if(h)h.dataset.tab=t;document.querySelectorAll('#h2nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t?'page':'false'));const l=$('#land');if(l)l.scrollTop=0;}
+function hubTab(t){HUBTAB=t;if(t==='prog')showProgress();}
+const FJTRI='<svg class="fjtri" width="14" height="18" viewBox="0 0 14 18" aria-hidden="true"><path d="M1 1l12 8-12 8z"/></svg>';
+function fjArt(){
+  return `<svg class="fjart fjpc" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+   <defs><linearGradient id="fjsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07111B"/><stop offset=".46" stop-color="#0E2738"/><stop offset=".62" stop-color="#2B3448"/><stop offset=".63" stop-color="#0B1D2A"/><stop offset="1" stop-color="#08131C"/></linearGradient></defs>
+   <rect width="1440" height="900" fill="url(#fjsk)"/>
+   <ellipse class="fjaur" cx="980" cy="210" rx="520" ry="60" fill="#5FE0B0" opacity=".16" transform="rotate(-8 980 210)"/>
+   <ellipse class="fjaur b" cx="1060" cy="250" rx="380" ry="26" fill="#9FF0D0" opacity=".14" transform="rotate(-10 1060 250)"/>
+   <circle cx="1120" cy="560" r="90" fill="#F0A64A" opacity=".22"/><circle cx="1120" cy="560" r="44" fill="#F6C27A" opacity=".55"/>
+   <path d="M0 560L130 430 230 500 380 360 520 480 640 400 760 520 880 380 1010 470 1130 330 1270 450 1440 380V567H0z" fill="#1B3346"/>
+   <path d="M380 360l40 40-28-8-22 20zM1130 330l46 52-30-12-26 22zM880 380l34 40-24-6z" fill="#D9EAF0" opacity=".85"/>
+   <path d="M0 567L180 470 300 530 460 440 600 520 740 470 900 540 1040 480 1200 540 1320 500 1440 530V567z" fill="#132636"/>
+   <path d="M0 567h1440v6H0z" fill="#F0A64A" opacity=".25"/>
+   <path d="M0 573L180 650 300 600 460 690 600 610 740 660 900 590 1040 650 1200 590 1320 630 1440 600V573z" fill="#132636" opacity=".35"/>
+   <g opacity=".9"><path d="M1040 700l46-26 46 26v52l-46 26-46-26z" fill="#1F3B2C"/><path d="M1040 752l46 26 46-26v12l-46 26-46-26z" fill="#0E1F16"/><rect x="1078" y="690" width="14" height="22" fill="#D9C08A"/><path d="M1074 690l11-12 11 12z" fill="#B5443A"/></g>
+  </svg>
+  <svg class="fjart fjtel" viewBox="0 0 390 330" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+   <defs><linearGradient id="fjsk2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07111B"/><stop offset=".64" stop-color="#0E2738"/><stop offset=".92" stop-color="#2B3448"/><stop offset=".93" stop-color="#0B1D2A"/><stop offset="1" stop-color="#08131C"/></linearGradient></defs>
+   <rect width="390" height="330" fill="url(#fjsk2)"/>
+   <ellipse class="fjaur" cx="250" cy="120" rx="220" ry="26" fill="#5FE0B0" opacity=".18" transform="rotate(-10 250 120)"/>
+   <g transform="translate(0 -40)">
+    <circle cx="300" cy="330" r="46" fill="#F0A64A" opacity=".25"/><circle cx="300" cy="330" r="22" fill="#F6C27A" opacity=".6"/>
+    <path d="M0 345L50 280 90 312 150 240 205 300 255 250 300 300 345 260 390 290V346H0z" fill="#1B3346"/>
+    <path d="M150 240l18 20-12-3-10 9zM255 250l16 18-10-3z" fill="#D9EAF0" opacity=".85"/>
+    <path d="M0 346L70 300 130 330 200 290 270 325 330 300 390 320V346z" fill="#132636"/>
+   </g>
+  </svg>`;
+}
+function fjItem(lb,fn,o){o=o||{};
+  return `<button class="fjmi${o.on?' on':''}" onclick="${fn}"${o.on?' aria-describedby="fjsub0"':''}><span class="fjbar" aria-hidden="true"></span><span class="fjtx"><span class="fjlb">${lb}</span>${o.x?` <small class="fjx">${o.x}</small>`:''}${o.sub?`<span class="fjsub"${o.on?' id="fjsub0"':''}>${o.sub}</span>`:''}</span>${o.on?FJTRI:''}</button>`;
+}
 function showMenu(){
   if(NET.role){landHide();if(NET.role==='host'&&NET.lobby&&!NET.started)showLobby();else showRoomMenu();return;}
   closeModal();
   const l=document.getElementById('land');if(!l){return;}
-  const sv=saveInfo(),last=!!LS.raw(LASTKEY),dk=todayKey(),dd=(LS.get('ta-daily',{})||{})[dk],st=loadStats(),L=plLevel(),u=AUTH.user;
+  const sv=saveInfo(),dk=todayKey(),dd=(LS.get('ta-daily',{})||{})[dk],st=loadStats(),L=plLevel(),u=AUTH.user,ig=inGame();
   LANDM='hub';
   l.classList.add('on');document.body.classList.add('landon');
-  const li=$('#landin');li.className='landin hubm hub2m';
-  const tabB=(t,ic,lb,fn)=>`<button data-t="${t}" aria-current="${HUBTAB===t?'page':'false'}" onclick="${fn}">${mi(ic)}<span>${lb}</span></button>`;
-  li.innerHTML=`<div class="hub2" data-tab="${HUBTAB}">
-   <header class="h2top">
-    <img class="h2logo" data-logo="1" src="${logoSrc()}" width="760" height="253" alt="${logoAlt()}">
-    <div class="h2side"><div class="h2sr"><button class="h2me" onclick="showSettings('acct')" title="Nombre, cuenta e idioma">${avatarHTML(46)}<span class="h2mi"><b>${PNAME?esc(PNAME):'Jugador'}</b><span class="h2lv">Nivel ${L.lv}</span><span class="h2bar" title="${L.max?'Nivel máximo alcanzado':L.left+' de experiencia para el nivel '+(L.lv+1)}"><i style="width:${L.pct}%"></i></span></span></button>${u?'':`<button class="btn h2login" onclick="showLogin()">Iniciar sesión</button>`}</div>${u?'':`<div class="h2note"><b>Modo invitado.</b> Tu progreso queda solo en este dispositivo.</div>`}</div>
+  const li=$('#landin');li.className='landin hubm fjm';
+  let items='';
+  if(ig)items+=fjItem('Continuar','landHide()',{on:1,sub:`Turno ${G.turn||1} · la partida está en pausa`});
+  else if(sv)items+=fjItem('Continuar','resumeGame()',{on:1,sub:`Turno ${sv.turn} · ${esc(sv.names[0]||'Tú')} y ${Math.max(0,sv.names.length-1)} rivales`});
+  else items+=fjItem('Jugar','showStart()',{on:1,sub:'Partida rápida: elige mapa, rivales y dificultad'});
+  if(ig||sv)items+=fjItem('Nueva partida','showStart()');
+  items+=fjItem('Campaña','showCampaign()',{x:`${campDone()} / ${CAMP.length}`});
+  items+=fjItem('Partida diaria','startDaily()',{x:dd?(dd.won?'Ganada':'Jugada hoy'):''});
+  items+=fjItem('Multijugador','showNetMenu()',{x:u?'':'Requiere cuenta'});
+  items+=fjItem('Tutorial','playTutorial()');
+  const ach=ACH.filter(a=>st.ach[a.id]).length;
+  const nm=PNAME?esc(PNAME):'Jugador';
+  const cont=ig?'landHide()':sv?'resumeGame()':'';
+  const plist=ig?G.players.map((p,i)=>[p.name,PCOL[i]]):sv?sv.names.map((n,i)=>[n,PCOL[i]]):[];
+  const aside=cont?`<aside class="fjsave" aria-label="${ig?'Partida en curso':'Partida guardada'}"><button class="fjsv" onclick="${cont}">
+     <span class="fjthumb" aria-hidden="true">${miniBoard()}</span>
+     <span class="fjsvb"><span class="fjsvh"><b>${ig?'Partida en curso':'Partida guardada'}</b><span>${ig?`Turno ${G.turn||1}`:fmtDate(sv.at)}</span></span>
+     <span class="fjpl">${plist.map(([n,c])=>`<span><i style="background:${c}"></i>${esc(n)}</span>`).join('')}</span>
+     <span class="fjhint"><kbd class="fjk on">Enter</kbd>para continuar</span></span></button></aside>`:'';
+  li.innerHTML=`<div class="fj">
+   ${fjArt()}<div class="fjshade" aria-hidden="true"></div>
+   <header class="fjtop">
+    <div class="fjbrand"><h1><img class="fjlogo" data-logo="1" src="${logoSrc()}" width="760" height="253" alt="${logoAlt()}"></h1><p class="fjtag">Construye, comercia y conquista el fin del mundo.</p></div>
+    <button class="fjme" onclick="showSettings('acct')" aria-label="${nm}, nivel ${L.lv}. Nombre, cuenta e idioma">
+     <span class="fjmt"><b>${nm}</b><span>Nivel ${L.lv} · ${st.games||0} partidas · ${st.wins||0} victorias</span><span class="fjxp" title="${L.max?'Nivel máximo alcanzado':L.left+' de experiencia para el nivel '+(L.lv+1)}"><i style="width:${L.pct}%"></i></span></span>
+     ${avatarHTML(58)}<span class="fjlv">Nivel ${L.lv}</span></button>
    </header>
-   ${u?'':`<div class="h2guest"><span><b>Modo invitado.</b> Tu progreso queda solo en este dispositivo.</span><button class="btn" onclick="showLogin()">Iniciar sesión</button></div>`}
-   <div class="h2grid">
-    <section class="h2play">
-     <h3 class="hsec">${inGame()?'Partida en curso':sv?'Partida guardada':'Jugar'}</h3>
-     <div class="h2hero">
-      <div class="h2heroimg" aria-hidden="true">${miniBoard()}</div>
-      <div class="h2herotx"><span class="h2chip">${inGame()?'En curso':sv?'Guardada':'Partida rápida'}</span>
-       <h2>${inGame()||sv?'Sigue donde quedaste':'Funda tu colonia'}</h2>
-       <p>${inGame()?`Turno ${G.turn||1} · la partida queda en pausa mientras estás en el menú.`:sv?`Turno ${sv.turn} · ${esc(sv.names.join(', '))} · ${fmtDate(sv.at)}`:'Elige un escenario, tus rivales y la dificultad en una sola pantalla.'}</p>
-       <div class="h2cta">${inGame()?`<button class="btn primary big" onclick="landHide()">${mi('play')}<span>Continuar</span></button><button class="btn big" onclick="toggleView3d()">${mi('palette')}<span>${$('#v3d')&&$('#v3d').classList.contains('on')?'Ver en 2D':'Ver en 3D'}</span></button><button class="btn big" onclick="showStart()">Nueva partida</button>`:sv?`<button class="btn primary big" onclick="resumeGame()">${mi('play')}<span>Continuar</span></button><button class="btn big" onclick="showStart()">Nueva partida</button>`:`<button class="btn primary big" onclick="showStart()">${mi('play')}<span>Jugar ahora</span></button>`}</div>
-      </div>
-      <div class="h2modes2" role="group" aria-label="Otros modos de juego">
-       <span class="h2ml">Otros modos</span>
-       ${h2mode('flag','Campaña',`${campDone()} de ${CAMP.length} misiones`,'showCampaign()')}
-       ${h2mode('cal','Partida diaria',dd?(dd.won?`Ganada en ${dd.rounds} rondas`:'Jugada hoy'):'El mapa del día','startDaily()')}
-       ${h2mode('book','Tutorial','Aprende en 10 min','playTutorial()')}
-      </div>
-     </div>
-     <h3 class="hsec">Multijugador</h3>
-     <button class="h2net" onclick="showNetMenu()"><span class="hx"><i>${mi('users')}</i></span><span class="ht"><b>Multijugador en línea</b><small>${u?'Crea una sala o únete con un código · hasta 6 jugadores':'Juega con amigos en salas con código · requiere cuenta'}</small></span><span class="h2go">${u?'Entrar':'Iniciar sesión'}${mi('chev')}</span></button>
-    </section>
-    <aside class="h2prog">
-     <h3 class="hsec">Tu progreso</h3>
-     <div class="h2stat">${hexStat(st.games,'Partidas')}${hexStat(st.wins,'Victorias')}${hexStat(ACH.filter(a=>st.ach[a.id]).length+'/'+ACH.length,'Logros')}</div>
-     <div class="h2rows">
-      ${h2row('users','Perfil y marcador','Contra tus amigos','showProfile()')}
-      ${h2row('trophy','Estadísticas y logros','Récords y medallas','showStats()')}
-      ${h2row('list','Reglas y costos','Referencia rápida','showRules()')}
-     </div>
-     <h3 class="hsec">Configuración</h3>
-     <div class="h2rows">
-      ${h2row('gear','Ajustes','Tablero, apariencia, sonido, idioma y cuenta',"showSettings('board')")}
-      ${isStandalone()?'':h2row('install','Instalar app','Juega a pantalla completa y sin conexión','installApp()')}
-     </div>
-    </aside>
-   </div>
-   <div class="h2foot"><span>v${APPVER} · versión de prueba de diseño</span></div>
+   <nav class="fjnavm" aria-label="Menú principal">${items}
+    ${u?'':`<p class="fjguest">Modo invitado: tu progreso queda solo en este dispositivo. <button class="fjlink" onclick="showLogin()">Iniciar sesión</button></p>`}
+   </nav>
+   ${aside}
+   <footer class="fjfoot">
+    <button onclick="showProgress()"><kbd class="fjk">P</kbd>Progreso</button>
+    <button onclick="showSettings('board')"><kbd class="fjk">Esc</kbd>Ajustes</button>
+    ${isStandalone()?'':`<button onclick="installApp()">Instalar app</button>`}
+    <span class="fjver"><span>v${APPVER} · versión de prueba de diseño</span></span>
+   </footer>
   </div>
-  <nav class="h2tabs" aria-label="Secciones">${tabB('play','home','Jugar',"hubTab('play')")}${tabB('prog','trophy','Progreso',"hubTab('prog')")}${tabB('net','users','En línea','showNetMenu()')}${tabB('set','gear','Ajustes',"showSettings('board')")}</nav>`;
-  {const nv=li.querySelector('nav.h2tabs'),old=document.getElementById('h2nav');if(old)old.remove();if(nv){nv.id='h2nav';document.body.appendChild(nv);}}
+  <nav class="fjtabs" aria-label="Secciones"><button onclick="showProgress()">${mi('trophy')}<span>Progreso</span></button><button onclick="showSettings('board')">${mi('gear')}<span>Ajustes</span></button></nav>`;
+  {const nv=li.querySelector('nav.fjtabs'),old=document.getElementById('h2nav');if(old)old.remove();if(nv){nv.id='h2nav';document.body.appendChild(nv);}}
   l.scrollTop=0;
   if(SETTAB)showSettings(SETTAB);
 }
-function setX(tab,fn){SETTAB=tab;fn();if(!$('#land.on'))showSettings(tab);}
-function showSettings(tab){
-  const keep=SETTAB===tab&&$('#sbody')?$('#sbody').scrollTop:0;
-  SETTAB=tab=tab||'board';
-  const seg=(opts)=>`<div class="seg" role="group">${opts.map(([lb,on,fn])=>`<button class="${on?'on':''}" aria-pressed="${on}" onclick="${fn}">${lb}</button>`).join('')}</div>`;
-  const row=(t,d,c)=>`<div class="srow"><div><b>${t}</b><small>${d}</small></div>${c}</div>`;
-  const T={board:'Tablero',look:'Apariencia',layout:'Disposición',sound:'Sonido',acct:'Cuenta'};
-  let body='';
-  if(tab==='board')body=row('Vista del tablero','Plano para jugar rápido o en relieve (beta).',seg([['2D',!view3d(),"setX('board',()=>setView('2d'))"],['3D',view3d(),"setX('board',()=>setView('3d'))"]]))
-    +row('Estilo del mapa 2D','Clásico o mapa antiguo de navegante.',seg([['Clásico',MAPSKIN!=='old',"setX('board',()=>setSkin(''))"],['Antiguo',MAPSKIN==='old',"setX('board',()=>setSkin('old'))"]]))
-    +row('Tema, color, pueblos y castillos','Están en la pestaña Apariencia.',`<button class="btn" onclick="showSettings('look')">Ir a Apariencia</button>`);
-  if(tab==='look')body=persTab();
-  if(tab==='layout')body=row('Disposición en partida','Pantalla completa: el tablero ocupa toda la pantalla con los controles encima. Clásica: encabezado y paneles al costado.',seg([['Pantalla completa',isCompact(),"setX('layout',()=>setCompact(true))"],['Clásica',!isCompact(),"setX('layout',()=>setCompact(false))"]]))+row('Modo daltonismo','Colores y símbolos pensados para distinguirse sin depender del color.',seg([['Sí',CBP.on,"setPalette(true);showSettings('layout')"],['No',!CBP.on,"setPalette(false);showSettings('layout')"]]));
-  if(tab==='sound')body=row('Efectos de sonido','Dados, construcciones y tratos.',seg([['Sí',SND.on,"if(!SND.on)toggleSound();showSettings('sound')"],['No',!SND.on,"if(SND.on)toggleSound();showSettings('sound')"]]))
-    +row('Volumen de efectos','',`<input type="range" min="0" max="100" value="${Math.round((SND.vol??.6)*100)}" oninput="setVol(this.value)" style="width:160px">`)+row('Música','Música ambiente durante la partida.',seg([['Sí',MUS.on,"if(!MUS.on)toggleMusic();showSettings('sound')"],['No',!MUS.on,"if(MUS.on)toggleMusic();showSettings('sound')"]]))+row('Volumen de música','',`<input type="range" min="0" max="100" value="${Math.round((MUS.vol??.35)*100)}" oninput="setMVol(this.value)" style="width:160px">`);
-  if(tab==='acct')body=row('Idioma','Textos del juego.',`<div class="seg">${Object.keys(LANGS).map(k=>`<button class="${k===LANG?'on':''}" onclick="SETTAB='acct';setLang('${k}');showMenu()">${LANGS[k]}</button>`).join('')}</div>`)
-    +row('Nombre','Cómo te ven los demás (máx. 14 caracteres).',`<button class="btn" onclick="SETTAB=null;showWelcome()">Cambiar nombre</button>`)
-    +row('Cuenta',AUTH.user?esc(AUTH.user.email||'Conectado'):'Modo invitado: el progreso queda en este dispositivo.',AUTH.user?`<button class="btn" onclick="SETTAB=null;showAccount()">Cuenta</button>`:`<button class="btn primary" onclick="SETTAB=null;showLogin()">Iniciar sesión</button>`);
-  openModal(`<div class="sets"><div class="sethead"><h2>Ajustes</h2></div>
-   <div class="stabs" role="tablist">${Object.keys(T).map(k=>`<button role="tab" aria-selected="${k===tab}" class="${k===tab?'on':''}" onclick="showSettings('${k}')">${T[k]}</button>`).join('')}</div>
-   <div class="sbody" id="sbody">${body}</div>
-   <div class="mact"><button class="btn primary" onclick="SETTAB=null;closeModal()">Listo</button></div></div>`,true);
-  const sb=$('#sbody');if(sb)sb.scrollTop=keep;
+function showProgress(){
+  const st=loadStats();
+  openModal(`<h2>Tu progreso</h2>
+   <div class="h2stat">${hexStat(st.games,'Partidas')}${hexStat(st.wins,'Victorias')}${hexStat(ACH.filter(a=>st.ach[a.id]).length+'/'+ACH.length,'Logros')}</div>
+   <div class="h2rows">
+    ${h2row('users','Perfil y marcador','Contra tus amigos','showProfile()')}
+    ${h2row('trophy','Estadísticas y logros','Récords y medallas','showStats()')}
+    ${h2row('list','Reglas y costos','Referencia rápida','showRules()')}
+    ${isStandalone()?'':h2row('install','Instalar app','Juega a pantalla completa y sin conexión','installApp()')}
+   </div>
+   <div class="mact"><button class="btn primary" onclick="showMenu()">Volver</button></div>`);
 }
+const FJTABS={board:'Juego',look:'Apariencia',sound:'Sonido',a11y:'Accesibilidad',acct:'Cuenta'};
+function setX(tab,fn){SETTAB=tab;fn();if(!$('#land.on'))showSettings(tab);}
+function fjCyc(lb,opts,i,desc){
+  const n=opts.length,p=opts[(i-1+n)%n],q=opts[(i+1)%n];
+  return `<div class="fjr"><div class="fjrl"><b>${lb}</b>${desc?`<small>${desc}</small>`:''}</div><div class="fjcy" role="group" aria-label="${lb}"><button aria-label="Anterior: ${p[0]}" onclick="${p[1]}">‹</button><b aria-live="polite">${opts[i][0]}</b><button aria-label="Siguiente: ${q[0]}" onclick="${q[1]}">›</button></div></div>`;
+}
+const fjRow=(lb,c,desc)=>`<div class="fjr"><div class="fjrl"><b>${lb}</b>${desc?`<small>${desc}</small>`:''}</div><div class="fjrc">${c}</div></div>`;
+const fjYN=(lb,on,fnOn,fnOff,desc)=>fjCyc(lb,[['Sí',fnOn],['No',fnOff]],on?0:1,desc);
+const fjH=t=>`<h3 class="fjh">${t}</h3>`;
+function fjLook(){
+  const net=typeof NET!=='undefined'&&NET.role,seat=net?0:Math.min(STYSEAT,5),civ=styOf(seat).t,rnd=!net&&styRnd();
+  setTimeout(civ3dMount,260);
+  const tabs=net||rnd?'':`<div class="civp" role="group" aria-label="Jugador">${[0,1,2,3,4,5].map(i=>`<button class="btn${i===seat?' on':''}" data-seat="${i}" onclick="setStySeat(${i})" aria-pressed="${i===seat}"><span class="sw" style="background:${PCOL[i]}"></span>${i===0?'Tú':'J'+(i+1)}</button>`).join('')}</div>`;
+  const list=`<div class="fjcv" role="group" aria-label="Civilización">${Object.keys(STYN).map(id=>`<button class="btn${civ===id?' on':''}" data-civ="${id}" onclick="setCiv(${seat},'${id}')" aria-pressed="${civ===id}">${STYN[id]}</button>`).join('')}</div>`;
+  const ti=Math.max(0,THEMES.findIndex(t=>t[0]===THEME));
+  const rob=[['Ladrón',"setRobSkin('thief');showSettings('look')"],['Puma',"setRobSkin('puma');showSettings('look')"],['Original',"setRobSkin('ori');showSettings('look')"]];
+  const rows=fjRow('Tu color',`<div class="fjsw" role="group" aria-label="Tu color">${MYCOLS.map((c,i)=>`<button class="${i===MYCOL?'on':''}" style="background:${c[1]}" onclick="setMyColor(${i})" aria-label="${c[0]}" aria-pressed="${i===MYCOL}"></button>`).join('')}</div>`,CBP.on?'Con el modo daltonismo se usan colores especiales.':'')
+    +fjCyc('Tema del tablero',THEMES.map(t=>[t[1],`setTheme('${t[0]}')`]),ti)
+    +fjCyc('Ficha del ladrón',rob,ROBSKIN==='puma'?1:ROBSKIN==='ori'?2:0,'Solo cambia su aspecto y su nombre.')
+    +(net?'':fjCyc('Rivales de la IA',[['Los que elijo','setStyRnd(false)'],['Al azar','setStyRnd(true)']],rnd?1:0,rnd?'Cada rival recibe una civilización al azar en cada partida.':'Elige arriba la civilización de cada rival.'))
+    +fjYN('Iniciales sobre construcciones',MARKS,'setMarks(true)','setMarks(false)','La inicial de cada jugador sobre sus pueblos y castillos en 3D.');
+  return `<div class="civw fjlook"><section class="fjcivs" aria-labelledby="fjh-civ"><div class="fjch"><h3 class="fjh" id="fjh-civ">Civilización</h3><span>Pueblos, castillos y senderos</span></div>${tabs}${list}<div class="fjrows">${rows}</div></section>${civPv(civ)}</div>`;
+}
+function showSettings(tab){
+  if(tab==='layout')tab='board';
+  const keep=SETTAB===tab&&$('#sbody')?$('#sbody').scrollTop:0;
+  SETTAB=tab=FJTABS[tab]?tab:'board';
+  let body='';
+  if(tab==='board')body=fjCyc('Vista del tablero',[['2D',"setX('board',()=>setView('2d'))"],['3D (beta)',"setX('board',()=>setView('3d'))"]],view3d()?1:0,'Plano para jugar rápido o en relieve.')
+    +fjCyc('Estilo del mapa 2D',[['Clásico',"setX('board',()=>setSkin(''))"],['Antiguo',"setX('board',()=>setSkin('old'))"]],MAPSKIN==='old'?1:0,'Clásico o mapa antiguo de navegante.')
+    +fjCyc('Disposición en partida',[['Pantalla completa',"setX('board',()=>setCompact(true))"],['Clásica',"setX('board',()=>setCompact(false))"]],isCompact()?0:1,'Pantalla completa: el tablero ocupa todo con los controles encima.')
+    +fjH('Partidas en línea')
+    +[['chat','Chat y reacciones','Botón de chat y mensajes de la sala.'],['alert','Aviso de turno','Sonido y título de la pestaña cuando te toca.'],['vib','Vibración','Vibra el teléfono al empezar tu turno.'],['notif','Notificación del sistema','Avisa cuando te toca y la pestaña está en segundo plano.']].map(o=>fjYN(o[1],OPT[o[0]],`setOpt('${o[0]}',true)`,`setOpt('${o[0]}',false)`,o[2])).join('');
+  if(tab==='look')body=fjLook();
+  if(tab==='sound')body=fjYN('Efectos de sonido',SND.on,"if(!SND.on)toggleSound();showSettings('sound')","if(SND.on)toggleSound();showSettings('sound')",'Dados, construcciones y tratos.')
+    +fjRow('Volumen de efectos',`<input type="range" min="0" max="100" value="${Math.round((SND.vol??.6)*100)}" oninput="setVol(this.value)" aria-label="Volumen de efectos">`)
+    +fjYN('Música',MUS.on,"if(!MUS.on)toggleMusic();showSettings('sound')","if(MUS.on)toggleMusic();showSettings('sound')",'Música ambiente durante la partida.')
+    +fjRow('Volumen de música',`<input type="range" min="0" max="100" value="${Math.round((MUS.vol??.35)*100)}" oninput="setMVol(this.value)" aria-label="Volumen de música">`);
+  if(tab==='a11y')body=fjYN('Letra grande',OPT.big,"setOpt('big',true)","setOpt('big',false)",'Agranda textos y botones de los paneles.')
+    +fjYN('Alto contraste',OPT.hc,"setOpt('hc',true)","setOpt('hc',false)",'Fondo negro, textos blancos y bordes marcados.')
+    +fjYN('Modo daltonismo',CBP.on,"setPalette(true);showSettings('a11y')","setPalette(false);showSettings('a11y')",'Colores y símbolos que se distinguen sin depender del color.');
+  if(tab==='acct'){const lk=Object.keys(LANGS);
+    body=fjCyc('Idioma',lk.map(k=>[LANGS[k],`SETTAB='acct';setLang('${k}');showMenu()`]),Math.max(0,lk.indexOf(LANG)),'Textos del juego.')
+    +fjRow('Nombre',`<button class="fjbtn" onclick="SETTAB=null;showWelcome()">Cambiar</button>`,`${PNAME?esc(PNAME):'Sin nombre'} · máximo 14 caracteres.`)
+    +fjRow('Cuenta',AUTH.user?`<button class="fjbtn" onclick="SETTAB=null;showAccount()">Ver cuenta</button>`:`<button class="fjbtn on" onclick="SETTAB=null;showLogin()">Iniciar sesión</button>`,AUTH.user?esc(AUTH.user.email||'Conectado'):'Modo invitado: el progreso queda en este dispositivo.')
+    +(isStandalone()?'':fjRow('Instalar app',`<button class="fjbtn" onclick="SETTAB=null;installApp()">Instalar</button>`,'Pantalla completa y sin conexión.'));}
+  const tk=Object.keys(FJTABS);
+  openModal(`<div class="fjset" data-tab="${tab}"><header class="fjsh"><div class="fjst"><img src="/assets/logo-mark.svg" width="48" height="52" alt="Tierra Austral"><h2>Ajustes</h2></div>
+    <button class="fjx" onclick="SETTAB=null;closeModal()" aria-label="Cerrar ajustes"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2"/></svg></button>
+    <nav class="fjtb" role="tablist" aria-label="Secciones"><kbd class="fjk">Q</kbd>${tk.map(k=>`<button role="tab" aria-selected="${k===tab}" class="${k===tab?'on':''}" onclick="showSettings('${k}')">${FJTABS[k]}</button>`).join('')}<kbd class="fjk">E</kbd></nav></header>
+   <div class="fjsb" id="sbody" role="tabpanel">${body}</div>
+   <div class="mact fjsf"><span class="fjkh"><kbd class="fjk">Q</kbd><kbd class="fjk">E</kbd>Cambiar sección</span><button class="btn primary" onclick="SETTAB=null;closeModal()"><kbd class="fjk on">Esc</kbd>Volver</button></div></div>`,true);
+  $('#modal').classList.add('fjs');
+  const sb=$('#sbody');if(sb)sb.scrollTop=keep;
+  const on=document.querySelector('.fjtb button.on');if(on&&on.scrollIntoView)try{on.scrollIntoView({block:'nearest',inline:'nearest'});}catch(e){}
+}
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  const t=e.target,typing=t&&t.matches&&t.matches('input:not([type=range]),textarea,select,[contenteditable]');
+  if(typing)return;
+  const m=document.querySelector('#modal.open.fjs');
+  if(m){
+    if(e.key==='Escape'){e.preventDefault();SETTAB=null;closeModal();return;}
+    if(e.key==='q'||e.key==='Q'||e.key==='e'||e.key==='E'){const k=Object.keys(FJTABS),i=k.indexOf(SETTAB);if(i<0)return;e.preventDefault();showSettings(k[(i+(/e/i.test(e.key)?1:k.length-1))%k.length]);}
+    return;
+  }
+  if(document.querySelector('#modal.open')||!landOpen()||LANDM!=='hub'||!document.querySelector('#landin.fjm'))return;
+  if(e.key==='Escape'){e.preventDefault();showSettings('board');return;}
+  if(e.key==='p'||e.key==='P'){e.preventDefault();showProgress();return;}
+  if(e.key==='Enter'&&!(t&&t.closest&&t.closest('button'))){const b=document.querySelector('.fjmi.on');if(b){e.preventDefault();b.click();}return;}
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){const bs=[...document.querySelectorAll('.fjmi')];if(!bs.length)return;e.preventDefault();
+    const i=bs.indexOf(document.activeElement);bs[i<0?0:(i+(e.key==='ArrowDown'?1:bs.length-1))%bs.length].focus();}
+});
 
 /* ===================== PRUEBA DE DISEÑO: comercio por necesidad, acción contextual, crónica y ayudas del tablero ===================== */
 /* --- acción contextual --- */
