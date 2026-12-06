@@ -13,7 +13,10 @@ CIVS={'got':('gotico/casa.js','gotico/castillo.js','senderos/gotico.js',.36,.5),
       'gre':('grecia/casa.js','grecia/castillo.js','senderos/grecia.js',.36,.5),
       'may':('maya/casa.js','maya/castillo.js','senderos/maya.js',.36,.5),
       'azt':('azteca/casa.js','azteca/castillo.js','senderos/azteca.js',.36,.5),
-      'rus':('ruso/casa.js','ruso/castillo.js','senderos/ruso.js',.36,.5)}
+      'rus':('ruso/casa.js','ruso/castillo.js','senderos/ruso.js',.36,.5),
+      'per':('persa/casa.js','persa/castillo.js','senderos/persa.js',.36,.5),
+      'mes':('mesopotamia/casa.js','mesopotamia/castillo.js','senderos/mesopotamia.js',.36,.5),
+      'ind':('indo/casa.js','indo/castillo.js','senderos/indo.js',.36,.5)}
 sk=open(R+'/tools/skins/skins.json').read()
 t=open('/home/claude/taller3d/index.html',encoding='utf8').read().split('\n')
 i0=next(i for i,l in enumerate(t) if l.startswith('const clamp = '));i1=next(i for i,l in enumerate(t) if l.startswith('const mirror = '))
