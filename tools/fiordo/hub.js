@@ -44,7 +44,7 @@ function showMenu(){
   const li=$('#landin');li.className='landin hubm fjm';
   let items='';
   if(ig)items+=fjItem('Continuar','landHide()',{on:1,sub:`Turno ${G.turn||1} · la partida está en pausa`});
-  else if(sv)items+=fjItem('Continuar','resumeGame()',{on:1,sub:`Turno ${sv.turn} · ${esc(sv.names[0]||'Tú')} y ${Math.max(0,sv.names.length-1)} rivales`});
+  else if(sv)items+=fjItem('Continuar','resumeGame()',{on:1,sub:`Turno ${sv.turn} · ${esc(niceCase(sv.names[0])||'Tú')} y ${Math.max(0,sv.names.length-1)} rivales`});
   else items+=fjItem('Jugar','showStart()',{on:1,sub:'Partida rápida: elige mapa, rivales y dificultad'});
   if(ig||sv)items+=fjItem('Nueva partida','showStart()');
   items+=fjItem('Campaña','showCampaign()',{x:`${campDone()} / ${CAMP.length}`});
@@ -55,7 +55,7 @@ function showMenu(){
   const ach=ACH.filter(a=>st.ach[a.id]).length;
   const nm=PNAME?esc(PNAME):'Jugador';
   const cont=ig?'landHide()':sv?'resumeGame()':'';
-  const plist=ig?G.players.map((p,i)=>[p.name,PCOL[i]]):sv?sv.names.map((n,i)=>[n,PCOL[i]]):[];
+  const plist=ig?G.players.map((p,i)=>[niceCase(p.name),PCOL[i]]):sv?sv.names.map((n,i)=>[niceCase(n),PCOL[i]]):[];
   const aside=cont?`<aside class="fjsave" aria-label="${ig?'Partida en curso':'Partida guardada'}"><button class="fjsv" onclick="${cont}">
      <span class="fjthumb" aria-hidden="true" style="background-image:url(/assets/partida-mesa.jpg)"></span>
      <span class="fjsvb"><span class="fjsvh"><b>${ig?'Partida en curso':'Partida guardada'}</b><span>${ig?`Turno ${G.turn||1}`:fmtDate(sv.at)}</span></span>
@@ -121,6 +121,7 @@ function fjLook(){
     +fjYN('Iniciales sobre construcciones',MARKS,'setMarks(true)','setMarks(false)','La inicial de cada jugador sobre sus pueblos y castillos en 3D.');
   return `<div class="civw fjlook"><section class="fjcivs" aria-labelledby="fjh-civ"><div class="fjch"><h3 class="fjh" id="fjh-civ">Civilización</h3><span>Pueblos, castillos y senderos</span></div>${tabs}${list}<div class="fjrows">${rows}</div></section>${civPv(civ)}</div>`;
 }
+function fjTbEdge(n){const w=n&&n.parentNode;if(!w)return;const m=n.scrollWidth-n.clientWidth;w.classList.toggle('cl',n.scrollLeft>4);w.classList.toggle('cr',m>4&&n.scrollLeft<m-4);}
 function showSettings(tab){
   if(tab==='layout')tab='board';
   const keep=SETTAB===tab&&$('#sbody')?$('#sbody').scrollTop:0;
@@ -147,12 +148,13 @@ function showSettings(tab){
   const tk=Object.keys(FJTABS);
   openModal(`<div class="fjset" data-tab="${tab}"><header class="fjsh"><div class="fjst"><img src="/assets/logo-mark.svg" width="48" height="52" alt="Tierra Austral"><h2>Ajustes</h2></div>
     <button class="fjx" onclick="SETTAB=null;closeModal()" aria-label="Cerrar ajustes"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2"/></svg></button>
-    <nav class="fjtb" role="tablist" aria-label="Secciones"><kbd class="fjk">Q</kbd>${tk.map(k=>`<button role="tab" aria-selected="${k===tab}" class="${k===tab?'on':''}" onclick="showSettings('${k}')">${FJTABS[k]}</button>`).join('')}<kbd class="fjk">E</kbd></nav></header>
+    <div class="fjtbw"><nav class="fjtb" role="tablist" aria-label="Secciones" onscroll="fjTbEdge(this)"><kbd class="fjk">Q</kbd>${tk.map(k=>`<button role="tab" aria-selected="${k===tab}" class="${k===tab?'on':''}" onclick="showSettings('${k}')">${FJTABS[k]}</button>`).join('')}<kbd class="fjk">E</kbd></nav><button class="fjar l" tabindex="-1" aria-hidden="true" onclick="this.parentNode.querySelector('.fjtb').scrollBy({left:-160,behavior:'smooth'})">‹</button><button class="fjar r" tabindex="-1" aria-hidden="true" onclick="this.parentNode.querySelector('.fjtb').scrollBy({left:160,behavior:'smooth'})">›</button></div></header>
    <div class="fjsb" id="sbody" role="tabpanel">${body}</div>
    <div class="mact fjsf"><span class="fjkh"><kbd class="fjk">Q</kbd><kbd class="fjk">E</kbd>Cambiar sección</span><button class="btn primary" onclick="SETTAB=null;closeModal()"><kbd class="fjk on">Esc</kbd>Volver</button></div></div>`,true);
   $('#modal').classList.add('fjs');
   const sb=$('#sbody');if(sb)sb.scrollTop=keep;
-  const on=document.querySelector('.fjtb button.on');if(on&&on.scrollIntoView)try{on.scrollIntoView({block:'nearest',inline:'nearest'});}catch(e){}
+  const on=document.querySelector('.fjtb button.on'),tb=document.querySelector('.fjtb');
+  if(tb){if(on&&tb.scrollWidth>tb.clientWidth){tb.style.scrollBehavior='auto';tb.scrollLeft=on.offsetLeft-(tb.clientWidth-on.offsetWidth)/2;tb.style.scrollBehavior='';}fjTbEdge(tb);requestAnimationFrame(()=>fjTbEdge(tb));}
 }
 document.addEventListener('keydown',e=>{
   if(e.ctrlKey||e.metaKey||e.altKey)return;
