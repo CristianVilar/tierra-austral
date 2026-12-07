@@ -111,3 +111,13 @@ html body:not(.zz) #reactbar .rb{border-radius:0!important}
 @media (max-width:760px){html body:not(.zz) #chatfeed{top:calc(var(--mt,120px) + env(safe-area-inset-top));right:60px}}
 /* el aviso de turno no pasa por debajo de los botones de chat */
 @media (max-width:760px){body:has(#chatbtn.on) #msg{margin-right:56px}}
+
+/* computador: chat y reacciones bajo Cenital y Ajustes, junto a la columna derecha, sin tapar a los jugadores */
+@media (min-width:761px){
+ html body:not(.zz) #chatbtn,html body:not(.zz) #reactbtn{top:78px;width:44px;height:44px;border-radius:0!important;border:0!important;background:rgba(8,19,28,.86)!important;box-shadow:inset 0 0 0 1px rgba(169,216,232,.2)!important}
+ html body:not(.zz) #chatbtn{right:var(--scr,300px)}
+ html body:not(.zz) #reactbtn{right:calc(var(--scr,300px) + 52px)}
+ html body:not(.zz) #reactbar{top:130px;right:var(--scr,300px)}
+ html body:not(.zz) #chatfeed{top:130px;left:auto;right:var(--scr,300px);width:min(300px,30vw)}
+ html body:not(.zz) #chatfeed .ct{font-size:13px;padding:6px 10px}
+}

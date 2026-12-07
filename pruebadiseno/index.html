@@ -1573,6 +1573,16 @@ html body:not(.zz) #modal .sheetx .bbtn[disabled]{cursor:default}
 html body:not(.zz) #modal .sheetx .bbtn[disabled] .bic{color:#A9D8E8}
 html body:not(.zz) #modal .sheetx .bbtn[disabled]>span:not(.bgo){opacity:.55}
 html body:not(.zz) #modal .sheetx .bbtn[disabled] .bgo{display:none}
+/* computador: chat y reacciones bajo Cenital y Ajustes, junto a la columna derecha, sin tapar a los jugadores */
+@media (min-width:761px){
+ html body:not(.zz) #chatbtn,html body:not(.zz) #reactbtn{top:78px;width:44px;height:44px;border-radius:0!important;border:0!important;background:rgba(8,19,28,.86)!important;box-shadow:inset 0 0 0 1px rgba(169,216,232,.2)!important}
+ html body:not(.zz) #chatbtn{right:var(--scr,300px)}
+ html body:not(.zz) #reactbtn{right:calc(var(--scr,300px) + 52px)}
+ html body:not(.zz) #reactbar{top:130px;right:var(--scr,300px)}
+ html body:not(.zz) #chatfeed{top:130px;left:auto;right:var(--scr,300px);width:min(300px,30vw)}
+ html body:not(.zz) #chatfeed .ct{font-size:13px;padding:6px 10px}
+}
+
 /* chat de la sala con la estética Fiordo */
 html body:not(.zz) #chatpanel{background:linear-gradient(180deg,#0f2434,#08131C)!important;border:0!important;border-radius:0!important;box-shadow:inset 0 3px 0 #F0A64A,0 -20px 50px rgba(0,0,0,.5)!important;font-family:var(--font-body)}
 html body:not(.zz) #chatpanel .ch h3{font:900 26px/1 var(--font-display)!important;letter-spacing:.05em;text-transform:uppercase;color:#EEF4F6}
@@ -3904,6 +3914,7 @@ function hudBox(){
 }
 function layoutHud(){
   const R=document.documentElement.style;
+  {const sc=document.querySelector('.sidecol');const q=sc&&sc.getBoundingClientRect();if(q&&q.width)R.setProperty('--scr',Math.max(8,innerWidth-q.left+8)+'px');}
   if(!FB()){['--rt','--mt','--dt','--bl','--sbot'].forEach(v=>R.removeProperty(v));return;}
   const mt=$('#mobtop'),tr=$('#mtopres'),ms=$('#msg');
   let y=(mt?mt.getBoundingClientRect().bottom:0)+6;R.setProperty('--rt',y+'px');
