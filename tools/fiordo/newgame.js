@@ -1,4 +1,4 @@
-const NGTABS={game:'Partida',rivals:'Rivales',map:'Mapa',rules:'Reglas'};
+const NGTABS={game:'Partida',rules:'Reglas'};
 let NGTAB='game';
 function ngTab(t){NGTAB=NGTABS[t]?t:'game';const r=document.querySelector('.fjns');if(!r)return;r.dataset.tab=NGTAB;
   r.querySelectorAll('.fjtb [role=tab]').forEach(b=>{const on=b.dataset.t===NGTAB;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);});
@@ -51,7 +51,8 @@ function showStart(){
     <div class="fjtbw"><nav class="fjtb" role="tablist" aria-label="Secciones" onscroll="fjTbEdge(this)"><kbd class="fjk">Q</kbd>${tk.map(k=>`<button role="tab" data-t="${k}" aria-selected="${k==='game'}" class="${k==='game'?'on':''}" onclick="ngTab('${k}')">${NGTABS[k]}</button>`).join('')}<kbd class="fjk">E</kbd></nav><button class="fjar l" tabindex="-1" aria-hidden="true" onclick="this.parentNode.querySelector('.fjtb').scrollBy({left:-160,behavior:'smooth'})">‹</button><button class="fjar r" tabindex="-1" aria-hidden="true" onclick="this.parentNode.querySelector('.fjtb').scrollBy({left:160,behavior:'smooth'})">›</button></div></header>
    <div class="fjngb">
    <div class="fjsb" id="sbody" role="tabpanel">
-    <section class="ngp" data-p="game">
+    <div class="ngp ngcols" data-p="game"><div class="ngc">
+    <section>
      <h3 class="fjh">Escenario</h3>
      <div class="scnp" role="group" aria-label="Escenarios rápidos">${SCN.map(x=>`<button class="scnb${x[0]==='clasica'?' on':''}" data-k="${x[0]}" onclick="scnPreset('${x[0]}');ngSync()"><b>${x[1]}</b><small>${x[2]}</small></button>`).join('')}</div>
      <h3 class="fjh">Partida</h3>
@@ -61,19 +62,19 @@ function showStart(){
      ${chk('c-spec','Solo mirar','Cuatro rivales de la IA juegan solos y tú observas.',' onchange="rowsChanged()"')}
      ${chk('r-tut','Tutorial guiado','Una tarjeta te explica paso a paso tus primeras jugadas.')}
     </section>
-    <section class="ngp" data-p="rivals">
-     <h3 class="fjh">Dificultad</h3>
+    <section>
+     <h3 class="fjh">Rivales</h3>
      ${row('Todos los rivales','Fácil se distrae y regala tratos; difícil planifica y bloquea al líder.',`<select id="df-all" onchange="dfAll(this.value);ngSync()" aria-label="Igualar dificultad"><option value="">Igualar a…</option>${Object.keys(DIFFN).map(d=>`<option value="${d}">${DIFFN[d]}</option>`).join('')}</select>`)}
      <div id="df-rows"></div>
-    </section>
-    <section class="ngp" data-p="map">
+    </section></div>
+    <div class="ngc"><section>
      <h3 class="fjh">Mapa</h3>
      ${row('Tipo de mapa','Cómo se reparten terrenos y números.',`<select id="c-map" onchange="mapChanged();ngSync()" aria-label="Tipo de mapa">${Object.keys(MAPNAMES).map(k=>`<option value="${k}">${MAPNAMES[k]}</option>`).join('')}</select>`,'field')}
-     <div class="fjr" id="map-edit" style="display:none"><div class="fjrl"><b>Mapa propio</b><small>Dibuja o modifica tu mapa.</small></div><div class="fjrc"><button class="fjbtn" type="button" onclick="openEditor()">Crear / editar</button></div></div>
+     <div class="fjr" id="map-edit" style="display:none"><div class="fjrl"><b>Mapa propio</b><small>Dibuja o modifica tu mapa.</small></div><div class="fjrc"><button class="fjbtn" type="button" id="map-edbtn" onclick="openEditor()">Crear mapa</button></div></div>
      ${chk('r-exp','Expansión «Islas lejanas»','Una isla extra al otro lado de un estrecho. Se llega con barcos y el primero en fundar allí gana 1 punto.')}
      ${chk('r-nop','Sin puertos','El mar no tiene puertos: el banco cobra siempre 4:1.')}
-    </section>
-    <section class="ngp" data-p="rules">
+    </section></div></div>
+    <div class="ngp ngcols" data-p="rules"><div class="ngc">
      <h3 class="fjh">Cómo se gana</h3>
      <label class="chk fjr"><input id="r-pts" type="checkbox" checked onchange="ruleGuard('r-pts')"><span class="fjrl"><b>Meta de puntos</b><small>Gana quien llegue primero a <select id="r-tgt" aria-label="Puntos para ganar">${num(3,12,10)}</select> puntos.</small></span></label>
      <label class="chk fjr"><input id="r-lim" type="checkbox" onchange="ruleGuard('r-lim')"><span class="fjrl"><b>Límite de turnos</b><small>Al terminar el turno <input id="r-max" type="number" min="10" max="999" value="100" aria-label="Turnos máximos" oninput="ngSync()"> gana quien tenga más puntos.</small></span></label>
@@ -87,6 +88,7 @@ function showStart(){
       ${row('Todos los jugadores','De 15 a 80 segundos.',`<select id="tm-all" onchange="tmAll(this.value);ngSync()" aria-label="Igualar tiempos"><option value="">Igualar a…</option>${TMOPT.map(t=>`<option value="${t}">${t} s</option>`).join('')}</select>`)}
       <div id="tm-rows"></div>
      </div>
+    </div><div class="ngc">
      <h3 class="fjh">Variantes</h3>
      ${chk('r-obj','Misiones secretas','Cada jugador recibe una misión oculta que da 2 puntos secretos.')}
      <label class="chk fjr"><input id="r-fac" type="checkbox"><span class="fjrl"><b>Facciones</b><small>Cada jugador es un pueblo con una habilidad única. Tu pueblo: <select id="c-fac" aria-label="Tu facción"><option value="rand">Al azar</option>${FACK.map(k=>`<option value="${k}">${FACN[k].n}</option>`).join('')}</select></small></span></label>
@@ -98,10 +100,10 @@ function showStart(){
      <h3 class="fjh">Eventos</h3>
      <label class="chk fjr"><input id="r-ev" type="checkbox"><span class="fjrl"><b>Eventos</b><small>Cada <select id="r-evn" aria-label="Frecuencia de eventos">${num(1,6,3)}</select> rondas ocurre algo inesperado.</small></span></label>
      ${chk('r-wx','Clima extendido','Helada, Crecida y Ventisca se suman a los eventos.')}
-    </section>
+    </div></div>
    </div>
    <aside class="fjnga" aria-label="Vista previa">
-    <div id="map-prev" class="mapprev" aria-hidden="true"></div>
+    <div id="map-prev" class="mapprev" onclick="if($('#c-map').value==='custom')openEditor()"></div>
     <p id="map-desc" class="hintp"></p>
     <button class="fjbtn" type="button" id="map-again" onclick="drawMapPrev()">Ver otro ejemplo</button>
     <div class="fjngsum" aria-live="polite"></div>
