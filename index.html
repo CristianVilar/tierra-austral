@@ -1583,6 +1583,32 @@ html body:not(.zz) #modal .sheetx .bbtn[disabled] .bgo{display:none}
  html body:not(.zz) #chatfeed{top:130px;left:auto;right:var(--scr,300px);width:min(300px,30vw)}
  html body:not(.zz) #chatfeed .ct{font-size:13px;padding:6px 10px}
 }
+/* ---------- ¿A quién robas?: panel pegado a la barra, sin tapar el tablero ---------- */
+html body #modal.open:has(.vicpick){background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;align-items:flex-end;justify-content:flex-start;padding:0;pointer-events:none}
+html body #modal.open:has(.vicpick) .mbox{pointer-events:auto;position:fixed;left:var(--mbc,50%);transform:translateX(-50%);bottom:calc(var(--mbb,100px) + 48px);width:min(900px,calc(100vw - 24px));max-width:none;max-height:none;padding:14px 16px!important;background:rgba(8,19,28,.94)!important;border:0!important;border-radius:0!important;box-shadow:inset 0 3px 0 #E25B4A,inset 0 0 0 1px rgba(169,216,232,.16),0 18px 40px rgba(0,0,0,.5)!important;animation:none}
+html body #modal .mbox:has(.vicpick)>.mx,html body #modal .mbox:has(.vicpick) .mclose{display:none}
+.vicpick{display:flex;align-items:center;gap:18px}
+.vicpick .vpt{flex:none;width:250px}
+.vicpick h2{margin:0!important;font:900 24px/1.05 var(--fj-d,'Big Shoulders Display'),sans-serif!important;letter-spacing:.05em;text-transform:uppercase;color:#EEF4F6!important}
+.vicpick p{margin:3px 0 0;font-size:13px;line-height:1.35;color:#C9DCE5}
+.vicpick .vpl{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+html body .vicpick .vpb{all:unset;box-sizing:border-box;cursor:pointer;min-height:58px;display:flex;align-items:center;gap:12px;padding:0 14px;background:rgba(169,216,232,.05);box-shadow:inset 0 0 0 1px rgba(169,216,232,.2);color:#EEF4F6}
+html body .vicpick .vpb:hover{box-shadow:inset 0 0 0 1px var(--pc),inset 0 -3px 0 var(--pc);background:rgba(169,216,232,.09)}
+html body .vicpick .vpb:focus-visible{outline:2px solid #F0A64A;outline-offset:2px}
+.vicpick .vph{flex:none;width:30px;height:34px;display:grid;place-items:center;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--pc);color:#08131C;font:900 15px var(--fj-d,'Big Shoulders Display'),sans-serif}
+.vicpick .vpn{flex:1;min-width:0}
+.vicpick .vpn b{display:block;font:800 20px/1.05 var(--fj-d,'Big Shoulders Display'),sans-serif;letter-spacing:.04em;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vicpick .vpn small{font-size:12px;color:#9FB8C6}
+.vicpick .vpg{font:900 16px var(--fj-d,'Big Shoulders Display'),sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#F0A64A}
+@media (max-width:760px){
+ html body #modal.open:has(.vicpick) .mbox{left:0;right:0;transform:none;bottom:0;width:100%;background:#08131C!important;padding:16px 12px max(22px,env(safe-area-inset-bottom))!important}
+ .vicpick{flex-direction:column;align-items:stretch;gap:12px}.vicpick .vpt{width:auto}
+ .vicpick .vpl{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html body .vicpick .vpb{min-height:64px;padding:0 12px;gap:10px}.vicpick .vpg{display:none}
+ .vicpick .vpn b{font-size:19px}
+}
+/* ---------- aviso del turno pegado a la barra de acciones (computador y notebook) ---------- */
+html body:not(.zz).msgdock #msg:not(.blank){position:fixed!important;left:var(--mbl)!important;right:auto!important;top:auto!important;bottom:var(--mbb)!important;transform:none!important;max-width:var(--mbw)!important;width:max-content!important;margin:0!important}
 
 /* chat de la sala con la estética Fiordo */
 html body:not(.zz) #chatpanel{background:linear-gradient(180deg,#0f2434,#08131C)!important;border:0!important;border-radius:0!important;box-shadow:inset 0 3px 0 #F0A64A,0 -20px 50px rgba(0,0,0,.5)!important;font-family:var(--font-body)}
@@ -3114,8 +3140,9 @@ function onBoard(k,id){
     if(vics.length===0)done();
     else if(vics.length===1){steal(pid,vics[0]);done();}
     else{
-      G.mode=null;G.pend='victim';G.pendVics=vics;render();
-      openModal(`<h2>¿A quién robas?</h2><div class="row">${vics.map(v=>`<button class="btn" onclick="pickVictim(${v})"><span class="dot" style="display:inline-block;background:${G.players[v].color}"></span> ${G.players[v].name}</button>`).join('')}</div>`);
+      G.mode=null;G.pend='victim';G.pendVics=vics;G.msg='Elige al jugador al que le robarás una carta.';render();
+      const hx=H[id],tn=hx?`${TNAME[hx.type]||''}${hx.num?' '+hx.num:''}`.trim():'';
+      openModal(`<div class="vicpick"><div class="vpt"><h2>¿A quién robas?</h2><p>Le quitas 1 carta al azar.${tn?` El ladrón quedó en ${esc(tn)}.`:''}</p></div><div class="vpl">${vics.map(v=>{const q=G.players[v],n=total(q);return `<button class="vpb" onclick="pickVictim(${v})" style="--pc:${q.color}"><span class="vph">${esc((q.name||'?').trim()[0].toUpperCase())}</span><span class="vpn"><b>${esc(q.name)}</b><small>${n} carta${n===1?'':'s'} en la mano</small></span><span class="vpg">Robar</span></button>`}).join('')}</div></div>`);
       window.pickVictim=v=>{G.pend=null;closeModal();steal(pid,v);done();};
     }
   }
@@ -4039,6 +4066,8 @@ function hudBox(){
 function layoutHud(){
   const R=document.documentElement.style;
   {const sc=document.querySelector('.sidecol');const q=sc&&sc.getBoundingClientRect();if(q&&q.width)R.setProperty('--scr',Math.max(8,innerWidth-q.left+8)+'px');}
+  {const mb=$('#mbar'),a=mb&&mb.innerHTML?mb.getBoundingClientRect():null,dock=!!(a&&a.width&&innerWidth>760);document.body.classList.toggle('msgdock',dock);
+   if(dock){R.setProperty('--mbl',(a.left+10)+'px');R.setProperty('--mbb',(innerHeight-a.top+8)+'px');R.setProperty('--mbw',(a.width-20)+'px');R.setProperty('--mbc',(a.left+a.width/2)+'px');}}
   if(!FB()){['--rt','--mt','--dt','--bl','--sbot'].forEach(v=>R.removeProperty(v));return;}
   const mt=$('#mobtop'),tr=$('#mtopres'),ms=$('#msg');
   let y=(mt?mt.getBoundingClientRect().bottom:0)+6;R.setProperty('--rt',y+'px');
