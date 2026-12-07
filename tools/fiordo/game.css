@@ -1,0 +1,71 @@
+/* ===================== Fiordo: pantalla de partida ===================== */
+:root{--bg:#08131C;--panel:#0c1d29;--panel2:#12293a;--line:rgba(169,216,232,.16);--ink:#EEF4F6;--muted:#8FA9B8;--accent:#F0A64A;--gold:#F0A64A;--gold-ink:#08131C;--surf:#0c1d29;--surf2:#12293a;
+ --font-display:'Big Shoulders Display','Barlow Condensed','Arial Narrow',sans-serif;--font-body:'Instrument Sans','Barlow',system-ui,sans-serif;--font-ui:'Instrument Sans','Barlow',system-ui,sans-serif;
+ --fjp:rgba(8,19,28,.84);--fjl:inset 0 0 0 1px rgba(169,216,232,.16)}
+body:not(.landon){background:radial-gradient(70% 70% at 40% 50%,#123548,#08131C 80%)}
+html body:not(.zz) :is(.app,#mobtop,#mbar,#mtopres,#msg,.bchips,#toast,.zoomc,#v3d) :is(button,.btn,.card,.pc,.mr,.chip,.bchip,.dev,.evchip,.pl,.need,.tag,section,div,span,a){border-radius:0!important}
+/* menú */
+html body:not(.zz) #cmenu{background:var(--fjp)!important;color:var(--ink)!important;border:0!important;box-shadow:var(--fjl)!important;font:800 20px/1 var(--font-display)!important;letter-spacing:.06em;text-transform:uppercase}
+html body:not(.zz) #cmenu:hover{box-shadow:inset 0 0 0 1px #A9D8E8!important}
+/* jugadores */
+html body:not(.zz) #pchips .pc{background:var(--fjp)!important;border:0!important;box-shadow:inset 0 3px 0 var(--pc)!important}
+html body:not(.zz) #pchips .pc.cur{background:rgba(240,166,74,.15)!important;box-shadow:inset 0 3px 0 var(--pc),inset 0 0 0 1px rgba(240,166,74,.55)!important}
+html body:not(.zz) #pchips .pc .pav{border-radius:0!important;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);box-shadow:none!important;border:0!important}
+html body:not(.zz) #pchips .pc b{font-family:var(--font-display)!important;font-weight:900!important}
+html body:not(.zz) #pchips .pc small,html body:not(.zz) #pchips .pc .pcm b{font-family:var(--font-display)!important;letter-spacing:.04em;text-transform:uppercase}
+/* aviso de turno */
+html body:not(.zz) #msg{background:var(--fjp)!important;border:0!important;box-shadow:inset 3px 0 0 var(--accent)!important;color:var(--accent)!important;font-family:var(--font-body)!important;font-weight:600!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+html body:not(.zz) #msg.blank{box-shadow:none!important;background:none!important}
+/* recursos */
+html body:not(.zz) :is(#mbar,#mtopres) .mr{background:var(--fjp)!important;border:0!important;box-shadow:var(--fjl)!important}
+html body:not(.zz) :is(#mbar,#mtopres) .mr b{font-family:var(--font-display)!important;font-weight:900!important}
+html body:not(.zz) :is(#mbar,#mtopres) .mr.z{opacity:.5}
+html body:not(.zz) #mbar{background:var(--fjp)!important;border:0!important;box-shadow:var(--fjl)!important;border-radius:0!important}
+body.compact #mbar{background:linear-gradient(180deg,rgba(8,19,28,0),#08131C 35%)!important;box-shadow:none!important}
+/* acciones */
+html body:not(.zz) #mbar .macts .btn{background:rgba(169,216,232,.05)!important;border:0!important;box-shadow:var(--fjl)!important;color:#C9DCE5!important;font-family:var(--font-display)!important;font-weight:800!important;letter-spacing:.07em;text-transform:uppercase}
+html body:not(.zz) #mbar .macts .btn.on{background:rgba(240,166,74,.15)!important;box-shadow:inset 0 3px 0 var(--accent),inset 0 0 0 1px rgba(240,166,74,.5)!important;color:var(--ink)!important}
+html body:not(.zz) #mbar .macts .btn svg{color:currentColor}
+html body:not(.zz) #mbar .macts .btn[disabled]{opacity:.4}
+html body:not(.zz) #mbar .macts .mpri{background:var(--accent)!important;color:#08131C!important;box-shadow:none!important;font-weight:900!important}
+html body:not(.zz) #mbar .macts .mpri.end{background:var(--accent)!important;color:#08131C!important}
+html body:not(.zz) #mbar .macts .mpri.wait{background:rgba(169,216,232,.05)!important;color:#8FA9B8!important;box-shadow:var(--fjl)!important;opacity:1}
+/* panel lateral */
+html body:not(.zz) .side .card{background:var(--fjp)!important;border:0!important;box-shadow:var(--fjl)!important}
+html body:not(.zz) .side .card h3,html body:not(.zz) #modal .sheetx h3{font:800 20px/1.1 var(--font-display)!important;letter-spacing:.05em;text-transform:uppercase;color:var(--ink)}
+html body:not(.zz) .side .clock b{font-family:var(--font-display)!important;font-weight:900!important}
+html body:not(.zz) .side .clock .lbl{font:500 11px var(--font-body)!important;letter-spacing:0;text-transform:none;color:#6F8D9E}
+html body:not(.zz) .logf{gap:16px!important;border-bottom:1px solid rgba(169,216,232,.14);padding-bottom:0!important;flex-wrap:nowrap!important}
+html body:not(.zz) .logf button{background:none!important;border:0!important;box-shadow:none!important;padding:0 0 8px!important;min-height:0!important;color:#6F8D9E!important;font:600 13px var(--font-body)!important}
+html body:not(.zz) .logf button.on{color:var(--ink)!important;box-shadow:inset 0 -2px 0 var(--accent)!important}
+html body:not(.zz) .bchip{background:var(--fjp)!important;border:0!important;box-shadow:var(--fjl)!important;font-family:var(--font-body)!important}
+html body:not(.zz) .side .btn,html body:not(.zz) #modal.sheet .btn{border-radius:0!important}
+/* botones de vista 2D/3D, cenital y ajustes del 3D */
+html body:not(.zz) :is(#v3d,#mobtop) :is(.v3btn,.vbtn,#v3x,#v3c,#v3a,button.btn:not(#cmenu)){border-radius:0!important}
+/* hojas de Construir y Negociar: lista con ícono a la izquierda */
+html body:not(.zz) #modal.sheet .mbox{border-radius:0!important}
+html body:not(.zz) #modal .sheetx .shhead h2{font:900 30px/1 var(--font-display);letter-spacing:.05em;text-transform:uppercase}
+html body:not(.zz) #modal .sheetx .row.g3{display:flex!important;flex-direction:column;gap:0!important}
+html body:not(.zz) #modal .sheetx .bw{position:relative;border-bottom:1px solid rgba(169,216,232,.12)}
+html body:not(.zz) #modal .sheetx .bbtn{all:unset;box-sizing:border-box;cursor:pointer;width:100%;min-height:64px;display:grid!important;grid-template-columns:34px minmax(0,1fr) auto;grid-template-areas:"ic nm go" "ic co go";column-gap:14px;row-gap:5px;align-items:center;padding:12px 0!important;color:var(--ink)}
+html body:not(.zz) #modal .sheetx .bbtn .bic{grid-area:ic;align-self:start;margin-top:1px;display:block;color:var(--accent)}
+html body:not(.zz) #modal .sheetx .bbtn .bic svg,html body:not(.zz) #modal .sheetx .bbtn .bic .mi{width:32px!important;height:32px!important;stroke-width:1.6}
+html body:not(.zz) #modal .sheetx .bbtn>span:nth-of-type(2){grid-area:nm;font:800 20px/1 var(--font-display);letter-spacing:.04em;text-transform:uppercase}
+html body:not(.zz) #modal .sheetx .bbtn>span:nth-of-type(2) small{font:500 13px var(--font-body);letter-spacing:0;color:#8FA9B8;text-transform:none}
+html body:not(.zz) #modal .sheetx .bbtn .cost{grid-area:co;display:flex;gap:4px;justify-content:flex-start;margin:0!important;background:none!important;padding:0!important}
+html body:not(.zz) #modal .sheetx .bbtn .cost .ci{background:rgba(169,216,232,.08)!important;padding:1px 3px;font:700 12px var(--font-body);color:#C9DCE5;border-radius:0!important}
+html body:not(.zz) #modal .sheetx .bbtn .bgo{grid-area:go;display:flex;align-items:center;justify-content:center;width:92px;height:44px;background:var(--accent);color:#08131C;font:900 18px var(--font-display);letter-spacing:.06em;text-transform:uppercase}
+html body:not(.zz) #modal .sheetx .bbtn:hover .bgo{background:#F6B866}
+html body:not(.zz) #modal .sheetx .bbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+html body:not(.zz) #modal .sheetx .bbtn[disabled]{cursor:default}
+html body:not(.zz) #modal .sheetx .bbtn[disabled] .bic{color:#A9D8E8}
+html body:not(.zz) #modal .sheetx .bbtn[disabled]>span:not(.bgo){opacity:.55}
+html body:not(.zz) #modal .sheetx .bbtn[disabled] .bgo{display:none}
+html body:not(.zz) #modal .sheetx section.card{background:none!important;box-shadow:none!important;border:0!important;padding:0!important}
+html body:not(.zz) #modal .sheetx .bbtn[disabled] .bic,html body:not(.zz) #modal .sheetx .bbtn[disabled] .bic *{color:#A9D8E8!important;stroke:#A9D8E8!important}
+
+html body:not(.zz) #modal .sheetx .bw .need{position:absolute;right:0;top:12px;max-width:44%;text-align:right;background:none!important;border:0!important;padding:0!important;margin:0!important;font:500 12.5px/1.3 var(--font-body);color:var(--accent)}
+html body:not(.zz) #modal .sheetx .bw .need.ok{display:none}
+html body:not(.zz) #modal .sheetx .bbtn:not([disabled])~.need{display:none}
+html body:not(.zz) #modal .sheetx .shclose{width:40px;height:40px;padding:0!important;background:none!important;box-shadow:inset 0 0 0 1px #4E6A7A!important;border:0!important}
+.bgo{display:none}
