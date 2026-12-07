@@ -38,6 +38,7 @@ function showMenu(){
   closeModal();
   const l=document.getElementById('land');if(!l){return;}
   const sv=saveInfo(),dk=todayKey(),dd=(LS.get('ta-daily',{})||{})[dk],st=loadStats(),L=plLevel(),u=AUTH.user,ig=inGame();
+  if(ig)setMenuPause(true);
   LANDM='hub';
   l.classList.add('on');document.body.classList.add('landon');
   const li=$('#landin');li.className='landin hubm fjm';

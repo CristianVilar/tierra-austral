@@ -1684,7 +1684,16 @@ let RNG=Math.random;
 const rnd=n=>Math.floor(RNG()*n);
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
 let SPEED=1;
-const sleep=ms=>SPEED<=0?Promise.resolve():new Promise(r=>setTimeout(r,ms*SPEED));
+/* pausa real al abrir el menú en una partida contra la IA: los bots, el reloj y el temporizador de turno se detienen */
+let MENUPAUSE=false,MPAUSE_T=0,MPAUSE_TM=false;const PAUSEQ=[];
+const sleep=ms=>(SPEED<=0?Promise.resolve():new Promise(r=>setTimeout(r,ms*SPEED))).then(()=>MENUPAUSE?new Promise(r=>PAUSEQ.push(r)):0);
+function setMenuPause(on){
+  if(on===MENUPAUSE)return;
+  if(on&&!(typeof NET!=='undefined'&&!NET.role&&G&&G.phase&&G.phase!=='idle'&&!G.over))return;
+  MENUPAUSE=on;
+  if(on){MPAUSE_T=Date.now();MPAUSE_TM=!!(G.timerOn&&!G.paused);if(MPAUSE_TM)setPaused(true);}
+  else{const d=Date.now()-MPAUSE_T;if(G.t0&&!G.tEnd)G.t0+=d;if(MPAUSE_TM)setPaused(false);MPAUSE_TM=false;PAUSEQ.splice(0).forEach(f=>f());}
+}
 class Cancel{}
 async function sl(ms){const id=G.id,tk=G.tok;await sleep(ms);if(G.id!==id||G.tok!==tk)throw new Cancel();}
 
@@ -2770,7 +2779,7 @@ function fmt(ms){
   const t=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),sec=t%60;
   return (h?h+':'+String(m).padStart(2,'0'):String(m))+':'+String(sec).padStart(2,'0');
 }
-const gameMs=()=>G.t0?((G.tEnd||Date.now())-G.t0):0;
+const gameMs=()=>G.t0?((G.tEnd||(MENUPAUSE?MPAUSE_T:Date.now()))-G.t0):0;
 function setPaused(f){
   if(f&&!G.paused){G.pauseLeft=Math.max(0,G.turnEnd-Date.now());G.paused=true;}
   else if(!f&&G.paused){G.turnEnd=Date.now()+G.pauseLeft;G.paused=false;}
@@ -6016,7 +6025,7 @@ function installApp(){
 try{PNAME=cleanName(localStorage.getItem('ta-name')||'');}catch(e){}
 const APPVER='0.1';
 const landOpen=()=>{const l=document.getElementById('land');return !!l&&l.classList.contains('on');};
-function landHide(){const l=document.getElementById('land');if(l)l.classList.remove('on');document.body.classList.remove('landon');}
+function landHide(){const l=document.getElementById('land');if(l)l.classList.remove('on');document.body.classList.remove('landon');setMenuPause(false);}
 function mback(){if(landOpen()&&LANDM==='welcome')closeModal();else showMenu();}
 const GLOGO='<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45.1 24.5c0-1.6-.1-2.8-.4-4H24v7.3h12.1c-.2 2-1.6 5-4.5 7l-.1.3 6.5 5 .5.1c4.1-3.8 6.6-9.4 6.6-15.7"/><path fill="#34A853" d="M24 46c5.9 0 10.9-2 14.5-5.3l-6.9-5.4c-1.8 1.3-4.3 2.2-7.6 2.2-5.8 0-10.7-3.8-12.5-9.1l-.3 0-6.7 5.2-.1.3C7.9 41 15.4 46 24 46"/><path fill="#FBBC05" d="M11.5 28.4c-.5-1.4-.7-2.9-.7-4.4s.3-3 .7-4.4l0-.3-6.8-5.3-.2.1C2.9 17 2 20.4 2 24s.9 7 2.5 9.9z"/><path fill="#EB4335" d="M24 10.2c4.1 0 6.9 1.8 8.5 3.3l6.2-6C34.9 4 29.9 2 24 2 15.4 2 7.9 7 4.5 14.1l7 5.5c1.8-5.3 6.7-9.4 12.5-9.4"/></svg>';
 function landHTML(){
@@ -7453,6 +7462,7 @@ function showMenu(){
   const l=document.getElementById('land');if(!l){return;}
   const sv=saveInfo(),dk=todayKey(),dd=(LS.get('ta-daily',{})||{})[dk],st=loadStats(),L=plLevel(),u=AUTH.user,ig=inGame();
   LANDM='hub';
+  if(ig)setMenuPause(true);
   l.classList.add('on');document.body.classList.add('landon');
   const li=$('#landin');li.className='landin hubm fjm';
   let items='';
