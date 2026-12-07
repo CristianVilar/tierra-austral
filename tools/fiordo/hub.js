@@ -31,7 +31,7 @@ function fjArt(){
   </svg>`;
 }
 function fjItem(lb,fn,o){o=o||{};
-  return `<button class="fjmi${o.on?' on':''}" onclick="${fn}"${o.on?' aria-describedby="fjsub0"':''}><span class="fjbar" aria-hidden="true"></span><span class="fjtx"><span class="fjlb">${lb}</span>${o.x?` <small class="fjx">${o.x}</small>`:''}${o.sub?`<span class="fjsub"${o.on?' id="fjsub0"':''}>${o.sub}</span>`:''}</span>${o.on?FJTRI:''}</button>`;
+  return `<button class="fjmi${o.on?' on':''}${o.cls?' '+o.cls:''}" onclick="${fn}"${o.on?' aria-describedby="fjsub0"':''}><span class="fjbar" aria-hidden="true"></span><span class="fjtx"><span class="fjlb">${lb}</span>${o.x?` <small class="fjx">${o.x}</small>`:''}${o.sub?`<span class="fjsub"${o.on?' id="fjsub0"':''}>${o.sub}</span>`:''}</span>${o.on?FJTRI:''}</button>`;
 }
 function showMenu(){
   if(NET.role){landHide();if(NET.role==='host'&&NET.lobby&&!NET.started)showLobby();else showRoomMenu();return;}
@@ -49,13 +49,14 @@ function showMenu(){
   items+=fjItem('Campaña','showCampaign()',{x:`${campDone()} / ${CAMP.length}`});
   items+=fjItem('Partida diaria','startDaily()',{x:dd?(dd.won?'Ganada':'Jugada hoy'):''});
   items+=fjItem('Multijugador','showNetMenu()',{x:u?'':'Requiere cuenta'});
+  items+=fjItem('Ajustes',"showSettings('board')",{cls:'fjpco'});
   items+=fjItem('Tutorial','playTutorial()');
   const ach=ACH.filter(a=>st.ach[a.id]).length;
   const nm=PNAME?esc(PNAME):'Jugador';
   const cont=ig?'landHide()':sv?'resumeGame()':'';
   const plist=ig?G.players.map((p,i)=>[p.name,PCOL[i]]):sv?sv.names.map((n,i)=>[n,PCOL[i]]):[];
   const aside=cont?`<aside class="fjsave" aria-label="${ig?'Partida en curso':'Partida guardada'}"><button class="fjsv" onclick="${cont}">
-     <span class="fjthumb" aria-hidden="true">${miniBoard()}</span>
+     <span class="fjthumb" aria-hidden="true" style="background-image:url(/assets/sty3/v-${styOf(0).t}.jpg)"></span>
      <span class="fjsvb"><span class="fjsvh"><b>${ig?'Partida en curso':'Partida guardada'}</b><span>${ig?`Turno ${G.turn||1}`:fmtDate(sv.at)}</span></span>
      <span class="fjpl">${plist.map(([n,c])=>`<span><i style="background:${c}"></i>${esc(n)}</span>`).join('')}</span>
      <span class="fjhint"><kbd class="fjk on">Enter</kbd>para continuar</span></span></button></aside>`:'';
@@ -63,9 +64,10 @@ function showMenu(){
    ${fjArt()}<div class="fjshade" aria-hidden="true"></div>
    <header class="fjtop">
     <div class="fjbrand"><h1><img class="fjlogo" data-logo="1" src="${logoSrc()}" width="760" height="253" alt="${logoAlt()}"></h1><p class="fjtag">Construye, comercia y conquista el fin del mundo.</p></div>
-    <button class="fjme" onclick="showSettings('acct')" aria-label="${nm}, nivel ${L.lv}. Nombre, cuenta e idioma">
+    <div class="fjside"><button class="fjme" onclick="showSettings('acct')" aria-label="${nm}, nivel ${L.lv}. Nombre, cuenta e idioma">
      <span class="fjmt"><b>${nm}</b><span>Nivel ${L.lv} · ${st.games||0} partidas · ${st.wins||0} victorias</span><span class="fjxp" title="${L.max?'Nivel máximo alcanzado':L.left+' de experiencia para el nivel '+(L.lv+1)}"><i style="width:${L.pct}%"></i></span></span>
      ${avatarHTML(58)}<span class="fjlv">Nivel ${L.lv}</span></button>
+    ${u?'':`<p class="fjguest fjg2">Modo invitado: tu progreso queda solo en este dispositivo. <button class="fjlink" onclick="showLogin()">Iniciar sesión</button></p>`}</div>
    </header>
    <nav class="fjnavm" aria-label="Menú principal">${items}
     ${u?'':`<p class="fjguest">Modo invitado: tu progreso queda solo en este dispositivo. <button class="fjlink" onclick="showLogin()">Iniciar sesión</button></p>`}
