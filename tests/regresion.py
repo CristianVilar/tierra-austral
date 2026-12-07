@@ -133,6 +133,39 @@ def menu_fiordo(b):
 
 
 @prueba
+def invitado_en_linea_telefono(b):
+    """Invitado en teléfono: el tablero recibido se encuadra, se ven los íconos de recursos y los rivales, y Menú → Volver / Salir de la sala funcionan."""
+    src = open(os.path.join(R, PAG.lstrip('/')), encoding='utf-8').read()
+    if 'pc:d.innerHTML' not in src:
+        informe('invitado_en_linea_telefono', 'OK', 'no aplica a esta versión'); return
+    hc, h = pagina(b, {'width': 1440, 'height': 900})
+    h.evaluate("()=>{try{landHide()}catch(e){};launch({name:'Host',bots:3,speed:0,spectate:false,rules:{},diff:['normal','normal','normal']});}"); h.wait_for_timeout(900)
+    v = h.evaluate("()=>{NET.role='host';const v=netView(1);NET.role=null;return {b:v.b,s:v.s,mb:v.mb,m:v.m,vb:VB,pc:v.pc}}")
+    hc.close()
+    ctx, g = pagina(b, {'width': 390, 'height': 844}, movil=True)
+    g.evaluate("""async v=>{try{landHide()}catch(e){};NET.role='guest';NET.code='PRUEB';NET.id='x';window.netSend=()=>{};
+       await netGuestHandle({t:'start',h:1,roster:[{tag:netTag('x','PRUEB'),name:'Inv',seat:1,online:true}]});
+       await netGuestHandle({t:'view',h:1,to:1,b:v.b,bn:netHash(v.b),s:v.s,sn:netHash(v.s),mb:v.mb,m:v.m,vb:v.vb,pc:v.pc,my:0});}""", v)
+    g.wait_for_timeout(600)
+    r = g.evaluate("""()=>{const s=document.querySelector('#board svg');let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of s.querySelectorAll(':scope > polygon')){const q=p.getBoundingClientRect();x0=Math.min(x0,q.left);y0=Math.min(y0,q.top);x1=Math.max(x1,q.right);y1=Math.max(y1,q.bottom);}
+       return {fit:x0>-30&&x1<innerWidth+30&&y1<innerHeight&&(x1-x0)>innerWidth*0.7,
+               icons:[...document.querySelectorAll('#mbar img')].filter(i=>i.getAttribute('src')).length,
+               chips:document.querySelectorAll('#pchips .pc').length}}""")
+    assert r['fit'], f'el tablero del invitado no queda encuadrado: {r}'
+    assert r['icons'] >= 5, f'faltan íconos de recursos para el invitado: {r}'
+    assert r['chips'] == 4, f'el invitado no ve a los jugadores: {r}'
+    g.click('#cmenu'); g.wait_for_timeout(300)
+    assert g.evaluate("()=>!!document.querySelector('#modal.open')"), 'Menú no abrió la ventana de la sala'
+    g.tap('#modal .btn:not(.primary)'); g.wait_for_timeout(300)
+    assert g.evaluate("()=>!document.querySelector('#modal.open')"), 'Volver a la partida no cerró la ventana'
+    g.click('#cmenu'); g.wait_for_timeout(300); g.tap('#modal .btn.primary'); g.wait_for_timeout(600)
+    assert g.evaluate("()=>NET.role===null"), 'Salir de la sala no funcionó'
+    assert not g._errs, f'errores: {g._errs[:2]}'
+    ctx.close()
+    informe('invitado_en_linea_telefono', 'OK', 'tablero, íconos, rivales, Volver y Salir')
+
+
+@prueba
 def partida_completa_bots(b):
     ctx, pg = pagina(b)
     r = pg.evaluate("""async()=>{landHide();window.showWin=()=>{};
@@ -466,7 +499,7 @@ time.sleep(1)
 try:
     with sync_playwright() as p:
         b = p.chromium.launch(args=GL)
-        for t in [carga_sin_errores, menu_inferior_y_botones_de_ajustes, menu_fiordo, partida_completa_bots, estilos_y_ladron_en_3d, senderos_por_estilo_en_3d, civilizacion_original_en_3d, menu_una_sola_civilizacion, nombres_de_bots_por_civilizacion, tanda1_civilizaciones_en_3d, tanda2_civilizaciones_en_3d, tanda3_civilizaciones_en_3d, panel_de_jugadores_en_telefono, sync_cambio_local_pendiente_gana,
+        for t in [carga_sin_errores, menu_inferior_y_botones_de_ajustes, menu_fiordo, invitado_en_linea_telefono, partida_completa_bots, estilos_y_ladron_en_3d, senderos_por_estilo_en_3d, civilizacion_original_en_3d, menu_una_sola_civilizacion, nombres_de_bots_por_civilizacion, tanda1_civilizaciones_en_3d, tanda2_civilizaciones_en_3d, tanda3_civilizaciones_en_3d, panel_de_jugadores_en_telefono, sync_cambio_local_pendiente_gana,
                   sync_cambio_de_otro_dispositivo_llega, retomar_partida_aplica_estilos, rivales_al_azar, columna_derecha_notebook, sorteo_de_quien_empieza]:
             t(b)
         b.close()

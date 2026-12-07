@@ -88,3 +88,7 @@ html body:not(.zz) .side #sec-dev.devempty h3 small{font:500 12.5px var(--font-b
 /* menú de inicio: con el panel de partida a la vista, el dibujo del fondo no asoma debajo */
 .fj:has(.fjsave) .fjpc>circle,.fj:has(.fjsave) .fjpc>g:last-of-type{display:none}
 @media (max-width:1180px){.fj:has(.fjsave) .fjpc>circle,.fj:has(.fjsave) .fjpc>g:last-of-type{display:revert}}
+
+/* en línea, teléfono: chat y reacciones bajo la barra superior para no tapar a los rivales */
+@media (max-width:760px){html body:not(.zz) #reactbtn,html body:not(.zz) #chatbtn{top:calc(var(--mt,120px) + env(safe-area-inset-top));right:10px;width:42px;height:42px;border-radius:0!important;background:rgba(8,19,28,.84)!important;border:0!important;box-shadow:inset 0 0 0 1px rgba(169,216,232,.2)!important}
+ html body:not(.zz) #reactbtn{top:calc(var(--mt,120px) + 48px + env(safe-area-inset-top))}}
