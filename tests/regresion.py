@@ -493,6 +493,29 @@ def sorteo_de_quien_empieza(b):
     ctx.close()
 
 
+@prueba
+def tutorial_con_clics_reales(b):
+    for nombre, vp, mov in [('PC', {'width': 1873, 'height': 960}, False), ('notebook', {'width': 1366, 'height': 700}, False), ('teléfono', {'width': 390, 'height': 844}, True)]:
+        ctx, pg = pagina(b, vp, movil=mov)
+        pg.evaluate("()=>{landHide();playTutorial()}")
+        pg.wait_for_timeout(1500)
+        for _ in range(4):
+            sig = pg.locator('#tut button', has_text='Siguiente')
+            if sig.count() == 0:
+                break
+            sig.click(timeout=4000)
+            pg.wait_for_timeout(300)
+        assert pg.evaluate("()=>G.mode==='setupS'"), f'{nombre}: «Siguiente» no deja colocar el primer pueblo'
+        pg.locator('#board circle.hl').first.click(timeout=4000)
+        pg.wait_for_timeout(600)
+        assert pg.evaluate("()=>G.mode==='setupR'"), f'{nombre}: tocar una intersección no coloca el pueblo'
+        pg.locator('#cmenu:visible, button:visible:has-text("Menú")').first.click(timeout=4000)
+        pg.wait_for_timeout(500)
+        assert pg.evaluate("()=>document.querySelector('#land').classList.contains('on')"), f'{nombre}: el botón Menú no abre el menú'
+        ctx.close()
+    informe('tutorial_con_clics_reales', 'OK', 'Siguiente, pueblo y Menú en PC, notebook y teléfono')
+
+
 # ---------------------------------------------------------------- ejecución
 srv = subprocess.Popen(['python3', os.path.join(R, 'tools/skins/cspsrv.py'), str(PORT)])
 time.sleep(1)
@@ -500,7 +523,7 @@ try:
     with sync_playwright() as p:
         b = p.chromium.launch(args=GL)
         for t in [carga_sin_errores, menu_inferior_y_botones_de_ajustes, menu_fiordo, invitado_en_linea_telefono, partida_completa_bots, estilos_y_ladron_en_3d, senderos_por_estilo_en_3d, civilizacion_original_en_3d, menu_una_sola_civilizacion, nombres_de_bots_por_civilizacion, tanda1_civilizaciones_en_3d, tanda2_civilizaciones_en_3d, tanda3_civilizaciones_en_3d, panel_de_jugadores_en_telefono, sync_cambio_local_pendiente_gana,
-                  sync_cambio_de_otro_dispositivo_llega, retomar_partida_aplica_estilos, rivales_al_azar, columna_derecha_notebook, sorteo_de_quien_empieza]:
+                  sync_cambio_de_otro_dispositivo_llega, retomar_partida_aplica_estilos, rivales_al_azar, columna_derecha_notebook, sorteo_de_quien_empieza, tutorial_con_clics_reales]:
             t(b)
         b.close()
 finally:
