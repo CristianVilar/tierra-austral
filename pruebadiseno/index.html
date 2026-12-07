@@ -3833,7 +3833,9 @@ function ui3d(){
   }
   return o;
 }
-function push3d(){const f=$('#v3f');if(!f||!f.contentWindow)return;try{f.contentWindow.postMessage({t:'state',ser:ser(),ui:ui3d()},location.origin);}catch(e){}pad3d();}
+function push3d(){const f=$('#v3f');if(!f||!f.contentWindow)return;
+  if(NET.role==='guest'){if(!NET.gx||!$('#v3d').classList.contains('on'))return;try{const o=JSON.parse(NET.gx);f.contentWindow.postMessage({t:'state',ser:o.ser,ui:o.ui},location.origin);}catch(e){}pad3d();return;}
+  try{f.contentWindow.postMessage({t:'state',ser:ser(),ui:ui3d()},location.origin);}catch(e){}pad3d();}
 function sync3d(){
   if(!G.players||!G.players.length||!H.length)return;
   const open=$('#v3d').classList.contains('on'),gap=open?110:450;
@@ -3843,10 +3845,10 @@ function sync3d(){
 function open3d(on){
   const w=$('#v3d'),f=$('#v3f');
   const lab=v=>{document.body.classList.toggle('m3d',v);try{localStorage.setItem('ta-view',v?'3d':'2d');}catch(e){}const a=$('#b3z'),b=$('#b3h');if(a)a.textContent=v?'2D':'3D';if(b)b.textContent=v?'Volver al tablero 2D':'Jugar en 3D (beta)';};
-  if(!on){w.classList.remove('on');lab(false);render();return;}
-  if(NET.role==='guest'){showToast('Vista 3D','Todavía no está disponible para invitados en línea.');return;}
-  if(G.hidden){showToast('Vista 3D','No está disponible mientras el mapa está oculto. Se abre sola al revelarse.');return;}
-  lab(true);try{localStorage.setItem('ta-3d',ser());}catch(e){}
+  if(!on){w.classList.remove('on');lab(false);if(NET.role==='guest')netSend({t:'v3',id:NET.id,on:false});render();return;}
+  if(NET.role==='guest'){lab(true);netSend({t:'v3',id:NET.id,on:true});}
+  else if(G.hidden){showToast('Vista 3D','No está disponible mientras el mapa está oculto. Se abre sola al revelarse.');return;}
+  if(NET.role!=='guest'){lab(true);try{localStorage.setItem('ta-3d',ser());}catch(e){}}
   const st=$('#v3s');
   if(R3&&f.getAttribute('src')){st.classList.add('off');clearTimeout(T3);w.classList.add('on');push3d();setTimeout(push3d,120);return;}
   st.classList.remove('off');$('#v3t').textContent='Cargando vista 3D…';$('#v3p').textContent='';$('#v3o').style.display='none';
@@ -3857,7 +3859,7 @@ function open3d(on){
 }
 let T3=null,E3='',R3=false;
 function view3d(){try{return localStorage.getItem('ta-view')==='3d';}catch(e){return false;}}
-function auto3d(){if(view3d()&&NET.role!=='guest'&&!G.hidden&&!$('#v3d').classList.contains('on'))setTimeout(()=>open3d(true),350);}
+function auto3d(){if(view3d()&&(NET.role==='guest'||!G.hidden)&&!$('#v3d').classList.contains('on'))setTimeout(()=>open3d(true),350);}
 function toggleView3d(){const on=!($('#v3d')&&$('#v3d').classList.contains('on'));try{localStorage.setItem('ta-view',on?'3d':'2d');}catch(e){}landHide();open3d(on);}
 function setView(v){try{localStorage.setItem('ta-view',v);}catch(e){}if(v==='3d')open3d(true);else if($('#v3d').classList.contains('on'))open3d(false);showMenu();}
 const ALLOW3D=['uiRoll','uiEnd','uiBuyDev','setMode','onBoard','openBank','openTrade','openUpg','showMenu'];
@@ -3868,6 +3870,7 @@ addEventListener('message',e=>{
   else if(d.t==='err'){E3=String(d.m||'').slice(0,160);if($('#v3s').classList.contains('off')===false){$('#v3t').textContent='La vista 3D falló al cargar';$('#v3p').textContent='Error: '+E3;$('#v3o').style.display='';}}
   else if(d.t==='close')open3d(false);
   else if(d.t==='cmd'&&ALLOW3D.includes(d.fn)&&Array.isArray(d.args)&&d.args.every(x=>typeof x==='string'||typeof x==='number')){
+    if(NET.role==='guest'&&d.fn!=='showMenu'){if(NET.started)netSend({t:'call',id:NET.id,s:d.fn+'('+d.args.map(a=>JSON.stringify(a)).join(',')+')'});return;}
     const fn=window[d.fn];if(typeof fn==='function'){try{const r=fn(...d.args);if(r&&r.catch)r.catch(()=>{});}catch(err){console.error(err);}}
     setTimeout(push3d,30);
   }
@@ -4644,6 +4647,12 @@ function resetStats(b){
 
 /* ===================== Guardar y reanudar ===================== */
 const NOSAVE=['dsc','beep','tradeAsk','pend','pendVics','pl','bk','undo','abidTmp'];
+function ser3dFor(seat){ // estado para el 3D de un invitado: sus cartas sí, las de los demás y el mazo no
+  const g={};for(const k in G)if(!NOSAVE.includes(k))g[k]=G[k];
+  g.players=G.players.map(p=>p.id===seat?p:{...p,res:{wood:0,brick:0,wool:0,grain:0,ore:0},dev:[],newDev:[]});
+  g.deck=[];g.cfg={...G.cfg,humanSeat:seat};
+  return JSON.stringify({v:1,at:0,ms:0,G:g,B:{H:H.map(h=>{const o={...h};delete o.art;return o;}),V,E,PORTS:PORTS.map(p=>({type:p.type,e:p.e.id,mx:p.mx,my:p.my})),SEAH,VB,DISTISL}});
+}
 function ser(){
   const g={};for(const k in G)if(!NOSAVE.includes(k))g[k]=G[k];
   return JSON.stringify({v:1,at:Date.now(),ms:gameMs(),G:g,B:{H:H.map(h=>{const o={...h};delete o.art;return o;}),V,E,PORTS:PORTS.map(p=>({type:p.type,e:p.e.id,mx:p.mx,my:p.my})),SEAH,VB,DISTISL}});
@@ -6679,7 +6688,7 @@ function netSan(html){
         if(n.startsWith('on')||n==='srcdoc'||n==='formaction'||n==='action'||n==='style'&&/expression|url\s*\(|@import|javascript:/i.test(v)){c.removeAttribute(a.name);continue;}
         if((n==='href'||n==='xlink:href'||n==='src')&&!/^\s*#/.test(v)&&!(n!=='href'&&/^\/(assets|icons)\/[\w\-./]+\.(png|jpe?g|webp|svg)(\?v=\w+)?$/.test(v.trim()))){c.removeAttribute(a.name);continue;}
         if((n==='data-oc')&&!/^[A-Za-z_]\w*\([^;{}]*\)\s*;?$/.test(v)){c.removeAttribute(a.name);continue;}
-        if(n==='data-local'&&!/^(netLeave|netTakeOver|closeModal|closeLocalModal)\(\)$/.test(v)){c.removeAttribute(a.name);continue;}
+        if(n==='data-local'&&!/^((netLeave|netTakeOver|closeModal|closeLocalModal|toggleView3d)\(\);?)+$/.test(v.replace(/\s/g,''))){c.removeAttribute(a.name);continue;}
       }
       walk(c);
     }
@@ -6951,6 +6960,7 @@ function netHostMsg(m){
     return;
   }
   if(m.t==='vote'){netHostVote(r,+m.seat);return;}
+  if(m.t==='v3'){(NET.v3||(NET.v3={}))[r.seat]=!!m.on;if(NET.last[r.seat])NET.last[r.seat].x=undefined;netPush(true);return;}
   if(!NET.started||r.seat===NET.hs)return;
   if(m.t==='call')netExec(r.seat,m.s);
   else if(m.t==='mclick')netModalClick(r.seat,m.path);
@@ -7086,7 +7096,9 @@ function netView(seat){
     let m=G.msg||'';
     if(!G.over&&G.cur!==seat&&!isBot(G.cur))m=`Turno de ${pn(G.cur)}.`;
     const d=document.createElement('div');try{renderChips(d);}catch(e){}
-    return{b:boardSVG(),s:sideHTML(),mb:mbarHTML(),m,pc:d.innerHTML};
+    const o={b:boardSVG(),s:sideHTML(),mb:mbarHTML(),m,pc:d.innerHTML};
+    if(NET.v3&&NET.v3[seat])try{o.x=JSON.stringify({ser:ser3dFor(seat),ui:ui3d()});}catch(e){}
+    return o;
   });
 }
 async function netPush(force){
@@ -7105,6 +7117,7 @@ async function netPush(force){
         if(force||v.mb!==l.mb){msg.mb=v.mb;l.mb=v.mb;}
         if(force||v.m!==l.m){msg.m=v.m;l.m=v.m;}
         if(force||v.pc!==l.pc){msg.pc=v.pc;l.pc=v.pc;}
+        if(v.x&&(force||v.x!==l.x)){await netPackField(msg,'x',l.x,v.x,force);l.x=v.x;}else if(!v.x)l.x=undefined;
         if(Object.keys(msg).length>3)netSend(msg);
       }
       netSendModal(false);
@@ -7200,7 +7213,7 @@ async function netGuestHandle(m){
   if(m.t==='lobby'||m.t==='start'){
     NET.roster=(Array.isArray(m.roster)?m.roster:[]).slice(0,NETMAX+8).map(r=>({tag:String(r&&r.tag||''),name:String(r&&r.name||'').slice(0,14),seat:+(r&&r.seat)||0,online:!!(r&&r.online)}));{const mine=netTag(NET.id,NET.code),f=NET.roster.find(x=>x.tag===mine);NET.seat=f?f.seat:-1;}
     if(NET.seat<0)return;
-    if(m.t==='start'||m.started){if(!NET.started){NET.gfit=0;['#pchips','#mtopres'].forEach(q=>{const e=$(q);if(e)e.innerHTML='';});}landHide();NET.started=true;NET.bye=false;closeLocalModal();}
+    if(m.t==='start'||m.started){if(!NET.started){NET.gfit=0;NET.gx=null;if(view3d())setTimeout(()=>{if(NET.role==='guest'&&!$('#v3d').classList.contains('on'))open3d(true);},500);['#pchips','#mtopres'].forEach(q=>{const e=$(q);if(e)e.innerHTML='';});}landHide();NET.started=true;NET.bye=false;closeLocalModal();}
     else showGuestLobby();
     return;
   }
@@ -7211,6 +7224,7 @@ async function netGuestHandle(m){
     let refit=false;if(typeof hb==='string'){NET.gb=hb;const nvb=m.vb&&String(m.vb)!==String(VB);if(m.vb)VB=m.vb;const b=$('#board');b.innerHTML=netNeut(hb);refit=FB()&&(nvb||!NET.gfit);try{applyView();}catch(e){}}
     if(typeof hs==='string'){NET.gs=hs;const sd=$('#side'),sc=sd.scrollTop;sd.innerHTML=netNeut(hs);sd.scrollTop=sc;placeDice();}
     if(m.mb!=null)$('#mbar').innerHTML=netNeut(m.mb);
+    {const hx=await netUnpackField(m,'x');if(hx===null){NET.gx=null;netResync();}else if(typeof hx==='string'){NET.gx=hx;push3d();}}
     if(m.pc!=null){const pc=$('#pchips');if(pc){pc.innerHTML=netNeut(m.pc);try{chipFit();}catch(e){}}}
     if(m.m!=null)$('#msg').textContent=m.m||' ';
     if(m.my!=null)turnAlert(!!m.my);
@@ -7290,7 +7304,7 @@ function showGuestLobby(){
 function showRoomMenu(){
   const host=NET.role==='host';
   const kicks=host?NET.roster.filter(r=>r.seat!==NET.hs&&(r.spec||(G.cfg.humans||[]).includes(r.seat))).map(r=>`<div class="mact" style="justify-content:space-between;align-items:center"><span>${netEsc(r.name)}${r.spec?' (espectador)':''}</span><button class="btn" onclick="netKick('${netEsc(r.id)}')">Expulsar</button></div>`).join(''):'';
-  openModal(`<h2>Sala ${NET.code}</h2>${kicks?'<h3 class="rh">Expulsar a alguien</h3>'+kicks:''}<p>${host?'Eres el anfitrión: si sales, la partida termina para todos.':'Si sales, un rival de la IA jugará por tu asiento.'}</p><div class="mact"><button class="btn" onclick="closeModal()">Volver a la partida</button><button class="btn primary" onclick="netLeave()">${host?'Cerrar la sala':'Salir de la sala'}</button></div>`);
+  openModal(`<h2>Sala ${NET.code}</h2>${kicks?'<h3 class="rh">Expulsar a alguien</h3>'+kicks:''}<p>${host?'Eres el anfitrión: si sales, la partida termina para todos.':'Si sales, un rival de la IA jugará por tu asiento.'}</p><div class="mact"><button class="btn" onclick="closeModal();toggleView3d()">${$('#v3d').classList.contains('on')?'Ver en 2D':'Ver en 3D'}</button></div><div class="mact"><button class="btn" onclick="closeModal()">Volver a la partida</button><button class="btn primary" onclick="netLeave()">${host?'Cerrar la sala':'Salir de la sala'}</button></div>`);
   if(NET.role==='guest'){const m=$('#modal');m.querySelectorAll('[onclick]').forEach(b=>{const f=b.getAttribute('onclick');b.removeAttribute('onclick');b.setAttribute('data-local',f);});}
 }
 
@@ -7298,7 +7312,7 @@ function showRoomMenu(){
 document.addEventListener('click',e=>{
   if(NET.role!=='guest')return;
   const loc=e.target.closest&&e.target.closest('[data-local]');
-  if(loc){e.preventDefault();e.stopPropagation();const f=/^(netLeave|netTakeOver|closeModal|closeLocalModal)\(\)$/.exec(loc.dataset.local);if(f&&window[f[1]])window[f[1]]();return;}
+  if(loc){e.preventDefault();e.stopPropagation();const fs=String(loc.dataset.local).split(';').map(x=>x.trim()).filter(Boolean);for(const x of fs){const f=/^(netLeave|netTakeOver|closeModal|closeLocalModal|toggleView3d)\(\)$/.exec(x);if(f&&window[f[1]])window[f[1]]();}return;}
   if(!NET.started)return;
   const inModal=e.target.closest&&e.target.closest('#modal');
   const oc=e.target.closest&&e.target.closest('[data-oc]');
