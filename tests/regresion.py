@@ -84,13 +84,13 @@ def carga_sin_errores(b):
 
 @prueba
 def menu_inferior_y_botones_de_ajustes(b):
-    """La barra inferior del menú vuelve tras cerrar Ajustes → Apariencia, y los botones de cada grupo quedan parejos y sin cortes."""
+    """Progreso y Ajustes siguen a mano en el menú (en la lista, o en la barra inferior en versiones anteriores) tras cerrar Ajustes → Apariencia, y los botones de cada grupo quedan parejos y sin cortes."""
     if MODO.startswith('prod') and 'h2nav' not in open(os.path.join(R, PAG.lstrip('/')), encoding='utf-8').read():
         informe('menu_inferior_y_botones_de_ajustes', 'OK', 'no aplica a esta versión'); return
     for vp in ({'width': 320, 'height': 568}, {'width': 390, 'height': 780}):
         ctx, pg = pagina(b, vp, movil=True)
         pg.evaluate("()=>{PNAME=PNAME||'Prueba';showMenu()}"); pg.wait_for_timeout(400)
-        vis = "()=>{const n=document.getElementById('h2nav');if(!n)return false;const r=n.getBoundingClientRect();return getComputedStyle(n).display!=='none'&&Math.abs(r.bottom-innerHeight)<2}"
+        vis = "()=>{if(document.querySelector('#landin .fjmi')){const t=[...document.querySelectorAll('#landin .fjmi')].filter(e=>e.offsetParent).map(e=>e.textContent.trim().toLowerCase());return t.some(x=>x.startsWith('progreso'))&&t.some(x=>x.startsWith('ajustes'))}const n=document.getElementById('h2nav');if(!n)return false;const r=n.getBoundingClientRect();return getComputedStyle(n).display!=='none'&&Math.abs(r.bottom-innerHeight)<2}"
         assert pg.evaluate(vis), f'{vp["width"]}px: no se ve la barra inferior del menú'
         pg.evaluate("()=>showSettings('look')"); pg.wait_for_timeout(600)
         g = pg.evaluate("""()=>{const sb=document.getElementById('sbody').getBoundingClientRect();return [...document.querySelectorAll('#modal .thm')].map(x=>{const bs=[...x.children].map(c=>c.getBoundingClientRect());

@@ -1265,8 +1265,8 @@ details.adv[open]{padding-bottom:10px}
 .fjxp{display:block;margin-top:7px;width:180px;height:3px;background:#22394A}.fjxp i{display:block;height:100%;background:var(--fj-aurora)}
 .fjme .avx{flex:none}
 .fjlv{display:none}
-.fjnavm{position:absolute;left:clamp(32px,6.7vw,96px);top:clamp(220px,32vh,300px);display:flex;flex-direction:column;align-items:flex-start;gap:clamp(4px,1.6vh,16px);z-index:1;max-width:min(560px,46vw)}
-.fjmi{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:flex-start;gap:16px;color:#A6C6DA;font:800 clamp(30px,4.9vh,46px)/1 var(--fj-d);letter-spacing:.02em;text-transform:uppercase;padding:4px 10px 4px 0;transition:color .15s}
+.fjnavm{position:absolute;left:clamp(32px,6.7vw,96px);top:clamp(200px,30vh,300px);display:flex;flex-direction:column;align-items:flex-start;gap:clamp(2px,1.3vh,16px);z-index:1;max-width:min(560px,46vw)}
+.fjmi{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:flex-start;gap:16px;color:#A6C6DA;font:800 clamp(26px,4.5vh,46px)/1 var(--fj-d);letter-spacing:.02em;text-transform:uppercase;padding:4px 10px 4px 0;transition:color .15s}
 .fjbar{flex:none;width:28px;height:4px;margin-top:.45em;background:transparent;transition:background .15s,width .15s}
 .fjmi:hover,.fjmi:focus-visible{color:var(--fj-snow)}
 .fjmi:hover .fjbar,.fjmi:focus-visible .fjbar{background:var(--fj-glacier);width:20px}
@@ -1298,12 +1298,13 @@ details.adv[open]{padding-bottom:10px}
 .fjfoot button:focus-visible{outline:2px solid var(--fj-ember);outline-offset:3px}
 .fjver{margin-left:auto;color:#4E6A7A;font-size:13px}
 #h2nav.fjtabs{display:none}
+@media (max-height:820px) and (min-width:761px){.fjfoot button{display:none}}
 .fjx:empty{display:none}
 @media (max-width:1180px){.fjsave{display:none}.fjnavm{max-width:none}}
 @media (max-height:640px) and (min-width:761px){.fjtag{display:none}.fjnavm{top:clamp(150px,27vh,230px)}}
 /* teléfono */
 @media (max-width:760px){
- .fj{--hz:clamp(170px,min(84vw,39dvh),330px);min-height:auto;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+ .fj{--hz:clamp(150px,min(70vw,30dvh),290px);min-height:auto;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
  .fjpc,.fjshade,.fjfoot,.fjtag,.fjmt{display:none}
  .fjtel{display:block;left:0;right:0;top:0;width:100%;height:var(--hz)}
  .fjtop{left:20px;right:20px;top:calc(20px + env(safe-area-inset-top))}
@@ -1320,7 +1321,7 @@ details.adv[open]{padding-bottom:10px}
  .fjsub{font-size:14px}
  .fjx{font-size:13px}
  .fjnavm .fjguest{display:block;margin:16px 0 0;font-size:13px}.fjg2{display:none}
- body.landon:has(#landin.fjm):not(:has(#modal.open)) #h2nav.fjtabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:9;transform:translateZ(0);height:calc(72px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);border-top:1px solid var(--fj-line);background:rgba(5,12,18,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+ body.landon:has(#landin.fjm):not(:has(#modal.open)) #h2nav.fjtabs{display:none;grid-template-columns:repeat(2,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:9;transform:translateZ(0);height:calc(72px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);border-top:1px solid var(--fj-line);background:rgba(5,12,18,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
  #h2nav.fjtabs button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;color:#C9DCE5;font:600 15px var(--fj-b)}
  #h2nav.fjtabs button+button{border-left:1px solid var(--fj-line)}
  #h2nav.fjtabs button:focus-visible{outline:2px solid var(--fj-ember);outline-offset:-4px}
@@ -7498,7 +7499,8 @@ function showMenu(){
   items+=fjItem('Campaña','showCampaign()',{x:`${campDone()} / ${CAMP.length}`});
   items+=fjItem('Partida diaria','startDaily()',{x:dd?(dd.won?'Ganada':'Jugada hoy'):''});
   items+=fjItem('Multijugador','showNetMenu()',{x:u?'':'Requiere cuenta'});
-  items+=fjItem('Ajustes',"showSettings('board')",{cls:'fjpco'});
+  items+=fjItem('Progreso','showProgress()');
+  items+=fjItem('Ajustes',"showSettings('board')");
   items+=fjItem('Tutorial','playTutorial()');
   const ach=ACH.filter(a=>st.ach[a.id]).length;
   const nm=PNAME?esc(PNAME):'Jugador';
@@ -7523,8 +7525,6 @@ function showMenu(){
    </nav>
    ${aside}
    <footer class="fjfoot">
-    <button onclick="showProgress()"><kbd class="fjk">P</kbd>Progreso</button>
-    <button onclick="showSettings('board')"><kbd class="fjk">Esc</kbd>Ajustes</button>
     ${isStandalone()?'':`<button onclick="installApp()">Instalar app</button>`}
     <span class="fjver"><span>v${APPVER} · versión de prueba de diseño</span></span>
    </footer>

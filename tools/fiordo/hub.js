@@ -50,7 +50,8 @@ function showMenu(){
   items+=fjItem('Campaña','showCampaign()',{x:`${campDone()} / ${CAMP.length}`});
   items+=fjItem('Partida diaria','startDaily()',{x:dd?(dd.won?'Ganada':'Jugada hoy'):''});
   items+=fjItem('Multijugador','showNetMenu()',{x:u?'':'Requiere cuenta'});
-  items+=fjItem('Ajustes',"showSettings('board')",{cls:'fjpco'});
+  items+=fjItem('Progreso','showProgress()');
+  items+=fjItem('Ajustes',"showSettings('board')");
   items+=fjItem('Tutorial','playTutorial()');
   const ach=ACH.filter(a=>st.ach[a.id]).length;
   const nm=PNAME?esc(PNAME):'Jugador';
@@ -75,8 +76,6 @@ function showMenu(){
    </nav>
    ${aside}
    <footer class="fjfoot">
-    <button onclick="showProgress()"><kbd class="fjk">P</kbd>Progreso</button>
-    <button onclick="showSettings('board')"><kbd class="fjk">Esc</kbd>Ajustes</button>
     ${isStandalone()?'':`<button onclick="installApp()">Instalar app</button>`}
     <span class="fjver"><span>v${APPVER} · versión de prueba de diseño</span></span>
    </footer>
