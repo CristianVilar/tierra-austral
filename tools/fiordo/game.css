@@ -92,3 +92,22 @@ html body:not(.zz) .side #sec-dev.devempty h3 small{font:500 12.5px var(--font-b
 /* en línea, teléfono: chat y reacciones bajo la barra superior para no tapar a los rivales */
 @media (max-width:760px){html body:not(.zz) #reactbtn,html body:not(.zz) #chatbtn{top:calc(var(--mt,120px) + env(safe-area-inset-top));right:10px;width:42px;height:42px;border-radius:0!important;background:rgba(8,19,28,.84)!important;border:0!important;box-shadow:inset 0 0 0 1px rgba(169,216,232,.2)!important}
  html body:not(.zz) #reactbtn{top:calc(var(--mt,120px) + 48px + env(safe-area-inset-top))}}
+
+/* chat de la sala con la estética Fiordo */
+html body:not(.zz) #chatpanel{background:linear-gradient(180deg,#0f2434,#08131C)!important;border:0!important;border-radius:0!important;box-shadow:inset 0 3px 0 #F0A64A,0 -20px 50px rgba(0,0,0,.5)!important;font-family:var(--font-body)}
+html body:not(.zz) #chatpanel .ch h3{font:900 26px/1 var(--font-display)!important;letter-spacing:.05em;text-transform:uppercase;color:#EEF4F6}
+html body:not(.zz) #chatpanel .btn{border-radius:0!important;border:0!important;background:rgba(169,216,232,.05)!important;box-shadow:inset 0 0 0 1px rgba(169,216,232,.22)!important;color:#EEF4F6!important;font:800 16px/1 var(--font-display)!important;letter-spacing:.05em;text-transform:uppercase}
+html body:not(.zz) #chatpanel .btn:hover{box-shadow:inset 0 0 0 1px #A9D8E8!important}
+html body:not(.zz) #chatpanel .btn.primary,html body:not(.zz) #chatpanel .cr .btn:last-child{background:#F0A64A!important;color:#08131C!important;box-shadow:none!important;font-weight:900!important}
+html body:not(.zz) #chatpanel .ch .btn{background:none!important;box-shadow:inset 0 0 0 1px #4E6A7A!important}
+html body:not(.zz) #chatpanel .cr input{border-radius:0!important;border:0!important;border-bottom:1px solid rgba(169,216,232,.3)!important;background:rgba(5,12,18,.55)!important;color:#EEF4F6;font:500 16px var(--font-body)}
+html body:not(.zz) #chatpanel .cr input:focus{outline:none;border-bottom-color:#F0A64A!important}
+html body:not(.zz) #chatpanel .cm{color:#C9DCE5}
+html body:not(.zz) #chatpanel .cm b{font-weight:600}
+html body:not(.zz) #chatfeed .ct{border-radius:0!important;border:0!important;background:rgba(8,19,28,.9)!important;box-shadow:inset 3px 0 0 #F0A64A,0 4px 14px rgba(0,0,0,.4)!important;font-family:var(--font-body)}
+html body:not(.zz) #reactbar{border-radius:0!important;border:0!important;background:rgba(8,19,28,.92)!important;box-shadow:inset 0 0 0 1px rgba(169,216,232,.2)!important}
+html body:not(.zz) #reactbar .rb{border-radius:0!important}
+@media (max-width:760px){html body:not(.zz) #reactbar{top:calc(var(--mt,120px) + 48px + env(safe-area-inset-top));right:58px}}
+@media (max-width:760px){html body:not(.zz) #chatfeed{top:calc(var(--mt,120px) + env(safe-area-inset-top));right:60px}}
+/* el aviso de turno no pasa por debajo de los botones de chat */
+@media (max-width:760px){body:has(#chatbtn.on) #msg{margin-right:56px}}

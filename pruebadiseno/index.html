@@ -1573,6 +1573,25 @@ html body:not(.zz) #modal .sheetx .bbtn[disabled]{cursor:default}
 html body:not(.zz) #modal .sheetx .bbtn[disabled] .bic{color:#A9D8E8}
 html body:not(.zz) #modal .sheetx .bbtn[disabled]>span:not(.bgo){opacity:.55}
 html body:not(.zz) #modal .sheetx .bbtn[disabled] .bgo{display:none}
+/* chat de la sala con la estética Fiordo */
+html body:not(.zz) #chatpanel{background:linear-gradient(180deg,#0f2434,#08131C)!important;border:0!important;border-radius:0!important;box-shadow:inset 0 3px 0 #F0A64A,0 -20px 50px rgba(0,0,0,.5)!important;font-family:var(--font-body)}
+html body:not(.zz) #chatpanel .ch h3{font:900 26px/1 var(--font-display)!important;letter-spacing:.05em;text-transform:uppercase;color:#EEF4F6}
+html body:not(.zz) #chatpanel .btn{border-radius:0!important;border:0!important;background:rgba(169,216,232,.05)!important;box-shadow:inset 0 0 0 1px rgba(169,216,232,.22)!important;color:#EEF4F6!important;font:800 16px/1 var(--font-display)!important;letter-spacing:.05em;text-transform:uppercase}
+html body:not(.zz) #chatpanel .btn:hover{box-shadow:inset 0 0 0 1px #A9D8E8!important}
+html body:not(.zz) #chatpanel .btn.primary,html body:not(.zz) #chatpanel .cr .btn:last-child{background:#F0A64A!important;color:#08131C!important;box-shadow:none!important;font-weight:900!important}
+html body:not(.zz) #chatpanel .ch .btn{background:none!important;box-shadow:inset 0 0 0 1px #4E6A7A!important}
+html body:not(.zz) #chatpanel .cr input{border-radius:0!important;border:0!important;border-bottom:1px solid rgba(169,216,232,.3)!important;background:rgba(5,12,18,.55)!important;color:#EEF4F6;font:500 16px var(--font-body)}
+html body:not(.zz) #chatpanel .cr input:focus{outline:none;border-bottom-color:#F0A64A!important}
+html body:not(.zz) #chatpanel .cm{color:#C9DCE5}
+html body:not(.zz) #chatpanel .cm b{font-weight:600}
+html body:not(.zz) #chatfeed .ct{border-radius:0!important;border:0!important;background:rgba(8,19,28,.9)!important;box-shadow:inset 3px 0 0 #F0A64A,0 4px 14px rgba(0,0,0,.4)!important;font-family:var(--font-body)}
+html body:not(.zz) #reactbar{border-radius:0!important;border:0!important;background:rgba(8,19,28,.92)!important;box-shadow:inset 0 0 0 1px rgba(169,216,232,.2)!important}
+html body:not(.zz) #reactbar .rb{border-radius:0!important}
+@media (max-width:760px){html body:not(.zz) #reactbar{top:calc(var(--mt,120px) + 48px + env(safe-area-inset-top));right:58px}}
+@media (max-width:760px){html body:not(.zz) #chatfeed{top:calc(var(--mt,120px) + env(safe-area-inset-top));right:60px}}
+/* el aviso de turno no pasa por debajo de los botones de chat */
+@media (max-width:760px){body:has(#chatbtn.on) #msg{margin-right:56px}}
+
 /* en línea, teléfono: chat y reacciones bajo la barra superior para no tapar a los rivales */
 @media (max-width:760px){html body:not(.zz) #reactbtn,html body:not(.zz) #chatbtn{top:calc(var(--mt,120px) + env(safe-area-inset-top));right:10px;width:42px;height:42px;border-radius:0!important;background:rgba(8,19,28,.84)!important;border:0!important;box-shadow:inset 0 0 0 1px rgba(169,216,232,.2)!important}
  html body:not(.zz) #reactbtn{top:calc(var(--mt,120px) + 48px + env(safe-area-inset-top))}}
@@ -3856,6 +3875,8 @@ function bizSheetHTML(){
   return `<div class="bizsheet sheetx"><div class="shhead"><h2>Negociar</h2><button class="btn shclose" onclick="closeModal()" aria-label="Cerrar">✕</button></div><p class="shsub">Cambia con el banco, propón un trato o compra una carta de desarrollo.</p>${biz?biz.outerHTML:''}${dev?dev.outerHTML:`<p class="bizno" style="color:var(--muted);font-size:13px;margin:10px 2px 0">Aún no tienes cartas de desarrollo. Las que compres aparecerán aquí y en el botón «Cartas» de la barra inferior.</p>`}</div>`;
 }
 function openBizSheet(){openModal(bizSheetHTML());$('#modal').classList.add('sheet');}
+function netBizSheet(){openBizSheet();}
+function netBuildSheet(){openModal(buildSheetHTML());$('#modal').classList.add('sheet');}
 function refreshBizSheet(){const m=$('#modal');if(!m||!m.classList.contains('open'))return;const b=m.querySelector('.bizsheet');if(!b)return;const box=b.parentElement;if(box)box.innerHTML=bizSheetHTML();}
 function uiTradeMenu(){if(FB()){openBizSheet();return;}const trd=G.rules.trade?openTrade:openBank;trd();}
 function uiDevMenu(){if(FB()){openBizSheet();return;}const d=document.getElementById('sec-dev');if(d)d.scrollIntoView({behavior:'smooth',block:'center'});}
@@ -6161,7 +6182,7 @@ function showMenu(){
 const NET={role:null,code:null,id:null,name:'',roster:[],remote:{},modalSeat:null,lobby:false,started:false,
   beatMs:3000,offMs:20000,staleMs:6000,votes:{},ban:{},pub:false,lpt:0,stale:[],pingMs:4000,lostMs:25000,seq:0,gseq:0,ords:{},gord:null,tp:null,tm:null,busy:false,dirty:false,last:{},lastModal:'',seen:{},back:{},hostSeen:0,ended:false,seat:-1,bye:false,ask:null,hs:0,snap:null,gb:null,gs:null,rsAt:0,keys:{},pks:{},dq:{},hpriv:null,hpub:'',cx:null,key:null,hk:''};
 NET.ask=o=>humanTradeModal(o);
-const NETALLOW=['uiRoll','uiEnd','uiUndo','uiPlayDev','uiBuyUpg','uiBuyDev','setMode','onBoard','openBank','openTrade','openUpg','openAuction','closeModal','bkPick','bkGo','propose','dscAdj','dscOk','aucAdj','aucOk','plPick','pickVictim','monoPick'];
+const NETALLOW=['netBuildSheet','netBizSheet','uiRoll','uiEnd','uiUndo','uiPlayDev','uiBuyUpg','uiBuyDev','setMode','onBoard','openBank','openTrade','openUpg','openAuction','closeModal','bkPick','bkGo','propose','dscAdj','dscOk','aucAdj','aucOk','plPick','pickVictim','monoPick'];
 const NETMODAL=['closeModal','bkPick','bkGo','propose','dscAdj','dscOk','aucAdj','aucOk','plPick','pickVictim','monoPick'];
 const NETMAX=6;
 /* Supabase puede entregar mensajes rápidos en otro orden: cada mensaje lleva un número (q) y se reordena. */
@@ -7176,12 +7197,13 @@ async function netGuestHandle(m){
   if(m.t==='view'){
     const hb=await netUnpackField(m,'b'),hs=await netUnpackField(m,'s');
     if(hb===null||hs===null){if(hb===null)NET.gb=null;if(hs===null)NET.gs=null;netResync();}
-    if(typeof hb==='string'){NET.gb=hb;const nvb=m.vb&&String(m.vb)!==String(VB);if(m.vb)VB=m.vb;const b=$('#board');b.innerHTML=netNeut(hb);try{if(FB()&&(nvb||!NET.gfit)){NET.gfit=1;MOBZOOM_GEN=-1;fitBoardMobile();}else applyView();}catch(e){}}
+    let refit=false;if(typeof hb==='string'){NET.gb=hb;const nvb=m.vb&&String(m.vb)!==String(VB);if(m.vb)VB=m.vb;const b=$('#board');b.innerHTML=netNeut(hb);refit=FB()&&(nvb||!NET.gfit);try{applyView();}catch(e){}}
     if(typeof hs==='string'){NET.gs=hs;const sd=$('#side'),sc=sd.scrollTop;sd.innerHTML=netNeut(hs);sd.scrollTop=sc;placeDice();}
     if(m.mb!=null)$('#mbar').innerHTML=netNeut(m.mb);
     if(m.pc!=null){const pc=$('#pchips');if(pc){pc.innerHTML=netNeut(m.pc);try{chipFit();}catch(e){}}}
     if(m.m!=null)$('#msg').textContent=m.m||' ';
     if(m.my!=null)turnAlert(!!m.my);
+    if(refit){NET.gfit=1;const f=()=>{try{MOBZOOM_GEN=-1;fitBoardMobile();}catch(e){}};f();requestAnimationFrame(f);setTimeout(f,350);setTimeout(f,1200);}
     if(NET.bye)closeLocalModal();NET.bye=false;
   }else if(m.t==='modal')netGuestModal(m.html);
   else if(m.t==='mclose')closeLocalModal();
@@ -7276,7 +7298,8 @@ document.addEventListener('click',e=>{
       else{const mm=/^([A-Za-z_]\w*)\(([^()]*)\)\s*;?$/.exec(oc.dataset.oc);if(mm&&typeof window[mm[1]]==='function'){let a=[];try{a=JSON.parse('['+mm[2].replace(/'/g,'"')+']');}catch(er){}try{window[mm[1]](...a);}catch(er){console.error(er);}}}
       return;}
     e.preventDefault();e.stopPropagation();
-    netSend({t:'call',id:NET.id,s:oc.dataset.oc});return;
+    const sc=oc.dataset.oc.trim().replace(/;$/,'');
+    netSend({t:'call',id:NET.id,s:sc==='uiBuildMenu()'?'netBuildSheet()':sc==='uiTradeMenu()'?'netBizSheet()':sc});return;
   }
   if(inModal){
     const b=e.target.closest('button,[role=button],.chip');
