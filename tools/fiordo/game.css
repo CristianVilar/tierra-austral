@@ -61,6 +61,12 @@ html body:not(.zz) #modal .sheetx .bbtn[disabled]{cursor:default}
 html body:not(.zz) #modal .sheetx .bbtn[disabled] .bic{color:#A9D8E8}
 html body:not(.zz) #modal .sheetx .bbtn[disabled]>span:not(.bgo){opacity:.55}
 html body:not(.zz) #modal .sheetx .bbtn[disabled] .bgo{display:none}
+/* en partida: sin velo ni desenfoque, para seguir viendo recursos y tablero */
+body:not(.landon) #modal:not(.fjs){background:rgba(3,9,14,.18)!important}
+body:not(.landon) #modal:not(.fjs):not(.sheet) .mbox{box-shadow:inset 0 0 0 1px rgba(240,166,74,.55),0 20px 60px rgba(0,0,0,.6)!important}
+html body:not(.zz) #cmenu{background:#F0A64A!important;color:#08131C!important;box-shadow:none!important}
+html body:not(.zz) #cmenu:hover{background:#F6B866!important;box-shadow:none!important}
+
 html body:not(.zz) #modal .sheetx section.card{background:none!important;box-shadow:none!important;border:0!important;padding:0!important}
 html body:not(.zz) #modal .sheetx .bbtn[disabled] .bic,html body:not(.zz) #modal .sheetx .bbtn[disabled] .bic *{color:#A9D8E8!important;stroke:#A9D8E8!important}
 

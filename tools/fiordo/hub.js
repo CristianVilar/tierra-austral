@@ -56,7 +56,7 @@ function showMenu(){
   const cont=ig?'landHide()':sv?'resumeGame()':'';
   const plist=ig?G.players.map((p,i)=>[p.name,PCOL[i]]):sv?sv.names.map((n,i)=>[n,PCOL[i]]):[];
   const aside=cont?`<aside class="fjsave" aria-label="${ig?'Partida en curso':'Partida guardada'}"><button class="fjsv" onclick="${cont}">
-     <span class="fjthumb" aria-hidden="true" style="background-image:url(/assets/sty3/v-${styOf(0).t}.jpg)"></span>
+     <span class="fjthumb" aria-hidden="true" style="background-image:url(/assets/partida-mesa.jpg)"></span>
      <span class="fjsvb"><span class="fjsvh"><b>${ig?'Partida en curso':'Partida guardada'}</b><span>${ig?`Turno ${G.turn||1}`:fmtDate(sv.at)}</span></span>
      <span class="fjpl">${plist.map(([n,c])=>`<span><i style="background:${c}"></i>${esc(n)}</span>`).join('')}</span>
      <span class="fjhint"><kbd class="fjk on">Enter</kbd>para continuar</span></span></button></aside>`:'';
