@@ -12,5 +12,7 @@
   {"id": "rus", "nombre": "Ruso", "dir": "ruso", "escalaCastillo": 0.5, "escalaCasa": 0.36},
   {"id": "per", "nombre": "Persa", "dir": "persa", "escalaCastillo": 0.5, "escalaCasa": 0.36},
   {"id": "mes", "nombre": "Mesopotamia", "dir": "mesopotamia", "escalaCastillo": 0.48, "escalaCasa": 0.36},
-  {"id": "ind", "nombre": "Valle del Indo", "dir": "indo", "escalaCastillo": 0.5, "escalaCasa": 0.36}
+  {"id": "ind", "nombre": "Valle del Indo", "dir": "indo", "escalaCastillo": 0.5, "escalaCasa": 0.36},
+  {"id": "map", "nombre": "Mapuche", "dir": "mapuche", "escalaCastillo": 0.5, "escalaCasa": 0.36},
+  {"id": "gau", "nombre": "Gaucho", "dir": "gaucho", "escalaCastillo": 0.5, "escalaCasa": 0.36}
 ]

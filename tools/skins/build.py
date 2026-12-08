@@ -6,14 +6,15 @@ import json, re, sys, os
 here = os.path.dirname(os.path.abspath(__file__)); tools = os.path.dirname(here)
 html_path = sys.argv[1]
 skins = json.load(open(here + '/skins.json', encoding='utf8'))
-taller = open('/home/claude/taller3d/index.html', encoding='utf8').read().split('\n')
+_tp = '/home/claude/taller3d/index.html'
+taller = open(_tp if os.path.exists(_tp) else html_path, encoding='utf8').read().split('\n')   # sin el taller local, los helpers salen del propio renderer
 i0 = next(i for i, l in enumerate(taller) if l.startswith('const clamp = '))
 i1 = next(i for i, l in enumerate(taller) if l.startswith('const mirror = '))
 shim = '\n'.join(taller[i0:i1 + 1])
 rob = open(tools + '/ladron/ladron.js', encoding='utf8').read()  # ladrón del Taller 3D
 robo = open(tools + '/original/ladron.js', encoding='utf8').read()  # ladrón original (peón gris)
 # senderos por civilización (tools/senderos): estilo del pueblo del dueño -> archivo del modelo
-SENDEROS = {'def': 'clasico2', 'en': 'ingles', 'es': 'castellano', 'fr': 'frances', 'de': 'aleman', 'got': 'gotico', 'fut': 'futurista', 'ori': '../original/sendero', 'rom': 'roma', 'egi': 'egipto', 'inc': 'inca', 'chi': 'china', 'gre': 'grecia', 'may': 'maya', 'azt': 'azteca', 'rus': 'ruso', 'per': 'persa', 'mes': 'mesopotamia', 'ind': 'indo'}
+SENDEROS = {'def': 'clasico2', 'en': 'ingles', 'es': 'castellano', 'fr': 'frances', 'de': 'aleman', 'got': 'gotico', 'fut': 'futurista', 'ori': '../original/sendero', 'rom': 'roma', 'egi': 'egipto', 'inc': 'inca', 'chi': 'china', 'gre': 'grecia', 'may': 'maya', 'azt': 'azteca', 'rus': 'ruso', 'per': 'persa', 'mes': 'mesopotamia', 'ind': 'indo', 'map': 'mapuche', 'gau': 'gaucho'}
 rds = ',\n'.join(f"{k}:mkR(function(K){{\n{open(tools + '/senderos/' + f + '.js', encoding='utf8').read()}\n}})" for k, f in SENDEROS.items())
 parts = []
 for s in skins:
