@@ -19,7 +19,7 @@ function cpMissionDetail(i,c){
     <span class="cpdn">Misión ${i+1}</span><h3>${esc(m.n)}</h3><p>${esc(m.d)}</p>
     <dl class="cpst"><div><dt>Meta</dt><dd>${r.target||10}<small> puntos</small></dd></div><div><dt>Rivales</dt><dd>${m.bots}<small> ${ds.join(' y ')}</small></dd></div><div><dt>Mapa</dt><dd class="sm">${esc(mp)}</dd></div>${done?`<div><dt>Tu mejor marca</dt><dd>${c.best[i]}<small> rondas</small></dd></div>`:''}</dl>
     ${vars.length?`<div class="cpvars">${vars.map(v=>`<span>${v}</span>`).join('')}</div>`:''}
-    <div class="cpgo">${open?`<button class="btn primary cpplay" onclick="startCampaign(${i})">${done?'Repetir misión':'Jugar misión'}<kbd class="fjk on">Enter</kbd></button>`:`<span class="cplocked">${cpLock}Gana la misión anterior para desbloquearla.</span>`}</div></div>`;
+    <div class="cpgo">${open?`<button class="btn primary cpplay" onclick="startCampaign(${i})">${done?'Repetir misión':'Jugar misión'}</button>`:`<span class="cplocked">${cpLock}Gana la misión anterior para desbloquearla.</span>`}</div></div>`;
 }
 function showCampaign(ch,sel){
   const c=loadCamp(),tot=campDone(),pct=Math.round(tot/CAMP.length*100);
@@ -50,7 +50,7 @@ function showCampaign(ch,sel){
     <button class="fjx" onclick="closeModal()" aria-label="Cerrar campaña"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2"/></svg></button></header>
    <div class="fjsb cpbody" id="sbody">${body}</div>
    <div class="mact fjsf">${ch===null?`<span class="fjkh">Elige un capítulo</span><button class="btn primary" onclick="showMenu()"><kbd class="fjk on">Esc</kbd>Volver</button>`
-     :`<span class="fjkh"><kbd class="fjk">↑</kbd><kbd class="fjk">↓</kbd>Elegir misión</span><button class="btn" onclick="cpBack()"><kbd class="fjk">Esc</kbd>Capítulos</button>`}</div></div>`,true);
+     :`<span class="fjkh"><kbd class="fjk">↑</kbd><kbd class="fjk">↓</kbd>Elegir misión</span><button class="btn primary" onclick="cpBack()"><kbd class="fjk on">Esc</kbd>Capítulos</button>`}</div></div>`,true);
   $('#modal').classList.add('fjs');
 }
 function cpOpenCh(k,el){

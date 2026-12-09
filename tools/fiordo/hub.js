@@ -85,18 +85,7 @@ function showMenu(){
   l.scrollTop=0;
   if(SETTAB)showSettings(SETTAB);
 }
-function showProgress(){
-  const st=loadStats();
-  openModal(`<h2>Tu progreso</h2>
-   <div class="h2stat">${hexStat(st.games,'Partidas')}${hexStat(st.wins,'Victorias')}${hexStat(ACH.filter(a=>st.ach[a.id]).length+'/'+ACH.length,'Logros')}</div>
-   <div class="h2rows">
-    ${h2row('users','Perfil y marcador','Contra tus amigos','showProfile()')}
-    ${h2row('trophy','Estadísticas y logros','Récords y medallas','showStats()')}
-    ${h2row('list','Reglas y costos','Referencia rápida','showRules()')}
-    ${isStandalone()?'':h2row('install','Instalar app','Juega a pantalla completa y sin conexión','installApp()')}
-   </div>
-   <div class="mact"><button class="btn primary" onclick="showMenu()">Volver</button></div>`);
-}
+/* showProgress: ver tools/fiordo/progress.js (pantalla completa) */
 const FJTABS={board:'Juego',look:'Apariencia',sound:'Sonido',a11y:'Accesibilidad',acct:'Cuenta'};
 function setX(tab,fn){SETTAB=tab;fn();if(!$('#land.on'))showSettings(tab);}
 function fjCyc(lb,opts,i,desc){

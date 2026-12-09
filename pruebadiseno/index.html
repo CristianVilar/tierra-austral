@@ -1957,6 +1957,75 @@ html body .fjcp .fjsb>*{max-width:none!important}
 @keyframes fjOut{to{opacity:0;transform:scale(.975)}}
 @keyframes fjFade{to{opacity:0}}
 @media (prefers-reduced-motion:reduce){.fjset.fjin *,.fjset.fjout,#landin.fjin *,#landin.fjout *,.fjsb.fjtabin>*{animation:none!important}}
+/* ---------- Progreso a pantalla completa ---------- */
+html body .fjpg .fjsb>*{max-width:1180px!important}
+.fjpg .pgsum{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 56px;align-items:start}
+.fjpg .pgsum>div>.fjh:first-child{margin-top:0}
+html body .fjpg .pgcap .evchip,html body .fjpg .pgcap .ach .ac,html body .fjpg .pgcap .rq,html body .fjpg .pgcap .pl,html body .fjpg .pgcap .players{border:0!important;border-radius:0!important}
+html body .fjpg .pgcap .evchip{box-shadow:none!important}
+.fjpg .pgcap .field .row{max-width:520px}.fjpg .pgcap .field .row input{flex:1}
+html body .fjpg .pgcap .field .row .btn{flex:none;height:44px;padding:0 22px;border-radius:0}
+.fjpg .pgcap .ach{grid-template-columns:repeat(3,minmax(0,1fr))}
+.fjpg .pg-rules .rules{columns:2 420px;column-gap:56px}
+.fjpg .pg-rules .rules h3{break-after:avoid}.fjpg .pg-rules .rules ul,.fjpg .pg-rules .rules p,.fjpg .pg-rules .rules .costs{break-inside:avoid}
+.fjpg .pg-rules .rules>h3:first-child,.fjpg .pg-rules .rules>*:first-child h3:first-child{margin-top:0}
+@media (max-width:1100px){.fjpg .pgsum{grid-template-columns:1fr}.fjpg .pgcap .ach{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fjpg .pgme{display:flex;align-items:center;gap:22px;padding:6px 0 22px}
+.fjpg .pgme .av,.fjpg .pgme>span:first-child{flex:none}
+.fjpg .pgmt{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
+.fjpg .pgk{font:800 14px var(--fj-d);letter-spacing:.16em;text-transform:uppercase;color:#F0A64A}
+.fjpg .pgmt>b{font:900 clamp(34px,4vw,52px)/1 var(--fj-d);letter-spacing:.03em;text-transform:uppercase;color:#EEF4F6}
+.fjpg .pgmt small{font-size:13.5px;color:#9FB8C6}
+.fjpg .pgbar{display:block;height:5px;background:rgba(169,216,232,.14);overflow:hidden;min-width:80px}
+.fjpg .pgbar i{display:block;height:100%;background:linear-gradient(90deg,#F0A64A,#F6C88A);box-shadow:0 0 10px rgba(240,166,74,.55)}
+.fjpg .pghx,.fjpg .hxs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:rgba(169,216,232,.12);margin:0 0 8px}
+.fjpg .hxst{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 8px 16px;background:#0B1C28;text-align:center}
+.fjpg .hxst .hxn{display:grid;place-items:center;width:64px;height:72px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(160deg,#F0A64A,#8a5a22)}
+.fjpg .hxst .hxn b{display:grid;place-items:center;width:58px;height:66px;clip-path:inherit;background:radial-gradient(120% 90% at 50% 15%,#2a2a1e,#0B1C28 70%);font:900 24px var(--fj-d);color:#F6C88A}
+.fjpg .hxst small{font-size:13px;color:#C9DCE5;line-height:1.3}
+.fjpg .pgrow{display:grid;grid-template-columns:minmax(0,220px) 1fr auto;align-items:center;gap:20px;padding:14px 4px;border-bottom:1px solid rgba(169,216,232,.1)}
+.fjpg .pgrow b{display:block;font-size:16px;color:#EEF4F6}.fjpg .pgrow small{font-size:13px;color:#9FB8C6}
+.fjpg .pgach{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fjpg .pgach>div,.fjpg .ach .ac{position:relative;padding:12px 14px 12px 44px;background:rgba(169,216,232,.05);box-shadow:inset 0 0 0 1px rgba(169,216,232,.14)}
+.fjpg .pgach b,.fjpg .ach .ac b{display:block;font-size:15px;color:#EEF4F6}.fjpg .pgach small,.fjpg .ach .ac small{display:block;margin-top:2px;font-size:12.5px;line-height:1.35;color:#9FB8C6}
+.fjpg .pgst{position:absolute;left:14px;top:12px;color:#F0A64A;font-size:18px}
+/* contenido de las pestañas reutilizadas */
+.fjpg .pgcap .rh,.fjpg .pgcap h3{margin:26px 0 10px;font:900 22px var(--fj-d);letter-spacing:.06em;text-transform:uppercase;color:#EEF4F6}
+.fjpg .pgcap>.rules>h3:first-child,.fjpg .pgcap>.rh:first-child{margin-top:0}
+.fjpg .pgcap p,.fjpg .pgcap li{font-size:15px;line-height:1.55;color:#C9DCE5}
+.fjpg .pgcap ul{margin:0;padding-left:20px}.fjpg .pgcap b{color:#EEF4F6}
+.fjpg .pgcap .field label{display:block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#8FA9B8;margin-bottom:6px}
+.fjpg .pgcap .field .row{display:flex;gap:8px}
+.fjpg .pgcap input{height:44px;padding:0 12px;background:rgba(5,12,18,.6);border:0;box-shadow:inset 0 0 0 1px rgba(169,216,232,.25);color:#EEF4F6;font:600 16px var(--fj-b);border-radius:0}
+.fjpg .pgcap input:focus{outline:2px solid #F0A64A;outline-offset:0}
+.fjpg .pgcap .two{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;margin:18px 0 6px;background:rgba(169,216,232,.12)}
+.fjpg .pgcap .evchip{padding:14px;background:#0B1C28;border-radius:0}
+.fjpg .pgcap .evchip b{display:block;font:900 30px/1 var(--fj-d);color:#F6C88A}.fjpg .pgcap .evchip small{display:block;margin-top:6px;font-size:12.5px;color:#9FB8C6}
+.fjpg .pgcap .players{display:flex;flex-direction:column;gap:1px;background:rgba(169,216,232,.1)}
+.fjpg .pgcap .pl{display:grid;align-items:center;gap:12px;padding:10px 12px;background:#0B1C28}
+.fjpg .pgcap .pl .av{width:26px;height:26px;display:grid;place-items:center;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);color:#08131C;font:900 13px var(--fj-d)}
+.fjpg .pgcap .pl .vp{font:900 20px var(--fj-d);color:#F6C88A}
+.fjpg .pgcap .trow{display:flex;justify-content:space-between;gap:16px;padding:11px 4px;border-bottom:1px solid rgba(169,216,232,.1);font-size:15px;color:#C9DCE5}
+.fjpg .pgcap .ach{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fjpg .pgcap .ach .ac b{font-size:15px}.fjpg .pgcap .ach .ac:not(.on){opacity:.55}
+.fjpg .pgcap .ach .ac.on{box-shadow:inset 3px 0 0 #F0A64A,inset 0 0 0 1px rgba(240,166,74,.35)}
+.fjpg .pgcap .costs{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;align-items:center}
+.fjpg .pgcap .costs .cl{font:800 16px var(--fj-d);letter-spacing:.05em;text-transform:uppercase;color:#EEF4F6}
+.fjpg .pgcap .rqs{display:flex;flex-wrap:wrap;gap:6px}
+.fjpg .pgcap .rq{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;background:rgba(169,216,232,.06);box-shadow:inset 0 0 0 1px rgba(169,216,232,.16);font-size:13px;color:#C9DCE5}
+.fjpg .pgcap .rq b{color:#F6C88A}
+.fjpg .pgcap .btn,.fjpg .pgx .btn{border-radius:0}
+.fjpg .pgx{display:flex;gap:10px;margin-top:26px;padding-top:18px;border-top:1px solid rgba(169,216,232,.1)}
+.fjpg .pgx .btn{background:transparent;box-shadow:inset 0 0 0 1px rgba(226,91,74,.6);color:#F2A79A}
+@media (max-width:760px){
+ .fjpg .pghx,.fjpg .hxs,.fjpg .pgcap .two{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .fjpg .pgme{gap:14px}.fjpg .pgrow{grid-template-columns:1fr auto;gap:8px 14px}.fjpg .pgrow .pgbar{grid-column:1/-1;grid-row:2}
+ .fjpg .pgach,.fjpg .pgcap .ach{grid-template-columns:1fr}
+}
+/* Campaña: botones rectos como el resto de Fiordo, sin «Enter» y con «Capítulos» en ámbar */
+html body .fjcp .btn,html body .fjcp .cpgo .cpplay{border-radius:0!important}
+.fjcp .cpgo .cpplay kbd{display:none}
+.fjcp .cpgo .cpplay{justify-content:center;text-align:center}
 </style>
 </head>
 <body>
@@ -4978,7 +5047,7 @@ function cpMissionDetail(i,c){
     <span class="cpdn">Misión ${i+1}</span><h3>${esc(m.n)}</h3><p>${esc(m.d)}</p>
     <dl class="cpst"><div><dt>Meta</dt><dd>${r.target||10}<small> puntos</small></dd></div><div><dt>Rivales</dt><dd>${m.bots}<small> ${ds.join(' y ')}</small></dd></div><div><dt>Mapa</dt><dd class="sm">${esc(mp)}</dd></div>${done?`<div><dt>Tu mejor marca</dt><dd>${c.best[i]}<small> rondas</small></dd></div>`:''}</dl>
     ${vars.length?`<div class="cpvars">${vars.map(v=>`<span>${v}</span>`).join('')}</div>`:''}
-    <div class="cpgo">${open?`<button class="btn primary cpplay" onclick="startCampaign(${i})">${done?'Repetir misión':'Jugar misión'}<kbd class="fjk on">Enter</kbd></button>`:`<span class="cplocked">${cpLock}Gana la misión anterior para desbloquearla.</span>`}</div></div>`;
+    <div class="cpgo">${open?`<button class="btn primary cpplay" onclick="startCampaign(${i})">${done?'Repetir misión':'Jugar misión'}</button>`:`<span class="cplocked">${cpLock}Gana la misión anterior para desbloquearla.</span>`}</div></div>`;
 }
 function showCampaign(ch,sel){
   const c=loadCamp(),tot=campDone(),pct=Math.round(tot/CAMP.length*100);
@@ -5009,7 +5078,7 @@ function showCampaign(ch,sel){
     <button class="fjx" onclick="closeModal()" aria-label="Cerrar campaña"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2"/></svg></button></header>
    <div class="fjsb cpbody" id="sbody">${body}</div>
    <div class="mact fjsf">${ch===null?`<span class="fjkh">Elige un capítulo</span><button class="btn primary" onclick="showMenu()"><kbd class="fjk on">Esc</kbd>Volver</button>`
-     :`<span class="fjkh"><kbd class="fjk">↑</kbd><kbd class="fjk">↓</kbd>Elegir misión</span><button class="btn" onclick="cpBack()"><kbd class="fjk">Esc</kbd>Capítulos</button>`}</div></div>`,true);
+     :`<span class="fjkh"><kbd class="fjk">↑</kbd><kbd class="fjk">↓</kbd>Elegir misión</span><button class="btn primary" onclick="cpBack()"><kbd class="fjk on">Esc</kbd>Capítulos</button>`}</div></div>`,true);
   $('#modal').classList.add('fjs');
 }
 function cpOpenCh(k,el){
@@ -8110,18 +8179,7 @@ function showMenu(){
   l.scrollTop=0;
   if(SETTAB)showSettings(SETTAB);
 }
-function showProgress(){
-  const st=loadStats();
-  openModal(`<h2>Tu progreso</h2>
-   <div class="h2stat">${hexStat(st.games,'Partidas')}${hexStat(st.wins,'Victorias')}${hexStat(ACH.filter(a=>st.ach[a.id]).length+'/'+ACH.length,'Logros')}</div>
-   <div class="h2rows">
-    ${h2row('users','Perfil y marcador','Contra tus amigos','showProfile()')}
-    ${h2row('trophy','Estadísticas y logros','Récords y medallas','showStats()')}
-    ${h2row('list','Reglas y costos','Referencia rápida','showRules()')}
-    ${isStandalone()?'':h2row('install','Instalar app','Juega a pantalla completa y sin conexión','installApp()')}
-   </div>
-   <div class="mact"><button class="btn primary" onclick="showMenu()">Volver</button></div>`);
-}
+/* showProgress: ver tools/fiordo/progress.js (pantalla completa) */
 const FJTABS={board:'Juego',look:'Apariencia',sound:'Sonido',a11y:'Accesibilidad',acct:'Cuenta'};
 function setX(tab,fn){SETTAB=tab;fn();if(!$('#land.on'))showSettings(tab);}
 function fjCyc(lb,opts,i,desc){
@@ -8188,6 +8246,7 @@ document.addEventListener('keydown',e=>{
   const m=document.querySelector('#modal.open.fjs');
   if(m){
     if(m.querySelector('.fjcp')){cpKey(e);return;}
+    if(m.querySelector('.fjpg')){prgKey(e);return;}
     if(m.querySelector('.fjns')){
       if(document.querySelector('#editor.open')){if(e.key==='Escape'){e.preventDefault();closeEditor();}return;}
       if(e.key==='Escape'){e.preventDefault();showMenu();return;}
@@ -8205,6 +8264,55 @@ document.addEventListener('keydown',e=>{
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){const bs=[...document.querySelectorAll('.fjmi')];if(!bs.length)return;e.preventDefault();
     const i=bs.indexOf(document.activeElement);bs[i<0?0:(i+(e.key==='ArrowDown'?1:bs.length-1))%bs.length].focus();}
 });
+/* ===================== Progreso a pantalla completa (como Ajustes) =====================
+   Pestañas: Resumen, Perfil y marcador, Estadísticas y logros, Reglas y costos. Las tres últimas reutilizan el contenido
+   de showProfile, showStats y showRules: se captura su HTML (sin título ni botones de volver) y se muestra en la pestaña.
+   Si esas funciones se llaman con el menú abierto (por ejemplo, al guardar el nombre), vuelven a esta pantalla. */
+const PRGTABS={sum:'Resumen',prof:'Perfil y marcador',stats:'Estadísticas y logros',rules:'Reglas y costos'};
+let PRGTAB='sum';
+const PRG0={prof:showProfile,stats:showStats,rules:showRules};
+const prgHere=()=>!!(document.querySelector('#land.on')||document.querySelector('#modal.open .fjpg'));
+showProfile=function(){if(prgHere())return showProgress('prof');return PRG0.prof.apply(this,arguments);};
+showStats=function(){if(prgHere())return showProgress('stats');return PRG0.stats.apply(this,arguments);};
+showRules=function(){if(prgHere())return showProgress('rules');return PRG0.rules.apply(this,arguments);};
+function prgCapture(fn){
+  const om=openModal;let html='';openModal=h=>{html=h;};
+  try{fn();}finally{openModal=om;}
+  const d=document.createElement('div');d.innerHTML=html;
+  d.querySelectorAll('h2').forEach(h=>h.remove());
+  const extra=[];d.querySelectorAll('.mact').forEach(a=>{a.querySelectorAll('button').forEach(b=>{if(!/showMenu|closeModal|showProgress/.test(b.getAttribute('onclick')||''))extra.push(b.outerHTML);});a.remove();});
+  return d.innerHTML+(extra.length?`<div class="pgx">${extra.join('')}</div>`:'');
+}
+function prgSummary(){
+  const st=loadStats(),L=plLevel(),n=ACH.filter(a=>st.ach[a.id]).length,nm=PNAME?esc(PNAME):'Jugador',cd=campDone();
+  const recent=ACH.filter(a=>st.ach[a.id]).slice(-4);
+  const bar=(v,t)=>`<span class="pgbar"><i style="width:${Math.round(Math.min(1,v/Math.max(1,t))*100)}%"></i></span>`;
+  return `<div class="pgsum"><div><section class="pgme">${avatarHTML(84)}<div class="pgmt"><span class="pgk">Nivel ${L.lv}</span><b>${nm}</b>${bar(L.pct,100)}<small>${L.max?'Nivel máximo alcanzado':`${L.left} de experiencia para el nivel ${L.lv+1}`}</small></div></section>
+   <div class="pghx">${hexStat(st.games,'Partidas')}${hexStat(st.wins,`Victorias${st.games?` · ${Math.round(st.wins*100/st.games)} %`:''}`)}${hexStat(`${n}/${ACH.length}`,'Logros')}${hexStat(st.best||0,'Mejor racha')}</div>
+   </div><div>${fjH('Tu camino')}
+   <div class="pgrow"><div><b>Campaña</b><small>${cd} de ${CAMP.length} misiones</small></div>${bar(cd,CAMP.length)}<button class="fjbtn" onclick="showCampaign()">Abrir</button></div>
+   <div class="pgrow"><div><b>Logros</b><small>${n} de ${ACH.length} desbloqueados</small></div>${bar(n,ACH.length)}<button class="fjbtn" onclick="showProgress('stats')">Ver</button></div>
+   ${recent.length?`${fjH('Últimos logros')}<div class="pgach">${recent.map(a=>`<div><span class="pgst">★</span><b>${a.n}</b><small>${a.d}</small></div>`).join('')}</div>`:''}
+   ${isStandalone()?'':`${fjH('Aplicación')}${fjRow('Instalar app',`<button class="fjbtn" onclick="installApp()">Instalar</button>`,'Juega a pantalla completa y sin conexión.')}`}</div></div>`;
+}
+function showProgress(tab){
+  if(tab&&PRGTABS[tab])PRGTAB=tab;else if(!document.querySelector('#modal.open .fjpg'))PRGTAB='sum';
+  tab=PRGTAB;
+  const body=tab==='sum'?prgSummary():`<div class="pgcap pg-${tab}">${prgCapture(PRG0[tab])}</div>`;
+  const tk=Object.keys(PRGTABS);
+  openModal(`<div class="fjset fjpg" data-tab="${tab}"><header class="fjsh"><div class="fjst"><img src="/assets/logo-mark.svg" width="48" height="52" alt="Tierra Austral"><h2>Tu progreso</h2></div>
+    <button class="fjx" onclick="showMenu()" aria-label="Cerrar progreso"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2"/></svg></button>
+    <div class="fjtbw"><nav class="fjtb" role="tablist" aria-label="Secciones" onscroll="fjTbEdge(this)"><kbd class="fjk">Q</kbd>${tk.map(k=>`<button role="tab" aria-selected="${k===tab}" class="${k===tab?'on':''}" onclick="showProgress('${k}')">${PRGTABS[k]}</button>`).join('')}<kbd class="fjk">E</kbd></nav><button class="fjar l" tabindex="-1" aria-hidden="true" onclick="this.parentNode.querySelector('.fjtb').scrollBy({left:-160,behavior:'smooth'})">‹</button><button class="fjar r" tabindex="-1" aria-hidden="true" onclick="this.parentNode.querySelector('.fjtb').scrollBy({left:160,behavior:'smooth'})">›</button></div></header>
+   <div class="fjsb" id="sbody" role="tabpanel">${body}</div>
+   <div class="mact fjsf"><span class="fjkh"><kbd class="fjk">Q</kbd><kbd class="fjk">E</kbd>Cambiar sección</span><button class="btn primary" onclick="showMenu()"><kbd class="fjk on">Esc</kbd>Volver</button></div></div>`,true);
+  $('#modal').classList.add('fjs');
+  const on=document.querySelector('.fjtb button.on'),tb=document.querySelector('.fjtb');
+  if(tb){if(on&&tb.scrollWidth>tb.clientWidth){tb.style.scrollBehavior='auto';tb.scrollLeft=on.offsetLeft-(tb.clientWidth-on.offsetWidth)/2;tb.style.scrollBehavior='';}fjTbEdge(tb);requestAnimationFrame(()=>fjTbEdge(tb));}
+}
+function prgKey(e){
+  if(e.key==='Escape'){e.preventDefault();showMenu();return;}
+  if(/^[qe]$/i.test(e.key)){e.preventDefault();const k=Object.keys(PRGTABS),i=k.indexOf(PRGTAB);showProgress(k[(i+(/e/i.test(e.key)?1:k.length-1))%k.length]);}
+}
 /* ===================== Transiciones del menú =====================
    Entrada: cada pantalla (menú, Ajustes, Nueva partida, Progreso, Campaña…) entra con su animación solo cuando cambia
    de pantalla; al cambiar de pestaña se anima el contenido; al cambiar una opción no se anima nada.
