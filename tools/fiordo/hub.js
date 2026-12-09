@@ -135,7 +135,8 @@ function showSettings(tab){
   if(tab==='sound')body=fjYN('Efectos de sonido',SND.on,"if(!SND.on)toggleSound();showSettings('sound')","if(SND.on)toggleSound();showSettings('sound')",'Dados, construcciones y tratos.')
     +fjRow('Volumen de efectos',`<input type="range" min="0" max="100" value="${Math.round((SND.vol??.6)*100)}" oninput="setVol(this.value)" aria-label="Volumen de efectos">`)
     +fjYN('Música',MUS.on,"if(!MUS.on)toggleMusic();showSettings('sound')","if(MUS.on)toggleMusic();showSettings('sound')",'Música ambiente durante la partida.')
-    +fjRow('Volumen de música',`<input type="range" min="0" max="100" value="${Math.round((MUS.vol??.35)*100)}" oninput="setMVol(this.value)" aria-label="Volumen de música">`);
+    +fjRow('Volumen de música',`<input type="range" min="0" max="100" value="${Math.round((MUS.vol??.35)*100)}" oninput="setMVol(this.value)" aria-label="Volumen de música">`)
+    +fjYN('Dejar sonar otras apps',AMIX.on,"setAmix(true);showSettings('sound')","setAmix(false);showSettings('sound')",'Spotify o YouTube siguen sonando mientras juegas. En iPhone, los sonidos del juego respetan el interruptor de silencio.');
   if(tab==='a11y')body=fjYN('Letra grande',OPT.big,"setOpt('big',true)","setOpt('big',false)",'Agranda textos y botones de los paneles.')
     +fjYN('Alto contraste',OPT.hc,"setOpt('hc',true)","setOpt('hc',false)",'Fondo negro, textos blancos y bordes marcados.')
     +fjYN('Modo daltonismo',CBP.on,"setPalette(true);showSettings('a11y')","setPalette(false);showSettings('a11y')",'Colores y símbolos que se distinguen sin depender del color.');
