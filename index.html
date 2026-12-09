@@ -1300,6 +1300,15 @@ details.adv[open]{padding-bottom:10px}
 .fjver{margin-left:auto;color:#4E6A7A;font-size:13px}
 #h2nav.fjtabs{display:none}
 @media (max-height:820px) and (min-width:761px){.fjfoot button{display:none}}
+.fjfoot .fjinst{gap:12px;padding:8px 18px 8px 8px;background:linear-gradient(100deg,rgba(169,216,232,.08),rgba(169,216,232,.02));box-shadow:inset 0 0 0 1px rgba(169,216,232,.2);transition:background .2s,box-shadow .2s,transform .2s}
+.fjfoot .fjinst:hover,.fjfoot .fjinst:focus-visible{background:linear-gradient(100deg,rgba(240,166,74,.18),rgba(240,166,74,.03));box-shadow:inset 3px 0 0 #F0A64A,inset 0 0 0 1px rgba(240,166,74,.45);transform:translateX(3px)}
+.fjfoot .fjinh{width:36px;height:41px;display:grid;place-items:center;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(160deg,#F0A64A,#8a5a22)}
+.fjfoot .fjinh .mi{width:18px;height:18px;color:#08131C}
+.fjfoot .fjint{display:flex;flex-direction:column;gap:2px;line-height:1.1}
+.fjfoot .fjint b{font:900 18px var(--fj-d);letter-spacing:.06em;text-transform:uppercase;color:#EEF4F6}
+.fjfoot .fjint small{font-size:12.5px;color:#9FB8C6}
+@media (max-height:820px) and (min-width:761px){.fjfoot .fjinst{display:flex}.fjfoot .fjint small{display:none}.fjfoot .fjinh{width:30px;height:34px}}
+
 .fjx:empty{display:none}
 @media (max-width:1180px){.fjsave{display:none}.fjnavm{max-width:none}}
 @media (max-height:640px) and (min-width:761px){.fjtag{display:none}.fjnavm{top:clamp(150px,27vh,230px)}}
@@ -1817,6 +1826,293 @@ html body #editor .fjx svg{width:16px;height:16px;background:none;box-shadow:non
  #editor .edf .btn:not(.primary){padding:0 4px}#editor .edf .btn kbd{display:none}
  #editor .edf .btn.primary{flex:1;justify-content:center;height:52px}
 }
+/* ---------- Campaña a pantalla completa ---------- */
+html body .fjcp.fjset{max-width:1600px;position:relative}
+.fjcp .fjsh{grid-template-columns:auto 1fr auto}
+.fjcp .cptot{justify-self:end;display:flex;flex-direction:column;gap:6px;align-items:flex-end;margin-right:18px;font-size:14px;color:#9FB8C6}
+.fjcp .cptot b{font:900 26px/1 var(--fj-d);color:#EEF4F6;letter-spacing:.03em}
+.fjcp .cpbar{display:block;width:180px;height:4px;background:rgba(169,216,232,.14);overflow:hidden}
+.fjcp .cpbar>span{display:block;height:100%;background:linear-gradient(90deg,#F0A64A,#F6C88A);box-shadow:0 0 10px rgba(240,166,74,.6)}
+.fjcp .cpbody{overflow-y:auto;overscroll-behavior:contain}
+html body .fjcp .fjsb>*{max-width:none!important}
+/* hexágono con borde: capa exterior de color y capa interior oscura */
+.cphx{position:relative;display:grid;place-items:center;aspect-ratio:.866;filter:drop-shadow(0 14px 28px rgba(0,0,0,.45))}
+.cphx .cphb,.cphx .cphi{position:absolute;inset:0;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.cphx .cphb{background:linear-gradient(160deg,var(--cc,#F0A64A),color-mix(in srgb,var(--cc,#F0A64A) 35%,#08131C))}
+.cphx .cphi{inset:3px;display:grid;place-items:center;background:radial-gradient(120% 90% at 50% 15%,color-mix(in srgb,var(--cc,#F0A64A) 26%,#10283A) 0,#0B1C28 60%,#08131C 100%)}
+.cphx.full .cphi{background:radial-gradient(120% 90% at 50% 15%,color-mix(in srgb,var(--cc) 55%,#10283A) 0,color-mix(in srgb,var(--cc) 22%,#0B1C28) 70%)}
+.cpr{font:900 clamp(54px,6vw,96px)/1 var(--fj-d);letter-spacing:.02em;color:#EEF4F6;text-shadow:0 4px 18px rgba(0,0,0,.5)}
+.cplk{width:26px;height:26px;color:#9FB8C6}.cpck{width:22px;height:22px;color:#08131C}
+/* --- vista de capítulos --- */
+.cphexes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,3vw,48px);align-items:start;padding:clamp(18px,5vh,56px) 4px 24px;max-width:1240px;margin:0 auto}
+.cph{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;animation:cpRise .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*90ms)}
+.cph .cphx{width:min(100%,230px);transition:transform .35s cubic-bezier(.2,.8,.2,1),filter .35s}
+.cph .cphx .cplk{position:absolute;bottom:22%;width:22px;height:22px}
+.cph .cphi{flex-direction:column}
+.cph:hover .cphx,.cph:focus-visible .cphx{transform:translateY(-8px) scale(1.04);filter:drop-shadow(0 18px 30px rgba(0,0,0,.5)) drop-shadow(0 0 24px color-mix(in srgb,var(--cc) 55%,transparent))}
+.cph:focus-visible{outline:none}.cph:focus-visible .cpt{text-decoration:underline;text-underline-offset:6px;text-decoration-color:#F0A64A}
+.cph .cpt{font:900 clamp(20px,2vw,28px)/1.05 var(--fj-d);letter-spacing:.05em;text-transform:uppercase;color:#EEF4F6}
+.cph .cpp{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;max-width:200px}
+.cph .cpp i{width:12px;height:12px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:rgba(169,216,232,.18)}
+.cph .cpp i.on{background:var(--cc);box-shadow:0 0 8px var(--cc)}
+.cph .cps{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:#9FB8C6;max-width:220px;line-height:1.35}
+.cph.full .cps{color:var(--cc);font-weight:600}.cph.full .cps .cpck{width:15px;height:15px;color:var(--cc)}
+.cph.lock{cursor:default}.cph.lock .cphx{filter:grayscale(.85) brightness(.65) drop-shadow(0 14px 28px rgba(0,0,0,.45))}.cph.lock .cpt{color:#7E95A2}
+.cph.lock:hover .cphx{transform:none}
+.fjcp.leaving .cph{animation:cpFade .3s ease both}
+.fjcp.leaving .cph.picked{animation:cpPick .33s cubic-bezier(.4,0,.2,1) both}
+/* --- vista de un capítulo --- */
+.cpch{display:grid;grid-template-columns:minmax(220px,300px) minmax(280px,1fr) minmax(320px,440px);gap:clamp(20px,3vw,48px);align-items:start;padding:clamp(14px,3vh,32px) 4px 24px}
+.cpca{position:sticky;top:0;display:flex;flex-direction:column;gap:10px;animation:cpSlideL .5s cubic-bezier(.2,.8,.2,1) both}
+.cpca .cphx{width:150px;margin-bottom:6px}.cpca .cpr{font-size:64px}
+.cpca .cpcn{font:800 14px var(--fj-d);letter-spacing:.14em;text-transform:uppercase;color:var(--cc)}
+.cpca h3{margin:0;font:900 clamp(32px,3vw,44px)/1 var(--fj-d);letter-spacing:.03em;text-transform:uppercase;color:#EEF4F6}
+.cpca p{margin:0;font-size:15px;line-height:1.5;color:#C9DCE5}
+.cpca .cpbar{width:100%;margin-top:6px}.cpca .cpbar>span{background:linear-gradient(90deg,var(--cc),color-mix(in srgb,var(--cc) 55%,#fff));box-shadow:0 0 10px var(--cc)}
+.cpca small{font-size:13px;color:#9FB8C6}
+.cppath{list-style:none;margin:0;padding:0;position:relative;display:flex;flex-direction:column;gap:6px}
+.cppath::before{content:'';position:absolute;left:27px;top:28px;bottom:28px;width:2px;background:linear-gradient(var(--cc),rgba(169,216,232,.12));opacity:.55}
+.cppath li{animation:cpRise .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(120ms + var(--j)*55ms)}
+.cpm{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:16px;padding:6px 14px 6px 0;transition:background .2s}
+.cpm .cphx{width:56px;flex:none;filter:drop-shadow(0 6px 12px rgba(0,0,0,.4));transition:transform .25s}
+.cpm .cphx b{font:900 22px var(--fj-d);color:#EEF4F6}
+.cpm.done .cphx .cphi{background:var(--cc)}
+.cpm.lock .cphx .cphb{background:#2A3E4C}.cpm.lock .cplk{width:18px;height:18px}
+.cpm .cpmt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cpm .cpmt b{font:800 19px/1.1 var(--fj-d);letter-spacing:.04em;text-transform:uppercase;color:#EEF4F6}
+.cpm .cpmt small{font-size:12.5px;color:#9FB8C6}
+.cpm.done .cpmt small{color:var(--cc)}.cpm.lock .cpmt b{color:#7E95A2}
+.cpm:hover{background:linear-gradient(90deg,rgba(169,216,232,.06),transparent)}
+.cpm.sel{background:linear-gradient(90deg,color-mix(in srgb,var(--cc) 20%,transparent),transparent 85%)}
+.cpm.sel .cphx{transform:scale(1.12)}
+.cpm.open:not(.done) .cphx{animation:cpPulse 2.4s ease-in-out infinite}
+.cpm:focus-visible{outline:2px solid #F0A64A;outline-offset:2px}
+.cpdw{position:sticky;top:0}
+.cpd{position:relative;padding:26px 26px 24px;background:linear-gradient(160deg,rgba(16,40,58,.92),rgba(8,19,28,.95));box-shadow:inset 0 3px 0 var(--cc),inset 0 0 0 1px rgba(169,216,232,.14),0 20px 44px rgba(0,0,0,.45);animation:cpIn .35s cubic-bezier(.2,.8,.2,1) both}
+.cpd .cpdn{font:800 13px var(--fj-d);letter-spacing:.16em;text-transform:uppercase;color:var(--cc)}
+.cpd h3{margin:6px 0 10px;font:900 clamp(30px,2.6vw,40px)/1 var(--fj-d);letter-spacing:.03em;text-transform:uppercase;color:#EEF4F6}
+.cpd p{margin:0 0 18px;font-size:15px;line-height:1.5;color:#C9DCE5}
+.cpst{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;margin:0 0 16px;background:rgba(169,216,232,.12)}
+.cpst>div{background:#0B1C28;padding:10px 12px}
+.cpst dt{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:#8FA9B8}
+.cpst dd{margin:4px 0 0;font:900 26px/1 var(--fj-d);color:#EEF4F6}
+.cpst dd small{font:500 13px var(--fj-b);color:#9FB8C6}
+.cpst dd.sm{font-size:19px}
+.cpvars{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px}
+.cpvars span{padding:5px 9px;font-size:12.5px;color:#EEF4F6;background:rgba(169,216,232,.07);box-shadow:inset 0 0 0 1px rgba(169,216,232,.18)}
+.cpgo .cpplay{width:100%;height:56px;justify-content:center;font-size:24px!important;gap:12px}
+.cplocked{display:flex;align-items:center;gap:10px;font-size:14px;color:#9FB8C6}
+.fjcp.leaving-ch .cpch{animation:cpFade .23s ease both}
+.cpst>div:last-child:nth-child(odd){grid-column:span 2}
+.fjcp[data-v="all"] .cpbody{display:grid;align-content:center}
+#modal.fjs:has(.fjcp)::before{content:'';position:fixed;inset:0;background:url(/assets/partida-mesa.jpg) center/cover no-repeat;opacity:.13;filter:saturate(.8) blur(2px);-webkit-mask:radial-gradient(70% 70% at 50% 45%,#000 0,transparent 100%);mask:radial-gradient(70% 70% at 50% 45%,#000 0,transparent 100%);pointer-events:none;animation:cpBg 1.2s ease both}
+@keyframes cpBg{from{opacity:0;transform:scale(1.06)}to{opacity:.13;transform:none}}
+@keyframes cpRise{from{opacity:0;transform:translateY(26px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes cpFade{to{opacity:0;transform:scale(.97)}}
+@keyframes cpPick{to{opacity:0;transform:scale(1.35);filter:blur(2px)}}
+@keyframes cpSlideL{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:none}}
+@keyframes cpIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes cpPulse{0%,100%{filter:drop-shadow(0 6px 12px rgba(0,0,0,.4))}50%{filter:drop-shadow(0 6px 12px rgba(0,0,0,.4)) drop-shadow(0 0 12px var(--cc))}}
+@media (max-width:1180px){.cpch{grid-template-columns:minmax(0,1fr) minmax(300px,400px)}.cpca{grid-column:1/-1;position:static;display:grid;grid-template-columns:110px 1fr;column-gap:20px;align-items:center}.cpca .cphx{width:100px;grid-row:span 5}}
+@media (max-width:760px){
+ .fjcp .cptot{display:none}
+ .cphexes{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px;padding:14px 0 20px}
+ .cph .cphx{width:min(100%,150px)}.cph .cpr{font-size:52px}.cph .cpt{font-size:20px}.cph .cps{font-size:12.5px}
+ .cpch{display:flex;flex-direction:column;gap:16px;padding:10px 0 20px}
+ .cpca{grid-template-columns:72px 1fr;column-gap:14px}.cpca .cphx{width:66px}.cpca .cpr{font-size:34px}.cpca h3{font-size:28px}.cpca p{font-size:14px}
+ .cpdw{position:static;order:-1}.cpca{order:-2}
+ .cpd{padding:18px}.cpd h3{font-size:28px}.cpst dd{font-size:22px}
+ .cpm .cphx{width:46px}.cppath::before{left:22px}
+ .fjcp .fjsf .btn{flex:1;justify-content:center}.fjcp .fjsf .fjkh{display:none}
+}
+@media (hover:none){.fjcp .cpplay kbd,.fjcp .fjsf kbd{display:none}}
+@media (prefers-reduced-motion:reduce){.cph,.cppath li,.cpca,.cpd,.cpm .cphx,.fjcp.leaving .cph{animation:none!important;transition:none!important}}
+/* ---------- Transiciones del menú ---------- */
+/* entrada de una pantalla a pantalla completa */
+.fjset.fjin .fjsh{animation:fjDown .45s cubic-bezier(.2,.8,.2,1) both}
+.fjset.fjin:not(.fjcp) .fjsb>*{animation:fjRise .5s cubic-bezier(.2,.8,.2,1) both}
+.fjset.fjin:not(.fjcp) .fjsb>*:nth-child(1){animation-delay:.06s}.fjset.fjin:not(.fjcp) .fjsb>*:nth-child(2){animation-delay:.1s}
+.fjset.fjin:not(.fjcp) .fjsb>*:nth-child(3){animation-delay:.14s}.fjset.fjin:not(.fjcp) .fjsb>*:nth-child(4){animation-delay:.18s}
+.fjset.fjin:not(.fjcp) .fjsb>*:nth-child(5){animation-delay:.22s}.fjset.fjin:not(.fjcp) .fjsb>*:nth-child(6){animation-delay:.26s}
+.fjset.fjin:not(.fjcp) .fjsb>*:nth-child(n+7){animation-delay:.3s}
+.fjset.fjin .fjnga{animation:fjLeft .55s .12s cubic-bezier(.2,.8,.2,1) both}
+.fjset.fjin .fjsf{animation:fjUp .45s .18s cubic-bezier(.2,.8,.2,1) both}
+/* cambio de pestaña */
+.fjsb.fjtabin>*{animation:fjTab .32s cubic-bezier(.2,.8,.2,1) both}
+/* salida de una pantalla */
+.fjset.fjout{animation:fjOut .24s cubic-bezier(.4,0,1,1) both;pointer-events:none}
+/* menú principal: los ítems entran desde la izquierda, uno tras otro */
+#landin.fjm.fjin .fjtop{animation:fjDown .5s cubic-bezier(.2,.8,.2,1) both}
+#landin.fjm.fjin .fjmi{animation:fjSlideR .5s cubic-bezier(.2,.8,.2,1) both}
+#landin.fjm.fjin .fjmi:nth-child(1){animation-delay:.05s}#landin.fjm.fjin .fjmi:nth-child(2){animation-delay:.09s}#landin.fjm.fjin .fjmi:nth-child(3){animation-delay:.13s}
+#landin.fjm.fjin .fjmi:nth-child(4){animation-delay:.17s}#landin.fjm.fjin .fjmi:nth-child(5){animation-delay:.21s}#landin.fjm.fjin .fjmi:nth-child(6){animation-delay:.25s}
+#landin.fjm.fjin .fjmi:nth-child(7){animation-delay:.29s}#landin.fjm.fjin .fjmi:nth-child(n+8){animation-delay:.33s}
+#landin.fjm.fjin .fjsave{animation:fjLeft .6s .15s cubic-bezier(.2,.8,.2,1) both}
+/* menú principal al salir: los ítems se van hacia la izquierda y el resto se desvanece */
+#landin.fjm.fjout{pointer-events:none}
+#landin.fjm.fjout .fjmi{animation:fjSlideOut .22s cubic-bezier(.4,0,1,1) both}
+#landin.fjm.fjout .fjmi:nth-child(2){animation-delay:.02s}#landin.fjm.fjout .fjmi:nth-child(3){animation-delay:.04s}#landin.fjm.fjout .fjmi:nth-child(4){animation-delay:.06s}
+#landin.fjm.fjout .fjmi:nth-child(n+5){animation-delay:.08s}
+#landin.fjm.fjout .fjmi.picked{animation:fjPicked .24s cubic-bezier(.4,0,1,1) both}
+#landin.fjm.fjout .fjtop,#landin.fjm.fjout .fjsave{animation:fjFade .22s ease both}
+@keyframes fjRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes fjDown{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+@keyframes fjUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes fjLeft{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes fjSlideR{from{opacity:0;transform:translateX(-34px)}to{opacity:1;transform:none}}
+@keyframes fjSlideOut{to{opacity:0;transform:translateX(-30px)}}
+@keyframes fjPicked{0%{transform:none}40%{transform:translateX(10px)}100%{opacity:0;transform:translateX(24px)}}
+@keyframes fjTab{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+@keyframes fjOut{to{opacity:0;transform:scale(.975)}}
+@keyframes fjFade{to{opacity:0}}
+@media (prefers-reduced-motion:reduce){.fjset.fjin *,.fjset.fjout,#landin.fjin *,#landin.fjout *,.fjsb.fjtabin>*{animation:none!important}}
+/* ---------- Multijugador a pantalla completa ---------- */
+html body .fjmp .fjsb>*{max-width:1180px!important}
+.fjmp .mpgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);gap:clamp(28px,4vw,72px);align-items:start}
+.fjmp .mplead{margin:0 0 18px;font-size:15.5px;line-height:1.5;color:#C9DCE5;max-width:620px}
+.fjmp .mperr{margin:0 0 16px;padding:12px 14px;background:rgba(226,91,74,.1);box-shadow:inset 3px 0 0 #E25B4A;color:#F2A79A;font-size:14.5px}
+.fjmp label,.fjmp .mpk{display:block;margin-bottom:8px;font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:#8FA9B8}
+.fjmp input{box-sizing:border-box;height:50px;padding:0 14px;background:rgba(5,12,18,.6);border:0;border-radius:0;box-shadow:inset 0 0 0 1px rgba(169,216,232,.25);color:#EEF4F6;font:600 17px var(--fj-b)}
+.fjmp input:focus{outline:2px solid #F0A64A;outline-offset:0}
+.fjmp .mpname{margin-bottom:18px}.fjmp .mpname input{width:min(100%,360px)}
+.fjmp .mpcards{display:flex;flex-direction:column;gap:10px}
+.fjmp .mpcard{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:18px;padding:16px 20px 16px 16px;background:linear-gradient(100deg,rgba(169,216,232,.07),rgba(169,216,232,.02));box-shadow:inset 0 0 0 1px rgba(169,216,232,.16);transition:transform .25s cubic-bezier(.2,.8,.2,1),background .25s,box-shadow .25s}
+.fjmp .mpcard:hover,.fjmp .mpcard:focus-visible{transform:translateX(6px);background:linear-gradient(100deg,rgba(240,166,74,.16),rgba(240,166,74,.02));box-shadow:inset 3px 0 0 #F0A64A,inset 0 0 0 1px rgba(240,166,74,.4)}
+.fjmp .mpcard:focus-visible{outline:none}
+.fjmp .mpcard.hero{background:linear-gradient(100deg,rgba(240,166,74,.2),rgba(240,166,74,.04));box-shadow:inset 3px 0 0 #F0A64A,inset 0 0 0 1px rgba(240,166,74,.45)}
+.fjmp .mpic{flex:none;width:54px;height:62px;display:grid;place-items:center;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(160deg,#F0A64A,#8a5a22)}
+.fjmp .mpic .mi{width:24px;height:24px;color:#08131C}
+.fjmp .mpct{flex:1;min-width:0}.fjmp .mpct b{display:block;font:900 24px/1.05 var(--fj-d);letter-spacing:.04em;text-transform:uppercase;color:#EEF4F6}
+.fjmp .mpct small{display:block;margin-top:4px;font-size:13.5px;line-height:1.4;color:#9FB8C6}
+.fjmp .mpgo{font:900 30px/1 var(--fj-d);color:#F0A64A;transition:transform .25s}.fjmp .mpcard:hover .mpgo{transform:translateX(4px)}
+.fjmp .mpjoin{margin-top:22px}.fjmp .mpjr{display:flex;gap:8px}
+.fjmp .mpjr input{flex:1;max-width:340px;text-align:center;letter-spacing:.4em;text-transform:uppercase;font:900 24px var(--fj-d)}
+html body .fjmp .mpjr .btn,html body .fjmp .btn{border-radius:0!important}
+.fjmp .mpjr .btn{height:50px;padding:0 26px;font-size:20px!important}
+.fjmp .mpaside{padding:20px 22px;background:rgba(8,19,28,.55);box-shadow:inset 0 0 0 1px rgba(169,216,232,.12)}
+.fjmp .mpsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px}
+.fjmp .mpsteps li{display:flex;gap:14px;align-items:flex-start}
+.fjmp .mphx{flex:none;width:38px;height:44px;display:grid;place-items:center;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--pc,#F0A64A);color:#08131C;font:900 17px var(--fj-d)}
+.fjmp .mpsteps b{display:block;font-size:15.5px;color:#EEF4F6}.fjmp .mpsteps small{display:block;margin-top:2px;font-size:13px;line-height:1.45;color:#9FB8C6}
+/* salas abiertas */
+.fjmp .mplist{display:flex;flex-direction:column;gap:8px;max-width:820px}
+.fjmp .mproom{display:flex;align-items:center;gap:16px;padding:14px 16px;background:rgba(169,216,232,.05);box-shadow:inset 0 0 0 1px rgba(169,216,232,.14);animation:fjRise .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*70ms)}
+.fjmp .mprt{flex:1;min-width:0}.fjmp .mprt b{display:block;font:800 20px var(--fj-d);letter-spacing:.04em;text-transform:uppercase;color:#EEF4F6}
+.fjmp .mprt small{font-size:13px;color:#9FB8C6}
+.fjmp .mpseatp{display:flex;gap:4px;margin-top:6px}.fjmp .mpseatp i{width:12px;height:12px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:rgba(169,216,232,.2)}.fjmp .mpseatp i.on{background:#5FE0B0}
+.fjmp .mproom.sk{height:74px}.fjmp .mproom.sk span{display:block;height:12px;background:linear-gradient(90deg,rgba(169,216,232,.06),rgba(169,216,232,.16),rgba(169,216,232,.06));background-size:200% 100%;animation:mpShim 1.2s linear infinite}
+.fjmp .mproom.sk span:first-child{width:38px;height:44px}.fjmp .mproom.sk span:last-child{flex:1;max-width:280px}
+.fjmp .mpempty{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:22px;box-shadow:inset 0 0 0 1px rgba(169,216,232,.14)}
+.fjmp .mpempty b{font:900 22px var(--fj-d);letter-spacing:.04em;text-transform:uppercase;color:#EEF4F6}.fjmp .mpempty small{color:#9FB8C6;font-size:14px}
+/* conectando */
+.fjmp .mpbusy{min-height:46vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center}
+.fjmp .mpbusy p{font-size:16px;color:#C9DCE5}
+.mpspin{position:relative;width:84px;height:96px;display:block}
+.mpspin i{position:absolute;inset:0;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:#F0A64A;animation:mpSpin 1.6s cubic-bezier(.6,0,.4,1) infinite}
+.mpspin i:nth-child(2){inset:12px 10px;background:#08131C;animation-delay:.12s}.mpspin i:nth-child(3){inset:26px 23px;background:#5FE0B0;animation-delay:.24s}
+.mpspin.sm{width:42px;height:48px}.mpspin.sm i:nth-child(2){inset:6px 5px}.mpspin.sm i:nth-child(3){inset:13px 11px}
+/* sala de espera */
+.fjmp .mpcode{display:flex;gap:10px;margin:4px 0 18px}
+.fjmp .mpcode i{width:clamp(52px,5vw,74px);aspect-ratio:.866;display:grid;place-items:center;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(160deg,#F0A64A,#8a5a22);font:900 clamp(30px,3vw,44px)/1 var(--fj-d);font-style:normal;color:#08131C}
+.fjset.fjin .mpcode i{animation:mpFlip .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.15s + var(--i)*80ms)}
+.fjmp .mpshare{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.fjmp .mpseats{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.fjmp .mpseat{display:flex;align-items:center;gap:14px;padding:10px 14px 10px 10px;background:linear-gradient(100deg,color-mix(in srgb,var(--pc) 18%,transparent),rgba(8,19,28,.6) 60%);box-shadow:inset 3px 0 0 var(--pc),inset 0 0 0 1px rgba(169,216,232,.12)}
+.fjmp .mpseat.ai{background:transparent;box-shadow:inset 0 0 0 1px rgba(169,216,232,.12);opacity:.7}.fjmp .mpseat.ai .mphx{background:rgba(169,216,232,.18);color:#C9DCE5;font-size:13px}
+.fjmp .mpseat.join{animation:mpJoin .6s cubic-bezier(.2,.8,.2,1) both}
+.fjmp .mpst{flex:1;min-width:0}.fjmp .mpst b{display:block;font:800 19px var(--fj-d);letter-spacing:.04em;text-transform:uppercase;color:#EEF4F6}.fjmp .mpst small{font-size:12.5px;color:#9FB8C6}
+.fjmp .mpdot{width:9px;height:9px;border-radius:50%;background:#7E95A2}.fjmp .mpdot.on{background:#5FE0B0;box-shadow:0 0 8px #5FE0B0}
+.fjmp .mpkick{font-size:13px;padding:6px 10px}
+.fjmp .fjh small{font:500 13px var(--fj-b);letter-spacing:0;text-transform:none;color:#9FB8C6;margin-left:8px}
+.fjmp .mpwait{display:flex;align-items:center;gap:16px;margin-top:8px;padding:16px 18px;background:rgba(8,19,28,.55);box-shadow:inset 0 0 0 1px rgba(169,216,232,.12)}
+.fjmp .mpwait p{margin:0;font-size:15px;color:#C9DCE5}
+html body .fjmp .btn.mpdanger{background:transparent!important;box-shadow:inset 0 0 0 1px rgba(226,91,74,.65)!important;color:#F2A79A!important}
+.fjset.fjin .mpcard,.fjset.fjin .mpsteps li,.fjset.fjin .mpseat{animation:fjRise .5s cubic-bezier(.2,.8,.2,1) both}
+.fjset.fjin .mpcard:nth-child(2),.fjset.fjin .mpsteps li:nth-child(2),.fjset.fjin .mpseat:nth-child(2){animation-delay:.08s}
+.fjset.fjin .mpcard:nth-child(3),.fjset.fjin .mpsteps li:nth-child(3),.fjset.fjin .mpseat:nth-child(3){animation-delay:.16s}
+.fjset.fjin .mpseat:nth-child(4){animation-delay:.22s}.fjset.fjin .mpseat:nth-child(n+5){animation-delay:.28s}
+.fjmp .mpaside .fjh{margin-top:0}
+html body .fjmp .fjsf .btn.primary.mpcta{height:52px;padding:0 30px;background:#F0A64A!important;color:#08131C!important;font:900 22px var(--fj-d)!important;letter-spacing:.06em;text-transform:uppercase;box-shadow:0 8px 22px rgba(240,166,74,.25)!important}
+html body .fjmp .fjsf .btn.primary.mpcta:hover{background:#F6B866!important}
+@media (max-width:760px){html body .fjmp .fjsf .btn.primary.mpcta{flex:1;justify-content:center;font-size:18px!important;padding:0 14px;white-space:nowrap}.fjmp .fjsf .mpdanger{flex:none}}
+@keyframes mpSpin{0%{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(.86)}100%{transform:rotate(360deg) scale(1)}}
+@keyframes mpShim{to{background-position:-200% 0}}
+@keyframes mpFlip{from{opacity:0;transform:perspective(400px) rotateY(90deg) scale(.8)}to{opacity:1;transform:none}}
+@keyframes mpJoin{0%{opacity:0;transform:translateX(-24px)}60%{opacity:1;box-shadow:inset 3px 0 0 var(--pc),inset 0 0 0 1px var(--pc),0 0 22px color-mix(in srgb,var(--pc) 50%,transparent)}100%{transform:none}}
+@media (max-width:900px){.fjmp .mpgrid{grid-template-columns:1fr}.fjmp .mpaside{order:2}}
+@media (max-width:760px){.fjmp .mpct b{font-size:20px}.fjmp .mpcard{padding:12px 14px 12px 12px;gap:12px}.fjmp .mpic{width:44px;height:50px}
+ .fjmp .mpjr input{max-width:none;min-width:0;font-size:20px;letter-spacing:.25em}.fjmp .mpcode{gap:6px}.fjmp .mpcode i{width:48px}
+ .fjmp .mproom{flex-wrap:wrap}.fjmp .mproom .btn{width:100%;justify-content:center}}
+@media (prefers-reduced-motion:reduce){.fjmp *{animation:none!important;transition:none!important}}
+/* ---------- Progreso a pantalla completa ---------- */
+html body .fjpg .fjsb>*{max-width:1180px!important}
+.fjpg .pgsum{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 56px;align-items:start}
+.fjpg .pgsum>div>.fjh:first-child{margin-top:0}
+html body .fjpg .pgcap .evchip,html body .fjpg .pgcap .ach .ac,html body .fjpg .pgcap .rq,html body .fjpg .pgcap .pl,html body .fjpg .pgcap .players{border:0!important;border-radius:0!important}
+html body .fjpg .pgcap .evchip{box-shadow:none!important}
+.fjpg .pgcap .field .row{max-width:520px}.fjpg .pgcap .field .row input{flex:1}
+html body .fjpg .pgcap .field .row .btn{flex:none;height:44px;padding:0 22px;border-radius:0}
+.fjpg .pgcap .ach{grid-template-columns:repeat(3,minmax(0,1fr))}
+.fjpg .pg-rules .rules{columns:2 420px;column-gap:56px}
+.fjpg .pg-rules .rules h3{break-after:avoid}.fjpg .pg-rules .rules ul,.fjpg .pg-rules .rules p,.fjpg .pg-rules .rules .costs{break-inside:avoid}
+.fjpg .pg-rules .rules>h3:first-child,.fjpg .pg-rules .rules>*:first-child h3:first-child{margin-top:0}
+@media (max-width:1100px){.fjpg .pgsum{grid-template-columns:1fr}.fjpg .pgcap .ach{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fjpg .pgme{display:flex;align-items:center;gap:22px;padding:6px 0 22px}
+.fjpg .pgme .av,.fjpg .pgme>span:first-child{flex:none}
+.fjpg .pgmt{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
+.fjpg .pgk{font:800 14px var(--fj-d);letter-spacing:.16em;text-transform:uppercase;color:#F0A64A}
+.fjpg .pgmt>b{font:900 clamp(34px,4vw,52px)/1 var(--fj-d);letter-spacing:.03em;text-transform:uppercase;color:#EEF4F6}
+.fjpg .pgmt small{font-size:13.5px;color:#9FB8C6}
+.fjpg .pgbar{display:block;height:5px;background:rgba(169,216,232,.14);overflow:hidden;min-width:80px}
+.fjpg .pgbar i{display:block;height:100%;background:linear-gradient(90deg,#F0A64A,#F6C88A);box-shadow:0 0 10px rgba(240,166,74,.55)}
+.fjpg .pghx,.fjpg .hxs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:rgba(169,216,232,.12);margin:0 0 8px}
+.fjpg .hxst{display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 8px 16px;background:#0B1C28;text-align:center}
+.fjpg .hxst .hxn{display:grid;place-items:center;width:64px;height:72px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(160deg,#F0A64A,#8a5a22)}
+.fjpg .hxst .hxn b{display:grid;place-items:center;width:58px;height:66px;clip-path:inherit;background:radial-gradient(120% 90% at 50% 15%,#2a2a1e,#0B1C28 70%);font:900 24px var(--fj-d);color:#F6C88A}
+.fjpg .hxst small{font-size:13px;color:#C9DCE5;line-height:1.3}
+.fjpg .pgrow{display:grid;grid-template-columns:minmax(0,220px) 1fr auto;align-items:center;gap:20px;padding:14px 4px;border-bottom:1px solid rgba(169,216,232,.1)}
+.fjpg .pgrow b{display:block;font-size:16px;color:#EEF4F6}.fjpg .pgrow small{font-size:13px;color:#9FB8C6}
+.fjpg .pgach{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fjpg .pgach>div,.fjpg .ach .ac{position:relative;padding:12px 14px 12px 44px;background:rgba(169,216,232,.05);box-shadow:inset 0 0 0 1px rgba(169,216,232,.14)}
+.fjpg .pgach b,.fjpg .ach .ac b{display:block;font-size:15px;color:#EEF4F6}.fjpg .pgach small,.fjpg .ach .ac small{display:block;margin-top:2px;font-size:12.5px;line-height:1.35;color:#9FB8C6}
+.fjpg .pgst{position:absolute;left:14px;top:12px;color:#F0A64A;font-size:18px}
+/* contenido de las pestañas reutilizadas */
+.fjpg .pgcap .rh,.fjpg .pgcap h3{margin:26px 0 10px;font:900 22px var(--fj-d);letter-spacing:.06em;text-transform:uppercase;color:#EEF4F6}
+.fjpg .pgcap>.rules>h3:first-child,.fjpg .pgcap>.rh:first-child{margin-top:0}
+.fjpg .pgcap p,.fjpg .pgcap li{font-size:15px;line-height:1.55;color:#C9DCE5}
+.fjpg .pgcap ul{margin:0;padding-left:20px}.fjpg .pgcap b{color:#EEF4F6}
+.fjpg .pgcap .field label{display:block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#8FA9B8;margin-bottom:6px}
+.fjpg .pgcap .field .row{display:flex;gap:8px}
+.fjpg .pgcap input{height:44px;padding:0 12px;background:rgba(5,12,18,.6);border:0;box-shadow:inset 0 0 0 1px rgba(169,216,232,.25);color:#EEF4F6;font:600 16px var(--fj-b);border-radius:0}
+.fjpg .pgcap input:focus{outline:2px solid #F0A64A;outline-offset:0}
+.fjpg .pgcap .two{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;margin:18px 0 6px;background:rgba(169,216,232,.12)}
+.fjpg .pgcap .evchip{padding:14px;background:#0B1C28;border-radius:0}
+.fjpg .pgcap .evchip b{display:block;font:900 30px/1 var(--fj-d);color:#F6C88A}.fjpg .pgcap .evchip small{display:block;margin-top:6px;font-size:12.5px;color:#9FB8C6}
+.fjpg .pgcap .players{display:flex;flex-direction:column;gap:1px;background:rgba(169,216,232,.1)}
+.fjpg .pgcap .pl{display:grid;align-items:center;gap:12px;padding:10px 12px;background:#0B1C28}
+.fjpg .pgcap .pl .av{width:26px;height:26px;display:grid;place-items:center;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);color:#08131C;font:900 13px var(--fj-d)}
+.fjpg .pgcap .pl .vp{font:900 20px var(--fj-d);color:#F6C88A}
+.fjpg .pgcap .trow{display:flex;justify-content:space-between;gap:16px;padding:11px 4px;border-bottom:1px solid rgba(169,216,232,.1);font-size:15px;color:#C9DCE5}
+.fjpg .pgcap .ach{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fjpg .pgcap .ach .ac b{font-size:15px}.fjpg .pgcap .ach .ac:not(.on){opacity:.55}
+.fjpg .pgcap .ach .ac.on{box-shadow:inset 3px 0 0 #F0A64A,inset 0 0 0 1px rgba(240,166,74,.35)}
+.fjpg .pgcap .costs{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;align-items:center}
+.fjpg .pgcap .costs .cl{font:800 16px var(--fj-d);letter-spacing:.05em;text-transform:uppercase;color:#EEF4F6}
+.fjpg .pgcap .rqs{display:flex;flex-wrap:wrap;gap:6px}
+.fjpg .pgcap .rq{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;background:rgba(169,216,232,.06);box-shadow:inset 0 0 0 1px rgba(169,216,232,.16);font-size:13px;color:#C9DCE5}
+.fjpg .pgcap .rq b{color:#F6C88A}
+.fjpg .pgcap .btn,.fjpg .pgx .btn{border-radius:0}
+.fjpg .pgx{display:flex;gap:10px;margin-top:26px;padding-top:18px;border-top:1px solid rgba(169,216,232,.1)}
+.fjpg .pgx .btn{background:transparent;box-shadow:inset 0 0 0 1px rgba(226,91,74,.6);color:#F2A79A}
+@media (max-width:760px){
+ .fjpg .pghx,.fjpg .hxs,.fjpg .pgcap .two{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .fjpg .pgme{gap:14px}.fjpg .pgrow{grid-template-columns:1fr auto;gap:8px 14px}.fjpg .pgrow .pgbar{grid-column:1/-1;grid-row:2}
+ .fjpg .pgach,.fjpg .pgcap .ach{grid-template-columns:1fr}
+}
+/* Campaña: botones rectos como el resto de Fiordo, sin «Enter» y con «Capítulos» en ámbar */
+html body .fjcp .btn,html body .fjcp .cpgo .cpplay{border-radius:0!important}
+.fjcp .cpgo .cpplay kbd{display:none}
+.fjcp .cpgo .cpplay{justify-content:center;text-align:center}
 </style>
 </head>
 <body>
@@ -4817,14 +5113,82 @@ function startCampaign(i){
   const m=CAMP[i],c=loadCamp();if(!m||!campOpen(i,c))return;
   launch({name:'Tú',bots:m.bots,speed:1,spectate:false,map:m.map||'balanced',rules:{...m.rules},diff:['normal',...m.diff],camp:i});
 }
-function showCampaign(){
-  const c=loadCamp();
-  const row=(m,i)=>{const open=campOpen(i,c),done=c.done[i];
-    return `<div class="cmp ${open?'':'lock'}"><span class="num">${i+1}</span><div><b>${m.n}</b><small>${m.d}</small></div><div>${done?`<span class="tag">✓ ${c.best[i]} rondas</span>`:''}<button class="btn ${open&&!done?'primary':''}" ${open?'':'disabled'} onclick="startCampaign(${i})">${done?'Repetir':(open?'Jugar':'Bloqueada')}</button></div></div>`;};
-  openModal(`<h2>Campaña</h2><p>Veintiocho misiones en cuatro capítulos. Gana cada una para desbloquear la siguiente.</p>${CAMPCH.map(ch=>{
-    const n=CAMP.slice(ch.from,ch.to).filter((m,k)=>c.done[ch.from+k]).length;
-    return `<h3 class="chh">${ch.n}<span>${n} de ${ch.to-ch.from}</span></h3>${ch.lockTxt&&!campOpen(ch.from,c)?`<p class="chlock">${ch.lockTxt}</p>`:''}${CAMP.slice(ch.from,ch.to).map((m,k)=>row(m,ch.from+k)).join('')}`;}).join('')}
-   <div class="mact"><button class="btn primary" onclick="showMenu()">Volver</button></div>`,true);
+/* ===================== Campaña: pantalla completa con un hexágono por capítulo ===================== */
+const CPINFO=[
+  {r:'I',t:'Costa remota',d:'Los primeros pasos en una costa sin explorar: aprende a fundar, comerciar y crecer.',c:'#5FE0B0'},
+  {r:'II',t:'Tierras del sur',d:'Pampas, mercados y rivales que negocian fuerte. Cada recurso cuenta.',c:'#F0A64A'},
+  {r:'III',t:'Rumbo al Cabo',d:'Mares bravos, islas lejanas y clima extremo en el camino al fin del mundo.',c:'#7CC4F0'},
+  {r:'IV',t:'Gran Austral',d:'Seis jugadores y todas las variantes a la vez: la prueba final.',c:'#F07A5A'}];
+let CPV={ch:null,sel:null};
+const DIFN={easy:'fácil',normal:'normal',hard:'difícil'};
+function cpChState(k,c){const ch=CAMPCH[k],n=CAMP.slice(ch.from,ch.to).filter((m,i)=>c.done[ch.from+i]).length,open=campOpen(ch.from,c)||n>0;
+  return{n,tot:ch.to-ch.from,open,full:n===ch.to-ch.from};}
+const cpHex=(inner,cls='')=>`<span class="cphx ${cls}"><span class="cphb"></span><span class="cphi">${inner}</span></span>`;
+const cpLock='<svg class="cplk" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+const cpCheck='<svg class="cpck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></svg>';
+function cpMissionDetail(i,c){
+  const m=CAMP[i],open=campOpen(i,c),done=c.done[i],r=m.rules||{};
+  const ds=[...new Set(m.diff)].map(x=>DIFN[x]||x),vars=[r.events&&'Eventos',r.wx&&'Clima',r.expansion&&'Islas lejanas',r.upg&&'Mejoras de ciudad',r.fac&&'Facciones',r.obj&&'Misiones secretas',r.auc&&'Subasta',r.wild&&'Tierras salvajes',r.pers&&'Rivales con personalidad',r.nop&&'Sin puertos'].filter(Boolean);
+  const mp=(MAPNAMES[m.map||'balanced']||'').replace(/\s*\(.*$/,'');
+  return `<div class="cpd" style="--d:${i}">
+    <span class="cpdn">Misión ${i+1}</span><h3>${esc(m.n)}</h3><p>${esc(m.d)}</p>
+    <dl class="cpst"><div><dt>Meta</dt><dd>${r.target||10}<small> puntos</small></dd></div><div><dt>Rivales</dt><dd>${m.bots}<small> ${ds.join(' y ')}</small></dd></div><div><dt>Mapa</dt><dd class="sm">${esc(mp)}</dd></div>${done?`<div><dt>Tu mejor marca</dt><dd>${c.best[i]}<small> rondas</small></dd></div>`:''}</dl>
+    ${vars.length?`<div class="cpvars">${vars.map(v=>`<span>${v}</span>`).join('')}</div>`:''}
+    <div class="cpgo">${open?`<button class="btn primary cpplay" onclick="startCampaign(${i})">${done?'Repetir misión':'Jugar misión'}</button>`:`<span class="cplocked">${cpLock}Gana la misión anterior para desbloquearla.</span>`}</div></div>`;
+}
+function showCampaign(ch,sel){
+  const c=loadCamp(),tot=campDone(),pct=Math.round(tot/CAMP.length*100);
+  if(ch===undefined)ch=null;CPV.ch=ch;
+  let body;
+  if(ch===null){
+    body=`<div class="cphexes">${CAMPCH.map((x,k)=>{const s=cpChState(k,c),I=CPINFO[k]||{};
+      const pips=Array.from({length:s.tot},(_,j)=>`<i class="${c.done[x.from+j]?'on':''}"></i>`).join('');
+      return `<button class="cph ${s.open?'':'lock'} ${s.full?'full':''}" style="--i:${k};--cc:${I.c}" ${s.open?`onclick="cpOpenCh(${k},this)"`:'aria-disabled="true"'} aria-label="${esc(x.n)}: ${s.n} de ${s.tot} misiones${s.open?'':'. Bloqueado'}">
+        ${cpHex(`<span class="cpr">${I.r}</span>${s.open?'':cpLock}`,s.full?'full':'')}
+        <span class="cpt">${esc(I.t||x.n)}</span>
+        <span class="cpp">${pips}</span>
+        <span class="cps">${s.full?`${cpCheck}Completo`:s.open?(s.n?`${s.n} de ${s.tot} misiones`:'Nuevo'):esc(x.lockTxt||'Bloqueado')}</span></button>`;}).join('')}</div>`;
+  }else{
+    const x=CAMPCH[ch],I=CPINFO[ch]||{},s=cpChState(ch,c);
+    const ids=Array.from({length:s.tot},(_,j)=>x.from+j);
+    if(sel==null||sel<x.from||sel>=x.to)sel=ids.find(i=>campOpen(i,c)&&!c.done[i])??ids.filter(i=>campOpen(i,c)).pop()??x.from;
+    CPV.sel=sel;
+    body=`<div class="cpch" style="--cc:${I.c}">
+      <aside class="cpca">${cpHex(`<span class="cpr">${I.r}</span>`,s.full?'full':'')}<span class="cpcn">Capítulo ${I.r}</span><h3>${esc(I.t)}</h3><p>${esc(I.d)}</p>
+        <div class="cpbar"><span style="width:${s.n/s.tot*100}%"></span></div><small>${s.n} de ${s.tot} misiones completadas</small></aside>
+      <ol class="cppath">${ids.map((i,j)=>{const o=campOpen(i,c),d=c.done[i];
+        return `<li style="--j:${j}"><button class="cpm ${d?'done':o?'open':'lock'} ${i===sel?'sel':''}" onclick="cpSel(${i})" aria-pressed="${i===sel}">${cpHex(d?cpCheck:o?`<b>${i+1}</b>`:cpLock)}<span class="cpmt"><b>${esc(CAMP[i].n)}</b><small>${d?`${c.best[i]} rondas`:o?'Disponible':'Bloqueada'}</small></span></button></li>`;}).join('')}</ol>
+      <section class="cpdw" id="cpdw" aria-live="polite">${cpMissionDetail(sel,c)}</section></div>`;
+  }
+  openModal(`<div class="fjset fjcp" data-v="${ch===null?'all':'ch'}"><header class="fjsh"><div class="fjst"><img src="/assets/logo-mark.svg" width="48" height="52" alt="Tierra Austral"><h2>Campaña</h2></div>
+    <div class="cptot"><span><b>${tot}</b> / ${CAMP.length} misiones</span><span class="cpbar"><span style="width:${pct}%"></span></span></div>
+    <button class="fjx" onclick="closeModal()" aria-label="Cerrar campaña"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2"/></svg></button></header>
+   <div class="fjsb cpbody" id="sbody">${body}</div>
+   <div class="mact fjsf">${ch===null?`<span class="fjkh">Elige un capítulo</span><button class="btn primary" onclick="showMenu()"><kbd class="fjk on">Esc</kbd>Volver</button>`
+     :`<span class="fjkh"><kbd class="fjk">↑</kbd><kbd class="fjk">↓</kbd>Elegir misión</span><button class="btn primary" onclick="cpBack()"><kbd class="fjk on">Esc</kbd>Capítulos</button>`}</div></div>`,true);
+  $('#modal').classList.add('fjs');
+}
+function cpOpenCh(k,el){
+  const root=document.querySelector('.fjcp');
+  if(!root||matchMedia('(prefers-reduced-motion: reduce)').matches){showCampaign(k);return;}
+  root.classList.add('leaving');if(el)el.classList.add('picked');
+  setTimeout(()=>showCampaign(k),330);
+}
+function cpBack(){const root=document.querySelector('.fjcp');if(!root||matchMedia('(prefers-reduced-motion: reduce)').matches){showCampaign(null);return;}
+  root.classList.add('leaving-ch');setTimeout(()=>showCampaign(null),230);}
+function cpSel(i){
+  const c=loadCamp();CPV.sel=i;
+  document.querySelectorAll('.cpm').forEach(b=>{const on=b.getAttribute('onclick')===`cpSel(${i})`;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on);});
+  const w=$('#cpdw');if(w){w.innerHTML=cpMissionDetail(i,c);if(matchMedia('(max-width:760px)').matches)w.scrollIntoView({behavior:'smooth',block:'nearest'});}
+}
+function cpKey(e){
+  if(e.key==='Escape'){e.preventDefault();if(CPV.ch!==null)cpBack();else showMenu();return true;}
+  if(CPV.ch===null)return false;
+  const x=CAMPCH[CPV.ch];
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const n=Math.min(x.to-1,Math.max(x.from,CPV.sel+(e.key==='ArrowDown'?1:-1)));cpSel(n);
+    const b=document.querySelector('.cpm.sel');if(b)b.focus({preventScroll:false});return true;}
+  if(e.key==='Enter'){const b=document.querySelector('.cpplay');if(b&&!(e.target&&e.target.closest&&e.target.closest('button')&&!e.target.classList.contains('cpm'))){e.preventDefault();b.click();}return true;}
+  return false;
 }
 
 /* ===================== Partida diaria ===================== */
@@ -7182,23 +7546,11 @@ function netStaleShow(list){
     b.append(row);
   }
 }
-function showPublicRooms(){
-  if(!AUTH.need())return;
-  const nm=netName();
-  openModal(`<h2>Salas abiertas</h2><p>Partidas en espera que sus anfitriones dejaron públicas. Entra sin necesitar el código.</p>
-   <div class="field"><label for="n-name">Tu nombre</label><input id="n-name" maxlength="14" value="${esc(nm)}" placeholder="Tu nombre"></div>
-   <div id="publist" class="players" style="margin:8px 0"><p style="color:var(--muted)">Buscando salas…</p></div>
-   <div class="mact"><button class="btn" onclick="showNetMenu()">Volver</button><button class="btn primary" onclick="showPublicRooms()">Actualizar</button></div>`,true);
-  (NETT.list?NETT.list():Promise.reject()).then(rows=>{
-    const el=$('#publist');if(!el)return;
-    rows=(Array.isArray(rows)?rows:[]).filter(r=>r&&/^[A-Z0-9]{4,8}$/.test(r.code)&&(+r.n)<(+r.mx));
-    el.innerHTML=rows.length?rows.map(r=>`<div class="pl" style="grid-template-columns:1fr auto"><span class="nm"><b>Sala de ${netEsc(String(r.host_name||'Anfitrión').slice(0,14))}</b><small>${netEsc(r.code)} · ${(+r.n)||1} de ${(+r.mx)||4} jugadores</small></span><button class="btn primary" onclick="netJoin('${r.code}',$('#n-name').value)">Unirse</button></div>`).join(''):'<p style="color:var(--muted)">No hay salas abiertas ahora. Crea una y márcala como pública.</p>';
-  }).catch(()=>{const el=$('#publist');if(el)el.innerHTML='<p style="color:var(--bad)">No se pudo cargar la lista.</p>';});
-}
 async function netCreate(name){
   name=(name||'').trim().slice(0,14)||'Anfitrión';
   try{localStorage.setItem('ta-name',name);}catch(e){}
   let code=null;
+  mpBusy('Creando sala','Preparando una sala nueva en el servidor…');
   for(let i=0;i<6;i++){const c=NETCODE();try{if(await NETT.create(c)){code=c;break;}}catch(e){showNetMenu(null,null,'No se pudo conectar con el servidor de salas.');return;}}
   if(!code){showNetMenu(null,null,'No se pudo crear la sala. Intenta de nuevo.');return;}
   Object.assign(NET,{role:'host',hs:0,snap:null,code,id:NETID(),name,roster:[],remote:{},started:false,lobby:true,last:{},seen:{},back:{},bye:false,ended:false});
@@ -7489,7 +7841,7 @@ async function netJoin(code,name,saved){
   NET.gord=new NetOrd(netGuestMsg,()=>netSend({t:'hello',id:NET.id,name:NET.name,sty:styOf(0)}));NET.gseq=0;
   try{NET.tp=await NETT.open(code,m=>{if(m&&m.h&&NET.gord)NET.gord.push(m);});}catch(e){NET.role=null;showNetMenu(code,null,'No se pudo abrir la sala en tiempo real.');return;}
   netSave();gidSet(code,NET.id);
-  openModal(`<h2>Entrando a la sala ${code}…</h2><p>Esperando al anfitrión.</p><div class="mact"><button class="btn" data-local="netLeave()">Cancelar</button></div>`);
+  mpBusy(`Sala ${code}`,'Entrando a la sala… esperando al anfitrión.','netLeave()',false);document.querySelectorAll('#modal [onclick="netLeave()"]').forEach(b=>{b.removeAttribute('onclick');b.setAttribute('data-local','netLeave()');});
   $('#modal').innerHTML=netNeut($('#modal').innerHTML);
   let tries=0;
   NET.hello=setInterval(()=>{
@@ -7559,24 +7911,6 @@ function netLeave(silent){
 }
 
 /* ---------- pantallas ---------- */
-function showNetMenu(code,saved,err){
-  if(!AUTH.need({code,saved}))return;
-  const nm=(saved&&saved.name)||netName();
-  const si=netSaveInfo();
-  openModal(`<div class="netm"><div class="nethead"><span class="hx big"><i>${mi('users')}</i></span><div><h2>Multijugador en línea</h2><p>Juega con amigos a distancia: uno crea la sala y comparte el código; los demás entran con él.${'ontouchstart' in window?'':' Funciona igual en computador y teléfono.'}</p></div></div>
-   ${err?`<p class="err" style="color:var(--bad)">${err}</p>`:''}
-   <div class="field"><label for="n-name">Tu nombre</label><input id="n-name" maxlength="14" value="${esc(nm)}" placeholder="Tu nombre" autocomplete="nickname"></div>
-   <div class="hgrid one" style="margin-top:6px">
-    ${si?hubTile('play','Reanudar sala '+si.code,`Turno ${si.turn} · ${si.names.map(netEsc).join(', ')}. Tus amigos entran con el mismo código.`,'netResume()',{hero:1}):''}
-    ${hubTile('plus','Crear sala','Serás el anfitrión: eliges reglas y rivales, y recibes un código.',"netCreate($('#n-name').value)",{hero:!si})}
-    ${hubTile('door','Salas abiertas','Mira las partidas públicas en espera y únete sin código.','showPublicRooms()')}
-   </div>
-   <div class="field netjoin"><label for="n-code">Código de una sala</label><div class="row"><input id="n-code" maxlength="8" value="${esc(code||'')}" placeholder="ABCDE" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn gold2" onclick="netJoin($('#n-code').value,$('#n-name').value)">Unirse</button></div></div>
-   <div class="mact"><button class="btn" onclick="showMenu()">Volver</button></div></div>`,true);
-  if(saved&&code&&!err){netJoin(code,nm,saved);}
-  // «Reanudar» solo si la sala sigue viva en el servidor (se cierra sola cuando no queda nadie)
-  if(si)netSaveCheck(si.code).then(ok=>{if(ok)return;const t=document.querySelector('#modal [onclick="netResume()"]');if(t)t.remove();});
-}
 async function netSaveCheck(code){
   if(!NETT.info)return true;
   try{const r=await NETT.info(code);if(r&&r.status!=='ended')return true;}catch(e){return true;} // sin red: no se descarta
@@ -7592,23 +7926,6 @@ function netShare(){
 function netCopy(t){try{navigator.clipboard.writeText(t).then(()=>showToast('Copiado',t),()=>showToast('Copia el texto manualmente',t));}catch(e){showToast('Copia el texto manualmente',t);}}
 function rosterHTML(){
   return `<div class="players" style="margin:8px 0">${NET.roster.map(r=>`<div class="pl" style="grid-template-columns:30px 1fr auto"><span class="av" style="background:${PCOL[r.seat]||'#888'}">${netEsc((r.name||'?')[0].toUpperCase())}</span><span class="nm"><b>${netEsc(r.name)}${(r.tag?r.tag===netTag(NET.id,NET.code):r.id===NET.id)?' (tú)':''}</b></span><span class="vpb" style="font-size:12px">${r.seat===0?'Anfitrión':(r.online?'Conectado':'Sin conexión')}${NET.role==='host'&&r.id&&r.id!==NET.id?` <button class="btn" style="padding:4px 10px;min-height:32px" onclick="netKick('${netEsc(r.id)}')">Expulsar</button>`:''}</span></div>`).join('')}</div>`;
-}
-function showLobby(){
-  if(NET.role!=='host'||!NET.lobby)return;
-  NET.inLobby=true;
-  const link=netLink();
-  openModal(`<h2>Sala ${NET.code}</h2><p>Comparte este código o el enlace con tus amigos. Pueden entrar desde el computador o el teléfono.</p>
-   <div style="font:800 34px/1 var(--display,inherit);letter-spacing:.18em;text-align:center;padding:10px 0">${NET.code}</div>
-   <div class="mact" style="justify-content:center"><button class="btn" onclick="netCopy('${NET.code}')">Copiar código</button><button class="btn" onclick="netCopy('${link}')">Copiar enlace</button><button class="btn primary" onclick="netShare()">Invitar</button></div>
-   <label class="chk" style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" ${NET.pub?'checked':''} onchange="netSetPub(this.checked)"> Sala pública: aparece en «Salas abiertas» para unirse sin código</label>
-   <h3 class="rh">Jugadores (${NET.roster.length} de ${NETMAX})</h3>${rosterHTML()}
-   <p style="color:var(--muted);font-size:13px">Los asientos libres los ocupan rivales de la IA. Cuando estén todos, configura y empieza.</p>
-   <div class="mact"><button class="btn" onclick="netLeave()">Cerrar sala</button><button class="btn primary" onclick="NET.inLobby=false;showStart()">Configurar e iniciar</button></div>`,true);
-}
-function showGuestLobby(){
-  if(NET.role!=='guest'||NET.started)return;
-  clearInterval(NET.hello);
-  netGuestModal(`<h2>Sala ${NET.code}</h2><p>Estás dentro. Esperando a que el anfitrión inicie la partida.</p>${rosterHTML()}<div class="mact"><button class="btn" data-local="netLeave()">Salir de la sala</button></div>`);
 }
 function showRoomMenu(){
   const host=NET.role==='host';
@@ -7893,7 +8210,7 @@ function showMenu(){
    </nav>
    ${aside}
    <footer class="fjfoot">
-    ${isStandalone()?'':`<button onclick="installApp()">Instalar app</button>`}
+    ${isStandalone()?'':`<button class="fjinst" onclick="installApp()"><span class="fjinh" aria-hidden="true">${mi('install')}</span><span class="fjint"><b>Instalar app</b><small>Pantalla completa y sin conexión</small></span></button>`}
     <span class="fjver"><span>v${APPVER}</span></span>
    </footer>
   </div>
@@ -7902,18 +8219,7 @@ function showMenu(){
   l.scrollTop=0;
   if(SETTAB)showSettings(SETTAB);
 }
-function showProgress(){
-  const st=loadStats();
-  openModal(`<h2>Tu progreso</h2>
-   <div class="h2stat">${hexStat(st.games,'Partidas')}${hexStat(st.wins,'Victorias')}${hexStat(ACH.filter(a=>st.ach[a.id]).length+'/'+ACH.length,'Logros')}</div>
-   <div class="h2rows">
-    ${h2row('users','Perfil y marcador','Contra tus amigos','showProfile()')}
-    ${h2row('trophy','Estadísticas y logros','Récords y medallas','showStats()')}
-    ${h2row('list','Reglas y costos','Referencia rápida','showRules()')}
-    ${isStandalone()?'':h2row('install','Instalar app','Juega a pantalla completa y sin conexión','installApp()')}
-   </div>
-   <div class="mact"><button class="btn primary" onclick="showMenu()">Volver</button></div>`);
-}
+/* showProgress: ver tools/fiordo/progress.js (pantalla completa) */
 const FJTABS={board:'Juego',look:'Apariencia',sound:'Sonido',a11y:'Accesibilidad',acct:'Cuenta'};
 function setX(tab,fn){SETTAB=tab;fn();if(!$('#land.on'))showSettings(tab);}
 function fjCyc(lb,opts,i,desc){
@@ -7979,6 +8285,9 @@ document.addEventListener('keydown',e=>{
   if(typing)return;
   const m=document.querySelector('#modal.open.fjs');
   if(m){
+    if(m.querySelector('.fjcp')){cpKey(e);return;}
+    if(m.querySelector('.fjpg')){prgKey(e);return;}
+    {const mp=m.querySelector('.fjmp');if(mp){if(e.key==='Escape'){e.preventDefault();const v=mp.dataset.v;if(v==='rooms')showNetMenu();else if(v==='home')showMenu();}return;}}
     if(m.querySelector('.fjns')){
       if(document.querySelector('#editor.open')){if(e.key==='Escape'){e.preventDefault();closeEditor();}return;}
       if(e.key==='Escape'){e.preventDefault();showMenu();return;}
@@ -7996,6 +8305,194 @@ document.addEventListener('keydown',e=>{
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){const bs=[...document.querySelectorAll('.fjmi')];if(!bs.length)return;e.preventDefault();
     const i=bs.indexOf(document.activeElement);bs[i<0?0:(i+(e.key==='ArrowDown'?1:bs.length-1))%bs.length].focus();}
 });
+/* ===================== Progreso a pantalla completa (como Ajustes) =====================
+   Pestañas: Resumen, Perfil y marcador, Estadísticas y logros, Reglas y costos. Las tres últimas reutilizan el contenido
+   de showProfile, showStats y showRules: se captura su HTML (sin título ni botones de volver) y se muestra en la pestaña.
+   Si esas funciones se llaman con el menú abierto (por ejemplo, al guardar el nombre), vuelven a esta pantalla. */
+const PRGTABS={sum:'Resumen',prof:'Perfil y marcador',stats:'Estadísticas y logros',rules:'Reglas y costos'};
+let PRGTAB='sum';
+const PRG0={prof:showProfile,stats:showStats,rules:showRules};
+const prgHere=()=>!!(document.querySelector('#land.on')||document.querySelector('#modal.open .fjpg'));
+showProfile=function(){if(prgHere())return showProgress('prof');return PRG0.prof.apply(this,arguments);};
+showStats=function(){if(prgHere())return showProgress('stats');return PRG0.stats.apply(this,arguments);};
+showRules=function(){if(prgHere())return showProgress('rules');return PRG0.rules.apply(this,arguments);};
+function prgCapture(fn){
+  const om=openModal;let html='';openModal=h=>{html=h;};
+  try{fn();}finally{openModal=om;}
+  const d=document.createElement('div');d.innerHTML=html;
+  d.querySelectorAll('h2').forEach(h=>h.remove());
+  const extra=[];d.querySelectorAll('.mact').forEach(a=>{a.querySelectorAll('button').forEach(b=>{if(!/showMenu|closeModal|showProgress/.test(b.getAttribute('onclick')||''))extra.push(b.outerHTML);});a.remove();});
+  return d.innerHTML+(extra.length?`<div class="pgx">${extra.join('')}</div>`:'');
+}
+function prgSummary(){
+  const st=loadStats(),L=plLevel(),n=ACH.filter(a=>st.ach[a.id]).length,nm=PNAME?esc(PNAME):'Jugador',cd=campDone();
+  const recent=ACH.filter(a=>st.ach[a.id]).slice(-4);
+  const bar=(v,t)=>`<span class="pgbar"><i style="width:${Math.round(Math.min(1,v/Math.max(1,t))*100)}%"></i></span>`;
+  return `<div class="pgsum"><div><section class="pgme">${avatarHTML(84)}<div class="pgmt"><span class="pgk">Nivel ${L.lv}</span><b>${nm}</b>${bar(L.pct,100)}<small>${L.max?'Nivel máximo alcanzado':`${L.left} de experiencia para el nivel ${L.lv+1}`}</small></div></section>
+   <div class="pghx">${hexStat(st.games,'Partidas')}${hexStat(st.wins,`Victorias${st.games?` · ${Math.round(st.wins*100/st.games)} %`:''}`)}${hexStat(`${n}/${ACH.length}`,'Logros')}${hexStat(st.best||0,'Mejor racha')}</div>
+   </div><div>${fjH('Tu camino')}
+   <div class="pgrow"><div><b>Campaña</b><small>${cd} de ${CAMP.length} misiones</small></div>${bar(cd,CAMP.length)}<button class="fjbtn" onclick="showCampaign()">Abrir</button></div>
+   <div class="pgrow"><div><b>Logros</b><small>${n} de ${ACH.length} desbloqueados</small></div>${bar(n,ACH.length)}<button class="fjbtn" onclick="showProgress('stats')">Ver</button></div>
+   ${recent.length?`${fjH('Últimos logros')}<div class="pgach">${recent.map(a=>`<div><span class="pgst">★</span><b>${a.n}</b><small>${a.d}</small></div>`).join('')}</div>`:''}
+   ${isStandalone()?'':`${fjH('Aplicación')}${fjRow('Instalar app',`<button class="fjbtn" onclick="installApp()">Instalar</button>`,'Juega a pantalla completa y sin conexión.')}`}</div></div>`;
+}
+function showProgress(tab){
+  if(tab&&PRGTABS[tab])PRGTAB=tab;else if(!document.querySelector('#modal.open .fjpg'))PRGTAB='sum';
+  tab=PRGTAB;
+  const body=tab==='sum'?prgSummary():`<div class="pgcap pg-${tab}">${prgCapture(PRG0[tab])}</div>`;
+  const tk=Object.keys(PRGTABS);
+  openModal(`<div class="fjset fjpg" data-tab="${tab}"><header class="fjsh"><div class="fjst"><img src="/assets/logo-mark.svg" width="48" height="52" alt="Tierra Austral"><h2>Tu progreso</h2></div>
+    <button class="fjx" onclick="showMenu()" aria-label="Cerrar progreso"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2"/></svg></button>
+    <div class="fjtbw"><nav class="fjtb" role="tablist" aria-label="Secciones" onscroll="fjTbEdge(this)"><kbd class="fjk">Q</kbd>${tk.map(k=>`<button role="tab" aria-selected="${k===tab}" class="${k===tab?'on':''}" onclick="showProgress('${k}')">${PRGTABS[k]}</button>`).join('')}<kbd class="fjk">E</kbd></nav><button class="fjar l" tabindex="-1" aria-hidden="true" onclick="this.parentNode.querySelector('.fjtb').scrollBy({left:-160,behavior:'smooth'})">‹</button><button class="fjar r" tabindex="-1" aria-hidden="true" onclick="this.parentNode.querySelector('.fjtb').scrollBy({left:160,behavior:'smooth'})">›</button></div></header>
+   <div class="fjsb" id="sbody" role="tabpanel">${body}</div>
+   <div class="mact fjsf"><span class="fjkh"><kbd class="fjk">Q</kbd><kbd class="fjk">E</kbd>Cambiar sección</span><button class="btn primary" onclick="showMenu()"><kbd class="fjk on">Esc</kbd>Volver</button></div></div>`,true);
+  $('#modal').classList.add('fjs');
+  const on=document.querySelector('.fjtb button.on'),tb=document.querySelector('.fjtb');
+  if(tb){if(on&&tb.scrollWidth>tb.clientWidth){tb.style.scrollBehavior='auto';tb.scrollLeft=on.offsetLeft-(tb.clientWidth-on.offsetWidth)/2;tb.style.scrollBehavior='';}fjTbEdge(tb);requestAnimationFrame(()=>fjTbEdge(tb));}
+}
+function prgKey(e){
+  if(e.key==='Escape'){e.preventDefault();showMenu();return;}
+  if(/^[qe]$/i.test(e.key)){e.preventDefault();const k=Object.keys(PRGTABS),i=k.indexOf(PRGTAB);showProgress(k[(i+(/e/i.test(e.key)?1:k.length-1))%k.length]);}
+}
+/* ===================== Multijugador a pantalla completa (como Ajustes) =====================
+   Pantallas: el inicio (crear, salas abiertas, unirse con código), la lista de salas abiertas, «conectando», la sala de
+   espera del anfitrión y la del invitado. Todas son la misma pantalla .fjmp con distinto data-v, así que las transiciones
+   del menú animan la entrada, el cambio entre vistas y la salida. */
+const MPSEEN=new Set();
+const mpIco=n=>`<span class="mpic">${mi(n)}</span>`;
+function mpShell(v,title,body,foot,cls=''){
+  return `<div class="fjset fjmp ${cls}" data-v="${v}"><header class="fjsh"><div class="fjst"><img src="/assets/logo-mark.svg" width="48" height="52" alt="Tierra Austral"><h2>${title}</h2></div>
+    ${v==='home'||v==='rooms'?`<button class="fjx" onclick="showMenu()" aria-label="Cerrar multijugador"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2"/></svg></button>`:''}</header>
+   <div class="fjsb mpbody" id="sbody">${body}</div><div class="mact fjsf">${foot}</div></div>`;
+}
+function mpOpen(html){openModal(html,true);$('#modal').classList.add('fjs');}
+function mpSteps(){
+  const st=[['1','Crea una sala','Eres el anfitrión: eliges el mapa, las reglas y los rivales de la IA.'],['2','Comparte el código','Tus amigos entran con el código o con el enlace, desde el computador o el teléfono.'],['3','A jugar','Los asientos libres los ocupan rivales de la IA. Hasta 6 jugadores.']];
+  return `<aside class="mpaside"><h3 class="fjh">Cómo funciona</h3><ol class="mpsteps">${st.map(s=>`<li><span class="mphx">${s[0]}</span><div><b>${s[1]}</b><small>${s[2]}</small></div></li>`).join('')}</ol></aside>`;
+}
+function showNetMenu(code,saved,err){
+  if(!AUTH.need({code,saved}))return;
+  const nm=(saved&&saved.name)||netName(),si=netSaveInfo();
+  const card=(ic,t,d,fn,hero)=>`<button class="mpcard${hero?' hero':''}" onclick="${fn}">${mpIco(ic)}<span class="mpct"><b>${t}</b><small>${d}</small></span><span class="mpgo" aria-hidden="true">›</span></button>`;
+  const body=`<div class="mpgrid"><div class="mpmain">
+     <p class="mplead">Juega con amigos a distancia: uno crea la sala y comparte el código; los demás entran con él.</p>
+     ${err?`<p class="mperr" role="alert">${err}</p>`:''}
+     <div class="mpname"><label for="n-name">Tu nombre</label><input id="n-name" maxlength="14" value="${esc(nm)}" placeholder="Tu nombre" autocomplete="nickname"></div>
+     <div class="mpcards">
+      ${si?card('play','Reanudar sala '+si.code,`Turno ${si.turn} · ${si.names.map(netEsc).join(', ')}. Tus amigos entran con el mismo código.`,'netResume()',true):''}
+      ${card('plus','Crear sala','Serás el anfitrión: eliges reglas y rivales, y recibes un código.',"netCreate($('#n-name').value)",!si)}
+      ${card('door','Salas abiertas','Partidas públicas en espera: únete sin código.','showPublicRooms()')}
+     </div>
+     <div class="mpjoin"><label for="n-code">Unirse con un código</label><div class="mpjr"><input id="n-code" maxlength="8" value="${esc(code||'')}" placeholder="ABCDE" autocomplete="off" autocapitalize="characters" spellcheck="false" onkeydown="if(event.key==='Enter'){event.preventDefault();netJoin(this.value,$('#n-name').value)}"><button class="btn primary" onclick="netJoin($('#n-code').value,$('#n-name').value)">Unirse</button></div></div>
+    </div>${mpSteps()}</div>`;
+  mpOpen(mpShell('home','Multijugador',body,`<span class="fjkh">${'ontouchstart' in window?'':'Funciona igual en computador y teléfono'}</span><button class="btn primary" onclick="showMenu()"><kbd class="fjk on">Esc</kbd>Volver</button>`));
+  if(saved&&code&&!err){netJoin(code,nm,saved);}
+  if(si)netSaveCheck(si.code).then(ok=>{if(ok)return;const t=document.querySelector('#modal [onclick="netResume()"]');if(t)t.remove();});
+}
+function showPublicRooms(){
+  if(!AUTH.need())return;
+  const nm=netName();
+  const sk=Array.from({length:3},(_,i)=>`<div class="mproom sk" style="--i:${i}"><span></span><span></span></div>`).join('');
+  const body=`<div class="mprooms"><p class="mplead">Partidas en espera que sus anfitriones dejaron públicas. Entra sin necesitar el código.</p>
+    <div class="mpname"><label for="n-name">Tu nombre</label><input id="n-name" maxlength="14" value="${esc(nm)}" placeholder="Tu nombre"></div>
+    <div id="publist" class="mplist" aria-live="polite">${sk}</div></div>`;
+  mpOpen(mpShell('rooms','Salas abiertas',body,`<button class="btn" onclick="showPublicRooms()">${mi('dice')}Actualizar</button><button class="btn primary" onclick="showNetMenu()"><kbd class="fjk on">Esc</kbd>Volver</button>`));
+  (NETT.list?NETT.list():Promise.reject()).then(rows=>{
+    const el=$('#publist');if(!el)return;
+    rows=(Array.isArray(rows)?rows:[]).filter(r=>r&&/^[A-Z0-9]{4,8}$/.test(r.code)&&(+r.n)<(+r.mx));
+    el.innerHTML=rows.length?rows.map((r,i)=>{const n=(+r.n)||1,mx=(+r.mx)||4,h=netEsc(String(r.host_name||'Anfitrión').slice(0,14));
+      return `<div class="mproom" style="--i:${i}"><span class="mphx">${h[0]?h[0].toUpperCase():'?'}</span><span class="mprt"><b>Sala de ${h}</b><small>${netEsc(r.code)} · ${n} de ${mx} jugadores</small><span class="mpseatp">${Array.from({length:mx},(_,j)=>`<i class="${j<n?'on':''}"></i>`).join('')}</span></span><button class="btn primary" onclick="netJoin('${r.code}',$('#n-name').value)">Unirse</button></div>`;}).join('')
+      :`<div class="mpempty">${mpIco('door')}<b>No hay salas abiertas ahora</b><small>Crea una y márcala como pública para que aparezca aquí.</small><button class="fjbtn" onclick="showNetMenu()">Crear una sala</button></div>`;
+  }).catch(()=>{const el=$('#publist');if(el)el.innerHTML='<p class="mperr">No se pudo cargar la lista. Revisa tu conexión y pulsa Actualizar.</p>';});
+}
+/* «conectando»: hexágono que gira mientras se crea la sala o se entra a una */
+function mpBusy(title,sub,cancel,guest){
+  const html=mpShell('busy',title,`<div class="mpbusy"><span class="mpspin" aria-hidden="true"><i></i><i></i><i></i></span><p>${sub}</p></div>`,
+    cancel?`<button class="btn" ${guest?'data-local':'onclick'}="${cancel}">Cancelar</button>`:'');
+  if(guest){netGuestModal(html);$('#modal').classList.add('fjs');setTimeout(fjMark,0);}else mpOpen(html);
+}
+function mpSeats(host){
+  const tag=NET.role==='guest'?netTag(NET.id,NET.code):null,out=[];
+  for(let s=0;s<NETMAX;s++){
+    const r=NET.roster.find(x=>x.seat===s),c=PCOL[s]||'#888';
+    if(!r){out.push(`<li class="mpseat ai" style="--pc:${c}"><span class="mphx">IA</span><span class="mpst"><b>Asiento libre</b><small>Lo ocupará un rival de la IA</small></span></li>`);continue;}
+    const me=r.tag?r.tag===tag:r.id===NET.id,key=(r.id||r.tag||'')+':'+s,nw=!MPSEEN.has(key);MPSEEN.add(key);
+    out.push(`<li class="mpseat${nw?' join':''}" style="--pc:${c}"><span class="mphx">${netEsc((r.name||'?')[0].toUpperCase())}</span><span class="mpst"><b>${netEsc(r.name)}${me?' (tú)':''}</b><small>${r.seat===0?'Anfitrión':(r.online?'Conectado':'Sin conexión')}</small></span>${r.seat!==0?`<span class="mpdot ${r.online?'on':''}" aria-hidden="true"></span>`:''}${host&&r.id&&r.id!==NET.id?`<button class="fjbtn mpkick" onclick="netKick('${netEsc(r.id)}')">Expulsar</button>`:''}</li>`);
+  }
+  return `<ol class="mpseats">${out.join('')}</ol>`;
+}
+const mpCode=c=>`<div class="mpcode" aria-label="Código ${c}">${String(c).split('').map((ch,i)=>`<i style="--i:${i}">${ch}</i>`).join('')}</div>`;
+function showLobby(){
+  if(NET.role!=='host'||!NET.lobby)return;
+  NET.inLobby=true;
+  const link=netLink();
+  const body=`<div class="mpgrid lobby"><div class="mpmain">
+     <span class="mpk">Código de la sala</span>${mpCode(NET.code)}
+     <p class="mplead">Comparte el código o el enlace. Tus amigos pueden entrar desde el computador o el teléfono.</p>
+     <div class="mpshare"><button class="fjbtn" onclick="netCopy('${NET.code}')">Copiar código</button><button class="fjbtn" onclick="netCopy('${link}')">Copiar enlace</button><button class="fjbtn on" onclick="netShare()">Invitar</button></div>
+     ${fjYN('Sala pública',NET.pub,'netSetPub(true);showLobby()','netSetPub(false);showLobby()','Aparece en «Salas abiertas» para unirse sin código.')}
+    </div>
+    <div class="mpside"><h3 class="fjh">Jugadores <small>${NET.roster.length} de ${NETMAX}</small></h3>${mpSeats(true)}</div></div>`;
+  mpOpen(mpShell('lobby','Sala '+NET.code,body,`<button class="btn mpdanger" onclick="netLeave()">Cerrar sala</button><button class="btn primary mpcta" onclick="NET.inLobby=false;showStart()">Configurar e iniciar</button>`));
+}
+function showGuestLobby(){
+  if(NET.role!=='guest'||NET.started)return;
+  clearInterval(NET.hello);
+  const body=`<div class="mpgrid lobby"><div class="mpmain"><span class="mpk">Estás dentro de la sala</span>${mpCode(NET.code)}
+     <div class="mpwait"><span class="mpspin sm" aria-hidden="true"><i></i><i></i><i></i></span><p>Esperando a que el anfitrión configure e inicie la partida.</p></div></div>
+    <div class="mpside"><h3 class="fjh">Jugadores <small>${NET.roster.length} de ${NETMAX}</small></h3>${mpSeats(false)}</div></div>`;
+  netGuestModal(mpShell('lobby','Sala '+NET.code,body,`<button class="btn mpdanger" data-local="netLeave()">Salir de la sala</button>`));
+  $('#modal').classList.add('fjs');setTimeout(fjMark,0);
+}
+/* ===================== Transiciones del menú =====================
+   Entrada: cada pantalla (menú, Ajustes, Nueva partida, Progreso, Campaña…) entra con su animación solo cuando cambia
+   de pantalla; al cambiar de pestaña se anima el contenido; al cambiar una opción no se anima nada.
+   Salida: al elegir algo del menú o al volver/cerrar desde una pantalla, la pantalla actual sale primero (240 ms) y
+   recién entonces se ejecuta la acción del botón, así nunca queda un estado a medias. */
+const FJT={last:null,busy:false,pass:false,ms:240};
+const fjRM=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}};
+function fjScreenKey(){
+  const s=document.querySelector('#modal.open .fjset');
+  if(s)return{el:s,type:[...s.classList].filter(c=>c!=='fjset'&&c!=='fjin'&&c!=='fjout').sort().join('.')||'set',sub:s.dataset.tab||s.dataset.v||''};
+  const l=document.getElementById('land'),li=document.getElementById('landin');
+  if(l&&l.classList.contains('on')&&li&&li.classList.contains('fjm'))return{el:li,type:'menu',sub:''};
+  return null;
+}
+function fjMark(){
+  const k=fjScreenKey(),prev=FJT.last;FJT.last=k?{type:k.type,sub:k.sub}:null;
+  if(!k||fjRM())return;
+  if(!prev||prev.type!==k.type){k.el.classList.remove('fjin');void k.el.offsetWidth;k.el.classList.add('fjin');}
+  else if(prev.sub!==k.sub&&k.type.indexOf('fjcp')<0){const b=k.el.querySelector('.fjsb');if(b){b.classList.remove('fjtabin');void b.offsetWidth;b.classList.add('fjtabin');}}
+}
+(function(){
+  const om=openModal;openModal=function(){const r=om.apply(this,arguments);setTimeout(fjMark,0);return r;};
+  const sm=showMenu;showMenu=function(){const r=sm.apply(this,arguments);fjMark();return r;};
+  const cm=closeModal;closeModal=function(){const r=cm.apply(this,arguments);setTimeout(fjMark,0);return r;};
+})();
+/* botones que llevan a otra pantalla: ítems del menú, la partida guardada, el pie de cada pantalla, cerrar y jugar */
+const FJNAV='.fjmi,.fjsv,.fjset .fjsf .btn,.fjset .fjx,.fjset .cpplay';
+function fjLeave(el,run){
+  if(fjRM()||!el||FJT.busy){run();return;}
+  FJT.busy=true;el.classList.remove('fjin');el.classList.add('fjout');
+  setTimeout(()=>{FJT.busy=false;FJT.pass=true;try{run();}finally{FJT.pass=false;}if(el.isConnected)el.classList.remove('fjout');},FJT.ms);
+}
+document.addEventListener('click',e=>{
+  if(FJT.pass||!e.isTrusted)return;
+  const b=e.target.closest&&e.target.closest(FJNAV);if(!b||b.disabled)return;
+  const k=fjScreenKey();if(!k||!k.el.contains(b))return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(b.classList.contains('fjmi'))b.classList.add('picked');
+  fjLeave(k.el,()=>b.click());
+},true);
+document.addEventListener('keydown',e=>{
+  if(FJT.pass||!e.isTrusted||e.key!=='Escape'||e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=fjScreenKey();if(!k||k.type==='menu')return;
+  if(k.type.indexOf('fjcp')>=0&&typeof CPV!=='undefined'&&CPV.ch!==null)return;   // dentro de un capítulo, Esc vuelve a los capítulos con su propia transición
+  if(document.querySelector('#editor.open'))return;
+  {const mp=document.querySelector('#modal.open .fjmp');if(mp&&/^(lobby|busy)$/.test(mp.dataset.v))return;}
+  e.preventDefault();e.stopImmediatePropagation();
+  fjLeave(k.el,()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})));
+},true);
 
 /* ===================== PRUEBA DE DISEÑO: comercio por necesidad, acción contextual, crónica y ayudas del tablero ===================== */
 /* --- acción contextual --- */
