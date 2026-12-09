@@ -926,8 +926,10 @@ async function buildIsland(){
     const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:_om[key],depthTest:false,transparent:true}));sp.renderOrder=6;sp.visible=window.__marks!==false;(window.__omS||(window.__omS=[])).push(sp);
     const k=city?.37:.29;sp.scale.set(k,k,1);sp.position.set(0,city?.72:.52,0);g.add(sp);
     const r=city?.4:.21,disc=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.008,28),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.35,toneMapped:false,depthWrite:false}));disc.position.y=.01;g.add(disc);
-    const rg=new THREE.Mesh(new THREE.RingGeometry(r,r+(city?.03:.022),28),new THREE.MeshBasicMaterial({color:city?0xf2c14e:0xffffff,side:THREE.DoubleSide,toneMapped:false,depthWrite:false}));rg.rotation.x=-Math.PI/2;rg.position.y=.022;g.add(rg);
+    const rg=new THREE.Mesh(new THREE.RingGeometry(r,r+(city?.03:.03),28),new THREE.MeshBasicMaterial({color:city?0xf2c14e:ringCol(col),side:THREE.DoubleSide,toneMapped:false,depthWrite:false}));rg.rotation.x=-Math.PI/2;rg.position.y=.022;g.add(rg);
   }
+/* anillo del pueblo: el color del jugador, más saturado para que se lea sobre cualquier terreno */
+function ringCol(c){const k=new THREE.Color(c),h={};k.getHSL(h);return new THREE.Color().setHSL(h.h,Math.min(1,h.s*1.15+.1),Math.min(.58,Math.max(.42,h.l)));}
 const STYB=(()=>{
 const MM={},mat=c=>MM[c]||(MM[c]=flatMat(c,.9)),mt=m=>(typeof m==='object'&&m)?m:mat(m);
 const PLA=0xf2e9d6,WHT=0xf7f3ea,TIM=0x4a3122,STL=0xc2bcae,STM=0x9a948a,STD=0x6f6a62,SAN=0xd8b67e,SAD=0xb8935a,BRK=0x9a4a34,WD=0x4a2f18,IRN=0x3a3f46,GLD=0xe8c35a,GRN=0x4f8a46,TER=0xc1663c,ROCK=0x7d786e;
