@@ -1583,6 +1583,46 @@ html body:not(.zz) #modal .sheetx .bbtn[disabled] .bgo{display:none}
  html body:not(.zz) #chatfeed{top:130px;left:auto;right:var(--scr,300px);width:min(300px,30vw)}
  html body:not(.zz) #chatfeed .ct{font-size:13px;padding:6px 10px}
 }
+/* ---------- tarjetas de jugador en computador: estadísticas, avance y pestañas colgantes ---------- */
+.pcs,.pcbar,.pchang{display:none}
+@media (min-width:761px){
+ html body:not(.zz):not(.pbd) #pchips{overflow:visible!important;padding-bottom:30px;margin-bottom:-30px;pointer-events:none}
+ html body:not(.zz) #pchips .pc{pointer-events:auto;overflow:visible!important;min-height:62px;padding:8px 14px 10px 10px!important;gap:12px!important;align-items:center;background:linear-gradient(100deg,color-mix(in srgb,var(--pc) 22%,transparent) 0,rgba(10,22,32,.92) 38%,rgba(8,19,28,.94) 100%)!important;box-shadow:inset 0 3px 0 var(--pc),inset 0 0 0 1px rgba(169,216,232,.1),0 8px 22px rgba(0,0,0,.35)!important}
+ html body:not(.zz) #pchips .pc.cur{background:linear-gradient(100deg,color-mix(in srgb,var(--pc) 30%,transparent) 0,rgba(44,34,20,.94) 40%,rgba(24,24,22,.95) 100%)!important;box-shadow:inset 0 3px 0 var(--pc),inset 0 0 0 1px rgba(240,166,74,.7),0 0 0 1px rgba(240,166,74,.25),0 10px 26px rgba(0,0,0,.45),0 0 28px rgba(240,166,74,.18)!important}
+ html body:not(.zz) #pchips .pc .pav{width:36px!important;height:41px!important;flex:none}
+ html body:not(.zz) #pchips .pc .pav .pvi{font:900 17px var(--font-display)!important;color:#08131C}
+ html body:not(.zz) #pchips .pc .pcm{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
+ html body:not(.zz) #pchips .pc .pcm small{font-size:19px!important;line-height:1!important;color:#EEF4F6!important;font-weight:800!important}
+ html body:not(.zz) #pchips .pc .pcd,html body:not(.zz) #pchips .pc .pct{display:none!important}
+ html body:not(.zz) #pchips .pcs{display:flex;gap:14px;align-items:center}
+ html body:not(.zz) #pchips .pcs1{display:inline-flex;align-items:center;gap:5px;color:#9FB8C6;font:600 13px/1 var(--font-body,'Instrument Sans'),sans-serif}
+ html body:not(.zz) #pchips .pcs1 .mi{width:14px;height:14px;opacity:.85}
+ html body:not(.zz) #pchips .pcs1 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+ html body:not(.zz) #pchips .pcs1 b{font:800 16px/1 var(--font-display)!important;color:#EEF4F6;letter-spacing:.02em}
+ html body:not(.zz) #pchips .pc>b{display:flex;flex-direction:column;align-items:flex-end;font-size:40px!important;line-height:.85!important;color:#EEF4F6;text-shadow:0 2px 10px rgba(0,0,0,.4)}
+ html body:not(.zz) #pchips .pc>b em{font:700 10px/1 var(--font-body,'Instrument Sans'),sans-serif!important;letter-spacing:.14em;text-transform:uppercase;color:#8FA9B8;margin-top:4px}
+ html body:not(.zz) #pchips .pcbar{display:block;position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(169,216,232,.1)}
+ html body:not(.zz) #pchips .pcbar i{display:block;height:100%;background:linear-gradient(90deg,var(--pc),color-mix(in srgb,var(--pc) 60%,#fff));box-shadow:0 0 8px var(--pc);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+ html body:not(.zz) #pchips .pchang{display:flex;gap:4px;position:absolute;left:10px;top:calc(100% + 1px);z-index:2;pointer-events:none}
+ html body:not(.zz) #pchips .pht{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;background:rgba(8,19,28,.94);box-shadow:inset 0 -2px 0 rgba(240,166,74,.7),0 6px 14px rgba(0,0,0,.35);font:800 13px/1 var(--font-display);letter-spacing:.06em;text-transform:uppercase;color:#F6C88A;white-space:nowrap;animation:phtIn .35s cubic-bezier(.2,.8,.2,1)}
+ html body:not(.zz) #pchips .pht .mi{width:13px;height:13px;color:#F0A64A}
+ html body:not(.zz) #pchips .pht em{font-style:normal;font-weight:900;color:#08131C;background:#F0A64A;padding:2px 5px;margin-left:2px}
+ html body:not(.zz) #pchips .pht.cur{background:#F0A64A;color:#08131C;box-shadow:0 6px 16px rgba(240,166,74,.35)}
+ html body:not(.zz) #pchips .pht .dots{display:inline-flex;gap:3px;margin-left:2px}
+ html body:not(.zz) #pchips .pht .dots i{width:4px;height:4px;background:#08131C;animation:phtDot 1.2s infinite}
+ html body:not(.zz) #pchips .pht .dots i:nth-child(2){animation-delay:.2s}html body:not(.zz) #pchips .pht .dots i:nth-child(3){animation-delay:.4s}
+ html body.turntab:not(.zz) #msg{visibility:hidden!important}
+ html body:not(.zz) #pchips.tight .pc{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;padding:8px 10px 10px 8px!important;gap:8px!important;min-height:60px}
+ html body:not(.zz) #pchips.tight .pcm{display:flex!important;flex-direction:column}html body:not(.zz) #pchips.tight .pc>b em{display:none!important}
+ html body:not(.zz) #pchips.tight .pc .pav{width:30px!important;height:34px!important}
+ html body:not(.zz) #pchips.tight .pc .pcm small{font-size:16px!important}
+ html body:not(.zz) #pchips.tight .pcs{gap:8px}html body:not(.zz) #pchips.tight .pcs1 b{font-size:14px!important}html body:not(.zz) #pchips.tight .pcs1 .mi{width:12px;height:12px}
+ html body:not(.zz) #pchips.tight .pc>b{font-size:30px!important;position:static!important;margin:0!important}
+ html body:not(.zz) #pchips.tight .pht{font-size:11.5px;padding:0 7px;height:22px}
+}
+@keyframes phtIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes phtDot{0%,100%{opacity:.25}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){html body #pchips .pht,html body #pchips .pht .dots i{animation:none}}
 /* ---------- ¿A quién robas?: panel pegado a la barra, sin tapar el tablero ---------- */
 html body #modal.open:has(.vicpick){background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;align-items:flex-end;justify-content:flex-start;padding:0;pointer-events:none}
 html body #modal.open:has(.vicpick) .mbox{pointer-events:auto;position:fixed;left:var(--mbc,50%);transform:translateX(-50%);bottom:calc(var(--mbb,100px) + 48px);width:min(900px,calc(100vw - 24px));max-width:none;max-height:none;padding:14px 16px!important;background:rgba(8,19,28,.94)!important;border:0!important;border-radius:0!important;box-shadow:inset 0 3px 0 #E25B4A,inset 0 0 0 1px rgba(169,216,232,.16),0 18px 40px rgba(0,0,0,.5)!important;animation:none}
@@ -4026,7 +4066,18 @@ addEventListener('message',e=>{
 });
 function render(){if(NET.role==='guest')return;NETH.touch();try{sync3d();}catch(e){}musicRefresh();renderBoard();$('#side').innerHTML=actHTML()+sideHTML();moveDev();placeDice();$('#msg').textContent=G.msg||' ';$('#msg').classList.toggle('blank',!G.msg);updateClocks();tutHL();renderMbar();renderChips();refreshBizSheet();bumpRes();fitBoardMobile();if(TUT.on)tutHL();}
 function youSfx(n){return /^\s*t[uú]\s*$/i.test(n||'')?'':' (tú)';}
-function renderChips(tgt){const el=tgt||$('#pchips');if(!el)return;if(!G.players||!G.players.length||G.phase==='idle'){el.innerHTML='';return;}const hs=G.cfg.humanSeat;el.innerHTML=G.players.map(p=>{const mine=hs>=0&&p.id===hs,pts=mine?vp(p.id,true):vp(p.id,false),cur=p.id===G.cur&&!G.over;const ln=G.lens?G.lens[p.id]:0,tags=[G.lr===p.id?mi('route')+'Sendero más largo':'',G.la===p.id?mi('shield')+'Guardia mayor':''].filter(Boolean);return `<span class="pc${cur?' cur':''}${mine?' me':''}" style="--pc:${p.color}" title="${esc(p.name)}: ${total(p)} cartas · ${p.dev.length} de desarrollo · ${p.knights} guardias${ln?' · sendero '+ln:''}${G.lr===p.id?' · Sendero más largo':''}${G.la===p.id?' · Guardia mayor':''}"><i class="pav" style="background:${p.color}"><span class="pvi">${esc(p.name[0].toUpperCase())}</span>${mine?'<span class="pvt">Tú</span>':''}</i><span class="pcm"><small><span class="nmm">${esc(mine?'Tú':p.name)}</span><span class="nmd">${esc(p.name)}${mine?youSfx(p.name):''}</span></small><span class="pcd"><span>${total(p)} cartas</span>${ln?`<span>sendero ${ln}</span>`:''}</span>${tags.length?`<span class="pct">${tags.map(t=>`<u>${t.replace(/(<\/svg>)(.*)$/,'$1<span>$2</span>')}</u>`).join('')}</span>`:''}${G.rules.timer?`<span class="pctm" data-tp="${p.id}"><em></em><span><i></i></span></span>`:''}</span><b>${pts}<em>pts</em></b></span>`;}).join('');if(tgt)return;chipFit();if(document.body.classList.contains('pboard-open'))pboardRender();}
+function renderChips(tgt){const el=tgt||$('#pchips');if(!el)return;if(!G.players||!G.players.length||G.phase==='idle'){el.innerHTML='';return;}const hs=G.cfg.humanSeat;el.innerHTML=G.players.map(p=>{const mine=hs>=0&&p.id===hs,pts=mine?vp(p.id,true):vp(p.id,false),cur=p.id===G.cur&&!G.over;const ln=G.lens?G.lens[p.id]:0,tags=[G.lr===p.id?mi('route')+'Sendero más largo':'',G.la===p.id?mi('shield')+'Guardia mayor':''].filter(Boolean);return `<span class="pc${cur?' cur':''}${mine?' me':''}" style="--pc:${p.color}" title="${esc(p.name)}: ${total(p)} cartas · ${p.dev.length} de desarrollo · ${p.knights} guardias${ln?' · sendero '+ln:''}${G.lr===p.id?' · Sendero más largo':''}${G.la===p.id?' · Guardia mayor':''}"><i class="pav" style="background:${p.color}"><span class="pvi">${esc(p.name[0].toUpperCase())}</span>${mine?'<span class="pvt">Tú</span>':''}</i><span class="pcm"><small><span class="nmm">${esc(mine?'Tú':p.name)}</span><span class="nmd">${esc(p.name)}${mine?youSfx(p.name):''}</span></small><span class="pcd"><span>${total(p)} cartas</span>${ln?`<span>sendero ${ln}</span>`:''}</span>${tags.length?`<span class="pct">${tags.map(t=>`<u>${t.replace(/(<\/svg>)(.*)$/,'$1<span>$2</span>')}</u>`).join('')}</span>`:''}${G.rules.timer?`<span class="pctm" data-tp="${p.id}"><em></em><span><i></i></span></span>`:''}${chipStats(p,ln)}</span><b>${pts}<em>pts</em></b>${chipXtra(p,mine,cur,ln,pts)}</span>`;}).join('');if(tgt)return;document.body.classList.toggle('turntab',!MOBW()&&/^Turno de/.test(G.msg||''));chipFit();if(document.body.classList.contains('pboard-open'))pboardRender();}
+/* computador: estadísticas con íconos, barra de avance a la meta y pestañas colgantes (premios y turno) */
+function chipStats(p,ln){const st=(ic,v,l)=>`<span class="pcs1" title="${l}">${mi(ic)}<b>${v}</b><span class="sr">${l}</span></span>`;
+  return `<span class="pcs">${st('card',total(p),'cartas en la mano')}${st('route',ln||0,'de sendero')}${st('shield',p.knights||0,'guardias jugadas')}</span>`;}
+function chipXtra(p,mine,cur,ln,pts){
+  const goal=G.rules.teams?teamGoal():(G.rules.target||10),pct=Math.max(0,Math.min(100,pts/goal*100));
+  const tabs=[];
+  if(cur)tabs.push(`<span class="pht cur">${mine?'Tu turno':`Turno de ${esc(p.name)}<i class="dots"><i></i><i></i><i></i></i>`}</span>`);
+  if(G.lr===p.id)tabs.push(`<span class="pht aw">${mi('route')}Mayor sendero<em>+2</em></span>`);
+  if(G.la===p.id)tabs.push(`<span class="pht aw">${mi('shield')}Mayor guardia<em>+2</em></span>`);
+  return `<span class="pcbar" aria-hidden="true"><i style="width:${pct}%"></i></span>${tabs.length?`<span class="pchang">${tabs.join('')}</span>`:''}`;
+}
 /* con muchas tarjetas angostas se usa la disposición en dos filas (.tight); se recalcula al cambiar el ancho */
 function chipFit(){const el=$('#pchips');if(!el)return;const n=el.children.length;if(!n){el.classList.remove('tight','tiny');return;}
   const gap=parseFloat(getComputedStyle(el).columnGap)||8,per=(el.clientWidth-gap*(n-1))/n;el.classList.toggle('tight',per>0&&per<190);el.classList.toggle('tiny',per>0&&per<112);el.classList.toggle('badge',per>0&&per<112&&MOBW());el.classList.remove('mini');{const c=el.querySelector('.pc.cur small');if(el.classList.contains('badge')&&c&&c.scrollWidth>c.clientWidth+1)el.classList.add('mini');}
