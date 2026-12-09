@@ -542,6 +542,27 @@ def tutorial_con_clics_reales(b):
     informe('tutorial_con_clics_reales', 'OK', 'Siguiente, pueblo y Menú en PC, notebook y teléfono')
 
 
+@prueba
+def campana_hexagonos(b):
+    ctx, pg = pagina(b)
+    pg.evaluate("()=>{localStorage.setItem('ta-camp',JSON.stringify({done:[1,1,1,1,1,1],best:[9,9,9,9,9,9]}));landHide();showCampaign()}")
+    pg.wait_for_timeout(900)
+    assert pg.locator('.cph').count() == 4, 'faltan los hexágonos de capítulo'
+    assert pg.locator('.cph.lock').count() == 0, 'con el capítulo I completo deberían abrirse II, III y IV'
+    pg.locator('.cph').nth(1).click()
+    pg.wait_for_timeout(900)
+    assert pg.evaluate("()=>document.querySelector('.fjcp').dataset.v==='ch'&&CPV.sel===6"), 'no abrió el capítulo II en su primera misión'
+    pg.locator('.cpm').nth(1).click()
+    assert pg.evaluate("()=>/Bloqueada|Gana la misión anterior/.test(document.querySelector('#cpdw').textContent)"), 'la misión bloqueada no lo dice'
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(600)
+    assert pg.evaluate("()=>document.querySelector('.fjcp').dataset.v==='all'"), 'Esc no volvió a los capítulos'
+    pg.locator('.cph').nth(0).click(); pg.wait_for_timeout(900)
+    pg.locator('.cpplay').click(); pg.wait_for_timeout(1200)
+    assert pg.evaluate("()=>G.camp===CPV.sel||G.cfg&&G.cfg.camp!=null||G.phase!=='idle'"), 'Jugar misión no inició la partida'
+    informe('campana_hexagonos', 'OK', 'capítulos en hexágonos, misión bloqueada, Esc y Jugar misión')
+    ctx.close()
+
+
 # ---------------------------------------------------------------- ejecución
 srv = subprocess.Popen(['python3', os.path.join(R, 'tools/skins/cspsrv.py'), str(PORT)])
 time.sleep(1)
@@ -549,7 +570,7 @@ try:
     with sync_playwright() as p:
         b = p.chromium.launch(args=GL)
         for t in [carga_sin_errores, menu_inferior_y_botones_de_ajustes, menu_fiordo, invitado_en_linea_telefono, partida_completa_bots, estilos_y_ladron_en_3d, senderos_por_estilo_en_3d, civilizacion_original_en_3d, menu_una_sola_civilizacion, nombres_de_bots_por_civilizacion, tanda1_civilizaciones_en_3d, tanda2_civilizaciones_en_3d, tanda3_civilizaciones_en_3d, panel_de_jugadores_en_telefono, sync_cambio_local_pendiente_gana,
-                  sync_cambio_de_otro_dispositivo_llega, retomar_partida_aplica_estilos, rivales_al_azar, columna_derecha_notebook, sorteo_de_quien_empieza, tutorial_con_clics_reales, chile_argentina_en_3d]:
+                  sync_cambio_de_otro_dispositivo_llega, retomar_partida_aplica_estilos, rivales_al_azar, columna_derecha_notebook, sorteo_de_quien_empieza, tutorial_con_clics_reales, chile_argentina_en_3d, campana_hexagonos]:
             t(b)
         b.close()
 finally:

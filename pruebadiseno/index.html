@@ -1817,6 +1817,107 @@ html body #editor .fjx svg{width:16px;height:16px;background:none;box-shadow:non
  #editor .edf .btn:not(.primary){padding:0 4px}#editor .edf .btn kbd{display:none}
  #editor .edf .btn.primary{flex:1;justify-content:center;height:52px}
 }
+/* ---------- Campaña a pantalla completa ---------- */
+html body .fjcp.fjset{max-width:1600px;position:relative}
+.fjcp .fjsh{grid-template-columns:auto 1fr auto}
+.fjcp .cptot{justify-self:end;display:flex;flex-direction:column;gap:6px;align-items:flex-end;margin-right:18px;font-size:14px;color:#9FB8C6}
+.fjcp .cptot b{font:900 26px/1 var(--fj-d);color:#EEF4F6;letter-spacing:.03em}
+.fjcp .cpbar{display:block;width:180px;height:4px;background:rgba(169,216,232,.14);overflow:hidden}
+.fjcp .cpbar>span{display:block;height:100%;background:linear-gradient(90deg,#F0A64A,#F6C88A);box-shadow:0 0 10px rgba(240,166,74,.6)}
+.fjcp .cpbody{overflow-y:auto;overscroll-behavior:contain}
+html body .fjcp .fjsb>*{max-width:none!important}
+/* hexágono con borde: capa exterior de color y capa interior oscura */
+.cphx{position:relative;display:grid;place-items:center;aspect-ratio:.866;filter:drop-shadow(0 14px 28px rgba(0,0,0,.45))}
+.cphx .cphb,.cphx .cphi{position:absolute;inset:0;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.cphx .cphb{background:linear-gradient(160deg,var(--cc,#F0A64A),color-mix(in srgb,var(--cc,#F0A64A) 35%,#08131C))}
+.cphx .cphi{inset:3px;display:grid;place-items:center;background:radial-gradient(120% 90% at 50% 15%,color-mix(in srgb,var(--cc,#F0A64A) 26%,#10283A) 0,#0B1C28 60%,#08131C 100%)}
+.cphx.full .cphi{background:radial-gradient(120% 90% at 50% 15%,color-mix(in srgb,var(--cc) 55%,#10283A) 0,color-mix(in srgb,var(--cc) 22%,#0B1C28) 70%)}
+.cpr{font:900 clamp(54px,6vw,96px)/1 var(--fj-d);letter-spacing:.02em;color:#EEF4F6;text-shadow:0 4px 18px rgba(0,0,0,.5)}
+.cplk{width:26px;height:26px;color:#9FB8C6}.cpck{width:22px;height:22px;color:#08131C}
+/* --- vista de capítulos --- */
+.cphexes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,3vw,48px);align-items:start;padding:clamp(18px,5vh,56px) 4px 24px;max-width:1240px;margin:0 auto}
+.cph{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;animation:cpRise .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*90ms)}
+.cph .cphx{width:min(100%,230px);transition:transform .35s cubic-bezier(.2,.8,.2,1),filter .35s}
+.cph .cphx .cplk{position:absolute;bottom:22%;width:22px;height:22px}
+.cph .cphi{flex-direction:column}
+.cph:hover .cphx,.cph:focus-visible .cphx{transform:translateY(-8px) scale(1.04);filter:drop-shadow(0 18px 30px rgba(0,0,0,.5)) drop-shadow(0 0 24px color-mix(in srgb,var(--cc) 55%,transparent))}
+.cph:focus-visible{outline:none}.cph:focus-visible .cpt{text-decoration:underline;text-underline-offset:6px;text-decoration-color:#F0A64A}
+.cph .cpt{font:900 clamp(20px,2vw,28px)/1.05 var(--fj-d);letter-spacing:.05em;text-transform:uppercase;color:#EEF4F6}
+.cph .cpp{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;max-width:200px}
+.cph .cpp i{width:12px;height:12px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:rgba(169,216,232,.18)}
+.cph .cpp i.on{background:var(--cc);box-shadow:0 0 8px var(--cc)}
+.cph .cps{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:#9FB8C6;max-width:220px;line-height:1.35}
+.cph.full .cps{color:var(--cc);font-weight:600}.cph.full .cps .cpck{width:15px;height:15px;color:var(--cc)}
+.cph.lock{cursor:default}.cph.lock .cphx{filter:grayscale(.85) brightness(.65) drop-shadow(0 14px 28px rgba(0,0,0,.45))}.cph.lock .cpt{color:#7E95A2}
+.cph.lock:hover .cphx{transform:none}
+.fjcp.leaving .cph{animation:cpFade .3s ease both}
+.fjcp.leaving .cph.picked{animation:cpPick .33s cubic-bezier(.4,0,.2,1) both}
+/* --- vista de un capítulo --- */
+.cpch{display:grid;grid-template-columns:minmax(220px,300px) minmax(280px,1fr) minmax(320px,440px);gap:clamp(20px,3vw,48px);align-items:start;padding:clamp(14px,3vh,32px) 4px 24px}
+.cpca{position:sticky;top:0;display:flex;flex-direction:column;gap:10px;animation:cpSlideL .5s cubic-bezier(.2,.8,.2,1) both}
+.cpca .cphx{width:150px;margin-bottom:6px}.cpca .cpr{font-size:64px}
+.cpca .cpcn{font:800 14px var(--fj-d);letter-spacing:.14em;text-transform:uppercase;color:var(--cc)}
+.cpca h3{margin:0;font:900 clamp(32px,3vw,44px)/1 var(--fj-d);letter-spacing:.03em;text-transform:uppercase;color:#EEF4F6}
+.cpca p{margin:0;font-size:15px;line-height:1.5;color:#C9DCE5}
+.cpca .cpbar{width:100%;margin-top:6px}.cpca .cpbar>span{background:linear-gradient(90deg,var(--cc),color-mix(in srgb,var(--cc) 55%,#fff));box-shadow:0 0 10px var(--cc)}
+.cpca small{font-size:13px;color:#9FB8C6}
+.cppath{list-style:none;margin:0;padding:0;position:relative;display:flex;flex-direction:column;gap:6px}
+.cppath::before{content:'';position:absolute;left:27px;top:28px;bottom:28px;width:2px;background:linear-gradient(var(--cc),rgba(169,216,232,.12));opacity:.55}
+.cppath li{animation:cpRise .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(120ms + var(--j)*55ms)}
+.cpm{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:16px;padding:6px 14px 6px 0;transition:background .2s}
+.cpm .cphx{width:56px;flex:none;filter:drop-shadow(0 6px 12px rgba(0,0,0,.4));transition:transform .25s}
+.cpm .cphx b{font:900 22px var(--fj-d);color:#EEF4F6}
+.cpm.done .cphx .cphi{background:var(--cc)}
+.cpm.lock .cphx .cphb{background:#2A3E4C}.cpm.lock .cplk{width:18px;height:18px}
+.cpm .cpmt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cpm .cpmt b{font:800 19px/1.1 var(--fj-d);letter-spacing:.04em;text-transform:uppercase;color:#EEF4F6}
+.cpm .cpmt small{font-size:12.5px;color:#9FB8C6}
+.cpm.done .cpmt small{color:var(--cc)}.cpm.lock .cpmt b{color:#7E95A2}
+.cpm:hover{background:linear-gradient(90deg,rgba(169,216,232,.06),transparent)}
+.cpm.sel{background:linear-gradient(90deg,color-mix(in srgb,var(--cc) 20%,transparent),transparent 85%)}
+.cpm.sel .cphx{transform:scale(1.12)}
+.cpm.open:not(.done) .cphx{animation:cpPulse 2.4s ease-in-out infinite}
+.cpm:focus-visible{outline:2px solid #F0A64A;outline-offset:2px}
+.cpdw{position:sticky;top:0}
+.cpd{position:relative;padding:26px 26px 24px;background:linear-gradient(160deg,rgba(16,40,58,.92),rgba(8,19,28,.95));box-shadow:inset 0 3px 0 var(--cc),inset 0 0 0 1px rgba(169,216,232,.14),0 20px 44px rgba(0,0,0,.45);animation:cpIn .35s cubic-bezier(.2,.8,.2,1) both}
+.cpd .cpdn{font:800 13px var(--fj-d);letter-spacing:.16em;text-transform:uppercase;color:var(--cc)}
+.cpd h3{margin:6px 0 10px;font:900 clamp(30px,2.6vw,40px)/1 var(--fj-d);letter-spacing:.03em;text-transform:uppercase;color:#EEF4F6}
+.cpd p{margin:0 0 18px;font-size:15px;line-height:1.5;color:#C9DCE5}
+.cpst{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;margin:0 0 16px;background:rgba(169,216,232,.12)}
+.cpst>div{background:#0B1C28;padding:10px 12px}
+.cpst dt{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:#8FA9B8}
+.cpst dd{margin:4px 0 0;font:900 26px/1 var(--fj-d);color:#EEF4F6}
+.cpst dd small{font:500 13px var(--fj-b);color:#9FB8C6}
+.cpst dd.sm{font-size:19px}
+.cpvars{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px}
+.cpvars span{padding:5px 9px;font-size:12.5px;color:#EEF4F6;background:rgba(169,216,232,.07);box-shadow:inset 0 0 0 1px rgba(169,216,232,.18)}
+.cpgo .cpplay{width:100%;height:56px;justify-content:center;font-size:24px!important;gap:12px}
+.cplocked{display:flex;align-items:center;gap:10px;font-size:14px;color:#9FB8C6}
+.fjcp.leaving-ch .cpch{animation:cpFade .23s ease both}
+.cpst>div:last-child:nth-child(odd){grid-column:span 2}
+.fjcp[data-v="all"] .cpbody{display:grid;align-content:center}
+#modal.fjs:has(.fjcp)::before{content:'';position:fixed;inset:0;background:url(/assets/partida-mesa.jpg) center/cover no-repeat;opacity:.13;filter:saturate(.8) blur(2px);-webkit-mask:radial-gradient(70% 70% at 50% 45%,#000 0,transparent 100%);mask:radial-gradient(70% 70% at 50% 45%,#000 0,transparent 100%);pointer-events:none;animation:cpBg 1.2s ease both}
+@keyframes cpBg{from{opacity:0;transform:scale(1.06)}to{opacity:.13;transform:none}}
+@keyframes cpRise{from{opacity:0;transform:translateY(26px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes cpFade{to{opacity:0;transform:scale(.97)}}
+@keyframes cpPick{to{opacity:0;transform:scale(1.35);filter:blur(2px)}}
+@keyframes cpSlideL{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:none}}
+@keyframes cpIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes cpPulse{0%,100%{filter:drop-shadow(0 6px 12px rgba(0,0,0,.4))}50%{filter:drop-shadow(0 6px 12px rgba(0,0,0,.4)) drop-shadow(0 0 12px var(--cc))}}
+@media (max-width:1180px){.cpch{grid-template-columns:minmax(0,1fr) minmax(300px,400px)}.cpca{grid-column:1/-1;position:static;display:grid;grid-template-columns:110px 1fr;column-gap:20px;align-items:center}.cpca .cphx{width:100px;grid-row:span 5}}
+@media (max-width:760px){
+ .fjcp .cptot{display:none}
+ .cphexes{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px;padding:14px 0 20px}
+ .cph .cphx{width:min(100%,150px)}.cph .cpr{font-size:52px}.cph .cpt{font-size:20px}.cph .cps{font-size:12.5px}
+ .cpch{display:flex;flex-direction:column;gap:16px;padding:10px 0 20px}
+ .cpca{grid-template-columns:72px 1fr;column-gap:14px}.cpca .cphx{width:66px}.cpca .cpr{font-size:34px}.cpca h3{font-size:28px}.cpca p{font-size:14px}
+ .cpdw{position:static;order:-1}.cpca{order:-2}
+ .cpd{padding:18px}.cpd h3{font-size:28px}.cpst dd{font-size:22px}
+ .cpm .cphx{width:46px}.cppath::before{left:22px}
+ .fjcp .fjsf .btn{flex:1;justify-content:center}.fjcp .fjsf .fjkh{display:none}
+}
+@media (hover:none){.fjcp .cpplay kbd,.fjcp .fjsf kbd{display:none}}
+@media (prefers-reduced-motion:reduce){.cph,.cppath li,.cpca,.cpd,.cpm .cphx,.fjcp.leaving .cph{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -4817,14 +4918,82 @@ function startCampaign(i){
   const m=CAMP[i],c=loadCamp();if(!m||!campOpen(i,c))return;
   launch({name:'Tú',bots:m.bots,speed:1,spectate:false,map:m.map||'balanced',rules:{...m.rules},diff:['normal',...m.diff],camp:i});
 }
-function showCampaign(){
-  const c=loadCamp();
-  const row=(m,i)=>{const open=campOpen(i,c),done=c.done[i];
-    return `<div class="cmp ${open?'':'lock'}"><span class="num">${i+1}</span><div><b>${m.n}</b><small>${m.d}</small></div><div>${done?`<span class="tag">✓ ${c.best[i]} rondas</span>`:''}<button class="btn ${open&&!done?'primary':''}" ${open?'':'disabled'} onclick="startCampaign(${i})">${done?'Repetir':(open?'Jugar':'Bloqueada')}</button></div></div>`;};
-  openModal(`<h2>Campaña</h2><p>Veintiocho misiones en cuatro capítulos. Gana cada una para desbloquear la siguiente.</p>${CAMPCH.map(ch=>{
-    const n=CAMP.slice(ch.from,ch.to).filter((m,k)=>c.done[ch.from+k]).length;
-    return `<h3 class="chh">${ch.n}<span>${n} de ${ch.to-ch.from}</span></h3>${ch.lockTxt&&!campOpen(ch.from,c)?`<p class="chlock">${ch.lockTxt}</p>`:''}${CAMP.slice(ch.from,ch.to).map((m,k)=>row(m,ch.from+k)).join('')}`;}).join('')}
-   <div class="mact"><button class="btn primary" onclick="showMenu()">Volver</button></div>`,true);
+/* ===================== Campaña: pantalla completa con un hexágono por capítulo ===================== */
+const CPINFO=[
+  {r:'I',t:'Costa remota',d:'Los primeros pasos en una costa sin explorar: aprende a fundar, comerciar y crecer.',c:'#5FE0B0'},
+  {r:'II',t:'Tierras del sur',d:'Pampas, mercados y rivales que negocian fuerte. Cada recurso cuenta.',c:'#F0A64A'},
+  {r:'III',t:'Rumbo al Cabo',d:'Mares bravos, islas lejanas y clima extremo en el camino al fin del mundo.',c:'#7CC4F0'},
+  {r:'IV',t:'Gran Austral',d:'Seis jugadores y todas las variantes a la vez: la prueba final.',c:'#F07A5A'}];
+let CPV={ch:null,sel:null};
+const DIFN={easy:'fácil',normal:'normal',hard:'difícil'};
+function cpChState(k,c){const ch=CAMPCH[k],n=CAMP.slice(ch.from,ch.to).filter((m,i)=>c.done[ch.from+i]).length,open=campOpen(ch.from,c)||n>0;
+  return{n,tot:ch.to-ch.from,open,full:n===ch.to-ch.from};}
+const cpHex=(inner,cls='')=>`<span class="cphx ${cls}"><span class="cphb"></span><span class="cphi">${inner}</span></span>`;
+const cpLock='<svg class="cplk" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+const cpCheck='<svg class="cpck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></svg>';
+function cpMissionDetail(i,c){
+  const m=CAMP[i],open=campOpen(i,c),done=c.done[i],r=m.rules||{};
+  const ds=[...new Set(m.diff)].map(x=>DIFN[x]||x),vars=[r.events&&'Eventos',r.wx&&'Clima',r.expansion&&'Islas lejanas',r.upg&&'Mejoras de ciudad',r.fac&&'Facciones',r.obj&&'Misiones secretas',r.auc&&'Subasta',r.wild&&'Tierras salvajes',r.pers&&'Rivales con personalidad',r.nop&&'Sin puertos'].filter(Boolean);
+  const mp=(MAPNAMES[m.map||'balanced']||'').replace(/\s*\(.*$/,'');
+  return `<div class="cpd" style="--d:${i}">
+    <span class="cpdn">Misión ${i+1}</span><h3>${esc(m.n)}</h3><p>${esc(m.d)}</p>
+    <dl class="cpst"><div><dt>Meta</dt><dd>${r.target||10}<small> puntos</small></dd></div><div><dt>Rivales</dt><dd>${m.bots}<small> ${ds.join(' y ')}</small></dd></div><div><dt>Mapa</dt><dd class="sm">${esc(mp)}</dd></div>${done?`<div><dt>Tu mejor marca</dt><dd>${c.best[i]}<small> rondas</small></dd></div>`:''}</dl>
+    ${vars.length?`<div class="cpvars">${vars.map(v=>`<span>${v}</span>`).join('')}</div>`:''}
+    <div class="cpgo">${open?`<button class="btn primary cpplay" onclick="startCampaign(${i})">${done?'Repetir misión':'Jugar misión'}<kbd class="fjk on">Enter</kbd></button>`:`<span class="cplocked">${cpLock}Gana la misión anterior para desbloquearla.</span>`}</div></div>`;
+}
+function showCampaign(ch,sel){
+  const c=loadCamp(),tot=campDone(),pct=Math.round(tot/CAMP.length*100);
+  if(ch===undefined)ch=null;CPV.ch=ch;
+  let body;
+  if(ch===null){
+    body=`<div class="cphexes">${CAMPCH.map((x,k)=>{const s=cpChState(k,c),I=CPINFO[k]||{};
+      const pips=Array.from({length:s.tot},(_,j)=>`<i class="${c.done[x.from+j]?'on':''}"></i>`).join('');
+      return `<button class="cph ${s.open?'':'lock'} ${s.full?'full':''}" style="--i:${k};--cc:${I.c}" ${s.open?`onclick="cpOpenCh(${k},this)"`:'aria-disabled="true"'} aria-label="${esc(x.n)}: ${s.n} de ${s.tot} misiones${s.open?'':'. Bloqueado'}">
+        ${cpHex(`<span class="cpr">${I.r}</span>${s.open?'':cpLock}`,s.full?'full':'')}
+        <span class="cpt">${esc(I.t||x.n)}</span>
+        <span class="cpp">${pips}</span>
+        <span class="cps">${s.full?`${cpCheck}Completo`:s.open?(s.n?`${s.n} de ${s.tot} misiones`:'Nuevo'):esc(x.lockTxt||'Bloqueado')}</span></button>`;}).join('')}</div>`;
+  }else{
+    const x=CAMPCH[ch],I=CPINFO[ch]||{},s=cpChState(ch,c);
+    const ids=Array.from({length:s.tot},(_,j)=>x.from+j);
+    if(sel==null||sel<x.from||sel>=x.to)sel=ids.find(i=>campOpen(i,c)&&!c.done[i])??ids.filter(i=>campOpen(i,c)).pop()??x.from;
+    CPV.sel=sel;
+    body=`<div class="cpch" style="--cc:${I.c}">
+      <aside class="cpca">${cpHex(`<span class="cpr">${I.r}</span>`,s.full?'full':'')}<span class="cpcn">Capítulo ${I.r}</span><h3>${esc(I.t)}</h3><p>${esc(I.d)}</p>
+        <div class="cpbar"><span style="width:${s.n/s.tot*100}%"></span></div><small>${s.n} de ${s.tot} misiones completadas</small></aside>
+      <ol class="cppath">${ids.map((i,j)=>{const o=campOpen(i,c),d=c.done[i];
+        return `<li style="--j:${j}"><button class="cpm ${d?'done':o?'open':'lock'} ${i===sel?'sel':''}" onclick="cpSel(${i})" aria-pressed="${i===sel}">${cpHex(d?cpCheck:o?`<b>${i+1}</b>`:cpLock)}<span class="cpmt"><b>${esc(CAMP[i].n)}</b><small>${d?`${c.best[i]} rondas`:o?'Disponible':'Bloqueada'}</small></span></button></li>`;}).join('')}</ol>
+      <section class="cpdw" id="cpdw" aria-live="polite">${cpMissionDetail(sel,c)}</section></div>`;
+  }
+  openModal(`<div class="fjset fjcp" data-v="${ch===null?'all':'ch'}"><header class="fjsh"><div class="fjst"><img src="/assets/logo-mark.svg" width="48" height="52" alt="Tierra Austral"><h2>Campaña</h2></div>
+    <div class="cptot"><span><b>${tot}</b> / ${CAMP.length} misiones</span><span class="cpbar"><span style="width:${pct}%"></span></span></div>
+    <button class="fjx" onclick="closeModal()" aria-label="Cerrar campaña"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2"/></svg></button></header>
+   <div class="fjsb cpbody" id="sbody">${body}</div>
+   <div class="mact fjsf">${ch===null?`<span class="fjkh">Elige un capítulo</span><button class="btn primary" onclick="showMenu()"><kbd class="fjk on">Esc</kbd>Volver</button>`
+     :`<span class="fjkh"><kbd class="fjk">↑</kbd><kbd class="fjk">↓</kbd>Elegir misión</span><button class="btn" onclick="cpBack()"><kbd class="fjk">Esc</kbd>Capítulos</button>`}</div></div>`,true);
+  $('#modal').classList.add('fjs');
+}
+function cpOpenCh(k,el){
+  const root=document.querySelector('.fjcp');
+  if(!root||matchMedia('(prefers-reduced-motion: reduce)').matches){showCampaign(k);return;}
+  root.classList.add('leaving');if(el)el.classList.add('picked');
+  setTimeout(()=>showCampaign(k),330);
+}
+function cpBack(){const root=document.querySelector('.fjcp');if(!root||matchMedia('(prefers-reduced-motion: reduce)').matches){showCampaign(null);return;}
+  root.classList.add('leaving-ch');setTimeout(()=>showCampaign(null),230);}
+function cpSel(i){
+  const c=loadCamp();CPV.sel=i;
+  document.querySelectorAll('.cpm').forEach(b=>{const on=b.getAttribute('onclick')===`cpSel(${i})`;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on);});
+  const w=$('#cpdw');if(w){w.innerHTML=cpMissionDetail(i,c);if(matchMedia('(max-width:760px)').matches)w.scrollIntoView({behavior:'smooth',block:'nearest'});}
+}
+function cpKey(e){
+  if(e.key==='Escape'){e.preventDefault();if(CPV.ch!==null)cpBack();else showMenu();return true;}
+  if(CPV.ch===null)return false;
+  const x=CAMPCH[CPV.ch];
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const n=Math.min(x.to-1,Math.max(x.from,CPV.sel+(e.key==='ArrowDown'?1:-1)));cpSel(n);
+    const b=document.querySelector('.cpm.sel');if(b)b.focus({preventScroll:false});return true;}
+  if(e.key==='Enter'){const b=document.querySelector('.cpplay');if(b&&!(e.target&&e.target.closest&&e.target.closest('button')&&!e.target.classList.contains('cpm'))){e.preventDefault();b.click();}return true;}
+  return false;
 }
 
 /* ===================== Partida diaria ===================== */
@@ -7979,6 +8148,7 @@ document.addEventListener('keydown',e=>{
   if(typing)return;
   const m=document.querySelector('#modal.open.fjs');
   if(m){
+    if(m.querySelector('.fjcp')){cpKey(e);return;}
     if(m.querySelector('.fjns')){
       if(document.querySelector('#editor.open')){if(e.key==='Escape'){e.preventDefault();closeEditor();}return;}
       if(e.key==='Escape'){e.preventDefault();showMenu();return;}
