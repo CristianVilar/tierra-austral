@@ -563,6 +563,25 @@ def campana_hexagonos(b):
     ctx.close()
 
 
+@prueba
+def transiciones_menu(b):
+    ctx, pg = pagina(b)
+    pg.evaluate("()=>showMenu()"); pg.wait_for_timeout(700)
+    pg.locator('.fjmi', has_text='Ajustes').click()
+    pg.wait_for_timeout(80)
+    assert pg.evaluate("()=>document.querySelector('#landin').classList.contains('fjout')&&!document.querySelector('#modal.open')"), 'el menú no hizo su salida antes de abrir Ajustes'
+    pg.wait_for_timeout(500)
+    assert pg.evaluate("()=>!!document.querySelector('#modal.open .fjset.fjin')"), 'Ajustes no entró con su animación'
+    pg.locator('.fjtb button').nth(2).click(); pg.wait_for_timeout(60)
+    assert pg.evaluate("()=>!!document.querySelector('.fjsb.fjtabin')&&!document.querySelector('.fjset.fjout')"), 'el cambio de pestaña no se animó o salió de la pantalla'
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(80)
+    assert pg.evaluate("()=>!!document.querySelector('.fjset.fjout')"), 'Esc no hizo la salida'
+    pg.wait_for_timeout(500)
+    assert pg.evaluate("()=>!document.querySelector('#modal.open')&&document.querySelector('#landin').classList.contains('fjin')"), 'no volvió al menú con su entrada'
+    informe('transiciones_menu', 'OK', 'salida del menú, entrada de Ajustes, cambio de pestaña, Esc y regreso al menú')
+    ctx.close()
+
+
 # ---------------------------------------------------------------- ejecución
 srv = subprocess.Popen(['python3', os.path.join(R, 'tools/skins/cspsrv.py'), str(PORT)])
 time.sleep(1)
@@ -570,7 +589,7 @@ try:
     with sync_playwright() as p:
         b = p.chromium.launch(args=GL)
         for t in [carga_sin_errores, menu_inferior_y_botones_de_ajustes, menu_fiordo, invitado_en_linea_telefono, partida_completa_bots, estilos_y_ladron_en_3d, senderos_por_estilo_en_3d, civilizacion_original_en_3d, menu_una_sola_civilizacion, nombres_de_bots_por_civilizacion, tanda1_civilizaciones_en_3d, tanda2_civilizaciones_en_3d, tanda3_civilizaciones_en_3d, panel_de_jugadores_en_telefono, sync_cambio_local_pendiente_gana,
-                  sync_cambio_de_otro_dispositivo_llega, retomar_partida_aplica_estilos, rivales_al_azar, columna_derecha_notebook, sorteo_de_quien_empieza, tutorial_con_clics_reales, chile_argentina_en_3d, campana_hexagonos]:
+                  sync_cambio_de_otro_dispositivo_llega, retomar_partida_aplica_estilos, rivales_al_azar, columna_derecha_notebook, sorteo_de_quien_empieza, tutorial_con_clics_reales, chile_argentina_en_3d, campana_hexagonos, transiciones_menu]:
             t(b)
         b.close()
 finally:

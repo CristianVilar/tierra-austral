@@ -1,0 +1,39 @@
+/* ---------- Transiciones del menú ---------- */
+/* entrada de una pantalla a pantalla completa */
+.fjset.fjin .fjsh{animation:fjDown .45s cubic-bezier(.2,.8,.2,1) both}
+.fjset.fjin:not(.fjcp) .fjsb>*{animation:fjRise .5s cubic-bezier(.2,.8,.2,1) both}
+.fjset.fjin:not(.fjcp) .fjsb>*:nth-child(1){animation-delay:.06s}.fjset.fjin:not(.fjcp) .fjsb>*:nth-child(2){animation-delay:.1s}
+.fjset.fjin:not(.fjcp) .fjsb>*:nth-child(3){animation-delay:.14s}.fjset.fjin:not(.fjcp) .fjsb>*:nth-child(4){animation-delay:.18s}
+.fjset.fjin:not(.fjcp) .fjsb>*:nth-child(5){animation-delay:.22s}.fjset.fjin:not(.fjcp) .fjsb>*:nth-child(6){animation-delay:.26s}
+.fjset.fjin:not(.fjcp) .fjsb>*:nth-child(n+7){animation-delay:.3s}
+.fjset.fjin .fjnga{animation:fjLeft .55s .12s cubic-bezier(.2,.8,.2,1) both}
+.fjset.fjin .fjsf{animation:fjUp .45s .18s cubic-bezier(.2,.8,.2,1) both}
+/* cambio de pestaña */
+.fjsb.fjtabin>*{animation:fjTab .32s cubic-bezier(.2,.8,.2,1) both}
+/* salida de una pantalla */
+.fjset.fjout{animation:fjOut .24s cubic-bezier(.4,0,1,1) both;pointer-events:none}
+/* menú principal: los ítems entran desde la izquierda, uno tras otro */
+#landin.fjm.fjin .fjtop{animation:fjDown .5s cubic-bezier(.2,.8,.2,1) both}
+#landin.fjm.fjin .fjmi{animation:fjSlideR .5s cubic-bezier(.2,.8,.2,1) both}
+#landin.fjm.fjin .fjmi:nth-child(1){animation-delay:.05s}#landin.fjm.fjin .fjmi:nth-child(2){animation-delay:.09s}#landin.fjm.fjin .fjmi:nth-child(3){animation-delay:.13s}
+#landin.fjm.fjin .fjmi:nth-child(4){animation-delay:.17s}#landin.fjm.fjin .fjmi:nth-child(5){animation-delay:.21s}#landin.fjm.fjin .fjmi:nth-child(6){animation-delay:.25s}
+#landin.fjm.fjin .fjmi:nth-child(7){animation-delay:.29s}#landin.fjm.fjin .fjmi:nth-child(n+8){animation-delay:.33s}
+#landin.fjm.fjin .fjsave{animation:fjLeft .6s .15s cubic-bezier(.2,.8,.2,1) both}
+/* menú principal al salir: los ítems se van hacia la izquierda y el resto se desvanece */
+#landin.fjm.fjout{pointer-events:none}
+#landin.fjm.fjout .fjmi{animation:fjSlideOut .22s cubic-bezier(.4,0,1,1) both}
+#landin.fjm.fjout .fjmi:nth-child(2){animation-delay:.02s}#landin.fjm.fjout .fjmi:nth-child(3){animation-delay:.04s}#landin.fjm.fjout .fjmi:nth-child(4){animation-delay:.06s}
+#landin.fjm.fjout .fjmi:nth-child(n+5){animation-delay:.08s}
+#landin.fjm.fjout .fjmi.picked{animation:fjPicked .24s cubic-bezier(.4,0,1,1) both}
+#landin.fjm.fjout .fjtop,#landin.fjm.fjout .fjsave{animation:fjFade .22s ease both}
+@keyframes fjRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes fjDown{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+@keyframes fjUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes fjLeft{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes fjSlideR{from{opacity:0;transform:translateX(-34px)}to{opacity:1;transform:none}}
+@keyframes fjSlideOut{to{opacity:0;transform:translateX(-30px)}}
+@keyframes fjPicked{0%{transform:none}40%{transform:translateX(10px)}100%{opacity:0;transform:translateX(24px)}}
+@keyframes fjTab{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+@keyframes fjOut{to{opacity:0;transform:scale(.975)}}
+@keyframes fjFade{to{opacity:0}}
+@media (prefers-reduced-motion:reduce){.fjset.fjin *,.fjset.fjout,#landin.fjin *,#landin.fjout *,.fjsb.fjtabin>*{animation:none!important}}
