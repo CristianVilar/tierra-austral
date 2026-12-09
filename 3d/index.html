@@ -40,7 +40,7 @@
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #toast small{display:block;font:500 12px/1.3 system-ui;color:var(--muted);margin-top:3px}
 #hint{position:fixed;left:50%;bottom:calc(235px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4;font-size:12px;color:#d7e4ee;background:#0d1a23b8;border-radius:14px;padding:6px 12px;pointer-events:none;white-space:nowrap;transition:opacity .6s}
-@font-face{font-family:'Instrument Sans';font-weight:500;font-display:swap;src:url(/fonts/instrument-sans-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Instrument Sans';font-weight:500;font-display:swap;src:url(/pruebadiseno/fonts/instrument-sans-latin-500-normal.woff2) format('woff2')}
 #load{position:fixed;inset:0;z-index:20;background:radial-gradient(90% 70% at 70% 30%,#163A52,#08131C 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .6s}
 #load img{width:min(240px,60vw);height:auto;filter:drop-shadow(0 6px 18px rgba(0,0,0,.55))}
 #load small{font:500 14px 'Instrument Sans',system-ui,sans-serif;color:#A9D8E8}
@@ -80,7 +80,7 @@
 .tbtn b{font-size:18px;line-height:1}.tbtn small{font:600 9px system-ui;color:var(--muted)}
 .tbtn.on{background:var(--gold);color:#241a05;border-color:var(--gold)}.tbtn.on small{color:#4a3508}
 /* Fiordo */
-@font-face{font-family:'Big Shoulders Display';font-weight:800;font-display:swap;src:url(/fonts/big-shoulders-display-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Big Shoulders Display';font-weight:800;font-display:swap;src:url(/pruebadiseno/fonts/big-shoulders-display-latin-800-normal.woff2) format('woff2')}
 .tbtn{border-radius:0!important;border:0!important;background:rgba(8,19,28,.84)!important;box-shadow:inset 0 0 0 1px rgba(169,216,232,.16)}
 .tbtn small{font:800 11px 'Big Shoulders Display',system-ui,sans-serif!important;letter-spacing:.06em;text-transform:uppercase;color:#C9DCE5!important}
 .tbtn.on{background:#F0A64A!important;color:#08131C!important;box-shadow:none}.tbtn.on small{color:#08131C!important}
@@ -926,8 +926,10 @@ async function buildIsland(){
     const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:_om[key],depthTest:false,transparent:true}));sp.renderOrder=6;sp.visible=window.__marks!==false;(window.__omS||(window.__omS=[])).push(sp);
     const k=city?.37:.29;sp.scale.set(k,k,1);sp.position.set(0,city?.72:.52,0);g.add(sp);
     const r=city?.4:.21,disc=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.008,28),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.35,toneMapped:false,depthWrite:false}));disc.position.y=.01;g.add(disc);
-    const rg=new THREE.Mesh(new THREE.RingGeometry(r,r+(city?.03:.022),28),new THREE.MeshBasicMaterial({color:city?0xf2c14e:0xffffff,side:THREE.DoubleSide,toneMapped:false,depthWrite:false}));rg.rotation.x=-Math.PI/2;rg.position.y=.022;g.add(rg);
+    const rg=new THREE.Mesh(new THREE.RingGeometry(r,r+(city?.03:.03),28),new THREE.MeshBasicMaterial({color:city?0xf2c14e:ringCol(col),side:THREE.DoubleSide,toneMapped:false,depthWrite:false}));rg.rotation.x=-Math.PI/2;rg.position.y=.022;g.add(rg);
   }
+/* anillo del pueblo: el color del jugador, más saturado para que se lea sobre cualquier terreno */
+function ringCol(c){const k=new THREE.Color(c),h={};k.getHSL(h);return new THREE.Color().setHSL(h.h,Math.min(1,h.s*1.15+.1),Math.min(.58,Math.max(.42,h.l)));}
 const STYB=(()=>{
 const MM={},mat=c=>MM[c]||(MM[c]=flatMat(c,.9)),mt=m=>(typeof m==='object'&&m)?m:mat(m);
 const PLA=0xf2e9d6,WHT=0xf7f3ea,TIM=0x4a3122,STL=0xc2bcae,STM=0x9a948a,STD=0x6f6a62,SAN=0xd8b67e,SAD=0xb8935a,BRK=0x9a4a34,WD=0x4a2f18,IRN=0x3a3f46,GLD=0xe8c35a,GRN=0x4f8a46,TER=0xc1663c,ROCK=0x7d786e;
@@ -2088,6 +2090,62 @@ put(group, rbox(L, .01, .012, .002, 1), mJug, [0, .022, -(A / 2 + .006)]);
 put(group, lathe([[0, 0], [.028, 0], [.028, .03], [.02, .03], [.02, .004], [0, .004]], 12), mLad3, [L / 2 - .04, .01, zc + .04]);
 const tin = lathe([[0, 0], [.012, 0], [.02, .026], [.015, .046], [.008, .05], [0, .05]], 10);
 put(group, tin, mBarro, [-L / 2 + .05, .012, -(A / 2 + .035)]); put(group, tin, mBarro, [-L / 2 + .08, .012, -(A / 2 + .045)]);
+return group;
+
+}),
+map:mkR(function(K){
+// Sendero mapuche — rastro de tierra apisonada entre pasto, con piedras sueltas y matas de coligüe en los bordes, y dos
+// lanzas de coligüe clavadas con banderines del color del jugador que marcan el camino (época colonial). Largo 0,74 sobre X, base en y=0.
+const {THREE, mat, put, rbox, jitter, mirror} = K;
+const group = new THREE.Group();
+const L = .74, A = .17;
+const mPasto = mat(0x6f9a46, {r: 1}), mTierra = mat(0x8a6c48, {r: 1}), mTierra2 = mat(0x9c7c54, {r: 1}), mPiedra = mat(0x8f8a80, {r: .95});
+const mColigue = mat(0x9aa452, {r: .95}), mPalo = mat(0x6b4c30, {r: .95}), mBlanco = mat(0xe8e0cc, {r: .9});
+const mJug = mat(0xb33a2c, {r: .8}), mTela = mat(0xb33a2c, {r: .8, side: THREE.DoubleSide}), mHierro = mat(0x5a5a5e, {r: .45, m: .6});
+group.userData.setColorJugador = c => { mJug.color.set(c); mTela.color.set(c); };
+put(group, rbox(L + .02, .012, A + .06, .005, 1), mPasto, [0, .006, 0]);
+// huella de tierra serpenteante, armada con tramos cortos
+for (let i = 0; i < 9; i++) { const x = -L / 2 + (i + .5) * L / 9, z = .018 * Math.sin(i * 1.1);
+  put(group, jitter(rbox(L / 9 + .02, .01, A * .62, .02, 1), .003, i), i % 2 ? mTierra : mTierra2, [x, .015, z], [0, .12 * Math.cos(i * 1.1), 0]); }
+// piedras sueltas
+for (let i = 0; i < 9; i++) put(group, jitter(new THREE.IcosahedronGeometry(.011 + (i % 3) * .004, 0), .003, i + 20), mPiedra, [-L / 2 + .05 + i * .08, .022, ((i * 53) % 9 - 4) * .012]);
+// matas de coligüe en los bordes
+const mata = (x, z, s) => { for (let k = 0; k < 5; k++) put(group, new THREE.CylinderGeometry(.002, .003, .09 * s, 4), mColigue, [x + (k - 2) * .006, .012 + .045 * s, z], [(k - 2) * .12, 0, (k % 2 ? 1 : -1) * .1]); };
+mata(-.22, A / 2 + .02, 1); mata(.1, -(A / 2 + .02), .9); mata(.3, A / 2 + .02, .8);
+// dos lanzas de coligüe clavadas con banderines del color del jugador, en lados opuestos
+const lanza = (x, z, rz) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.z = rz; group.add(g);
+  put(g, new THREE.CylinderGeometry(.003, .004, .2, 5), mColigue, [0, .1, 0]); put(g, new THREE.ConeGeometry(.006, .025, 5), mHierro, [0, .21, 0]);
+  const b = new THREE.PlaneGeometry(.05, .03, 2, 1); const P = b.attributes.position; for (let i = 0; i < P.count; i++) P.setZ(i, .004 * Math.sin((P.getX(i) + .025) * 60)); b.computeVertexNormals();
+  put(g, b, mTela, [.026, .18, 0]); };
+lanza(-L / 2 + .06, -(A / 2 + .015), .08); lanza(L / 2 - .06, A / 2 + .015, -.08);
+return group;
+
+}),
+gau:mkR(function(K){
+// Sendero gaucho — huella de carretas en la pampa: tierra con las dos rodadas marcadas, matas de paja brava en los
+// bordes y un alambrado de postes de quebracho a un costado; mojones pintados del color del jugador en las puntas.
+// Largo 0,74 sobre X, base en y=0.
+const {THREE, mat, put, rbox, jitter, mirror} = K;
+const group = new THREE.Group();
+const L = .74, A = .17;
+const mPasto = mat(0x8aa04e, {r: 1}), mTierra = mat(0x9c7a52, {r: 1}), mRodada = mat(0x6e5236, {r: 1}), mPaja = mat(0xc9b46a, {r: .95});
+const mPoste = mat(0x5a4028, {r: .95}), mAlambre = mat(0x8a8a8a, {r: .4, m: .6}), mBlanco = mat(0xf2ede0, {r: .9});
+const mJug = mat(0xb33a2c, {r: .6});
+group.userData.setColorJugador = c => { mJug.color.set(c); };
+put(group, rbox(L + .02, .012, A + .06, .005, 1), mPasto, [0, .006, 0]);
+put(group, jitter(rbox(L, .01, A * .7, .02, 2), .003, 2), mTierra, [0, .014, 0]);
+mirror(s => put(group, rbox(L, .006, .018, .003, 1), mRodada, [0, .02, s * .035]));   // las dos rodadas
+put(group, rbox(L, .004, .02, .002, 1), mPasto, [0, .021, 0]);   // pasto entre las rodadas
+// matas de paja brava
+const mata = (x, z) => { for (let k = 0; k < 6; k++) put(group, new THREE.ConeGeometry(.006, .06, 4), mPaja, [x + (k % 3 - 1) * .008, .04, z + (k > 2 ? .006 : -.006)], [(k - 2.5) * .12, 0, (k % 2 ? 1 : -1) * .18]); };
+mata(-.25, -(A / 2 + .01)); mata(.05, -(A / 2 + .015)); mata(.28, -(A / 2 + .01));
+// alambrado del otro costado
+const zA = A / 2 + .02;
+for (let i = 0; i < 5; i++) put(group, new THREE.CylinderGeometry(.005, .006, .09, 5), mPoste, [-L / 2 + .07 + i * (L - .14) / 4, .055, zA]);
+for (const yy of [.05, .08]) put(group, new THREE.CylinderGeometry(.0015, .0015, L - .14, 3), mAlambre, [0, yy, zA], [0, 0, Math.PI / 2]);
+// mojones pintados en las puntas
+const mojon = (x, z) => { put(group, rbox(.026, .06, .026, .004, 1), mBlanco, [x, .04, z]); put(group, rbox(.028, .022, .028, .004, 1), mJug, [x, .074, z]); };
+mojon(-L / 2 + .04, -(A / 2 + .01)); mojon(L / 2 - .04, -(A / 2 + .01));
 return group;
 
 })};
@@ -4563,10 +4621,292 @@ put(group, rbox(.6, .012, .035, .003, 1), mLad2, [0, Y + .006, .27]);
 for (let i = 0; i < 5; i++) put(group, rbox(.07, .008, .04, .002, 1), mBase, [-.26 + i * .13, Y + .016, .27]);
 return group;
 
+},0.36)},
+map:{c:mkG(function(K){
+// Castillo mapuche de la época colonial — malal: plaza cercada por una empalizada de troncos de punta, con una gran ruka de lonko, el
+// rehue (tronco tallado en escalones) rodeado de ramas de canelo y una torre de vigía de varas. Color del jugador:
+// las banderas de tela en lo alto del rehue y de la torre, el makuñ de la entrada de la ruka y los banderines
+// de las lanzas. Dentro, la caballada: dos caballos criollos y un haz de lanzas de coligüe junto al portón.
+const {THREE, mat, put, rbox, lathe, jitter, mirror} = K;
+const group = new THREE.Group();
+const seg = 12 + 4 * K.D;
+const mPaja = mat(0xb89a5a, {r: 1}), mPaja2 = mat(0x9c8048, {r: 1}), mBase = mat(0x8a7a58, {r: 1}), mPlaza = mat(0x9c8a64, {r: 1});
+const mTronco = mat(0x6e5034, {r: .95}), mTronco2 = mat(0x5a4028, {r: .95}), mOscuro = mat(0x1e140c, {r: .9});
+const mHoja = mat(0x3f7a3a, {r: .95}), mTallado = mat(0x8a6a44, {r: .9}), mBlanco = mat(0xe8e0cc, {r: .9});
+const mColigue = mat(0xb8a86a, {r: .9}), mHierro = mat(0x5a5a5e, {r: .45, m: .6}), mCaballo = mat(0x6a4024, {r: .9}), mCaballo2 = mat(0xd8cfc0, {r: .9}), mCrin = mat(0x2a1a10, {r: .95});
+const mJug = mat(0xb33a2c, {r: .75}), mTela = mat(0xb33a2c, {r: .8, side: THREE.DoubleSide});
+group.userData.setColorJugador = c => { mJug.color.set(c); mTela.color.set(c); };
+const Y = .03, R = .42;
+// caballo criollo low-poly: cuerpo, cuello, cabeza, cuatro patas y cola
+const caballo = (x, z, ry, mPelo, mCrin) => { const h = new THREE.Group(); h.position.set(x, Y, z); h.rotation.y = ry; group.add(h);
+  put(h, rbox(.15, .06, .055, .02, 2), mPelo, [0, .105, 0]);
+  put(h, rbox(.04, .075, .035, .012, 1), mPelo, [.075, .145, 0], [0, 0, -.6]);
+  put(h, rbox(.055, .03, .028, .01, 1), mPelo, [.115, .17, 0], [0, 0, -.35]);
+  put(h, rbox(.05, .008, .01, .003, 1), mCrin, [.065, .175, 0], [0, 0, -.6]);
+  for (const [lx, lz] of [[.055, .018], [.055, -.018], [-.055, .018], [-.055, -.018]]) put(h, new THREE.CylinderGeometry(.007, .006, .085, 5), mPelo, [lx, .043, lz]);
+  put(h, new THREE.CylinderGeometry(.004, .008, .07, 5), mCrin, [-.085, .09, 0], [0, 0, -.5]);
+  return h; };
+// lanza de coligüe con banderín del color del jugador
+const lanza = (x, z, rx, rz, l = .42) => { const g = new THREE.Group(); g.position.set(x, Y, z); g.rotation.set(rx, 0, rz); group.add(g);
+  put(g, new THREE.CylinderGeometry(.003, .004, l, 5), mColigue, [0, l / 2, 0]);
+  put(g, new THREE.ConeGeometry(.006, .03, 5), mHierro, [0, l + .015, 0]);
+  const b = new THREE.PlaneGeometry(.05, .03, 2, 1); const P = b.attributes.position; for (let i = 0; i < P.count; i++) P.setZ(i, .004 * Math.sin((P.getX(i) + .025) * 60)); b.computeVertexNormals();
+  put(g, b, mTela, [.026, l - .03, 0]); return g; };
+put(group, new THREE.CylinderGeometry(R + .05, R + .06, Y, seg * 2), mBase, [0, Y / 2, 0]);
+put(group, new THREE.CylinderGeometry(R - .02, R - .02, .006, seg * 2), mPlaza, [0, Y + .003, 0]);
+// empalizada circular de troncos de punta, con un portón al frente
+const n = 38 + 6 * K.D;
+for (let i = 0; i < n; i++) {
+  const a = i / n * Math.PI * 2; if (Math.abs(Math.atan2(Math.sin(a - Math.PI / 2), Math.cos(a - Math.PI / 2))) < .2) continue;
+  const h = .2 + ((i * 37) % 7) * .006, x = Math.cos(a) * R, z = Math.sin(a) * R;
+  put(group, new THREE.CylinderGeometry(.016, .018, h, 6), i % 3 ? mTronco : mTronco2, [x, Y + h / 2, z]);
+  put(group, new THREE.ConeGeometry(.016, .035, 6), mTronco2, [x, Y + h + .017, z]);
+}
+for (const yy of [.07, .15]) put(group, new THREE.TorusGeometry(R - .02, .005, 4, seg * 3), mTronco2, [0, Y + yy, 0], [Math.PI / 2, 0, 0]);
+// portón: dos troncos altos y un travesaño
+mirror(s => put(group, new THREE.CylinderGeometry(.022, .024, .28, 7), mTronco, [s * .085, Y + .14, R]));
+put(group, new THREE.CylinderGeometry(.012, .012, .22, 6), mTronco2, [0, Y + .25, R], [0, 0, Math.PI / 2]);
+// ruka grande del lonko, al fondo
+const rx = -.06, rz = -.12;
+put(group, jitter(lathe([[.29, 0], [.28, .08], [.25, .17], [.2, .25], [.12, .29], [0, .3]], seg), .006, 4), mPaja, [rx, Y, rz], [0, 0, 0], [1.05, 1, .75]);
+for (let i = 0; i < 3; i++) put(group, jitter(lathe([[.29 - i * .06, .02 + i * .07], [.24 - i * .055, .1 + i * .07]], seg), .004, 11 + i), mPaja2, [rx, Y + .01, rz], [0, 0, 0], [1.07, 1, .77]);
+put(group, rbox(.17, .03, .05, .01, 1), mPaja2, [rx, Y + .29, rz]);
+put(group, rbox(.1, .13, .03, .005, 1), mOscuro, [rx, Y + .065, rz + .29 * .75 - .01]);
+const mk = new THREE.PlaneGeometry(.05, .12, 2, 4); { const P = mk.attributes.position; for (let i = 0; i < P.count; i++) P.setZ(i, .005 * Math.sin(P.getY(i) * 60)); mk.computeVertexNormals(); }
+put(group, mk, mTela, [rx - .03, Y + .065, rz + .29 * .75 + .008]);
+// rehue: tronco tallado en escalones, rodeado de ramas de canelo, con bandera del color del jugador
+const hx = .2, hz = .12;
+put(group, new THREE.CylinderGeometry(.03, .035, .36, 7), mTallado, [hx, Y + .18, hz]);
+for (let i = 0; i < 5; i++) put(group, rbox(.05, .012, .03, .003, 1), mTronco2, [hx, Y + .05 + i * .06, hz + .03]);   // peldaños
+put(group, new THREE.SphereGeometry(.03, 8, 6), mTallado, [hx, Y + .38, hz], [0, 0, 0], [1, .8, 1]);   // cabeza tallada
+for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + .3;
+  put(group, new THREE.CylinderGeometry(.004, .005, .26, 5), mTronco, [hx + Math.cos(a) * .05, Y + .13, hz + Math.sin(a) * .05], [Math.cos(a) * .25, 0, -Math.sin(a) * .25]);
+  put(group, jitter(new THREE.IcosahedronGeometry(.03, 0), .008, i), mHoja, [hx + Math.cos(a) * .08, Y + .26, hz + Math.sin(a) * .08]); }
+put(group, new THREE.CylinderGeometry(.004, .004, .2, 5), mTronco2, [hx + .02, Y + .48, hz]);
+const flag = new THREE.PlaneGeometry(.12, .07, 4, 2); { const P = flag.attributes.position; for (let i = 0; i < P.count; i++) P.setZ(i, .008 * Math.sin((P.getX(i) + .06) * 40)); flag.computeVertexNormals(); }
+put(group, flag, mTela, [hx + .085, Y + .54, hz]);
+put(group, rbox(.03, .03, .004, .001, 1), mBlanco, [hx + .09, Y + .54, hz + .007], [0, 0, Math.PI / 4]);   // lucero blanco
+// torre de vigía de varas junto al portón, con plataforma y bandera
+const tx = -.2, tz = -.3, th = .5;
+for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) put(group, new THREE.CylinderGeometry(.008, .01, th, 6), mTronco, [tx + sx * .045, Y + th / 2, tz + sz * .045], [sz * .04, 0, -sx * .04]);
+put(group, rbox(.12, .012, .12, .003, 1), mTronco2, [tx, Y + th - .04, tz]);
+for (let i = 0; i < 4; i++) put(group, rbox(.11, .006, .006, .001, 1), mTronco, [tx, Y + th - .01, tz], [0, i * Math.PI / 2, 0]).position.add(new THREE.Vector3(Math.sin(i * Math.PI / 2) * .055, 0, Math.cos(i * Math.PI / 2) * .055));
+for (let i = 0; i < 5; i++) put(group, new THREE.CylinderGeometry(.003, .003, .1, 4), mTronco2, [tx + .055, Y + .06 + i * .07, tz], [0, 0, Math.PI / 2]);   // escalones
+put(group, new THREE.CylinderGeometry(.004, .004, .16, 5), mTronco2, [tx, Y + th + .07, tz]);
+const f2 = flag.clone(); put(group, f2, mTela, [tx + .06, Y + th + .11, tz], [0, 0, 0], [.8, .8, 1]);
+// caballada y haz de lanzas junto al portón
+caballo(.27, -.06, 1.9, mCaballo, mCrin); caballo(.24, -.24, 2.3, mCaballo2, mCrin);
+for (let i = 0; i < 5; i++) lanza(-.3 + i * .022, .16, -.1, (i - 2) * .06, .52);
+put(group, new THREE.CylinderGeometry(.004, .004, .14, 4), mTronco2, [-.256, Y + .24, .15], [0, 0, Math.PI / 2]);
+// fogón y canelo en la plaza
+for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; put(group, jitter(new THREE.IcosahedronGeometry(.012, 0), .003, i + 3), mTronco2, [.05 + Math.cos(a) * .03, Y + .008, .22 + Math.sin(a) * .03]); }
+
+return group;
+
+},0.5),t:mkG(function(K){
+// Pueblo mapuche de la época colonial — ruka: casa ovalada de paja que baja casi hasta el suelo, con la entrada mirando al oriente y el
+// humo del fogón saliendo por la cumbrera. Color del jugador: el makuñ (manta tejida) que cubre la entrada y las mantas
+// tendidas en la vara de secado. Al lado, un corral de varas con un caballo criollo, lanzas de coligüe con banderines
+// del color del jugador apoyadas en la ruka, un canelo y la leña.
+const {THREE, mat, put, rbox, lathe, jitter, mirror} = K;
+const group = new THREE.Group();
+const seg = 10 + 4 * K.D;
+const mPaja = mat(0xb89a5a, {r: 1}), mPaja2 = mat(0x9c8048, {r: 1}), mBase = mat(0x8a7a58, {r: 1}), mTierra = mat(0x7a6448, {r: 1});
+const mPalo = mat(0x6b4c30, {r: .95}), mOscuro = mat(0x1e140c, {r: .9}), mHoja = mat(0x3f7a3a, {r: .95}), mHoja2 = mat(0x5c9448, {r: .95});
+const mBlanco = mat(0xe8e0cc, {r: .9}), mNegro = mat(0x2a2420, {r: .9});
+const mColigue = mat(0xb8a86a, {r: .9}), mHierro = mat(0x5a5a5e, {r: .45, m: .6}), mCaballo = mat(0x6a4024, {r: .9}), mCrin = mat(0x2a1a10, {r: .95});
+const mJug = mat(0xb33a2c, {r: .8}), mTela = mat(0xb33a2c, {r: .85, side: THREE.DoubleSide});
+group.userData.setColorJugador = c => { mJug.color.set(c); mTela.color.set(c); };
+const Y = .03;
+// caballo criollo low-poly: cuerpo, cuello, cabeza, cuatro patas y cola
+const caballo = (x, z, ry, mPelo, mCrin) => { const h = new THREE.Group(); h.position.set(x, Y, z); h.rotation.y = ry; group.add(h);
+  put(h, rbox(.15, .06, .055, .02, 2), mPelo, [0, .105, 0]);
+  put(h, rbox(.04, .075, .035, .012, 1), mPelo, [.075, .145, 0], [0, 0, -.6]);
+  put(h, rbox(.055, .03, .028, .01, 1), mPelo, [.115, .17, 0], [0, 0, -.35]);
+  put(h, rbox(.05, .008, .01, .003, 1), mCrin, [.065, .175, 0], [0, 0, -.6]);
+  for (const [lx, lz] of [[.055, .018], [.055, -.018], [-.055, .018], [-.055, -.018]]) put(h, new THREE.CylinderGeometry(.007, .006, .085, 5), mPelo, [lx, .043, lz]);
+  put(h, new THREE.CylinderGeometry(.004, .008, .07, 5), mCrin, [-.085, .09, 0], [0, 0, -.5]);
+  return h; };
+// lanza de coligüe con banderín del color del jugador
+const lanza = (x, z, rx, rz, l = .42) => { const g = new THREE.Group(); g.position.set(x, Y, z); g.rotation.set(rx, 0, rz); group.add(g);
+  put(g, new THREE.CylinderGeometry(.003, .004, l, 5), mColigue, [0, l / 2, 0]);
+  put(g, new THREE.ConeGeometry(.006, .03, 5), mHierro, [0, l + .015, 0]);
+  const b = new THREE.PlaneGeometry(.05, .03, 2, 1); const P = b.attributes.position; for (let i = 0; i < P.count; i++) P.setZ(i, .004 * Math.sin((P.getX(i) + .025) * 60)); b.computeVertexNormals();
+  put(g, b, mTela, [.026, l - .03, 0]); return g; };
+put(group, rbox(.82, Y, .66, .01, 1), mBase, [0, Y / 2, 0]);
+// cuerpo de la ruka: media cáscara de paja alargada, con dos capas para que se lea el quinchado
+const prof = [[0, .34], [.12, .33], [.21, .29], [.27, .21], [.3, .12], [.31, .04], [.32, 0]];
+const ruka = put(group, jitter(lathe(prof.slice().reverse(), seg), .006, 3), mPaja, [-.06, Y, -.02], [0, 0, 0], [1.2, 1, .92]);
+for (let i = 0; i < 3; i++) put(group, jitter(lathe([[.29 - i * .06, .02 + i * .07], [.24 - i * .055, .1 + i * .07]], seg), .004, 7 + i), mPaja2, [-.06, Y + .01, -.02], [0, 0, 0], [1.22, 1, .94]);
+// cumbrera con salida de humo
+put(group, rbox(.2, .03, .05, .01, 1), mPaja2, [-.06, Y + .33, -.02]);
+put(group, rbox(.05, .02, .03, .005, 1), mOscuro, [-.02, Y + .35, -.02]);
+// entrada al oriente: vano oscuro, dintel de palo y makuñ del color del jugador recogido a un lado
+const ex = -.06 + .32 * 1.2 - .04;
+put(group, rbox(.03, .13, .1, .005, 1), mOscuro, [ex, Y + .065, -.02]);
+put(group, new THREE.CylinderGeometry(.007, .007, .14, 6), mPalo, [ex + .02, Y + .14, -.02], [Math.PI / 2, 0, 0]);
+mirror(s => put(group, new THREE.CylinderGeometry(.007, .008, .14, 6), mPalo, [ex + .02, Y + .07, -.02 + s * .06]));
+const mk = new THREE.PlaneGeometry(.085, .13, 2, 4); { const P = mk.attributes.position; for (let i = 0; i < P.count; i++) P.setZ(i, .006 * Math.sin(P.getY(i) * 60)); mk.computeVertexNormals(); }
+put(group, mk, mTela, [ex + .025, Y + .07, .015], [0, Math.PI / 2, 0]);
+// guarda tejida (franja) en la parte baja del quinchado, junto a la entrada
+for (let i = 0; i < 5; i++) put(group, rbox(.02, .014, .006, .002, 1), i % 2 ? mBlanco : mJug, [ex - .005, Y + .16, -.07 + i * .025], [0, Math.PI / 2, 0]);
+// vara de secado con mantas del color del jugador
+const vx = .18, vz = .22;
+mirror(s => put(group, new THREE.CylinderGeometry(.006, .007, .13, 6), mPalo, [vx + s * .09, Y + .065, vz]));
+put(group, new THREE.CylinderGeometry(.005, .005, .2, 6), mPalo, [vx, Y + .13, vz], [0, 0, Math.PI / 2]);
+const manta = (x, w, m) => { const g = new THREE.PlaneGeometry(w, .12, 3, 3); const P = g.attributes.position; for (let i = 0; i < P.count; i++) P.setZ(i, .004 * Math.sin(P.getX(i) * 90)); g.computeVertexNormals(); put(group, g, m, [x, Y + .07, vz + .004]); };
+manta(vx - .04, .085, mTela); manta(vx + .045, .085, mTela);
+for (let i = 0; i < 3; i++) put(group, rbox(.07, .008, .002, .001, 1), i % 2 ? mNegro : mBlanco, [vx - .04, Y + .065 + i * .02, vz + .009]);
+// canelo: tronco claro y copa alargada
+const cx = -.33, cz = -.2;
+put(group, new THREE.CylinderGeometry(.012, .016, .17, 7), mBlanco, [cx, Y + .085, cz]);
+put(group, jitter(new THREE.IcosahedronGeometry(.075, 1), .012, 5), mHoja, [cx, Y + .21, cz], [0, 0, 0], [.9, 1.25, .9]);
+put(group, jitter(new THREE.IcosahedronGeometry(.05, 0), .01, 9), mHoja2, [cx + .035, Y + .17, cz + .03]);
+// leña apilada
+for (let i = 0; i < 2; i++) for (let j = 0; j < 4 - i; j++) put(group, new THREE.CylinderGeometry(.011, .011, .09, 6), mPalo, [-.3 + j * .023 + i * .011, Y + .011 + i * .02, .24], [Math.PI / 2, 0, 0]);
+// corral de varas con un caballo criollo
+const kx = .27, kz = -.15, kw = .2, kd = .16;
+for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) put(group, new THREE.CylinderGeometry(.005, .006, .09, 5), mPalo, [kx + a * kw / 2, Y + .045, kz + b * kd / 2]);
+for (const yy of [.04, .075]) { mirror(s2 => put(group, new THREE.CylinderGeometry(.003, .003, kw, 4), mPalo, [kx, Y + yy, kz + s2 * kd / 2], [0, 0, Math.PI / 2]));
+  put(group, new THREE.CylinderGeometry(.003, .003, kd, 4), mPalo, [kx + kw / 2, Y + yy, kz], [Math.PI / 2, 0, 0]); }
+caballo(kx - .01, kz, .5, mCaballo, mCrin);
+// lanzas de coligüe apoyadas en la ruka
+lanza(ex - .02, -.13, -.18, .12); lanza(ex - .03, -.16, -.12, .2, .38);
+// fogón de piedras al frente de la entrada
+for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; put(group, jitter(new THREE.IcosahedronGeometry(.012, 0), .003, i), mTierra, [ex + .1 + Math.cos(a) * .028, Y + .008, .14 + Math.sin(a) * .028]); }
+return group;
+
+},0.36)},
+gau:{c:mkG(function(K){
+// Castillo gaucho — fortín de frontera: empalizada cuadrada de troncos con foso, un mangrullo (torre de vigía de
+// cuatro palos con plataforma y techito de paja), la comandancia de adobe con galería y el asta con la bandera.
+// Color del jugador: la bandera del asta, el banderín del mangrullo, la puerta de la comandancia y los ponchos.
+const {THREE, mat, put, rbox, lathe, extrude, jitter, mirror} = K;
+const group = new THREE.Group();
+const seg = 8 + 4 * K.D;
+const mAdobe = mat(0xe9dfc8, {r: 1}), mAdobe2 = mat(0xd8ccb0, {r: 1}), mZocalo = mat(0xa88a62, {r: 1}), mBase = mat(0x8f8a5a, {r: 1});
+const mPatio = mat(0xa8946a, {r: 1}), mFoso = mat(0x5f6a3c, {r: 1}), mPaja = mat(0xc4a660, {r: 1}), mPaja2 = mat(0xa88c4c, {r: 1});
+const mTronco = mat(0x6e5034, {r: .95}), mTronco2 = mat(0x5a4028, {r: .95}), mOscuro = mat(0x1e140c, {r: .9}), mHierro = mat(0x3a3a3c, {r: .5, m: .6});
+const mJug = mat(0xb33a2c, {r: .6}), mTela = mat(0xb33a2c, {r: .8, side: THREE.DoubleSide}), mBlanco = mat(0xf2ede0, {r: .9});
+group.userData.setColorJugador = c => { mJug.color.set(c); mTela.color.set(c); };
+const Y = .03, S = .72;
+put(group, rbox(S + .2, Y, S + .2, .01, 1), mBase, [0, Y / 2, 0]);
+put(group, rbox(S + .1, .006, S + .1, .002, 1), mFoso, [0, Y + .001, 0]);   // foso seco alrededor
+put(group, rbox(S - .02, .01, S - .02, .003, 1), mPatio, [0, Y + .005, 0]);
+// empalizada: cuatro lados de troncos de punta, con portón al frente
+const n = 15 + 3 * K.D, h0 = .17;
+for (let side = 0; side < 4; side++) for (let i = 0; i < n; i++) {
+  const t = -S / 2 + (i + .5) * S / n; if (side === 0 && Math.abs(t) < .07) continue;
+  const h = h0 + ((i * 31 + side * 7) % 5) * .006, x = [t, S / 2, t, -S / 2][side], z = [S / 2, t, -S / 2, t][side];
+  put(group, new THREE.CylinderGeometry(.015, .017, h, 6), i % 2 ? mTronco : mTronco2, [x, Y + h / 2, z]);
+  put(group, new THREE.ConeGeometry(.015, .03, 6), mTronco2, [x, Y + h + .015, z]);
+}
+for (const yy of [.06, .13]) for (let side = 0; side < 4; side++) put(group, rbox(S, .01, .01, .002, 1), mTronco2, [0, Y + yy, 0], [0, side * Math.PI / 2, 0]).position.set(...[[0, Y + yy, S / 2 - .016], [S / 2 - .016, Y + yy, 0], [0, Y + yy, -S / 2 + .016], [-S / 2 + .016, Y + yy, 0]][side]);
+// portón de dos hojas abiertas
+mirror(s => { put(group, new THREE.CylinderGeometry(.02, .022, .26, 7), mTronco, [s * .075, Y + .13, S / 2]);
+  put(group, rbox(.06, .15, .012, .003, 1), mTronco2, [s * .1, Y + .08, S / 2 + .03], [0, s * -1.1, 0]); });
+put(group, rbox(.2, .016, .02, .003, 1), mTronco2, [0, Y + .25, S / 2]);
+// mangrullo en la esquina del fondo: cuatro palos altos, plataforma, baranda, escalera y techito de paja
+const mx = -S / 2 + .1, mz = -S / 2 + .1, mh = .52;
+for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) put(group, new THREE.CylinderGeometry(.008, .011, mh, 6), mTronco, [mx + sx * .055, Y + mh / 2, mz + sz * .055], [sz * .05, 0, -sx * .05]);
+for (const yy of [.16, .32]) for (let k = 0; k < 2; k++) put(group, new THREE.CylinderGeometry(.004, .004, .13, 4), mTronco2, [mx, Y + yy, mz], [k ? Math.PI / 2 : 0, 0, k ? 0 : Math.PI / 2]).rotation.set(...(k ? [.6, 0, 0] : [0, 0, Math.PI / 2 + .6]));
+put(group, rbox(.13, .012, .13, .003, 1), mTronco2, [mx, Y + mh - .05, mz]);
+for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; const b = put(group, rbox(.12, .006, .006, .001, 1), mTronco, [mx + Math.sin(a) * .06, Y + mh - .01, mz + Math.cos(a) * .06], [0, a + Math.PI / 2, 0]); }
+put(group, new THREE.ConeGeometry(.1, .07, 4), mPaja, [mx, Y + mh + .06, mz], [0, Math.PI / 4, 0]);
+for (let i = 0; i < 7; i++) put(group, new THREE.CylinderGeometry(.003, .003, .07, 4), mTronco2, [mx + .07, Y + .05 + i * .065, mz + .04], [0, 0, Math.PI / 2]);   // escalera
+mirror(s => put(group, new THREE.CylinderGeometry(.004, .004, mh - .04, 4), mTronco2, [mx + .07, Y + (mh - .04) / 2, mz + .04 + s * .035]));
+const ban = new THREE.PlaneGeometry(.08, .04, 3, 1); { const P = ban.attributes.position; for (let i = 0; i < P.count; i++) P.setZ(i, .006 * Math.sin((P.getX(i) + .04) * 50)); ban.computeVertexNormals(); }
+put(group, new THREE.CylinderGeometry(.003, .003, .1, 4), mTronco2, [mx, Y + mh + .13, mz]);
+put(group, ban, mTela, [mx + .042, Y + mh + .16, mz]);
+// comandancia de adobe al fondo, con galería sobre postes y techo de paja
+const cx = .1, cz = -.16, W = .36, D = .2, H = .13;
+put(group, jitter(rbox(W, H, D, .01, 2), .003, 5), mAdobe, [cx, Y + H / 2, cz]);
+put(group, rbox(W + .006, .025, D + .006, .004, 1), mZocalo, [cx, Y + .0125, cz]);
+const gab = extrude([[-D / 2, 0], [D / 2, 0], [0, .09]], .02);
+mirror(s => put(group, gab, mAdobe2, [cx + s * (W / 2 - .01), Y + H, cz], [0, Math.PI / 2, 0]));
+const ang = Math.atan2(.09, D / 2), lr = Math.hypot(D / 2, .09) + .05;
+mirror(s => put(group, jitter(rbox(W + .08, .03, lr, .01, 2), .004, s > 0 ? 6 : 7), mPaja, [cx, Y + H + .045, cz + s * lr / 2 * Math.cos(ang) - s * .018], [s * ang, 0, 0]));
+put(group, new THREE.CylinderGeometry(.015, .015, W + .08, 7), mPaja2, [cx, Y + H + .095, cz], [0, 0, Math.PI / 2]);
+put(group, rbox(W + .02, .01, .1, .003, 1), mPaja2, [cx, Y + H + .002, cz + D / 2 + .05]);   // techo de la galería
+for (let i = 0; i < 4; i++) put(group, new THREE.CylinderGeometry(.006, .007, H, 6), mTronco, [cx - W / 2 + .03 + i * (W - .06) / 3, Y + H / 2, cz + D / 2 + .1]);
+put(group, rbox(.06, .1, .012, .003, 1), mJug, [cx + .06, Y + .05, cz + D / 2 + .002]);
+put(group, rbox(.04, .04, .008, .002, 1), mOscuro, [cx - .08, Y + .08, cz + D / 2 + .001]);
+// asta con la bandera del color del jugador, al centro del patio
+const fx = .2, fz = .2;
+put(group, new THREE.CylinderGeometry(.03, .035, .02, 8), mAdobe2, [fx, Y + .01, fz]);
+put(group, new THREE.CylinderGeometry(.005, .006, .5, 6), mBlanco, [fx, Y + .25, fz]);
+const fl = new THREE.PlaneGeometry(.16, .1, 6, 2); { const P = fl.attributes.position; for (let i = 0; i < P.count; i++) P.setZ(i, .01 * Math.sin((P.getX(i) + .08) * 30)); fl.computeVertexNormals(); }
+put(group, fl, mTela, [fx + .083, Y + .44, fz]);
+// cañón viejo apuntando al portón y ponchos tendidos en la empalizada
+const cn = put(group, new THREE.CylinderGeometry(.012, .016, .13, 8), mHierro, [-.16, Y + .05, .18], [Math.PI / 2 - .2, 0, 0]);
+mirror(s => put(group, new THREE.TorusGeometry(.025, .006, 5, 10), mTronco2, [-.16 + s * .02, Y + .028, .17], [0, Math.PI / 2, 0]));
+const pon = new THREE.PlaneGeometry(.08, .07, 2, 2);
+put(group, pon, mTela, [S / 2 - .03, Y + .11, -.1], [0, Math.PI / 2, 0]); put(group, pon, mTela, [-S / 2 + .03, Y + .11, .12], [0, -Math.PI / 2, 0]);
+return group;
+
+},0.5),t:mkG(function(K){
+// Pueblo gaucho — rancho de adobe encalado con techo de paja a dos aguas, alero sobre palos y la cumbrera atada,
+// a la sombra de un ombú. Color del jugador: la puerta y los postigos pintados, y el poncho tendido en el palenque.
+// Al lado, el palenque para atar el caballo, un pozo de balde y un banco de troncos.
+const {THREE, mat, put, rbox, lathe, extrude, jitter, mirror} = K;
+const group = new THREE.Group();
+const seg = 8 + 4 * K.D;
+const mAdobe = mat(0xe9dfc8, {r: 1}), mAdobe2 = mat(0xd8ccb0, {r: 1}), mZocalo = mat(0xa88a62, {r: 1}), mBase = mat(0x8f8a5a, {r: 1});
+const mPaja = mat(0xc4a660, {r: 1}), mPaja2 = mat(0xa88c4c, {r: 1}), mPalo = mat(0x6b4c30, {r: .95}), mOscuro = mat(0x1e140c, {r: .9});
+const mOmbu = mat(0x6e5a44, {r: 1}), mHoja = mat(0x3e6e34, {r: .95}), mHoja2 = mat(0x57873f, {r: .95}), mPiedra = mat(0x9a948a, {r: .95});
+const mJug = mat(0xb33a2c, {r: .6}), mTela = mat(0xb33a2c, {r: .8, side: THREE.DoubleSide}), mGuarda = mat(0x2a2420, {r: .9});
+group.userData.setColorJugador = c => { mJug.color.set(c); mTela.color.set(c); };
+const Y = .03, W = .44, D = .26, H = .15, x0 = -.1, z0 = -.04;
+put(group, rbox(.84, Y, .64, .01, 1), mBase, [0, Y / 2, 0]);
+// muros de adobe con zócalo y hastiales
+put(group, jitter(rbox(W, H, D, .01, 2), .003, 1), mAdobe, [x0, Y + H / 2, z0]);
+put(group, rbox(W + .006, .03, D + .006, .004, 1), mZocalo, [x0, Y + .015, z0]);
+const gab = extrude([[-D / 2, 0], [D / 2, 0], [0, .11]], .02);
+mirror(s => put(group, gab, mAdobe2, [x0 + s * (W / 2 - .01), Y + H, z0], [0, Math.PI / 2, 0]));
+// techo de paja a dos aguas, grueso y con alero, más la cumbrera atada
+const ang = Math.atan2(.11, D / 2), lr = Math.hypot(D / 2, .11) + .06;
+mirror(s => { put(group, jitter(rbox(W + .1, .035, lr, .012, 2), .005, s > 0 ? 3 : 4), mPaja, [x0, Y + H + .055, z0 + s * lr / 2 * Math.cos(ang) - s * .02], [s * ang, 0, 0]);
+  put(group, rbox(W + .1, .012, .02, .004, 1), mPaja2, [x0, Y + H + .005, z0 + s * (D / 2 + .05)]); });
+put(group, new THREE.CylinderGeometry(.018, .018, W + .1, 7), mPaja2, [x0, Y + H + .115, z0], [0, 0, Math.PI / 2]);
+for (let i = 0; i < 4; i++) put(group, new THREE.TorusGeometry(.019, .003, 4, 8), mPalo, [x0 - W / 2 + .03 + i * (W - .06) / 3, Y + H + .115, z0], [0, Math.PI / 2, 0]);
+// alero del frente sobre tres palos
+const zf = z0 + D / 2;
+for (let i = 0; i < 3; i++) put(group, new THREE.CylinderGeometry(.006, .007, H + .02, 6), mPalo, [x0 - W / 2 + .05 + i * (W - .1) / 2, Y + (H + .02) / 2, zf + .07]);
+// puerta y postigos pintados del color del jugador
+put(group, rbox(.075, .12, .012, .003, 1), mJug, [x0 + .08, Y + .06, zf + .002]);
+put(group, rbox(.08, .008, .014, .002, 1), mPalo, [x0 + .08, Y + .125, zf + .003]);
+put(group, rbox(.05, .045, .008, .002, 1), mOscuro, [x0 - .1, Y + .09, zf + .001]);
+mirror(s => put(group, rbox(.026, .05, .008, .002, 1), mJug, [x0 - .1 + s * .04, Y + .09, zf + .004]));
+// ombú: tronco ancho y bajo con raíces, copa enorme
+const ox = .27, oz = -.14;
+put(group, jitter(lathe([[.08, 0], [.05, .03], [.04, .1], [.045, .16], [0, .17]], seg), .01, 8), mOmbu, [ox, Y, oz]);
+for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; put(group, new THREE.CylinderGeometry(.012, .02, .1, 5), mOmbu, [ox + Math.cos(a) * .07, Y + .012, oz + Math.sin(a) * .07], [Math.sin(a) * 1.3, 0, -Math.cos(a) * 1.3]); }
+for (let i = 0; i < 3; i++) { const a = i / 3 * Math.PI * 2 + .4; put(group, new THREE.CylinderGeometry(.012, .018, .12, 5), mOmbu, [ox + Math.cos(a) * .04, Y + .2, oz + Math.sin(a) * .04], [Math.sin(a) * .6, 0, -Math.cos(a) * .6]); }
+put(group, jitter(new THREE.IcosahedronGeometry(.13, 1), .02, 21), mHoja, [ox, Y + .3, oz], [0, 0, 0], [1.25, .72, 1.15]);
+put(group, jitter(new THREE.IcosahedronGeometry(.08, 1), .015, 22), mHoja2, [ox - .07, Y + .34, oz + .06], [0, 0, 0], [1.2, .7, 1]);
+put(group, jitter(new THREE.IcosahedronGeometry(.07, 1), .015, 23), mHoja2, [ox + .08, Y + .32, oz - .05], [0, 0, 0], [1.2, .7, 1]);
+// palenque con el poncho del color del jugador (con guarda oscura)
+const px = .12, pz = .22;
+mirror(s => put(group, new THREE.CylinderGeometry(.007, .008, .12, 6), mPalo, [px + s * .1, Y + .06, pz]));
+put(group, new THREE.CylinderGeometry(.006, .006, .23, 6), mPalo, [px, Y + .11, pz], [0, 0, Math.PI / 2]);
+const pon = new THREE.PlaneGeometry(.1, .14, 3, 4); { const P = pon.attributes.position; for (let i = 0; i < P.count; i++) P.setZ(i, .005 * Math.sin(P.getX(i) * 70)); pon.computeVertexNormals(); }
+mirror(s => put(group, pon, mTela, [px - .02, Y + .065, pz + s * .006], [s * .16, 0, 0], [1, .55, 1]));
+mirror(s => put(group, rbox(.1, .008, .002, .001, 1), mGuarda, [px - .02, Y + .045, pz + s * .016], [s * .16, 0, 0]));
+// pozo de balde con roldana
+const wx = -.32, wz = .2;
+put(group, lathe([[.045, 0], [.05, 0], [.05, .05], [.04, .05], [.04, .006], [0, .006]], seg), mPiedra, [wx, Y, wz]);
+mirror(s => put(group, new THREE.CylinderGeometry(.005, .006, .13, 5), mPalo, [wx + s * .045, Y + .065, wz]));
+put(group, new THREE.CylinderGeometry(.004, .004, .1, 5), mPalo, [wx, Y + .125, wz], [0, 0, Math.PI / 2]);
+put(group, new THREE.CylinderGeometry(.012, .01, .02, 8), mPalo, [wx, Y + .085, wz]);
+// banco de troncos junto a la puerta
+put(group, rbox(.12, .012, .03, .003, 1), mPalo, [x0 + .2, Y + .04, zf + .05]);
+mirror(s => put(group, rbox(.012, .034, .025, .002, 1), mPalo, [x0 + .2 + s * .045, Y + .017, zf + .05]));
+return group;
+
 },0.36)}};})();
 const sknSafe=(f,d)=>c=>{try{return f(c)}catch(e){console.error('skin',e);return wrap(d,.082)(c)}};
 /* ===== fin SKINS ===== */
-MK.STYB=null;return {t:{...mk({en:H.en,es:H.es,fr:H.fr,de:H.de,def:H.def},.082),got:sknSafe(SKN.got.t,H.def),fut:sknSafe(SKN.fut.t,H.def),ori:sknSafe(SKN.ori.t,H.def),rom:sknSafe(SKN.rom.t,H.def),egi:sknSafe(SKN.egi.t,H.def),inc:sknSafe(SKN.inc.t,H.def),chi:sknSafe(SKN.chi.t,H.def),gre:sknSafe(SKN.gre.t,H.def),may:sknSafe(SKN.may.t,H.def),azt:sknSafe(SKN.azt.t,H.def),rus:sknSafe(SKN.rus.t,H.def),per:sknSafe(SKN.per.t,H.def),mes:sknSafe(SKN.mes.t,H.def),ind:sknSafe(SKN.ind.t,H.def)},c:{...mk({en:C.en,es:C.es,fr:C.fr,de:C.de,def:C.def},.082),got:sknSafe(SKN.got.c,C.def),fut:sknSafe(SKN.fut.c,C.def),ori:sknSafe(SKN.ori.c,C.def),rom:sknSafe(SKN.rom.c,C.def),egi:sknSafe(SKN.egi.c,C.def),inc:sknSafe(SKN.inc.c,C.def),chi:sknSafe(SKN.chi.c,C.def),gre:sknSafe(SKN.gre.c,C.def),may:sknSafe(SKN.may.c,C.def),azt:sknSafe(SKN.azt.c,C.def),rus:sknSafe(SKN.rus.c,C.def),per:sknSafe(SKN.per.c,C.def),mes:sknSafe(SKN.mes.c,C.def),ind:sknSafe(SKN.ind.c,C.def)}};})();
+MK.STYB=null;return {t:{...mk({en:H.en,es:H.es,fr:H.fr,de:H.de,def:H.def},.082),got:sknSafe(SKN.got.t,H.def),fut:sknSafe(SKN.fut.t,H.def),ori:sknSafe(SKN.ori.t,H.def),rom:sknSafe(SKN.rom.t,H.def),egi:sknSafe(SKN.egi.t,H.def),inc:sknSafe(SKN.inc.t,H.def),chi:sknSafe(SKN.chi.t,H.def),gre:sknSafe(SKN.gre.t,H.def),may:sknSafe(SKN.may.t,H.def),azt:sknSafe(SKN.azt.t,H.def),rus:sknSafe(SKN.rus.t,H.def),per:sknSafe(SKN.per.t,H.def),mes:sknSafe(SKN.mes.t,H.def),ind:sknSafe(SKN.ind.t,H.def),map:sknSafe(SKN.map.t,H.def),gau:sknSafe(SKN.gau.t,H.def)},c:{...mk({en:C.en,es:C.es,fr:C.fr,de:C.de,def:C.def},.082),got:sknSafe(SKN.got.c,C.def),fut:sknSafe(SKN.fut.c,C.def),ori:sknSafe(SKN.ori.c,C.def),rom:sknSafe(SKN.rom.c,C.def),egi:sknSafe(SKN.egi.c,C.def),inc:sknSafe(SKN.inc.c,C.def),chi:sknSafe(SKN.chi.c,C.def),gre:sknSafe(SKN.gre.c,C.def),may:sknSafe(SKN.may.c,C.def),azt:sknSafe(SKN.azt.c,C.def),rus:sknSafe(SKN.rus.c,C.def),per:sknSafe(SKN.per.c,C.def),mes:sknSafe(SKN.mes.c,C.def),ind:sknSafe(SKN.ind.c,C.def),map:sknSafe(SKN.map.c,C.def),gau:sknSafe(SKN.gau.c,C.def)}};})();
 
   MK.STYB=STYB;
   if(!LV)chosen.forEach((c,i)=>{const p=i%4,city=i%2===1;
