@@ -582,6 +582,25 @@ def transiciones_menu(b):
     ctx.close()
 
 
+@prueba
+def multijugador_pantalla_completa(b):
+    ctx, pg = pagina(b)
+    pg.evaluate("()=>{AUTH.need=()=>true;NETT.list=()=>Promise.resolve([{code:'KQ7RX',host_name:'Martina',n:2,mx:4}]);showMenu()}"); pg.wait_for_timeout(600)
+    pg.locator('.fjmi', has_text='Multijugador').click(); pg.wait_for_timeout(900)
+    assert pg.evaluate("()=>document.querySelector('#modal.open.fjs .fjmp')?.dataset.v==='home'"), 'Multijugador no abrió a pantalla completa'
+    pg.locator('.mpcard', has_text='Salas abiertas').click(); pg.wait_for_timeout(900)
+    assert pg.locator('.mproom:not(.sk)').count() == 1, 'no listó la sala abierta'
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(700)
+    assert pg.evaluate("()=>document.querySelector('.fjmp')?.dataset.v==='home'"), 'Esc en Salas abiertas no volvió a Multijugador'
+    pg.evaluate("()=>{Object.assign(NET,{role:'host',code:'KQ7RX',id:'h1',lobby:true,pub:false,roster:[{id:'h1',name:'Ana',seat:0,online:true}]});showLobby()}"); pg.wait_for_timeout(600)
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(500)
+    assert pg.evaluate("()=>document.querySelector('.fjmp')?.dataset.v==='lobby'"), 'Esc cerró la sala de espera'
+    assert pg.locator('.mpseat').count() == 6 and pg.locator('.mpcode i').count() == 5, 'faltan asientos o el código'
+    pg.evaluate("()=>{NET.role=null;NET.lobby=false}")
+    informe('multijugador_pantalla_completa', 'OK', 'inicio, salas abiertas, Esc y sala de espera con 6 asientos')
+    ctx.close()
+
+
 # ---------------------------------------------------------------- ejecución
 srv = subprocess.Popen(['python3', os.path.join(R, 'tools/skins/cspsrv.py'), str(PORT)])
 time.sleep(1)
@@ -589,7 +608,7 @@ try:
     with sync_playwright() as p:
         b = p.chromium.launch(args=GL)
         for t in [carga_sin_errores, menu_inferior_y_botones_de_ajustes, menu_fiordo, invitado_en_linea_telefono, partida_completa_bots, estilos_y_ladron_en_3d, senderos_por_estilo_en_3d, civilizacion_original_en_3d, menu_una_sola_civilizacion, nombres_de_bots_por_civilizacion, tanda1_civilizaciones_en_3d, tanda2_civilizaciones_en_3d, tanda3_civilizaciones_en_3d, panel_de_jugadores_en_telefono, sync_cambio_local_pendiente_gana,
-                  sync_cambio_de_otro_dispositivo_llega, retomar_partida_aplica_estilos, rivales_al_azar, columna_derecha_notebook, sorteo_de_quien_empieza, tutorial_con_clics_reales, chile_argentina_en_3d, campana_hexagonos, transiciones_menu]:
+                  sync_cambio_de_otro_dispositivo_llega, retomar_partida_aplica_estilos, rivales_al_azar, columna_derecha_notebook, sorteo_de_quien_empieza, tutorial_con_clics_reales, chile_argentina_en_3d, campana_hexagonos, transiciones_menu, multijugador_pantalla_completa]:
             t(b)
         b.close()
 finally:

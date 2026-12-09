@@ -43,6 +43,7 @@ document.addEventListener('keydown',e=>{
   const k=fjScreenKey();if(!k||k.type==='menu')return;
   if(k.type.indexOf('fjcp')>=0&&typeof CPV!=='undefined'&&CPV.ch!==null)return;   // dentro de un capítulo, Esc vuelve a los capítulos con su propia transición
   if(document.querySelector('#editor.open'))return;
+  {const mp=document.querySelector('#modal.open .fjmp');if(mp&&/^(lobby|busy)$/.test(mp.dataset.v))return;}
   e.preventDefault();e.stopImmediatePropagation();
   fjLeave(k.el,()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})));
 },true);
