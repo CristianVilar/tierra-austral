@@ -1300,6 +1300,15 @@ details.adv[open]{padding-bottom:10px}
 .fjver{margin-left:auto;color:#4E6A7A;font-size:13px}
 #h2nav.fjtabs{display:none}
 @media (max-height:820px) and (min-width:761px){.fjfoot button{display:none}}
+.fjfoot .fjinst{gap:12px;padding:8px 18px 8px 8px;background:linear-gradient(100deg,rgba(169,216,232,.08),rgba(169,216,232,.02));box-shadow:inset 0 0 0 1px rgba(169,216,232,.2);transition:background .2s,box-shadow .2s,transform .2s}
+.fjfoot .fjinst:hover,.fjfoot .fjinst:focus-visible{background:linear-gradient(100deg,rgba(240,166,74,.18),rgba(240,166,74,.03));box-shadow:inset 3px 0 0 #F0A64A,inset 0 0 0 1px rgba(240,166,74,.45);transform:translateX(3px)}
+.fjfoot .fjinh{width:36px;height:41px;display:grid;place-items:center;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(160deg,#F0A64A,#8a5a22)}
+.fjfoot .fjinh .mi{width:18px;height:18px;color:#08131C}
+.fjfoot .fjint{display:flex;flex-direction:column;gap:2px;line-height:1.1}
+.fjfoot .fjint b{font:900 18px var(--fj-d);letter-spacing:.06em;text-transform:uppercase;color:#EEF4F6}
+.fjfoot .fjint small{font-size:12.5px;color:#9FB8C6}
+@media (max-height:820px) and (min-width:761px){.fjfoot .fjinst{display:flex}.fjfoot .fjint small{display:none}.fjfoot .fjinh{width:30px;height:34px}}
+
 .fjx:empty{display:none}
 @media (max-width:1180px){.fjsave{display:none}.fjnavm{max-width:none}}
 @media (max-height:640px) and (min-width:761px){.fjtag{display:none}.fjnavm{top:clamp(150px,27vh,230px)}}
@@ -8201,7 +8210,7 @@ function showMenu(){
    </nav>
    ${aside}
    <footer class="fjfoot">
-    ${isStandalone()?'':`<button onclick="installApp()">Instalar app</button>`}
+    ${isStandalone()?'':`<button class="fjinst" onclick="installApp()"><span class="fjinh" aria-hidden="true">${mi('install')}</span><span class="fjint"><b>Instalar app</b><small>Pantalla completa y sin conexión</small></span></button>`}
     <span class="fjver"><span>v${APPVER} · versión de prueba de diseño</span></span>
    </footer>
   </div>

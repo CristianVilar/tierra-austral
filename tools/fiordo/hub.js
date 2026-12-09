@@ -76,7 +76,7 @@ function showMenu(){
    </nav>
    ${aside}
    <footer class="fjfoot">
-    ${isStandalone()?'':`<button onclick="installApp()">Instalar app</button>`}
+    ${isStandalone()?'':`<button class="fjinst" onclick="installApp()"><span class="fjinh" aria-hidden="true">${mi('install')}</span><span class="fjint"><b>Instalar app</b><small>Pantalla completa y sin conexión</small></span></button>`}
     <span class="fjver"><span>v${APPVER} · versión de prueba de diseño</span></span>
    </footer>
   </div>
