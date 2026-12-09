@@ -1604,13 +1604,14 @@ html body:not(.zz) #modal .sheetx .bbtn[disabled] .bgo{display:none}
  html body:not(.zz) #pchips .pcbar{display:block;position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(169,216,232,.1)}
  html body:not(.zz) #pchips .pcbar i{display:block;height:100%;background:linear-gradient(90deg,var(--pc),color-mix(in srgb,var(--pc) 60%,#fff));box-shadow:0 0 8px var(--pc);transition:width .6s cubic-bezier(.2,.8,.2,1)}
  html body:not(.zz) #pchips .pchang{display:flex;gap:4px;position:absolute;left:10px;top:calc(100% + 1px);z-index:2;pointer-events:none}
- html body:not(.zz) #pchips .pht{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;background:rgba(8,19,28,.94);box-shadow:inset 0 -2px 0 rgba(240,166,74,.7),0 6px 14px rgba(0,0,0,.35);font:800 13px/1 var(--font-display);letter-spacing:.06em;text-transform:uppercase;color:#F6C88A;white-space:nowrap;animation:phtIn .35s cubic-bezier(.2,.8,.2,1)}
+ html body:not(.zz) #pchips .pht{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;background:rgba(8,19,28,.94);box-shadow:inset 0 -2px 0 rgba(240,166,74,.7),0 6px 14px rgba(0,0,0,.35);font:800 13px/1 var(--font-display);letter-spacing:.06em;text-transform:uppercase;color:#F6C88A;white-space:nowrap}
+ html body:not(.zz) #pchips .pht.new{animation:phtIn .35s cubic-bezier(.2,.8,.2,1)}
+ html body:not(.zz) #pchips .pchang.r{left:auto;right:10px}
  html body:not(.zz) #pchips .pht .mi{width:13px;height:13px;color:#F0A64A}
  html body:not(.zz) #pchips .pht em{font-style:normal;font-weight:900;color:#08131C;background:#F0A64A;padding:2px 5px;margin-left:2px}
  html body:not(.zz) #pchips .pht.cur{background:#F0A64A;color:#08131C;box-shadow:0 6px 16px rgba(240,166,74,.35)}
  html body:not(.zz) #pchips .pht .dots{display:inline-flex;gap:3px;margin-left:2px}
  html body:not(.zz) #pchips .pht .dots i{width:4px;height:4px;background:#08131C;animation:phtDot 1.2s infinite}
- html body:not(.zz) #pchips .pht .dots i:nth-child(2){animation-delay:.2s}html body:not(.zz) #pchips .pht .dots i:nth-child(3){animation-delay:.4s}
  html body.turntab:not(.zz) #msg{visibility:hidden!important}
  html body:not(.zz) #pchips.tight .pc{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;padding:8px 10px 10px 8px!important;gap:8px!important;min-height:60px}
  html body:not(.zz) #pchips.tight .pcm{display:flex!important;flex-direction:column}html body:not(.zz) #pchips.tight .pc>b em{display:none!important}
@@ -4070,13 +4071,15 @@ function renderChips(tgt){const el=tgt||$('#pchips');if(!el)return;if(!G.players
 /* computador: estadísticas con íconos, barra de avance a la meta y pestañas colgantes (premios y turno) */
 function chipStats(p,ln){const st=(ic,v,l)=>`<span class="pcs1" title="${l}">${mi(ic)}<b>${v}</b><span class="sr">${l}</span></span>`;
   return `<span class="pcs">${st('card',total(p),'cartas en la mano')}${st('route',ln||0,'de sendero')}${st('shield',p.knights||0,'guardias jugadas')}</span>`;}
+const CHIPTAB={};
 function chipXtra(p,mine,cur,ln,pts){
   const goal=G.rules.teams?teamGoal():(G.rules.target||10),pct=Math.max(0,Math.min(100,pts/goal*100));
-  const tabs=[];
-  if(cur)tabs.push(`<span class="pht cur">${mine?'Tu turno':`Turno de ${esc(p.name)}<i class="dots"><i></i><i></i><i></i></i>`}</span>`);
-  if(G.lr===p.id)tabs.push(`<span class="pht aw">${mi('route')}Mayor sendero<em>+2</em></span>`);
-  if(G.la===p.id)tabs.push(`<span class="pht aw">${mi('shield')}Mayor guardia<em>+2</em></span>`);
-  return `<span class="pcbar" aria-hidden="true"><i style="width:${pct}%"></i></span>${tabs.length?`<span class="pchang">${tabs.join('')}</span>`:''}`;
+  /* las pestañas solo se animan cuando aparecen o cambian, no en cada repintado; los puntitos siguen su ritmo */
+  const ph=-(performance.now()%1200)|0,nw=k=>{const o=CHIPTAB[p.id]||{};return o[k]?'':' new';};
+  const left=cur?`<span class="pht cur${nw('t'+mine)}">${mine?'Tu turno':`Turno de ${esc(p.name)}<i class="dots"><i style="animation-delay:${ph}ms"></i><i style="animation-delay:${ph+200}ms"></i><i style="animation-delay:${ph+400}ms"></i></i>`}</span>`:'';
+  const right=[G.lr===p.id?`<span class="pht aw${nw('lr')}">${mi('route')}Mayor sendero<em>+2</em></span>`:'',G.la===p.id?`<span class="pht aw${nw('la')}">${mi('shield')}Mayor guardia<em>+2</em></span>`:''].join('');
+  CHIPTAB[p.id]={['t'+mine]:cur,lr:G.lr===p.id,la:G.la===p.id};
+  return `<span class="pcbar" aria-hidden="true"><i style="width:${pct}%"></i></span>${left?`<span class="pchang">${left}</span>`:''}${right?`<span class="pchang r">${right}</span>`:''}`;
 }
 /* con muchas tarjetas angostas se usa la disposición en dos filas (.tight); se recalcula al cambiar el ancho */
 function chipFit(){const el=$('#pchips');if(!el)return;const n=el.children.length;if(!n){el.classList.remove('tight','tiny');return;}
