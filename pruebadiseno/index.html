@@ -907,6 +907,57 @@ button[onclick="uiRoll()"]:not(:disabled){animation:rollpulse 1.6s ease-in-out i
 .mcard{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:13px 15px;color:var(--ink);font:inherit;cursor:pointer;min-height:82px;transition:border-color .15s,transform .08s}
 .mcard b{font:800 17px var(--font-display);display:flex;align-items:center;gap:9px}
 .mi{width:22px;height:22px;flex:none;color:var(--accent);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/*ICONANIM*/
+/* Animaciones de iconos (una vez al pasar el cursor, enfocar o tocar). Ideas tomadas de "Icons in motion" (Lucide, ISC). */
+.mi{transform-box:view-box;transform-origin:50% 50%}
+.cmi .mi,[onclick="togglePside()"] .mi,#chatbtn .mi,.shclose .mi{color:currentColor;width:22px;height:22px;margin:0}
+.shclose .mi{width:18px;height:18px}
+.ach .mi,.evchip b .mi,.pgach .mi,small .mi,.aw .mi{width:15px;height:15px;display:inline-block;vertical-align:-3px;margin-right:5px}
+.ac.on .mi{fill:currentColor;color:#F0A64A}.ac:not(.on) .mi{color:#4E6A7A}
+.pgst .mi{width:14px;height:14px;fill:#F0A64A;color:#F0A64A;margin:0}
+.evchip b .mi{color:#F0A64A}
+@keyframes miRock{0%,100%{transform:rotate(0)}25%{transform:rotate(-20deg)}50%{transform:rotate(16deg)}75%{transform:rotate(-8deg)}}
+@keyframes miSpin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+@keyframes miTurn{0%{transform:rotate(0) scale(1)}50%{transform:rotate(60deg) scale(1.15)}100%{transform:rotate(90deg) scale(1)}}
+@keyframes miHit{0%,100%{transform:rotate(0)}30%{transform:rotate(-30deg)}55%{transform:rotate(12deg)}78%{transform:rotate(-4deg)}}
+@keyframes miRing{0%,100%{transform:rotate(0)}12%{transform:rotate(-14deg)}28%{transform:rotate(12deg)}44%{transform:rotate(-9deg)}60%{transform:rotate(6deg)}76%{transform:rotate(-3deg)}}
+@keyframes miPop{0%,100%{transform:scale(1)}40%{transform:scale(1.22)}65%{transform:scale(.94)}}
+@keyframes miHop{0%,100%{transform:translateY(0)}30%{transform:translateY(-3px)}55%{transform:translateY(0)}72%{transform:translateY(-1.2px)}}
+@keyframes miLift{0%,100%{transform:translateY(0) rotate(0)}35%{transform:translateY(-2.5px) rotate(-6deg)}70%{transform:translateY(0) rotate(2deg)}}
+@keyframes miTwinkle{0%,100%{transform:scale(1) rotate(0)}30%{transform:scale(.78) rotate(-18deg)}62%{transform:scale(1.18) rotate(10deg)}}
+@keyframes miRight{0%,100%{transform:translateX(0)}40%{transform:translateX(3.5px)}60%{transform:translateX(-1px)}80%{transform:translateX(1px)}}
+@keyframes miDown{0%,100%{transform:translateY(0)}40%{transform:translateY(3px)}60%{transform:translateY(-1px)}80%{transform:translateY(1px)}}
+@keyframes miSway{0%,100%{transform:rotate(0)}30%{transform:rotate(-8deg)}70%{transform:rotate(7deg)}}
+@keyframes miWave{0%,100%{transform:rotate(0)}25%{transform:rotate(7deg)}55%{transform:rotate(-6deg)}80%{transform:rotate(3deg)}}
+@keyframes miDraw{0%{stroke-dashoffset:1.02}100%{stroke-dashoffset:0}}
+@keyframes miFlash{0%,100%{transform:scale(1);opacity:1}25%{opacity:.35}45%{transform:scale(1.2);opacity:1}}
+@keyframes miTick{0%{transform:rotate(0)}100%{transform:rotate(30deg)}}
+@keyframes miDrift{0%,100%{transform:translateX(0)}35%{transform:translateX(-3px)}70%{transform:translateX(3px)}}
+@keyframes miIdle{0%,18%,100%{transform:rotate(0)}3%{transform:rotate(-22deg)}7%{transform:rotate(18deg)}11%{transform:rotate(-10deg)}15%{transform:rotate(5deg)}}
+@media (prefers-reduced-motion:no-preference){
+ :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi{animation-duration:.7s;animation-timing-function:cubic-bezier(.3,.7,.3,1);animation-fill-mode:both}
+ :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=dice],[data-ic=skull],[data-ic=swords],[data-ic=chat],[data-ic=thief],[data-ic=card]){animation-name:miRock}
+ :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=hammer],[data-ic=gavel],[data-ic=pickaxe]){animation-name:miHit;transform-origin:20% 85%}
+ :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=gear],[data-ic=plus],[data-ic=close],[data-ic=palette]){animation-name:miTurn}
+ :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=sun],[data-ic=snow]){animation-name:miSpin;animation-duration:1.2s}
+ :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi[data-ic=bell]{animation-name:miRing;transform-origin:50% 8%}
+ :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=users],[data-ic=party],[data-ic=check],[data-ic=cal],[data-ic=book],[data-ic=shield],[data-ic=menu],[data-ic=list]){animation-name:miPop}
+ :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=coins],[data-ic=castle],[data-ic=home]){animation-name:miHop}
+ :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=trophy],[data-ic=crown],[data-ic=upgrade]){animation-name:miLift}
+ :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=star],[data-ic=sparkle]){animation-name:miTwinkle}
+ :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=play],[data-ic=door]){animation-name:miRight}
+ :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=install],[data-ic=chev]){animation-name:miDown}
+ :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=swap],[data-ic=map],[data-ic=handshake]){animation-name:miDrift}
+ :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=wheat]){animation-name:miSway;transform-origin:50% 100%}
+ :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=ship]){animation-name:miSway;transform-origin:50% 85%}
+ :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi[data-ic=flag]{animation-name:miWave;transform-origin:18% 95%}
+ :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi[data-ic=bolt]{animation-name:miFlash}
+ :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi[data-ic=timer]{animation-name:miTick}
+ :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi[data-ic=route] *{stroke-dasharray:1 2;animation:miDraw .8s ease-out both}
+ /* la acción pendiente del turno llama la atención sola, de a poco */
+ .btn.primary.mpri:not(:disabled):not(.wait) .mi[data-ic=dice],.btn.primary.actb:not(:disabled) .mi[data-ic=dice]{animation:miIdle 4.5s ease-in-out 1.2s infinite}
+}
+/*/ICONANIM*/
 .welcome{text-align:center;padding:6px 4px}
 .welcome .wl img,.mlogo{display:block;margin:0 auto;width:min(300px,78%);height:auto;filter:drop-shadow(0 8px 18px #0008)}
 .mlogo{width:min(230px,62%);margin:0 auto 6px}
@@ -1297,7 +1348,7 @@ details.adv[open]{padding-bottom:10px}
 .fjfoot button{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;color:var(--fj-mist)}
 .fjfoot button:hover,.fjfoot button:focus-visible{color:var(--fj-snow)}
 .fjfoot button:focus-visible{outline:2px solid var(--fj-ember);outline-offset:3px}
-.fjver{margin-left:auto;color:#4E6A7A;font-size:13px}
+.fjver{margin-left:auto;color:#4E6A7A;font-size:13px}.fjver a{color:inherit;text-decoration:underline;text-underline-offset:3px}.fjver a:hover{color:#A9D8E8}
 #h2nav.fjtabs{display:none}
 @media (max-height:820px) and (min-width:761px){.fjfoot button{display:none}}
 .fjfoot .fjinst{gap:12px;padding:8px 18px 8px 8px;background:linear-gradient(100deg,rgba(169,216,232,.08),rgba(169,216,232,.02));box-shadow:inset 0 0 0 1px rgba(169,216,232,.2);transition:background .2s,box-shadow .2s,transform .2s}
@@ -2152,7 +2203,7 @@ html body .fjcp .btn,html body .fjcp .cpgo .cpplay{border-radius:0!important}
 <div id="modal" role="dialog" aria-modal="true"></div>
 <div id="editor" role="dialog" aria-modal="true" aria-label="Creador de mapa"></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<div id="mobtop"><button id="cmenu" class="btn primary" onclick="showMenu()" aria-label="Menú"><b class="cmi" aria-hidden="true">☰</b><span class="cmt">Menú</span></button><button id="pchips" type="button" onclick="pboard()" aria-label="Ver jugadores y puntos" aria-expanded="false" aria-controls="pboard"></button><button id="psidebtn" class="btn" onclick="togglePside()" aria-label="Jugadores" aria-expanded="false">👥</button></div>
+<div id="mobtop"><button id="cmenu" class="btn primary" onclick="showMenu()" aria-label="Menú"><b class="cmi" aria-hidden="true"><svg class="mi" data-ic="menu" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg></b><span class="cmt">Menú</span></button><button id="pchips" type="button" onclick="pboard()" aria-label="Ver jugadores y puntos" aria-expanded="false" aria-controls="pboard"></button><button id="psidebtn" class="btn" onclick="togglePside()" aria-label="Jugadores" aria-expanded="false"><svg class="mi" data-ic="party" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/></svg></button></div>
 <div id="psidebk" onclick="togglePside(false)" aria-hidden="true"></div><div id="pboardbk" onclick="pboard(false)" aria-hidden="true"></div><div id="pboard" role="region" aria-label="Marcador de jugadores"></div>
 <div id="mtopres" aria-label="Tus recursos"></div>
 <div id="mbar"></div>
@@ -4395,7 +4446,7 @@ function bizSheetHTML(){
   const t=document.createElement('div');t.innerHTML=sideHTML();
   const biz=t.querySelector('#sec-biz'),dev=t.querySelector('#sec-dev');
   if(biz){const h=biz.querySelector('h3');if(h)h.remove();}
-  return `<div class="bizsheet sheetx"><div class="shhead"><h2>Negociar</h2><button class="btn shclose" onclick="closeModal()" aria-label="Cerrar">✕</button></div><p class="shsub">Cambia con el banco, propón un trato o compra una carta de desarrollo.</p>${biz?biz.outerHTML:''}${dev?dev.outerHTML:`<p class="bizno" style="color:var(--muted);font-size:13px;margin:10px 2px 0">Aún no tienes cartas de desarrollo. Las que compres aparecerán aquí y en el botón «Cartas» de la barra inferior.</p>`}</div>`;
+  return `<div class="bizsheet sheetx"><div class="shhead"><h2>Negociar</h2><button class="btn shclose" onclick="closeModal()" aria-label="Cerrar">${mi('close')}</button></div><p class="shsub">Cambia con el banco, propón un trato o compra una carta de desarrollo.</p>${biz?biz.outerHTML:''}${dev?dev.outerHTML:`<p class="bizno" style="color:var(--muted);font-size:13px;margin:10px 2px 0">Aún no tienes cartas de desarrollo. Las que compres aparecerán aquí y en el botón «Cartas» de la barra inferior.</p>`}</div>`;
 }
 function openBizSheet(){openModal(bizSheetHTML());$('#modal').classList.add('sheet');}
 function netBizSheet(){openBizSheet();}
@@ -4406,7 +4457,7 @@ function uiDevMenu(){if(FB()){openBizSheet();return;}const d=document.getElement
 function buildSheetHTML(){
   const t=document.createElement('div');t.innerHTML=sideHTML();
   const b=t.querySelector('#sec-build');if(b){const h=b.querySelector('h3');if(h)h.remove();}
-  return `<div class="buildsheet sheetx" onclick="const x=event.target.closest('button');if(x&&!x.disabled&&!x.classList.contains('shclose'))setTimeout(closeModal,0)"><div class="shhead"><h2>Construir</h2><button class="btn shclose" onclick="closeModal()" aria-label="Cerrar">✕</button></div><p class="shsub">Elige qué construir y luego toca el lugar en el tablero.</p>${b?b.outerHTML:'<p class="shsub">Ahora no puedes construir.</p>'}</div>`;
+  return `<div class="buildsheet sheetx" onclick="const x=event.target.closest('button');if(x&&!x.disabled&&!x.classList.contains('shclose'))setTimeout(closeModal,0)"><div class="shhead"><h2>Construir</h2><button class="btn shclose" onclick="closeModal()" aria-label="Cerrar">${mi('close')}</button></div><p class="shsub">Elige qué construir y luego toca el lugar en el tablero.</p>${b?b.outerHTML:'<p class="shsub">Ahora no puedes construir.</p>'}</div>`;
 }
 function uiBuildMenu(){if(FB()){openModal(buildSheetHTML());$('#modal').classList.add('sheet');return;}const s=$('#sec-build');if(s)s.scrollIntoView({behavior:'smooth',block:'center'});}
 let MOBZOOM_GEN=-1;
@@ -4765,14 +4816,14 @@ function awardsHTML(){
   const tot=G.prodStat.map(x=>RES.reduce((a,r)=>a+x[r],0)),n=G.players.length;
   const top=(arr,min)=>{const m=Math.max(...arr);if(m<min)return null;const w=arr.map((v,i)=>v===m?i:-1).filter(i=>i>=0);return w.length===1?{i:w[0],v:m}:null;};
   const aw=[
-    ['⛏️ Más productivo',top(tot,1),v=>v+' cartas con los dados'],
-    ['🦊 El ladrón',top(G.thief.map(x=>x.stole),1),v=>v+' robos'],
-    ['😵 El más robado',top(G.thief.map(x=>x.robbed),1),v=>v+' cartas perdidas'],
-    ['🛡️ Más guardias',top(G.players.map(q=>q.knights),1),v=>v+' guardias jugados'],
-    ['🏗️ Más constructor',top(G.players.map(q=>(15-q.left.road)+(5-q.left.settle)*2+(4-q.left.city)*3),1),v=>'la mayor obra levantada']
+    ['pickaxe|Más productivo',top(tot,1),v=>v+' cartas con los dados'],
+    ['thief|El ladrón',top(G.thief.map(x=>x.stole),1),v=>v+' robos'],
+    ['skull|El más robado',top(G.thief.map(x=>x.robbed),1),v=>v+' cartas perdidas'],
+    ['shield|Más guardias',top(G.players.map(q=>q.knights),1),v=>v+' guardias jugados'],
+    ['hammer|Más constructor',top(G.players.map(q=>(15-q.left.road)+(5-q.left.settle)*2+(4-q.left.city)*3),1),v=>'la mayor obra levantada']
   ].filter(a=>a[1]);
   const rows=G.players.map(q=>`<div class="prow"><span>${SYM[q.id]} ${q.name}</span><span class="pdet" style="margin:0">Producción ${tot[q.id]} · Robó ${G.thief[q.id].stole} · Le robaron ${G.thief[q.id].robbed} · Guardias ${q.knights}</span></div>`).join('');
-  return `<h3 class="rh">Premios y cifras</h3>${aw.length?`<div class="aw">${aw.map(a=>`<div class="evchip"><b>${a[0]}</b><small>${G.players[a[1].i].name}: ${a[2](a[1].v)}</small></div>`).join('')}</div>`:''}${rows}`;
+  return `<h3 class="rh">Premios y cifras</h3>${aw.length?`<div class="aw">${aw.map(a=>`<div class="evchip"><b>${mi(a[0].split('|')[0])}${a[0].split('|')[1]}</b><small>${G.players[a[1].i].name}: ${a[2](a[1].v)}</small></div>`).join('')}</div>`:''}${rows}`;
 }
 function prodHTML(){
   const tot=G.prodStat.map(x=>RES.reduce((a,r)=>a+x[r],0)),mx=Math.max(1,...tot);
@@ -5255,9 +5306,9 @@ function endExtras(){
   try{localStorage.removeItem(SAVEKEY);localStorage.removeItem(LASTKEY);}catch(e){}
   const fresh=recordEnd();let h='';
   if(G.misMsg===undefined&&G.obj){
-    h+=`<div class="evchip newach"><b>Misiones secretas</b><small>${G.players.map(p=>{const o=G.obj[p.id],m=MIS.find(x=>x.id===o.id);return `${p.name}: «${m.t}» ${o.done?'✓ cumplida (+'+MISPTS+')':'✗ sin cumplir'}`;}).join('<br>')}</small></div>`;
+    h+=`<div class="evchip newach"><b>Misiones secretas</b><small>${G.players.map(p=>{const o=G.obj[p.id],m=MIS.find(x=>x.id===o.id);return `${p.name}: «${m.t}» ${o.done?mi('check')+' cumplida (+'+MISPTS+')':mi('close')+' sin cumplir'}`;}).join('<br>')}</small></div>`;
   }
-  if(fresh.length)h+=`<div class="evchip newach"><b>${fresh.length>1?'Logros desbloqueados':'Logro desbloqueado'}</b><small>${fresh.map(a=>`★ ${a.n}: ${a.d}`).join('<br>')}</small></div>`;
+  if(fresh.length)h+=`<div class="evchip newach"><b>${fresh.length>1?'Logros desbloqueados':'Logro desbloqueado'}</b><small>${fresh.map(a=>`${mi('star')} ${a.n}: ${a.d}`).join('<br>')}</small></div>`;
   if(G.camp!=null&&G.cfg.humanSeat===0){
     const won=campWon(),nx=G.camp+1<CAMP.length;
     h+=`<div class="evchip newach"><b>Campaña · misión ${G.camp+1}: ${CAMP[G.camp].n}</b><small>${won?'¡Misión completada!':'No se completó.'}</small><div class="mact" style="margin-top:6px">${won&&nx?`<button class="btn primary" onclick="startCampaign(${G.camp+1})">Siguiente misión</button>`:''}${won&&!nx?'<span class="tag">¡Campaña completa!</span>':''}${won?'':`<button class="btn" onclick="startCampaign(${G.camp})">Reintentar</button>`}</div></div>`;
@@ -5308,7 +5359,7 @@ function showStats(){
   openModal(`<h2>Estadísticas y logros</h2>
    <div class="hxs">${hexStat(st.games,'Partidas jugadas')}${hexStat(st.wins,`Victorias (${st.games?Math.round(st.wins*100/st.games):0} %)`)}${hexStat(st.streak,`Racha actual · mejor ${st.best}`)}${hexStat(st.fast||'—',st.fast?'Rondas en tu victoria más rápida':'Victoria más rápida')}</div>
    <h3 class="rh">Por dificultad de los rivales</h3>${row('easy','Fáciles')}${row('normal','Normales')}${row('hard','Difíciles')}${row('mix','Mezcla')}
-   <h3 class="rh">Logros (${n} de ${ACH.length})</h3><div class="ach">${ACH.map(a=>`<div class="ac ${st.ach[a.id]?'on':''}"><b>${st.ach[a.id]?'★':'☆'} ${a.n}</b><small>${a.d}</small></div>`).join('')}</div>
+   <h3 class="rh">Logros (${n} de ${ACH.length})</h3><div class="ach">${ACH.map(a=>`<div class="ac ${st.ach[a.id]?'on':''}"><b>${mi('star')} ${a.n}</b><small>${a.d}</small></div>`).join('')}</div>
    <div class="mact"><button class="btn" onclick="resetStats(this)">Borrar estadísticas y progreso</button><button class="btn primary" onclick="showMenu()">Volver</button></div>`,true);
 }
 function resetStats(b){
@@ -5381,38 +5432,55 @@ function uiUndo(){
 function playTutorial(){
   launch({name:'Tú',bots:2,speed:1,spectate:false,map:'beginner',rules:{target:6},diff:['normal','easy','easy']},{tutorial:true});
 }
+/* Iconos: formas de Lucide v1.87.0 (licencia ISC) + 2 dibujos propios. Generado por tools/icons/build.py */
 const MI={
- map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>',
- bolt:'<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
- play:'<polygon points="6 4 20 12 6 20 6 4"/>',
- flag:'<path d="M4 22V4"/><path d="M4 4h13l-2 4 2 4H4"/>',
- cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
- trophy:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
- book:'<path d="M2 4h7a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H2z"/><path d="M22 4h-7a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h8z"/>',
- list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
- users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
- plus:'<circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/>',
- palette:'<circle cx="13.5" cy="6.5" r=".6"/><circle cx="17.5" cy="10.5" r=".6"/><circle cx="8.5" cy="7.5" r=".6"/><circle cx="6.5" cy="12.5" r=".6"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.8.7-1.5 1.5-1.5H16c3.3 0 6-2.7 6-6 0-4.9-4.5-9-10-9z"/>',
- install:'<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>',
- gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/>',
- hammer:'<path d="m15 12-8.4 8.4a2.1 2.1 0 0 1-3-3L12 9"/><path d="M17.6 15 22 10.6 13.4 2 9 6.4z"/>',
- swap:'<path d="M4 8h14l-3-3M20 16H6l3 3"/>',
- dice:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1"/><circle cx="15.5" cy="15.5" r="1"/><circle cx="12" cy="12" r="1"/>',
- home:'<path d="M3 11 12 4l9 7v9H3z"/><path d="M10 20v-6h4v6"/>',
- door:'<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5M15 12H3"/>',
- chev:'<path d="M6 9l6 6 6-6"/>',
- shield:'<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/>',
- route:'<circle cx="6" cy="6" r="2.2"/><circle cx="18" cy="18" r="2.2"/><path d="M7.6 7.6C11 11 13 13 16.4 16.4"/>',
- wheat:'<path d="M12 2v20"/><path d="M12 6 9 8M12 6l3 2M12 10 9 12M12 10l3 2M12 14 9 16M12 14l3 2"/>',
- coins:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',
- star:'<path d="M12 2l2.9 6.2 6.8.6-5.1 4.6 1.5 6.7L12 16.9 5.9 20.1l1.5-6.7L2.3 8.8l6.8-.6z"/>',
- castle:'<path d="M3 21V9h3V6h3v3h2V4h2v5h2V6h3v3h3v12z"/><path d="M10 21v-5a2 2 0 0 1 4 0v5"/>',
- ship:'<path d="M3 17h18l-2.5 4h-13z"/><path d="M12 3v14"/><path d="M12 4l6 9h-6"/><path d="M11 7l-5 6h5"/>',
+ map:'<path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/>',
+ bolt:'<path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"/>',
+ play:'<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>',
+ flag:'<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/>',
+ cal:'<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/>',
+ trophy:'<path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2"/><path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2"/><path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3"/><path d="M4 22h16"/><path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"/><path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3"/>',
+ book:'<path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/>',
+ list:'<path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/>',
+ users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/>',
+ plus:'<circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/>',
+ palette:'<path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>',
+ install:'<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>',
+ gear:'<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/>',
+ hammer:'<path d="m15 12-9.373 9.373a1 1 0 0 1-3.001-3L12 9"/><path d="m18 15 4-4"/><path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172v-.344a2 2 0 0 0-.586-1.414l-1.657-1.657A6 6 0 0 0 12.516 3H9l1.243 1.243A6 6 0 0 1 12 8.485V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5"/>',
+ swap:'<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>',
+ dice:'<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M16 8h.01"/><path d="M8 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M12 12h.01"/>',
+ home:'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+ door:'<path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>',
+ chev:'<path d="m6 9 6 6 6-6"/>',
+ shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
+ route:'<path d="M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15"/><circle cx="18" cy="19" r="3"/><circle cx="6" cy="5" r="3"/>',
+ wheat:'<path d="M2 22 16 8"/><path d="M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94"/><path d="M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94"/><path d="M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94"/><path d="M20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4"/><path d="M11.47 17.47 13 19l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L5 19l1.53-1.53a3.5 3.5 0 0 1 4.94 0"/><path d="M15.47 13.47 17 15l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L9 15l1.53-1.53a3.5 3.5 0 0 1 4.94 0"/><path d="M19.47 9.47 21 11l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L13 11l1.53-1.53a3.5 3.5 0 0 1 4.94 0"/>',
+ coins:'<path d="M13.744 17.736a6 6 0 1 1-7.48-7.48"/><path d="M15 6h1v4"/><path d="m6.134 14.768.866-.5 2 3.464"/><circle cx="16" cy="8" r="6"/>',
+ star:'<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"/>',
+ castle:'<path d="M10 5V3"/><path d="M14 5V3"/><path d="M15 21v-3a3 3 0 0 0-6 0v3"/><path d="M18 3v8"/><path d="M18 5H6"/><path d="M22 11H2"/><path d="M22 9v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9"/><path d="M6 3v8"/>',
+ ship:'<path d="M12 2v2"/><path d="M12 9.189V13"/><path d="M19 12V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v6"/><path d="M19.38 19A11.6 11.6 0 0 0 21 13l-8.188-3.639a2 2 0 0 0-1.624 0L3 13.001a11.6 11.6 0 0 0 2.81 7.76"/><path d="M2 20c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1s1.2 1 2.5 1c2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>',
+ gavel:'<path d="m14 13-8.381 8.38a1 1 0 0 1-3.001-3l8.384-8.381"/><path d="m16 16 6-6"/><path d="m21.5 10.5-8-8"/><path d="m8 8 6-6"/><path d="m8.5 7.5 8 8"/>',
+ handshake:'<path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/>',
+ menu:'<path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/>',
+ chat:'<path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/>',
+ close:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+ check:'<path d="M20 6 9 17l-5-5"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+ snow:'<path d="m10 20-1.25-2.5L6 18"/><path d="M10 4 8.75 6.5 6 6"/><path d="m14 20 1.25-2.5L18 18"/><path d="m14 4 1.25 2.5L18 6"/><path d="m17 21-3-6h-4"/><path d="m17 3-3 6 1.5 3"/><path d="M2 12h6.5L10 9"/><path d="m20 10-1.5 2 1.5 2"/><path d="M22 12h-6.5L14 15"/><path d="m4 10 1.5 2L4 14"/><path d="m7 21 3-6-1.5-3"/><path d="m7 3 3 6h4"/>',
+ bell:'<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M22 8c0-2.3-.8-4.3-2-6"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/><path d="M4 2C2.8 3.7 2 5.7 2 8"/>',
+ timer:'<line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/>',
+ pickaxe:'<path d="m14 13-8.381 8.38a1 1 0 0 1-3.001-3L11 9.999"/><path d="M15.973 4.027A13 13 0 0 0 5.902 2.373c-1.398.342-1.092 2.158.277 2.601a19.9 19.9 0 0 1 5.822 3.024"/><path d="M16.001 11.999a19.9 19.9 0 0 1 3.024 5.824c.444 1.369 2.26 1.676 2.603.278A13 13 0 0 0 20 8.069"/><path d="M18.352 3.352a1.205 1.205 0 0 0-1.704 0l-5.296 5.296a1.205 1.205 0 0 0 0 1.704l2.296 2.296a1.205 1.205 0 0 0 1.704 0l5.296-5.296a1.205 1.205 0 0 0 0-1.704z"/>',
+ skull:'<path d="m12.5 17-.5-1-.5 1z"/><path d="M15 22a1 1 0 0 0 1-1v-1a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20v1a1 1 0 0 0 1 1z"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="12" r="1"/>',
+ thief:'<path d="M18 11c-1.5 0-2.5.5-3 2"/><path d="M4 6a2 2 0 0 0-2 2v4a5 5 0 0 0 5 5 8 8 0 0 1 5 2 8 8 0 0 1 5-2 5 5 0 0 0 5-5V8a2 2 0 0 0-2-2h-3a8 8 0 0 0-5 2 8 8 0 0 0-5-2z"/><path d="M6 11c1.5 0 2.5.5 3 2"/>',
+ sparkle:'<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/>',
+ party:'<path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/>',
+ crown:'<path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/>',
+ swords:'<path d="m13 19 6-6"/><path d="M14.5 17.5 3.586 6.586A2 2 0 0 1 3 5.172V3h2.172a2 2 0 0 1 1.414.586L17.5 14.5"/><path d="m14.828 6.172 2.586-2.586A2 2 0 0 1 18.828 3H21v2.172a2 2 0 0 1-.586 1.414l-2.586 2.586"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/><path d="m5 14 4 4"/><path d="m5 21-2-2"/><path d="M7.5 16.5 4 20"/>',
  card:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v0"/><path d="M12 8l1.5 3 3 .4-2.2 2.1.5 3L12 15l-2.8 1.5.5-3-2.2-2.1 3-.4z"/>',
- gavel:'<path d="M13.5 3.5l7 7"/><path d="M10.5 6.5l7 7"/><path d="M12 5l7 7-3 3-7-7z"/><path d="M10 12l-6.5 6.5a1.4 1.4 0 0 0 2 2L12 14"/><path d="M14 21h7"/>',
- upgrade:'<path d="M4 21V11l3 1.5V9l5-4 5 4v3.5l3-1.5v10z"/><path d="M12 18v-7"/><path d="M9 13.5l3-3 3 3"/>',
- handshake:'<path d="M2 11l4-4 4 2 3-2 5 1 4 3"/><path d="M6 7v6l5 5a1.5 1.5 0 0 0 2-2"/><path d="M13 16l1 1a1.5 1.5 0 0 0 2-2l-1-1"/><path d="M15 14l1 1a1.5 1.5 0 0 0 2-2l-4-4"/><path d="M22 10l-4 4"/>'};
-const mi=n=>`<svg class="mi" viewBox="0 0 24 24" aria-hidden="true">${MI[n]||''}</svg>`;
+ upgrade:'<path d="M4 21V11l3 1.5V9l5-4 5 4v3.5l3-1.5v10z"/><path d="M12 18v-7"/><path d="M9 13.5l3-3 3 3"/>'};
+const MIC={};
+const mi=n=>{let h=MIC[n];if(h===undefined){h=MIC[n]=(MI[n]||'').replace(/<(path|circle|ellipse|rect|line|polyline|polygon)\b/g,'<$1 pathLength="1"');}return `<svg class="mi" data-ic="${n}" viewBox="0 0 24 24" aria-hidden="true">${h}</svg>`;};
 const THEMES=[['coast','Costa','linear-gradient(135deg,#2a7893,#0c2c3d)'],['forest','Bosque','linear-gradient(135deg,#3f9a78,#0d3327)'],['snow','Nevado','linear-gradient(135deg,#a6d4ee,#27536f)'],['dusk','Atardecer','linear-gradient(135deg,#cf7d63,#2e2040)']];
 let THEME='coast';try{THEME=localStorage.getItem('ta-theme')||'coast';}catch(e){}
 const OPT={chat:true,alert:true,vib:true,notif:false,big:false,hc:false};
@@ -6175,10 +6243,6 @@ y pasó de|and went from|e passou de
 · jugó|· played|· jogou
 ¿A quién robas?|Whom do you steal from?|De quem você rouba?
 ¿Cómo te llamas?|What is your name?|Qual é o seu nome?
-⛏️ Más productivo|⛏️ Most productive|⛏️ Mais produtivo
-🏗️ Más constructor|🏗️ Top builder|🏗️ Maior construtor
-😵 El más robado|😵 Most robbed|😵 O mais roubado
-🛡️ Más guardias|🛡️ Most guards|🛡️ Mais guardas
 Elige cómo quieres jugar.|Choose how you want to play.|Escolha como você quer jogar.
 Elige cómo quieres|Choose how you want to|Escolha como você quer
 Comercio entre jugadores activado (los rivales también te hacen ofertas).|Trading between players enabled (rivals also make you offers).|Comércio entre jogadores ativado (os rivais também fazem ofertas a você).
@@ -6344,6 +6408,7 @@ Más robado|Most robbed|Mais roubado
 Más productivo|Most productive|Mais produtivo
 Más constructor|Top builder|Maior construtor
 Más guardias|Most guards|Mais guardas
+El más robado|Most robbed|O mais roubado
 Producción|Production|Produção
 Robó|Stole|Roubou
 Le robaron|Were robbed|Foi roubado
@@ -7972,7 +8037,7 @@ const CHAT={log:[],unread:0,wasMine:false,sent:0,quick:['👍','🙌','😮','�
 function chatInit(){
   if($('#chatbtn'))return;
   const mk=(t,id,c)=>{const e=document.createElement(t);if(id)e.id=id;if(c)e.className=c;return e;};
-  const btn=mk('button','chatbtn');btn.type='button';btn.setAttribute('aria-label','Chat de la sala');btn.append('💬');const bd=mk('span',null,'bd');bd.id='chatbd';btn.append(bd);
+  const btn=mk('button','chatbtn');btn.type='button';btn.setAttribute('aria-label','Chat de la sala');btn.insertAdjacentHTML('beforeend',mi('chat'));const bd=mk('span',null,'bd');bd.id='chatbd';btn.append(bd);
   btn.onclick=()=>chatToggle();document.body.append(btn);
   const rb=mk('div','reactbar');rb.setAttribute('role','group');rb.setAttribute('aria-label','Reacciones');
   REACT.slice(0,4).forEach(w=>{const b=mk('button',null,'rb');b.type='button';b.textContent=w;b.setAttribute('aria-label','Reacción '+w);b.onclick=()=>{netChatSend(w);reactOpen(false);};rb.append(b);});
@@ -8211,7 +8276,7 @@ function showMenu(){
    ${aside}
    <footer class="fjfoot">
     ${isStandalone()?'':`<button class="fjinst" onclick="installApp()"><span class="fjinh" aria-hidden="true">${mi('install')}</span><span class="fjint"><b>Instalar app</b><small>Pantalla completa y sin conexión</small></span></button>`}
-    <span class="fjver"><span>v${APPVER} · versión de prueba de diseño</span></span>
+    <span class="fjver"><span>v${APPVER} · versión de prueba de diseño · <a href="/licencias/lucide.txt" target="_blank" rel="noopener">Iconos Lucide</a></span></span>
    </footer>
   </div>
   <nav class="fjtabs" aria-label="Secciones"><button onclick="showProgress()">${mi('trophy')}<span>Progreso</span></button><button onclick="showSettings('board')">${mi('gear')}<span>Ajustes</span></button></nav>`;
@@ -8333,7 +8398,7 @@ function prgSummary(){
    </div><div>${fjH('Tu camino')}
    <div class="pgrow"><div><b>Campaña</b><small>${cd} de ${CAMP.length} misiones</small></div>${bar(cd,CAMP.length)}<button class="fjbtn" onclick="showCampaign()">Abrir</button></div>
    <div class="pgrow"><div><b>Logros</b><small>${n} de ${ACH.length} desbloqueados</small></div>${bar(n,ACH.length)}<button class="fjbtn" onclick="showProgress('stats')">Ver</button></div>
-   ${recent.length?`${fjH('Últimos logros')}<div class="pgach">${recent.map(a=>`<div><span class="pgst">★</span><b>${a.n}</b><small>${a.d}</small></div>`).join('')}</div>`:''}
+   ${recent.length?`${fjH('Últimos logros')}<div class="pgach">${recent.map(a=>`<div><span class="pgst">${mi('star')}</span><b>${a.n}</b><small>${a.d}</small></div>`).join('')}</div>`:''}
    ${isStandalone()?'':`${fjH('Aplicación')}${fjRow('Instalar app',`<button class="fjbtn" onclick="installApp()">Instalar</button>`,'Juega a pantalla completa y sin conexión.')}`}</div></div>`;
 }
 function showProgress(tab){

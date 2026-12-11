@@ -1,0 +1,49 @@
+/* Animaciones de iconos (una vez al pasar el cursor, enfocar o tocar). Ideas tomadas de "Icons in motion" (Lucide, ISC). */
+.mi{transform-box:view-box;transform-origin:50% 50%}
+.cmi .mi,[onclick="togglePside()"] .mi,#chatbtn .mi,.shclose .mi{color:currentColor;width:22px;height:22px;margin:0}
+.shclose .mi{width:18px;height:18px}
+.ach .mi,.evchip b .mi,.pgach .mi,small .mi,.aw .mi{width:15px;height:15px;display:inline-block;vertical-align:-3px;margin-right:5px}
+.ac.on .mi{fill:currentColor;color:#F0A64A}.ac:not(.on) .mi{color:#4E6A7A}
+.pgst .mi{width:14px;height:14px;fill:#F0A64A;color:#F0A64A;margin:0}
+.evchip b .mi{color:#F0A64A}
+@keyframes miRock{0%,100%{transform:rotate(0)}25%{transform:rotate(-20deg)}50%{transform:rotate(16deg)}75%{transform:rotate(-8deg)}}
+@keyframes miSpin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+@keyframes miTurn{0%{transform:rotate(0) scale(1)}50%{transform:rotate(60deg) scale(1.15)}100%{transform:rotate(90deg) scale(1)}}
+@keyframes miHit{0%,100%{transform:rotate(0)}30%{transform:rotate(-30deg)}55%{transform:rotate(12deg)}78%{transform:rotate(-4deg)}}
+@keyframes miRing{0%,100%{transform:rotate(0)}12%{transform:rotate(-14deg)}28%{transform:rotate(12deg)}44%{transform:rotate(-9deg)}60%{transform:rotate(6deg)}76%{transform:rotate(-3deg)}}
+@keyframes miPop{0%,100%{transform:scale(1)}40%{transform:scale(1.22)}65%{transform:scale(.94)}}
+@keyframes miHop{0%,100%{transform:translateY(0)}30%{transform:translateY(-3px)}55%{transform:translateY(0)}72%{transform:translateY(-1.2px)}}
+@keyframes miLift{0%,100%{transform:translateY(0) rotate(0)}35%{transform:translateY(-2.5px) rotate(-6deg)}70%{transform:translateY(0) rotate(2deg)}}
+@keyframes miTwinkle{0%,100%{transform:scale(1) rotate(0)}30%{transform:scale(.78) rotate(-18deg)}62%{transform:scale(1.18) rotate(10deg)}}
+@keyframes miRight{0%,100%{transform:translateX(0)}40%{transform:translateX(3.5px)}60%{transform:translateX(-1px)}80%{transform:translateX(1px)}}
+@keyframes miDown{0%,100%{transform:translateY(0)}40%{transform:translateY(3px)}60%{transform:translateY(-1px)}80%{transform:translateY(1px)}}
+@keyframes miSway{0%,100%{transform:rotate(0)}30%{transform:rotate(-8deg)}70%{transform:rotate(7deg)}}
+@keyframes miWave{0%,100%{transform:rotate(0)}25%{transform:rotate(7deg)}55%{transform:rotate(-6deg)}80%{transform:rotate(3deg)}}
+@keyframes miDraw{0%{stroke-dashoffset:1.02}100%{stroke-dashoffset:0}}
+@keyframes miFlash{0%,100%{transform:scale(1);opacity:1}25%{opacity:.35}45%{transform:scale(1.2);opacity:1}}
+@keyframes miTick{0%{transform:rotate(0)}100%{transform:rotate(30deg)}}
+@keyframes miDrift{0%,100%{transform:translateX(0)}35%{transform:translateX(-3px)}70%{transform:translateX(3px)}}
+@keyframes miIdle{0%,18%,100%{transform:rotate(0)}3%{transform:rotate(-22deg)}7%{transform:rotate(18deg)}11%{transform:rotate(-10deg)}15%{transform:rotate(5deg)}}
+@media (prefers-reduced-motion:no-preference){
+ :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi{animation-duration:.7s;animation-timing-function:cubic-bezier(.3,.7,.3,1);animation-fill-mode:both}
+ :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=dice],[data-ic=skull],[data-ic=swords],[data-ic=chat],[data-ic=thief],[data-ic=card]){animation-name:miRock}
+ :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=hammer],[data-ic=gavel],[data-ic=pickaxe]){animation-name:miHit;transform-origin:20% 85%}
+ :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=gear],[data-ic=plus],[data-ic=close],[data-ic=palette]){animation-name:miTurn}
+ :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=sun],[data-ic=snow]){animation-name:miSpin;animation-duration:1.2s}
+ :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi[data-ic=bell]{animation-name:miRing;transform-origin:50% 8%}
+ :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=users],[data-ic=party],[data-ic=check],[data-ic=cal],[data-ic=book],[data-ic=shield],[data-ic=menu],[data-ic=list]){animation-name:miPop}
+ :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=coins],[data-ic=castle],[data-ic=home]){animation-name:miHop}
+ :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=trophy],[data-ic=crown],[data-ic=upgrade]){animation-name:miLift}
+ :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=star],[data-ic=sparkle]){animation-name:miTwinkle}
+ :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=play],[data-ic=door]){animation-name:miRight}
+ :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=install],[data-ic=chev]){animation-name:miDown}
+ :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=swap],[data-ic=map],[data-ic=handshake]){animation-name:miDrift}
+ :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=wheat]){animation-name:miSway;transform-origin:50% 100%}
+ :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=ship]){animation-name:miSway;transform-origin:50% 85%}
+ :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi[data-ic=flag]{animation-name:miWave;transform-origin:18% 95%}
+ :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi[data-ic=bolt]{animation-name:miFlash}
+ :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi[data-ic=timer]{animation-name:miTick}
+ :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi[data-ic=route] *{stroke-dasharray:1 2;animation:miDraw .8s ease-out both}
+ /* la acción pendiente del turno llama la atención sola, de a poco */
+ .btn.primary.mpri:not(:disabled):not(.wait) .mi[data-ic=dice],.btn.primary.actb:not(:disabled) .mi[data-ic=dice]{animation:miIdle 4.5s ease-in-out 1.2s infinite}
+}
