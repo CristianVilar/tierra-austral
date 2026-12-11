@@ -1740,6 +1740,32 @@ html body:not(.zz) #reactbar .rb{border-radius:0!important}
  html body:not(.zz) #pchips .pct u{display:grid;place-items:center;width:20px;height:20px;padding:0;background:rgba(240,166,74,.16);border:0;color:#F0A64A;border-radius:0}
  html body:not(.zz) #pchips .pct u span{display:none}
  html body:not(.zz) #pchips .pct u .mi,html body:not(.zz) #pchips .pct u svg{width:13px;height:13px}}
+/* ---------- teléfono: puntos con la tipografía Fiordo y marcas del Mayor sendero / Mayor guardia ---------- */
+.pcmk{display:none}
+@media (max-width:760px){
+ html body:not(.zz) #pchips.badge .pc{position:relative;background:rgba(8,19,28,.9)}
+ html body:not(.zz) #pchips.badge .pc>b{font:800 23px/1 var(--fj-d,'Big Shoulders Display'),sans-serif!important;letter-spacing:.02em;color:#EEF4F6;font-variant-numeric:tabular-nums;text-shadow:0 2px 8px rgba(0,0,0,.45)}
+ html body:not(.zz) #pchips.badge .pc>b em{display:none}
+ html body:not(.zz) #pchips.badge:not(.mini) .pc.cur{background:linear-gradient(100deg,color-mix(in srgb,var(--pc) 30%,#0b1a24) 0,#0b1a24 72%)!important;box-shadow:inset 0 0 0 1px rgba(240,166,74,.7),0 6px 18px rgba(0,0,0,.35);grid-template-columns:auto auto minmax(0,1fr)!important;grid-template-areas:"av nm nm" "av pt mk"!important;column-gap:6px!important;row-gap:2px;padding:6px 6px 4px 6px!important;align-content:center}
+ html body:not(.zz) #pchips.badge:not(.mini) .pc.cur .pav{width:26px!important;height:30px!important}
+ html body:not(.zz) #pchips.badge:not(.mini) .pc.cur small{display:block!important;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:800 12.5px/1.15 var(--fj-d,'Big Shoulders Display'),sans-serif!important;letter-spacing:.02em;text-transform:uppercase;color:#EEF4F6!important;align-self:end;overflow:visible}
+ html body:not(.zz) #pchips.badge:not(.mini) .pc.cur>b{display:flex;align-items:baseline;gap:5px;font-size:23px!important;line-height:.9}
+ html body:not(.zz) #pchips.badge:not(.mini) .pc.cur>b em{display:inline;font:700 9px/1 var(--fj-b,'Instrument Sans'),sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#8FA9B8}
+ html body:not(.zz) #pchips.badge .pcbar{display:block;position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(169,216,232,.1)}
+ html body:not(.zz) #pchips.badge .pcbar i{display:block;height:100%;background:linear-gradient(90deg,var(--pc),color-mix(in srgb,var(--pc) 60%,#fff));transition:width .6s cubic-bezier(.2,.8,.2,1)}
+ /* marcas: abajo a la derecha de la tarjeta de quien juega; esquina superior en las demás insignias */
+ html body:not(.zz) #pchips.badge .pcmk{display:flex;flex-direction:column;gap:2px;position:absolute;top:3px;right:1px;pointer-events:none;z-index:2}
+ html body:not(.zz) #pchips.badge .mk{display:inline-flex;align-items:center;justify-content:center;gap:2px;height:13px;min-width:13px;padding:0 2px;background:#F0A64A;color:#08131C;box-shadow:0 2px 6px rgba(0,0,0,.4);font-style:normal}
+ html body:not(.zz) #pchips.badge .mk .mi{width:10px;height:10px;color:#08131C;stroke-width:2.6}
+ html body:not(.zz) #pchips.badge .mk em{font:900 11px/1 var(--fj-d,'Big Shoulders Display'),sans-serif;font-style:normal}
+ html body:not(.zz) #pchips.badge.tiny .mk em,html body:not(.zz) #pchips.badge.mini .mk em{display:none}
+ html body:not(.zz) #pchips.badge.tiny .mk,html body:not(.zz) #pchips.badge.mini .mk{height:12px;min-width:12px;padding:0 1px}
+ html body:not(.zz) #pchips.badge:not(.mini) .pc.cur .pcmk{position:static;margin:0;flex-direction:row;gap:3px;grid-area:mk;justify-content:flex-start;align-self:end;padding-bottom:1px}
+ html body:not(.zz) #pchips.badge:not(.mini) .pc.cur .mk{height:16px;min-width:16px;padding:0 3px}
+ html body:not(.zz) #pchips.badge:not(.mini) .pc.cur .mk .mi{width:11px;height:11px}
+  html body:not(.zz) #pchips.badge .mk.new{animation:phtIn .35s cubic-bezier(.2,.8,.2,1)}
+}
+@media (max-width:760px) and (prefers-reduced-motion:reduce){html body #pchips .mk.new{animation:none}}
 html body:not(.zz) .side #sec-dev.devempty{padding-top:12px!important;padding-bottom:12px!important}
 html body:not(.zz) .side #sec-dev.devempty h3{margin:0;display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:17px!important}
 html body:not(.zz) .side #sec-dev.devempty h3 small{font:500 12.5px var(--font-body);letter-spacing:0;text-transform:none;color:#6F8D9E}
@@ -4435,8 +4461,9 @@ function chipXtra(p,mine,cur,ln,pts){
   const ph=-(performance.now()%1200)|0,nw=k=>{const o=CHIPTAB[p.id]||{};return o[k]?'':' new';};
   const left=cur?`<span class="pht cur${nw('t'+mine)}">${mine?'Tu turno':`Turno de ${esc(p.name)}<i class="dots"><i style="animation-delay:${ph}ms"></i><i style="animation-delay:${ph+200}ms"></i><i style="animation-delay:${ph+400}ms"></i></i>`}</span>`:'';
   const right=[G.lr===p.id?`<span class="pht aw${nw('lr')}">${mi('route')}Mayor sendero<em>+2</em></span>`:'',G.la===p.id?`<span class="pht aw${nw('la')}">${mi('shield')}Mayor guardia<em>+2</em></span>`:''].join('');
+  const mk=[G.lr===p.id?`<i class="mk lr${nw('lr')}" title="Mayor sendero: +2 puntos" role="img" aria-label="Mayor sendero: +2 puntos">${mi('route')}<em>+2</em></i>`:'',G.la===p.id?`<i class="mk la${nw('la')}" title="Mayor guardia: +2 puntos" role="img" aria-label="Mayor guardia: +2 puntos">${mi('shield')}<em>+2</em></i>`:''].join('');
   CHIPTAB[p.id]={['t'+mine]:cur,lr:G.lr===p.id,la:G.la===p.id};
-  return `<span class="pcbar" aria-hidden="true"><i style="width:${pct}%"></i></span>${left?`<span class="pchang">${left}</span>`:''}${right?`<span class="pchang r">${right}</span>`:''}`;
+  return `${mk?`<span class="pcmk">${mk}</span>`:''}<span class="pcbar" aria-hidden="true"><i style="width:${pct}%"></i></span>${left?`<span class="pchang">${left}</span>`:''}${right?`<span class="pchang r">${right}</span>`:''}`;
 }
 /* con muchas tarjetas angostas se usa la disposición en dos filas (.tight); se recalcula al cambiar el ancho */
 function chipFit(){const el=$('#pchips');if(!el)return;const n=el.children.length;if(!n){el.classList.remove('tight','tiny');return;}
@@ -6408,6 +6435,8 @@ Más robado|Most robbed|Mais roubado
 Más productivo|Most productive|Mais produtivo
 Más constructor|Top builder|Maior construtor
 Más guardias|Most guards|Mais guardas
+Mayor sendero|Longest trail|Trilha mais longa
+Mayor guardia|Largest guard|Maior guarda
 El más robado|Most robbed|O mais roubado
 Producción|Production|Produção
 Robó|Stole|Roubou
