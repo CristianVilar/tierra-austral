@@ -239,3 +239,7 @@ html body:not(.zz).msgdock #msg:not(.blank){position:fixed!important;left:var(--
 .rmod{display:inline-flex;align-items:center;gap:5px;padding:3px 7px 3px 5px;border:1px solid rgba(169,216,232,.35);font:600 12px/1.1 var(--fj-b,system-ui);color:#CFE3EC}
 .rmod .mi{width:14px;height:14px;margin:0;color:#A9D8E8}
 @media (max-width:760px){#evhud{max-width:calc(100vw - 16px)}.evb{font-size:12px;padding:3px 6px 3px 5px}.evb b{display:none}.evb em{font-size:10px}}
+.evleg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;pointer-events:auto}.evleg .evb{cursor:help}
+.cpev,.fjev{margin-top:12px}.cpev>small,.fjev>small{display:block;font:700 11px/1 var(--fj-b,system-ui);letter-spacing:.12em;text-transform:uppercase;color:#8FA9B8}
+.fjrl b .mi,.cpvars .mi{width:16px;height:16px;margin:0 6px 0 0;vertical-align:-3px;color:#F0A64A;display:inline-block}
+.cpvars span{display:inline-flex;align-items:center}

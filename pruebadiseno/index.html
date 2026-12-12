@@ -958,6 +958,10 @@ button[onclick="uiRoll()"]:not(:disabled){animation:rollpulse 1.6s ease-in-out i
  .btn.primary.mpri:not(:disabled):not(.wait) .mi[data-ic=dice],.btn.primary.actb:not(:disabled) .mi[data-ic=dice]{animation:miIdle 4.5s ease-in-out 1.2s infinite}
 }
 /*/ICONANIM*/
+.evleg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;pointer-events:auto}.evleg .evb{cursor:help}
+.cpev,.fjev{margin-top:12px}.cpev>small,.fjev>small{display:block;font:700 11px/1 var(--fj-b,system-ui);letter-spacing:.12em;text-transform:uppercase;color:#8FA9B8}
+.fjrl b .mi,.cpvars .mi{width:16px;height:16px;margin:0 6px 0 0;vertical-align:-3px;color:#F0A64A;display:inline-block}
+.cpvars span{display:inline-flex;align-items:center}
 /* ---------- eventos y modalidades con ícono ---------- */
 .evchip.ev b{display:flex;align-items:center;gap:6px}.evchip.ev b .mi{margin:0;width:18px;height:18px}
 .evchip.ev.hielo{border-color:#A9D8E8}.evchip.ev.hielo b,.evchip.ev.hielo b .mi{color:#A9D8E8}
@@ -3084,6 +3088,11 @@ const EVW=[
 /* Cada evento tiene su ícono y su tono: malo (ámbar), bueno (aurora) o hielo (frío). Se usa igual en el aviso, el panel, la barra superior y el mapa. */
 const EVI={sequia:['sun','mal'],cosecha:['sprout','bien'],mercado:['store','bien'],obras:['hardhat','bien'],temporal:['storm','mal'],impuesto:['tax','mal'],ayuda:['aid','bien'],festival:['party2','bien'],puma:['paw','mal'],helada:['snow','hielo'],crecida:['waves','bien'],ventisca:['wind','hielo']};
 const evIc=id=>mi((EVI[id]||['wx'])[0]),evTone=id=>(EVI[id]||[0,'mal'])[1];
+const MODIC={'Eventos':'bell','Clima':'wx','Clima extendido':'wx','Islas lejanas':'ship','Mejoras de ciudad':'upgrade','Facciones':'crown','Misiones secretas':'flag','Subasta':'gavel','Tierras salvajes':'paw','Rivales con personalidad':'users','Sin puertos':'anchor'};
+function evLegend(r){
+  const ids=EVN.filter(e=>!e.needExp||r.expansion).concat(r.wx?EVW:[]);
+  return `<div class="evleg">${ids.map(e=>`<span class="evb ${evTone(e.id)}" title="${e.d('un recurso').replace(/"/g,'&quot;')}">${evIc(e.id)}<b>${e.n}</b></span>`).join('')}</div>`;
+}
 const evLeft=e=>Math.max(1,Math.ceil((e.until-G.turn)/G.n));
 const evA=id=>(G.ev||[]).find(e=>e.id===id&&e.until>G.turn);
 const costOf=(k,pid)=>(k==='road'&&(evA('obras')||(pid!=null&&fac(pid)==='con')))?{wood:1}:COST[k];
@@ -4450,7 +4459,7 @@ function placeDice(){const d=document.querySelector('#side .dicecard'),t=$('#dic
 /* visor 3D: copia del estado (otra pestaña lo lee) y, si está abierto encima, se le envía al instante */
 let _s3=0,_s3t=null;
 function ui3d(){
-  const hs=HS(),pid=G.cur,ht=humanTurn(),m=G.mode,hl={k:null,ids:[]},hu=hs>=0?G.players[hs]:null,o={hs,cur:pid,ht,phase:G.phase,mode:m,msg:G.msg||'',hl,exp:!!G.rules.expansion,over:!!G.over,aff:{},cost:{}};
+  const hs=HS(),pid=G.cur,ht=humanTurn(),m=G.mode,hl={k:null,ids:[]},hu=hs>=0?G.players[hs]:null,o={ev:(G.ev||[]).filter(e=>e.until>G.turn).map(e=>({id:e.id,res:e.res||null,tone:evTone(e.id),ic:MI[EVI[e.id][0]]||''})),hs,cur:pid,ht,phase:G.phase,mode:m,msg:G.msg||'',hl,exp:!!G.rules.expansion,over:!!G.over,aff:{},cost:{}};
   if(ht){
     if(m==='setupS'||m==='build-settle'){hl.k='v';hl.ids=legalSettle(pid,m==='setupS');}
     else if(m==='build-city'){hl.k='v';hl.ids=myVerts(pid,'s');}
@@ -4656,7 +4665,7 @@ function variantRulesHTML(){
   if(r.upg)o.push('<h3>Mejoras de ciudad</h3><ul>'+Object.keys(UPGN).map(k=>`<li><b>${UPGN[k].n}</b> (${Object.keys(UPGN[k].cost).map(c=>UPGN[k].cost[c]+' '+RNAME[c]).join(' + ')}): ${UPGN[k].d}</li>`).join('')+'</ul><p>Necesitas al menos un castillo.</p>');
   if(r.auc)o.push('<h3>Subasta</h3><p>Una vez por ronda hay un lote. Cada jugador ofrece de 0 a 4 cartas en secreto durante su turno; al terminar la ronda gana la oferta más alta (empate: menos puntos), que paga esas cartas de sus montones más grandes.</p>');
   if(r.wild)o.push('<h3>Tierras salvajes</h3><p>Los hexágonos con marco dorado producen el doble, pero cada vez que dan recursos las fieras se llevan 1 carta al azar a quien los cosechó.</p>');
-  if(r.wx&&r.events)o.push('<h3>Clima</h3><p>Helada: un recurso no produce durante 2 rondas. Crecida: un recurso produce el doble una ronda. Ventisca: los puertos no valen una ronda.</p>');
+  if(r.wx&&r.events)o.push('<h3>'+mi('wx')+'Clima</h3><p>Helada: un recurso no produce durante 2 rondas. Crecida: un recurso produce el doble una ronda. Ventisca: los puertos no valen una ronda.</p>'+evLegend(r));
   return o.join('');
 }
 const TMOPT=[];for(let t=15;t<=80;t+=5)TMOPT.push(t);
@@ -4800,8 +4809,9 @@ function showStart(){
      ${chk('r-pers','Rivales con personalidad','Comerciante, Agresivo o Constructor.')}
      ${chk('r-teams','Equipos 2 contra 2','Solo con 4 jugadores: te juntas con quien juega frente a ti.')}
      <h3 class="fjh">Eventos</h3>
-     <label class="chk fjr"><input id="r-ev" type="checkbox"><span class="fjrl"><b>Eventos</b><small>Cada <select id="r-evn" aria-label="Frecuencia de eventos">${num(1,6,3)}</select> rondas ocurre algo inesperado.</small></span></label>
-     ${chk('r-wx','Clima extendido','Helada, Crecida y Ventisca se suman a los eventos.')}
+     <label class="chk fjr"><input id="r-ev" type="checkbox"><span class="fjrl"><b>${mi('bell')}Eventos</b><small>Cada <select id="r-evn" aria-label="Frecuencia de eventos">${num(1,6,3)}</select> rondas ocurre algo inesperado.</small></span></label>
+     ${chk('r-wx',mi('wx')+'Clima extendido','Helada, Crecida y Ventisca se suman a los eventos.')}
+     <div class="fjev"><small>Así se ve cada evento durante la partida</small>${evLegend({expansion:true,wx:true})}</div>
     </div></div>
    </div>
    <aside class="fjnga" aria-label="Vista previa">
@@ -5276,7 +5286,8 @@ function cpMissionDetail(i,c){
   return `<div class="cpd" style="--d:${i}">
     <span class="cpdn">Misión ${i+1}</span><h3>${esc(m.n)}</h3><p>${esc(m.d)}</p>
     <dl class="cpst"><div><dt>Meta</dt><dd>${r.target||10}<small> puntos</small></dd></div><div><dt>Rivales</dt><dd>${m.bots}<small> ${ds.join(' y ')}</small></dd></div><div><dt>Mapa</dt><dd class="sm">${esc(mp)}</dd></div>${done?`<div><dt>Tu mejor marca</dt><dd>${c.best[i]}<small> rondas</small></dd></div>`:''}</dl>
-    ${vars.length?`<div class="cpvars">${vars.map(v=>`<span>${v}</span>`).join('')}</div>`:''}
+    ${vars.length?`<div class="cpvars">${vars.map(v=>`<span>${MODIC[v]?mi(MODIC[v]):''}${v}</span>`).join('')}</div>`:''}
+    ${r.events||r.wx?`<div class="cpev"><small>Eventos que pueden ocurrir</small>${evLegend(r)}</div>`:''}
     <div class="cpgo">${open?`<button class="btn primary cpplay" onclick="startCampaign(${i})">${done?'Repetir misión':'Jugar misión'}</button>`:`<span class="cplocked">${cpLock}Gana la misión anterior para desbloquearla.</span>`}</div></div>`;
 }
 function showCampaign(ch,sel){
@@ -5992,6 +6003,11 @@ Ningún evento activo.|No active event.|Nenhum evento ativo.
 Temporal|Storm|Temporal
 Clima y eventos|Weather and events|Clima e eventos
 Meta de la partida|Match goal|Meta da partida
+Eventos que pueden ocurrir|Events that may occur|Eventos que podem ocorrer
+Así se ve cada evento durante la partida|How each event looks during the game|Como cada evento aparece durante a partida
+Eventos que pueden ocurrir|Events that may occur|Eventos que podem ocorrer
+Así se ve cada evento durante la partida|How each event looks during the game|Como cada evento aparece durante a partida
+Islas lejanas|Distant islands|Ilhas distantes
 Rondas restantes:|Rounds left:|Rodadas restantes:
 Navegación|Sailing|Navegação
 Equipos|Teams|Equipes

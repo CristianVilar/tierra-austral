@@ -143,7 +143,7 @@ html.bare #players,html.bare #back2d,html.bare .hud.bot,html.bare #endp,html.bar
   <div><h5>Clima (eventos de partida)</h5><div id="evbar" role="group" aria-label="Eventos climáticos"><button data-e="none" class="on">Despejado</button><button data-e="sequia">☀ Sequía</button><button data-e="temporal">⛈ Temporal</button><button data-e="helada">❄ Helada</button><button data-e="crecida">🌊 Crecida</button><button data-e="ventisca">🌨 Ventisca</button><button data-e="cosecha">🌾 Cosecha</button><button data-e="festival">🎉 Festival</button></div></div>
   <div class="row"><button class="pill" id="q" aria-label="Calidad gráfica">Calidad: …</button><button class="pill" id="cam">⌖ Centrar cámara</button><button class="pill" id="isl">🏝 Ver isla aparte</button></div>
 </div>
-<div id="hint">Arrastra para girar · pellizca para acercar · toca un terreno</div>
+<div id="hint">Arrastra para girar · clic derecho para mover · rueda o pellizco para acercar</div>
 <div id="fps"></div>
 <div id="toast"></div>
 <div id="tip"></div>
@@ -5163,9 +5163,17 @@ MK.STYB=null;return {t:{...mk({en:H.en,es:H.es,fr:H.fr,de:H.de,def:H.def},.082),
 
 /* ---------- cámara ---------- */
 const controls=new OrbitControls(camera,canvas);window.__ctl=controls;
-controls.enablePan=false;controls.enableDamping=true;controls.dampingFactor=.08;controls.rotateSpeed=.6;controls.zoomSpeed=.8;controls.minPolarAngle=.35;controls.maxPolarAngle=1.18;
+controls.enablePan=true;controls.screenSpacePanning=false;controls.panSpeed=.9;controls.mouseButtons={LEFT:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN};controls.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_PAN};controls.enableDamping=true;controls.dampingFactor=.08;controls.rotateSpeed=.6;controls.zoomSpeed=.8;controls.minPolarAngle=.35;controls.maxPolarAngle=1.18;
 controls.target.set(LV?BB.cx:(ARCH?1.75:0),0,LV?BB.cz+.1:.1);
 let fit=24;
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+/* el punto de vista no puede alejarse del tablero */
+const HOME=new THREE.Vector3(LV?BB.cx:(ARCH?1.75:0),0,LV?BB.cz+.1:.1);
+controls.addEventListener('change',()=>{
+  const lx=LV?BB.hw+1.5:(ARCH?6:4.5),lz=LV?BB.hh+1.5:(ARCH?4.2:4.2),t=controls.target;
+  const nx=Math.min(HOME.x+lx,Math.max(HOME.x-lx,t.x)),nz=Math.min(HOME.z+lz,Math.max(HOME.z-lz,t.z)),ny=Math.min(.6,Math.max(-.3,t.y));
+  if(nx!==t.x||nz!==t.z||ny!==t.y){const dx=nx-t.x,dz=nz-t.z,dy=ny-t.y;t.x=nx;t.z=nz;t.y=ny;camera.position.x+=dx;camera.position.z+=dz;camera.position.y+=dy;}
+});
 function placeRaft(){if(!diceRaft)return;const portrait=innerWidth/innerHeight<.9;
   if(LV){if(portrait){diceRaft.position.x=BB.cx+1.5;diceRaft.userData.z=BB.cz+BB.hh+2.6;diceRaft.rotation.y=-.1;}else{diceRaft.position.x=BB.cx+BB.hw+2.9;diceRaft.userData.z=BB.cz+1.9;diceRaft.rotation.y=-1.25;}diceRaft.position.z=diceRaft.userData.z;return;}
   if(portrait){diceRaft.position.x=ARCH?3:1.5;diceRaft.userData.z=5.6;diceRaft.rotation.y=-.1;}else{diceRaft.position.x=ARCH?3.5:6.4;diceRaft.userData.z=ARCH?4.9:1.9;diceRaft.rotation.y=ARCH?-.1:-1.25;}diceRaft.position.z=diceRaft.userData.z;}
@@ -5363,9 +5371,9 @@ function screenOf2(el){const r=el.getBoundingClientRect();return[r.left+r.width/
 
 /* toque sobre un terreno */
 const ray=new THREE.Raycaster(),mp=new THREE.Vector2();let down=null,sel=null;
-canvas.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY,performance.now()];});
+canvas.addEventListener('pointerdown',e=>{down=e.button===0?[e.clientX,e.clientY,performance.now()]:null;});
 canvas.addEventListener('pointerup',e=>{
-  if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>8||performance.now()-down[2]>450)return;
+  if(e.button!==0||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>8||performance.now()-down[2]>450)return;
   mp.set(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1);ray.setFromCamera(mp,camera);
   if(hlHits.length){const hh=ray.intersectObjects(hlHits,false)[0];if(hh){cmd('onBoard',hh.object.userData.k,hh.object.userData.id);return;}}
   const hit=ray.intersectObjects([...tileMeshes,...portSprites,...routeHits],false)[0];const tip=$('#tip');
@@ -5482,23 +5490,29 @@ function wxFrame(dt){
 }
 /* marcas sobre los hexágonos afectados (como el símbolo del tablero 2D) */
 const evMarks=[];
-function markTex(kind){
+const MKCOL={mal:'#F0A64A',bien:'#5FE0B0',hielo:'#A9D8E8'};
+function markTex(inner,col){
   const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
-  const col={sun:'#f4a63a',snow:'#8ec9f2',wave:'#4fb3c9',plus:'#7acb5a'}[kind];
-  x.shadowColor='#0008';x.shadowBlur=8;x.fillStyle='#fdf4d8';x.beginPath();x.arc(64,64,54,0,7);x.fill();x.shadowBlur=0;
-  x.strokeStyle=col;x.lineWidth=9;x.beginPath();x.arc(64,64,48,0,7);x.stroke();
-  x.strokeStyle=col;x.fillStyle=col;x.lineWidth=7;x.lineCap='round';
-  if(kind==='sun'){x.beginPath();x.arc(64,64,15,0,7);x.fill();for(let i=0;i<8;i++){const a=i/8*6.283;x.beginPath();x.moveTo(64+Math.cos(a)*25,64+Math.sin(a)*25);x.lineTo(64+Math.cos(a)*35,64+Math.sin(a)*35);x.stroke();}}
-  else if(kind==='snow'){for(let i=0;i<3;i++){const a=i/3*3.1416;x.beginPath();x.moveTo(64-Math.cos(a)*34,64-Math.sin(a)*34);x.lineTo(64+Math.cos(a)*34,64+Math.sin(a)*34);x.stroke();}}
-  else if(kind==='wave'){for(const dy of [-12,8]){x.beginPath();x.moveTo(32,64+dy);for(let k=0;k<=64;k++)x.lineTo(32+k,64+dy+Math.sin(k/64*6.283*2)*7);x.stroke();}}
-  else{x.font='800 54px Cinzel,Georgia,serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle=col;x.fillText('+1',64,68);}
-  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+  const base=()=>{x.clearRect(0,0,128,128);x.shadowColor='#000a';x.shadowBlur=8;x.fillStyle='#08131C';x.beginPath();x.arc(64,64,54,0,7);x.fill();x.shadowBlur=0;x.strokeStyle=col;x.lineWidth=8;x.beginPath();x.arc(64,64,48,0,7);x.stroke();};
+  base();
+  const img=new Image();img.onload=()=>{base();x.drawImage(img,28,28,72,72);t.needsUpdate=true;};
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`);
+  return t;
 }
-function setMarks(kind,res){
-  for(const s of evMarks.splice(0)){scene.remove(s);s.material.map.dispose();s.material.dispose();}
-  if(!kind||!res)return;
-  for(const t of tiles){if(t.type!==res)continue;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:markTex(kind),transparent:true,depthWrite:false}));
-    sp.scale.set(.62,.62,1);sp.position.set(t.x,t.top+1.05,t.z);sp.userData.by=t.x*1.7;scene.add(sp);evMarks.push(sp);}
+function clearMarks(){for(const s of evMarks.splice(0)){scene.remove(s);s.material.map.dispose();s.material.dispose();}}
+function addMarks(inner,col,res){
+  for(const t of tiles){if(t.type!==res)continue;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:markTex(inner,col),transparent:true,depthWrite:false}));
+    sp.scale.set(.62,.62,1);sp.position.set(t.x,t.top+1.05+(evMarks.filter(m=>m.userData.t===t).length)*.55,t.z);sp.userData.by=t.x*1.7;sp.userData.t=t;scene.add(sp);evMarks.push(sp);}
+}
+const MKICON={sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',snow:'<path d="m10 20-1.25-2.5L6 18"/><path d="M10 4 8.75 6.5 6 6"/><path d="m14 20 1.25-2.5L18 18"/><path d="m14 4 1.25 2.5L18 6"/><path d="m17 21-3-6h-4"/><path d="m17 3-3 6 1.5 3"/><path d="M2 12h6.5L10 9"/><path d="m20 10-1.5 2 1.5 2"/><path d="M22 12h-6.5L14 15"/><path d="m4 10 1.5 2L4 14"/><path d="m7 21 3-6-1.5-3"/><path d="m7 3 3 6h4"/>',wave:'<path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>',plus:'<path d="M12 22V9"/><path d="M12 9a4 4 0 0 0-4-4H4v1a4 4 0 0 0 4 4h4"/><path d="M12 12a4 4 0 0 1 4-4h4v1a4 4 0 0 1-4 4h-4"/>'};
+function setMarks(kind,res){clearMarks();if(!kind||!res)return;addMarks(MKICON[kind],MKCOL[{sun:'mal',snow:'hielo',wave:'bien',plus:'bien'}[kind]],res);}
+/* eventos reales de la partida (llegan desde el tablero 2D) */
+let evLiveKey='';
+function liveEvents(list){
+  list=list||[];const key=JSON.stringify(list.map(e=>[e.id,e.res]));if(key===evLiveKey)return;evLiveKey=key;
+  for(const k in WX.tgt)WX.tgt[k]=0;clearMarks();
+  for(const e of list){if(e.id in WX.tgt)WX.tgt[e.id]=1;if(e.res&&e.ic)addMarks(e.ic,MKCOL[e.tone]||MKCOL.mal,e.res);}
 }
 function setEvent(id){
   for(const k in WX.tgt)WX.tgt[k]=0;
@@ -5846,7 +5860,7 @@ setTimeout(()=>{if(!LV&&chips.wood){setChip('wood',2);setChip('brick',2);setChip
 let topView=false;
 function goCam(r,p,t,done){const from=camera.position.clone(),tg=controls.target.clone();const sph=new THREE.Spherical().setFromVector3(from.clone().sub(tg));
   let dt=t;while(dt-sph.theta>Math.PI)dt-=2*Math.PI;while(dt-sph.theta<-Math.PI)dt+=2*Math.PI;
-  controls.enabled=false;tween(.9,u=>{const e=ease(u);camPlace(lerp(sph.radius,r,e),lerp(sph.phi,p,e),lerp(sph.theta,dt,e));},()=>{controls.enabled=true;if(done)done();controls.update();});}
+  controls.enabled=false;const tg0=controls.target.clone();tween(.9,u=>{const e=ease(u);controls.target.lerpVectors(tg0,HOME,e);camPlace(lerp(sph.radius,r,e),lerp(sph.phi,p,e),lerp(sph.theta,dt,e));},()=>{controls.enabled=true;if(done)done();controls.update();});}
 $('#top3d').onclick=()=>{
   if(intro||!controls.enabled)return;topView=!topView;$('#top3d').classList.toggle('on',topView);
   $('#top3d').innerHTML=topView?'<b>◐</b><small>Vista 3D</small>':'<b>⌖</b><small>Cenital</small>';$('#hint').style.opacity=0;
@@ -5909,7 +5923,7 @@ function renderLive(){
   }
   const x=sh.querySelector('[data-x]');if(x)x.onclick=()=>{lvSheet=null;renderLive();};
 }
-function applyUI(u){UI=u;setHL(u.hl);renderLive();}
+function applyUI(u){UI=u;setHL(u.hl);liveEvents(u.ev);renderLive();}
 if(LV&&EMBED){
   $('#roll').onclick=()=>{const u=UI;if(!u)return;if((u.mode||'').startsWith('build'))cmd('setMode',u.mode);else if(u.roll)cmd('uiRoll');else if(u.main)cmd('uiEnd');};
   $('#bBuild').onclick=()=>{lvSheet=lvSheet==='build'?null:'build';renderLive();};
