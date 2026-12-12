@@ -962,6 +962,24 @@ button[onclick="uiRoll()"]:not(:disabled){animation:rollpulse 1.6s ease-in-out i
 .cpev,.fjev{margin-top:12px}.cpev>small,.fjev>small{display:block;font:700 11px/1 var(--fj-b,system-ui);letter-spacing:.12em;text-transform:uppercase;color:#8FA9B8}
 .fjrl b .mi,.cpvars .mi{width:16px;height:16px;margin:0 6px 0 0;vertical-align:-3px;color:#F0A64A;display:inline-block}
 .cpvars span{display:inline-flex;align-items:center}
+/* ---------- interruptor Sí / No ---------- */
+.fjsw{all:unset;box-sizing:border-box;position:relative;flex:none;width:46px;height:24px;cursor:pointer;background:#0B1C28;border:1px solid rgba(169,216,232,.4);transition:background .18s,border-color .18s}
+.fjsw i{position:absolute;left:2px;top:2px;width:18px;height:18px;background:#8FA9B8;transition:transform .18s cubic-bezier(.3,.9,.3,1.2),background .18s}
+.fjsw:hover{border-color:#A9D8E8}
+.fjsw:active i{width:22px}
+.fjsw.on{background:rgba(240,166,74,.22);border-color:#F0A64A}
+.fjsw.on i{transform:translateX(22px);background:#F0A64A}.fjsw.on:active i{transform:translateX(18px)}
+.fjsw:focus-visible{outline:2px solid #F0A64A!important;outline-offset:2px}
+.fjsr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.fjck{display:inline-flex;flex:none}.fjck.off{opacity:.35;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.fjsw,.fjsw i{transition:none}}
+/* ---------- cartas de comercio ---------- */
+.tcard{position:fixed;z-index:72;width:32px;height:44px;display:grid;place-items:center;background:linear-gradient(160deg,#16303f,#0B1C28);border:2px solid var(--rc,#F0A64A);box-shadow:0 6px 14px rgba(0,0,0,.55),0 0 12px color-mix(in srgb,var(--rc,#F0A64A) 55%,transparent);pointer-events:none;will-change:transform}
+.tcard svg{display:block;margin:0}
+.tcard em{position:absolute;right:-8px;top:-9px;font:800 11px/1 var(--fj-b,system-ui);font-style:normal;color:#08131C;background:var(--rc,#F0A64A);padding:2px 4px}
+@keyframes rcvPulse{0%{box-shadow:0 0 0 0 rgba(95,224,176,.8)}100%{box-shadow:0 0 0 14px rgba(95,224,176,0)}}
+.pc.rcv{animation:rcvPulse .7s ease-out}
+@media (prefers-reduced-motion:reduce){.pc.rcv{animation:none;outline:2px solid #5FE0B0}}
 /* ---------- detalles finos de interfaz ---------- */
 html body{font-variant-numeric:tabular-nums}
 html body :is(h1,h2,h3,.fjh){text-wrap:balance}html body :is(p,small,li,.hintp){text-wrap:pretty}
@@ -3683,6 +3701,31 @@ function tradeValid(o){
 function applyTrade(o){
   const a=G.players[o.from],b=G.players[o.to];G.undo=null;if(o.from===G.cfg.humanSeat||o.to===G.cfg.humanSeat)G.tr++;
   for(const r of RES){const g=o.give[r]||0,t=o.get[r]||0;a.res[r]+=t-g;b.res[r]+=g-t;}
+  try{tradeFly(o);}catch(e){}
+}
+/* animación breve: las cartas viajan de la tarjeta de un jugador a la del otro */
+function tradeFly(o){
+  setTimeout(()=>{
+    const cs=document.querySelectorAll('#pchips .pc'),A=cs[o.from],B=cs[o.to];if(!A||!B)return;
+    const ra=A.getBoundingClientRect(),rb=B.getBoundingClientRect();if(!ra.width||!rb.width)return;
+    const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,cen=r=>[r.left+r.width/2,r.top+r.height*.6];
+    const pulse=id=>{const c=document.querySelectorAll('#pchips .pc')[id];if(!c)return;c.classList.remove('rcv');void c.offsetWidth;c.classList.add('rcv');setTimeout(()=>c.classList.remove('rcv'),700);};
+    const send=(res,n,r1,r2,to,t0,bend)=>{
+      const [x1,y1]=cen(r1),[x2,y2]=cen(r2),dx=x2-x1,dy=y2-y1,m=Math.min(n,3);
+      for(let k=0;k<m;k++){
+        const el=document.createElement('div');el.className='tcard';el.style.cssText=`left:${x1-16}px;top:${y1-22}px;--rc:${RCOL[res]||'#F0A64A'}`;
+        el.innerHTML=icon(res,22)+(k===0&&n>1?`<em>×${n}</em>`:'');document.body.appendChild(el);
+        const last=k===m-1;
+        if(calm||!el.animate){setTimeout(()=>{el.remove();if(last)pulse(to);},300);continue;}
+        const an=el.animate([{transform:'translate(0,0) rotate(-6deg) scale(.7)',opacity:0},{transform:`translate(${dx*.12}px,${dy*.12+bend*.4}px) rotate(-3deg) scale(1)`,opacity:1,offset:.15},{transform:`translate(${dx*.55}px,${dy*.55+bend}px) rotate(6deg) scale(1.12)`,opacity:1,offset:.55},{transform:`translate(${dx}px,${dy}px) rotate(0) scale(.55)`,opacity:.2}],{duration:720,delay:t0+k*110,easing:'cubic-bezier(.45,.05,.35,1)',fill:'both'});
+        an.onfinish=()=>{el.remove();if(last)pulse(to);};
+      }
+    };
+    for(const r of RES){
+      if(o.give[r])send(r,o.give[r],ra,rb,o.to,0,-46);
+      if(o.get[r])send(r,o.get[r],rb,ra,o.from,260,34);
+    }
+  },70);
 }
 function botDecides(pid,o){ // pid recibe o.give y entrega o.get
   const b=G.players[pid],goal=botGoal(pid),d=diff(pid);
@@ -4818,18 +4861,18 @@ function ngEnhance(root){
   root.querySelectorAll('label.chk input[type=checkbox]:not([data-fj])').forEach(ck=>{
     ck.dataset.fj='1';ck.classList.add('fjhid');
     const lab=ck.closest('label.chk');
-    const w=document.createElement('span');w.className='fjcy fjck';
+    const w=document.createElement('span');w.className='fjck';
     const tg=e=>{e.preventDefault();e.stopPropagation();if(ck.disabled)return;ck.checked=!ck.checked;ck.dispatchEvent(new Event('change',{bubbles:true}));ngSync();};
-    const a=document.createElement('button');a.type='button';a.textContent='‹';a.setAttribute('aria-label','Cambiar');
-    const b=document.createElement('button');b.type='button';b.textContent='›';b.setAttribute('aria-label','Cambiar');
-    const v=document.createElement('b');a.onclick=tg;b.onclick=tg;w.append(a,v,b);lab.append(w);ck._fj=v;ck._fjw=w;
-    lab.addEventListener('click',e=>{if(e.target.closest('select,input,button,.fjcy'))return;e.preventDefault();tg(e);});
+    const sw=document.createElement('button');sw.type='button';sw.className='fjsw';sw.setAttribute('role','switch');sw.setAttribute('aria-checked','false');
+    sw.setAttribute('aria-label',(lab.querySelector('.fjrl b')||lab).textContent.trim());
+    const v=document.createElement('b');v.className='fjsr';sw.innerHTML='<i></i>';sw.append(v);sw.onclick=tg;w.append(sw);lab.append(w);ck._fj=v;ck._fjw=w;
+    lab.addEventListener('click',e=>{if(e.target.closest('select,input,button,.fjcy,.fjck'))return;e.preventDefault();tg(e);});
   });
 }
 function ngSync(){
   const r=document.querySelector('.fjns');if(!r)return;
   r.querySelectorAll('select[data-fj]').forEach(s=>{if(s._fj){s._fj.textContent=ngLabel(s)||(s.id==='df-all'||s.id==='tm-all'?'Igualar a…':'');s._fjw.classList.toggle('off',!!s.disabled);}});
-  r.querySelectorAll('input[type=checkbox][data-fj]').forEach(c=>{if(c._fj){c._fj.textContent=c.checked?'Sí':'No';c._fjw.classList.toggle('yes',c.checked);c._fjw.classList.toggle('off',!!c.disabled);c.closest('label.chk').classList.toggle('dis',!!c.disabled);}});
+  r.querySelectorAll('input[type=checkbox][data-fj]').forEach(c=>{if(c._fj){c._fj.textContent=c.checked?'Sí':'No';c._fjw.classList.toggle('yes',c.checked);{const sw=c._fjw.querySelector('.fjsw');if(sw){sw.classList.toggle('on',c.checked);sw.setAttribute('aria-checked',c.checked);}}c._fjw.classList.toggle('off',!!c.disabled);c.closest('label.chk').classList.toggle('dis',!!c.disabled);}});
   const sv=r.querySelector('.fjngsum');if(sv){const nb=+($('#c-bots')||{}).value||0,sp=$('#c-spec')&&$('#c-spec').checked;
     sv.innerHTML=`<span>${sp?'Solo mirar · 4 rivales':(nb===0?'Sin rivales de la IA':nb+' rival'+(nb>1?'es':''))}</span><span>${$('#c-map')?esc(ngLabel($('#c-map'))):''}</span><span>${$('#r-pts')&&$('#r-pts').checked?($('#r-tgt').value+' puntos'):('Límite de '+($('#r-max')||{}).value+' turnos')}</span>`;}
 }
@@ -8511,7 +8554,8 @@ function fjCyc(lb,opts,i,desc){
   return `<div class="fjr"><div class="fjrl"><b>${lb}</b>${desc?`<small>${desc}</small>`:''}</div><div class="fjcy" role="group" aria-label="${lb}"><button aria-label="Anterior: ${p[0]}" onclick="${p[1]}">‹</button><b aria-live="polite">${opts[i][0]}</b><button aria-label="Siguiente: ${q[0]}" onclick="${q[1]}">›</button></div></div>`;
 }
 const fjRow=(lb,c,desc)=>`<div class="fjr"><div class="fjrl"><b>${lb}</b>${desc?`<small>${desc}</small>`:''}</div><div class="fjrc">${c}</div></div>`;
-const fjYN=(lb,on,fnOn,fnOff,desc)=>fjCyc(lb,[['Sí',fnOn],['No',fnOff]],on?0:1,desc);
+const fjYN=(lb,on,fnOn,fnOff,desc)=>`<div class="fjr"><div class="fjrl"><b>${lb}</b>${desc?`<small>${desc}</small>`:''}</div><button type="button" class="fjsw${on?' on':''}" role="switch" aria-checked="${!!on}" aria-label="${lb}" onclick="fjSwTap(this,function(){${on?fnOff:fnOn}})"><i></i><b class="fjsr">${on?'Sí':'No'}</b></button></div>`;
+function fjSwTap(b,fn){const on=!b.classList.contains('on');b.classList.toggle('on',on);b.setAttribute('aria-checked',on);const r=b.querySelector('.fjsr');if(r)r.textContent=on?'Sí':'No';try{sfx('click',.5)}catch(e){}setTimeout(fn,170);}
 const fjH=t=>`<h3 class="fjh">${t}</h3>`;
 function fjLook(){
   const net=typeof NET!=='undefined'&&NET.role,seat=net?0:Math.min(STYSEAT,5),civ=styOf(seat).t,rnd=!net&&styRnd();
