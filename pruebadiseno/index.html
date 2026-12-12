@@ -460,7 +460,7 @@ body.pboard-open #pboard{display:block;position:fixed;left:8px;right:8px;top:cal
   body.compact .sidecol>.side{display:flex!important;flex-direction:column;gap:10px;height:100%;pointer-events:none}
   body.compact .sidecol>.side>*{pointer-events:auto}
   body.compact .side>section{display:none}
-  body.compact .side>section.clock,body.compact .side>section.dicecard,body.compact .side>#sec-log{display:block;margin:0;background:#0d1a23d9;border:1px solid #ffffff1f;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 8px 24px #0008}
+  body.compact .side>section.clock,body.compact .side>section.rulec,body.compact .side>section.dicecard,body.compact .side>#sec-log{display:block;margin:0;background:#0d1a23d9;border:1px solid #ffffff1f;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 8px 24px #0008}
   body.compact .side>section.clock{display:flex}
   body.compact .side>#sec-log{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
   body.compact .side>#sec-log .logf,body.compact .side>#sec-log>div:last-child{min-height:0}
@@ -958,6 +958,30 @@ button[onclick="uiRoll()"]:not(:disabled){animation:rollpulse 1.6s ease-in-out i
  .btn.primary.mpri:not(:disabled):not(.wait) .mi[data-ic=dice],.btn.primary.actb:not(:disabled) .mi[data-ic=dice]{animation:miIdle 4.5s ease-in-out 1.2s infinite}
 }
 /*/ICONANIM*/
+/* ---------- eventos y modalidades con ícono ---------- */
+.evchip.ev b{display:flex;align-items:center;gap:6px}.evchip.ev b .mi{margin:0;width:18px;height:18px}
+.evchip.ev.hielo{border-color:#A9D8E8}.evchip.ev.hielo b,.evchip.ev.hielo b .mi{color:#A9D8E8}
+.evchip.ev.bien{border-color:#5FE0B0}.evchip.ev.bien b,.evchip.ev.bien b .mi{color:#5FE0B0}
+.evl{margin-left:auto;font:700 11px/1 var(--fj-b,system-ui);letter-spacing:.08em;text-transform:uppercase;color:#9FB8C6;font-style:normal}
+#toast{flex-direction:row!important;align-items:center;gap:12px}#toast .ttx{display:flex;flex-direction:column;gap:2px;min-width:0}
+#toast .tic{display:grid;place-items:center;flex:none;width:42px;height:42px;background:#08131C;border:2px solid var(--accent);font-style:normal}
+#toast .tic .mi{width:26px;height:26px;color:var(--accent);animation:miIdle 2.4s ease-in-out 2}
+#toast.ev.hielo{border-color:#A9D8E8}#toast.ev.hielo .tic{border-color:#A9D8E8}#toast.ev.hielo .tic .mi,#toast.ev.hielo b{color:#A9D8E8}
+#toast.ev.bien{border-color:#5FE0B0}#toast.ev.bien .tic{border-color:#5FE0B0}#toast.ev.bien .tic .mi,#toast.ev.bien b{color:#5FE0B0}
+#evhud{position:fixed;z-index:6;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:min(60vw,640px);pointer-events:none}
+.evb{display:inline-flex;align-items:center;gap:6px;padding:4px 8px 4px 6px;background:rgba(8,19,28,.92);border:1px solid #F0A64A;color:#F0A64A;font:800 13px/1 var(--fj-d,'Big Shoulders Display'),sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.evb .mi{width:16px;height:16px;margin:0;color:inherit}.evb b{font:inherit;color:#EEF4F6}
+.evb{--ec:#F0A64A}.evb.hielo{--ec:#A9D8E8;border-color:#A9D8E8;color:#A9D8E8}.evb.bien{--ec:#5FE0B0;border-color:#5FE0B0;color:#5FE0B0}
+.evb em{font:700 11px/1 var(--fj-b,system-ui);font-style:normal;background:var(--ec);color:#08131C;padding:2px 5px;letter-spacing:0}
+.rulec{padding:10px 12px!important}
+.rgoal{display:flex;align-items:baseline;gap:6px;font:700 12px/1 var(--fj-b,system-ui);letter-spacing:.1em;text-transform:uppercase;color:#9FB8C6}
+.rgoal .mi{width:16px;height:16px;align-self:center;color:#F0A64A;margin:0}
+.rgoal b{font:800 26px/1 var(--fj-d,'Big Shoulders Display'),sans-serif;color:#EEF4F6;letter-spacing:.02em}
+.rmods{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.rmod{display:inline-flex;align-items:center;gap:5px;padding:3px 7px 3px 5px;border:1px solid rgba(169,216,232,.35);font:600 12px/1.1 var(--fj-b,system-ui);color:#CFE3EC}
+.rmod .mi{width:14px;height:14px;margin:0;color:#A9D8E8}
+@media (max-width:760px){#evhud{max-width:calc(100vw - 16px)}.evb{font-size:12px;padding:3px 6px 3px 5px}.evb b{display:none}.evb em{font-size:10px}}
+
 .welcome{text-align:center;padding:6px 4px}
 .welcome .wl img,.mlogo{display:block;margin:0 auto;width:min(300px,78%);height:auto;filter:drop-shadow(0 8px 18px #0008)}
 .mlogo{width:min(230px,62%);margin:0 auto 6px}
@@ -3057,29 +3081,36 @@ const EVW=[
   {id:'crecida',n:'Crecida',pick:1,d:r=>`Las aguas fertilizan: los hexágonos de ${RNAME[r]} producen el doble esta ronda.`},
   {id:'ventisca',n:'Ventisca',d:()=>'Los puertos no funcionan esta ronda: el banco cobra 4:1 a todos (3:1 con Mercado favorable).'}
 ];
+/* Cada evento tiene su ícono y su tono: malo (ámbar), bueno (aurora) o hielo (frío). Se usa igual en el aviso, el panel, la barra superior y el mapa. */
+const EVI={sequia:['sun','mal'],cosecha:['sprout','bien'],mercado:['store','bien'],obras:['hardhat','bien'],temporal:['storm','mal'],impuesto:['tax','mal'],ayuda:['aid','bien'],festival:['party2','bien'],puma:['paw','mal'],helada:['snow','hielo'],crecida:['waves','bien'],ventisca:['wind','hielo']};
+const evIc=id=>mi((EVI[id]||['wx'])[0]),evTone=id=>(EVI[id]||[0,'mal'])[1];
+const evLeft=e=>Math.max(1,Math.ceil((e.until-G.turn)/G.n));
 const evA=id=>(G.ev||[]).find(e=>e.id===id&&e.until>G.turn);
 const costOf=(k,pid)=>(k==='road'&&(evA('obras')||(pid!=null&&fac(pid)==='con')))?{wood:1}:COST[k];
 function evMark(h){
   if(!G.ev||!G.ev.length||h.type==='desert')return '';
   const f=id=>{const e=evA(id);return e&&e.res===h.type;};
-  const m=f('sequia')?'☀':f('helada')?'❄':f('crecida')?'≈':f('cosecha')?'+1':'';
-  return m?`<text x="${h.x}" y="${h.y+30}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff" stroke="#10181e" stroke-width="2.4" paint-order="stroke" pointer-events="none">${m}</text>`:'';
+  const id=f('sequia')?'sequia':f('helada')?'helada':f('crecida')?'crecida':f('cosecha')?'cosecha':'';
+  if(!id)return '';
+  const col={mal:'#F0A64A',bien:'#5FE0B0',hielo:'#A9D8E8'}[evTone(id)],ic=(EVI[id][0]);
+  return `<g pointer-events="none"><circle cx="${h.x}" cy="${h.y+29}" r="12" fill="#08131C" fill-opacity=".88" stroke="${col}" stroke-width="2"/><svg x="${h.x-8}" y="${h.y+21}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${MI[ic]||''}</svg></g>`;
 }
 function randFromBank(pid,n){
   const p=G.players[pid];let got=0;
   for(let k=0;k<60&&got<n;k++){const r=RES[rnd(5)];if(G.bank[r]>0){G.bank[r]--;p.res[r]++;got++;}}
   return got;
 }
-function showToast(t,d){
+function showToast(t,d,ic,tone){
   const el=document.getElementById('toast');if(!el)return;
-  el.innerHTML=`<b>${t}</b><span>${d}</span>`;el.classList.add('show');
+  el.className=(el.classList.contains('show')?'show ':'')+(tone?'ev '+tone:'');
+  el.innerHTML=`${ic?`<i class="tic">${ic}</i>`:''}<div class="ttx"><b>${t}</b><span>${d}</span></div>`;el.classList.add('show');
   clearTimeout(showToast.t);showToast.t=setTimeout(()=>el.classList.remove('show'),5200);
 }
 function triggerEvent(){
   const pool=EVN.concat(G.rules.wx?EVW:[]).filter(e=>(!e.needExp||G.rules.expansion)&&e.id!==G.evLast),e=pool[rnd(pool.length)];
   G.evLast=e.id;
   const res=e.pick?RES[rnd(5)]:null,desc=e.d(res);
-  say(`Evento: ${e.n}. ${desc}`);sfx('event');showToast(e.n,desc);
+  say(`Evento: ${e.n}. ${desc}`);sfx('event');showToast(e.n,desc,evIc(e.id),evTone(e.id));
   if(e.inst){
     if(e.id==='impuesto'){
       for(const p of G.players)if(total(p)>5){const r=RES.slice().sort((x,y)=>p.res[y]-p.res[x])[0];p.res[r]--;G.bank[r]++;say(`${p.name} paga 1 ${RNAME[r]} al gremio.`);}
@@ -3093,6 +3124,7 @@ function triggerEvent(){
       say(`El ladrón se muda a ${TNAME[h.type]}${h.num?' '+h.num:''}.`);
     }
   }else G.ev.push({id:e.id,res,until:G.turn+G.n*(e.dur||1),name:e.n,desc});
+  if(typeof renderEvHud==='function')renderEvHud();
 }
 
 function ratio(pid,res){
@@ -4327,16 +4359,49 @@ function varHTML(){
   if(r.wild)h+=`<div class="evchip"><b>Tierras salvajes ✦</b><small>Los hexágonos con marco dorado rinden el doble, pero las fieras se llevan 1 carta a quien cosecha allí.</small></div>`;
   return h?`<section class="card"><h3>Variantes</h3>${h}</section>`:'';
 }
+function modList(){
+  const r=G.rules,o=[];
+  if(r.events&&!r.wx)o.push(['Eventos','wx']);
+  if(r.wx)o.push(['Clima y eventos','wx']);
+  if(r.expansion)o.push(['Navegación','ship']);
+  if(r.obj)o.push(['Misiones secretas','flag']);
+  if(r.fac)o.push(['Facciones','crown']);
+  if(r.auc)o.push(['Subasta','gavel']);
+  if(r.upg)o.push(['Mejoras de ciudad','upgrade']);
+  if(r.wild)o.push(['Tierras salvajes','paw']);
+  if(r.noPorts)o.push(['Sin puertos','anchor']);
+  if(r.teams)o.push(['Equipos','users']);
+  if(r.timer)o.push(['Reloj por turno','timer']);
+  if(r.turnLimit)o.push([`Límite de ${r.maxTurns} turnos`,'cal']);
+  if(r.bonus===false)o.push(['Sin títulos de +2','crown']);
+  return o;
+}
+function ruleCard(){
+  const r=G.rules,goal=r.teams?teamGoal():(r.target||10),m=modList();
+  return `<section class="card rulec"><div class="rgoal">${mi('target')}<span>Meta de la partida</span><b>${goal}</b><span>pts</span></div>${m.length?`<div class="rmods">${m.map(x=>`<span class="rmod">${mi(x[1])}${x[0]}</span>`).join('')}</div>`:''}</section>`;
+}
+function renderEvHud(){
+  let el=document.getElementById('evhud');
+  const act=(G&&G.rules&&G.rules.events&&G.ev||[]).filter(e=>e.until>G.turn);
+  if(!act.length||!G.players||!G.players.length||G.phase==='idle'){if(el)el.remove();return;}
+  if(!el){el=document.createElement('div');el.id='evhud';document.body.appendChild(el);}
+  el.innerHTML=act.map(e=>`<span class="evb ${evTone(e.id)}" title="${e.desc.replace(/"/g,'&quot;')}">${evIc(e.id)}<b>${e.name}</b><em>${evLeft(e)}</em></span>`).join('');
+  const pc=document.getElementById('pchips');
+  if(pc){const q=pc.getBoundingClientRect();
+    if(innerWidth>760){el.style.top=(q.bottom+8)+'px';el.style.right=Math.max(8,innerWidth-q.right)+'px';el.style.left='auto';}
+    else{const m=document.getElementById('msg'),mb=m?m.getBoundingClientRect().bottom:q.bottom;el.style.top=(Math.max(mb,q.bottom)+6)+'px';el.style.left='8px';el.style.right='auto';el.style.justifyContent='flex-start';}}
+}
 function sideHTML(){
   const idle=G.phase==='idle';
   const me=G.cfg.humanSeat>=0?G.players[G.cfg.humanSeat]:null;
   const hu=G.cfg.humanSeat>=0?G.players[G.cfg.humanSeat]:null;
   let h='';
   h+=`<section class="card clock"><div><span class="lbl">Duración</span><b id="gclock">${fmt(gameMs())}</b></div><div><span class="lbl">Turno</span><b>${G.turn||0}${G.rules.turnLimit?' / '+G.rules.maxTurns:''}</b></div></section>`;
+  h+=ruleCard();
   // jugadores
   if(G.rules.events&&G.turn>0){
     const act=(G.ev||[]).filter(e=>e.until>G.turn),ri=Math.floor((G.turn-1)/G.n),nx=(Math.floor(ri/G.rules.evEvery)+1)*G.rules.evEvery*G.n+1-G.turn;
-    h+=`<section class="card"><h3>Eventos</h3>${act.map(e=>`<div class="evchip"><b>${e.name}</b><small>${e.desc}</small></div>`).join('')||'<div style="color:var(--muted);font-size:13px">Ningún evento activo.</div>'}<div style="color:var(--muted);font-size:12px;margin-top:6px">Próximo evento: en ${nx} turno${nx===1?'':'s'}.</div></section>`;
+    h+=`<section class="card"><h3>Eventos</h3>${act.map(e=>`<div class="evchip ev ${evTone(e.id)}"><b>${evIc(e.id)}${e.name}<em class="evl">Rondas restantes: ${evLeft(e)}</em></b><small>${e.desc}</small></div>`).join('')||'<div style="color:var(--muted);font-size:13px">Ningún evento activo.</div>'}<div style="color:var(--muted);font-size:12px;margin-top:6px">Próximo evento: en ${nx} turno${nx===1?'':'s'}.</div></section>`;
   }
   h+=`<section class="card" id="sec-players"><h3>Jugadores</h3>${G.teams?`<div class="evchip" style="margin-bottom:8px"><b>${TEAMN[0]} ${teamVP(0)} · ${TEAMN[1]} ${teamVP(1)}</b><small>Los compañeros suman sus puntos: gana el equipo que llegue a ${teamGoal()}. No puedes robar a tu compañero.</small></div>`:''}<div class="players">`;
   for(const p of G.players){
@@ -4450,7 +4515,7 @@ addEventListener('message',e=>{
 });
 function render(){if(NET.role==='guest')return;NETH.touch();try{sync3d();}catch(e){}musicRefresh();renderBoard();$('#side').innerHTML=actHTML()+sideHTML();moveDev();placeDice();$('#msg').textContent=G.msg||' ';$('#msg').classList.toggle('blank',!G.msg);updateClocks();tutHL();renderMbar();renderChips();refreshBizSheet();bumpRes();fitBoardMobile();if(TUT.on)tutHL();}
 function youSfx(n){return /^\s*t[uú]\s*$/i.test(n||'')?'':' (tú)';}
-function renderChips(tgt){const el=tgt||$('#pchips');if(!el)return;if(!G.players||!G.players.length||G.phase==='idle'){el.innerHTML='';return;}const hs=G.cfg.humanSeat;el.innerHTML=G.players.map(p=>{const mine=hs>=0&&p.id===hs,pts=mine?vp(p.id,true):vp(p.id,false),cur=p.id===G.cur&&!G.over;const ln=G.lens?G.lens[p.id]:0,tags=[G.lr===p.id?mi('route')+'Sendero más largo':'',G.la===p.id?mi('shield')+'Guardia mayor':''].filter(Boolean);return `<span class="pc${cur?' cur':''}${mine?' me':''}" style="--pc:${p.color}" title="${esc(p.name)}: ${total(p)} cartas · ${p.dev.length} de desarrollo · ${p.knights} guardias${ln?' · sendero '+ln:''}${G.lr===p.id?' · Sendero más largo':''}${G.la===p.id?' · Guardia mayor':''}"><i class="pav" style="background:${p.color}"><span class="pvi">${esc(p.name[0].toUpperCase())}</span>${mine?'<span class="pvt">Tú</span>':''}</i><span class="pcm"><small><span class="nmm">${esc(mine?'Tú':p.name)}</span><span class="nmd">${esc(p.name)}${mine?youSfx(p.name):''}</span></small><span class="pcd"><span>${total(p)} cartas</span>${ln?`<span>sendero ${ln}</span>`:''}</span>${tags.length?`<span class="pct">${tags.map(t=>`<u>${t.replace(/(<\/svg>)(.*)$/,'$1<span>$2</span>')}</u>`).join('')}</span>`:''}${G.rules.timer?`<span class="pctm" data-tp="${p.id}"><em></em><span><i></i></span></span>`:''}${chipStats(p,ln)}</span><b>${pts}<em>pts</em></b>${chipXtra(p,mine,cur,ln,pts)}</span>`;}).join('');if(tgt)return;document.body.classList.toggle('turntab',!MOBW()&&/^Turno de/.test(G.msg||''));chipFit();if(document.body.classList.contains('pboard-open'))pboardRender();}
+function renderChips(tgt){const el=tgt||$('#pchips');if(!el)return;if(!tgt)setTimeout(()=>{try{renderEvHud()}catch(e){}},0);if(!G.players||!G.players.length||G.phase==='idle'){el.innerHTML='';return;}const hs=G.cfg.humanSeat;el.innerHTML=G.players.map(p=>{const mine=hs>=0&&p.id===hs,pts=mine?vp(p.id,true):vp(p.id,false),cur=p.id===G.cur&&!G.over;const ln=G.lens?G.lens[p.id]:0,tags=[G.lr===p.id?mi('route')+'Sendero más largo':'',G.la===p.id?mi('shield')+'Guardia mayor':''].filter(Boolean);return `<span class="pc${cur?' cur':''}${mine?' me':''}" style="--pc:${p.color}" title="${esc(p.name)}: ${total(p)} cartas · ${p.dev.length} de desarrollo · ${p.knights} guardias${ln?' · sendero '+ln:''}${G.lr===p.id?' · Sendero más largo':''}${G.la===p.id?' · Guardia mayor':''}"><i class="pav" style="background:${p.color}"><span class="pvi">${esc(p.name[0].toUpperCase())}</span>${mine?'<span class="pvt">Tú</span>':''}</i><span class="pcm"><small><span class="nmm">${esc(mine?'Tú':p.name)}</span><span class="nmd">${esc(p.name)}${mine?youSfx(p.name):''}</span></small><span class="pcd"><span>${total(p)} cartas</span>${ln?`<span>sendero ${ln}</span>`:''}</span>${tags.length?`<span class="pct">${tags.map(t=>`<u>${t.replace(/(<\/svg>)(.*)$/,'$1<span>$2</span>')}</u>`).join('')}</span>`:''}${G.rules.timer?`<span class="pctm" data-tp="${p.id}"><em></em><span><i></i></span></span>`:''}${chipStats(p,ln)}</span><b>${pts}<em>pts</em></b>${chipXtra(p,mine,cur,ln,pts)}</span>`;}).join('');if(tgt)return;document.body.classList.toggle('turntab',!MOBW()&&/^Turno de/.test(G.msg||''));chipFit();if(document.body.classList.contains('pboard-open'))pboardRender();}
 /* computador: estadísticas con íconos, barra de avance a la meta y pestañas colgantes (premios y turno) */
 function chipStats(p,ln){const st=(ic,v,l)=>`<span class="pcs1" title="${l}">${mi(ic)}<b>${v}</b><span class="sr">${l}</span></span>`;
   return `<span class="pcs">${st('card',total(p),'cartas en la mano')}${st('route',ln||0,'de sendero')}${st('shield',p.knights||0,'guardias jugadas')}</span>`;}
@@ -5504,6 +5569,19 @@ const MI={
  party:'<path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/>',
  crown:'<path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/>',
  swords:'<path d="m13 19 6-6"/><path d="M14.5 17.5 3.586 6.586A2 2 0 0 1 3 5.172V3h2.172a2 2 0 0 1 1.414.586L17.5 14.5"/><path d="m14.828 6.172 2.586-2.586A2 2 0 0 1 18.828 3H21v2.172a2 2 0 0 1-.586 1.414l-2.586 2.586"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/><path d="m5 14 4 4"/><path d="m5 21-2-2"/><path d="M7.5 16.5 4 20"/>',
+ wind:'<path d="M12.8 19.6A2 2 0 1 0 14 16H2"/><path d="M17.5 8a2.5 2.5 0 1 1 2 4H2"/><path d="M9.8 4.4A2 2 0 1 1 11 8H2"/>',
+ waves:'<path d="M2 12q2.5 2 5 0t5 0 5 0 5 0"/><path d="M2 19q2.5 2 5 0t5 0 5 0 5 0"/><path d="M2 5q2.5 2 5 0t5 0 5 0 5 0"/>',
+ sprout:'<path d="M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3"/><path d="M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4"/><path d="M5 21h14"/>',
+ store:'<path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"/><path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244"/><path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"/>',
+ hardhat:'<path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"/><path d="M14 6a6 6 0 0 1 6 6v3"/><path d="M4 15v-3a6 6 0 0 1 6-6"/><rect x="2" y="15" width="20" height="4" rx="1"/>',
+ storm:'<path d="M6 16.326A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 .5 8.973"/><path d="m13 12-3 5h4l-3 5"/>',
+ tax:'<path d="M10 18v-7"/><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M3 22h18"/><path d="M6 18v-7"/>',
+ aid:'<path d="M19.414 14.414C21 12.828 22 11.5 22 9.5a5.5 5.5 0 0 0-9.591-3.676.6.6 0 0 1-.818.001A5.5 5.5 0 0 0 2 9.5c0 2.3 1.5 4 3 5.5l5.535 5.362a2 2 0 0 0 2.879.052 2.12 2.12 0 0 0-.004-3 2.124 2.124 0 1 0 3-3 2.124 2.124 0 0 0 3.004 0 2 2 0 0 0 0-2.828l-1.881-1.882a2.41 2.41 0 0 0-3.409 0l-1.71 1.71a2 2 0 0 1-2.828 0 2 2 0 0 1 0-2.828l2.823-2.762"/>',
+ party2:'<path d="M10 2.015a3 3 0 0 1 .836 3.216"/><path d="M14.53 8.849c0-.798.37-1.596 1.755-1.596 1.126 0 1.855-.515 1.855-1.684C18.153 2.948 20.6 2 22 2"/><path d="M15 2h.01"/><path d="M21 16h.01"/><path d="M22 11.764a3 3 0 0 0-4.246.247"/><path d="M22 7h.01"/><path d="M3.828 15.828 8.13 20.13"/><path d="m5.46 11.462 7.001 7"/><path d="M6 3h.01"/><path d="M6.591 8.465a1 1 0 0 1 1.585-.249l7.595 7.454a1 1 0 0 1-.341 1.646l-12.134 4.68A1 1 0 0 1 2 20.713L6.54 8.579z"/>',
+ paw:'<circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045q-.64-2.065-2.7-2.705A3.5 3.5 0 0 1 5.5 10Z"/>',
+ target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+ wx:'<path d="M12 2v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="M20 12h2"/><path d="m19.07 4.93-1.41 1.41"/><path d="M15.947 12.65a4 4 0 0 0-5.925-4.128"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6"/>',
+ anchor:'<path d="M12 6v16"/><path d="m19 13 2-1a9 9 0 0 1-18 0l2 1"/><path d="M9 11h6"/><circle cx="12" cy="4" r="2"/>',
  card:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v0"/><path d="M12 8l1.5 3 3 .4-2.2 2.1.5 3L12 15l-2.8 1.5.5-3-2.2-2.1 3-.4z"/>',
  upgrade:'<path d="M4 21V11l3 1.5V9l5-4 5 4v3.5l3-1.5v10z"/><path d="M12 18v-7"/><path d="M9 13.5l3-3 3 3"/>'};
 const MIC={};
@@ -5911,6 +5989,14 @@ Necesitas un pueblo costero o un barco|You need a coastal village or a ship|Voc�
 Necesitas un sendero que llegue a una intersección libre|You need a trail reaching a free intersection|Você precisa de uma trilha que chegue a uma interseção livre
 Negocios|Business|Negócios
 Ningún evento activo.|No active event.|Nenhum evento ativo.
+Temporal|Storm|Temporal
+Clima y eventos|Weather and events|Clima e eventos
+Meta de la partida|Match goal|Meta da partida
+Rondas restantes:|Rounds left:|Rodadas restantes:
+Navegación|Sailing|Navegação
+Equipos|Teams|Equipes
+Reloj por turno|Turn clock|Relógio por turno
+Sin títulos de +2|No +2 titles|Sem títulos de +2
 No existe una sala abierta con ese código.|There is no open room with that code.|Não existe sala aberta com esse código.
 No hay dónde construir|There is nowhere to build|Não há onde construir
 No hay una sala guardada.|There is no saved room.|Não há sala salva.
@@ -6227,7 +6313,6 @@ puntos secretos.|secret points.|pontos secretos.
 puntos secretos|secret points|pontos secretos
 puntos (meta|points (goal|pontos (meta
 puntos.|points.|pontos.
-puntos|points|pontos
 punto|point|ponto
 rechaza el trato de|declines the deal from|recusa o acordo de
 rechaza el trato.|declines the deal.|recusa o acordo.
@@ -6236,8 +6321,6 @@ recibe|receives|recebe
 ronda(s) ocurre algo inesperado: sequía, cosecha abundante, mercado favorable, impuesto del gremio, ayuda comunal, festival, obras públicas, temporal o un ladrón que deambula.|round(s) something unexpected happens: drought, bountiful harvest, favorable market, guild tax, community aid, festival, public works, storm or a roaming thief.|rodada(s) acontece algo inesperado: seca, colheita abundante, mercado favorável, imposto da guilda, ajuda comunitária, festival, obras públicas, temporal ou um ladrão vagueando.
 ronda(s) ocurre uno. Duran una ronda los que cambian reglas: Sequía, Cosecha abundante, Mercado favorable, Obras públicas|round(s) one happens. Those that change rules last one round: Drought, Bountiful harvest, Favorable market, Public works|rodada(s) ocorre um. Duram uma rodada os que mudam regras: Seca, Colheita abundante, Mercado favorável, Obras públicas
 rondas ·|rounds ·|rodadas ·
-rondas|rounds|rodadas
-ronda|round|rodada
 salió de la sala|left the room|saiu da sala
 se quedó con el Sendero más largo|took the Longest Trail|ficou com a Trilha mais longa
 suma|adds|soma

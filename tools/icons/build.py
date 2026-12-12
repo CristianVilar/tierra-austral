@@ -28,6 +28,10 @@ PICK = {
  'sun': 'sun', 'snow': 'snowflake', 'bell': 'bell-ring', 'timer': 'timer',
  'pickaxe': 'pickaxe', 'skull': 'skull', 'thief': 'venetian-mask', 'sparkle': 'sparkles',
  'party': 'users-round', 'crown': 'crown', 'swords': 'swords',
+ # eventos y modalidades
+ 'wind': 'wind', 'waves': 'waves', 'sprout': 'sprout', 'store': 'store', 'hardhat': 'hard-hat',
+ 'storm': 'cloud-lightning', 'tax': 'landmark', 'aid': 'heart-handshake', 'party2': 'party-popper',
+ 'paw': 'paw-print', 'target': 'target', 'wx': 'cloud-sun', 'anchor': 'anchor',
 }
 # Lucide no tiene un buen equivalente: se mantienen los dibujos propios del juego.
 CUSTOM = {
