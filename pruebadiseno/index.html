@@ -963,16 +963,16 @@ button[onclick="uiRoll()"]:not(:disabled){animation:rollpulse 1.6s ease-in-out i
 .fjrl b .mi,.cpvars .mi{width:16px;height:16px;margin:0 6px 0 0;vertical-align:-3px;color:#F0A64A;display:inline-block}
 .cpvars span{display:inline-flex;align-items:center}
 /* ---------- interruptor Sí / No ---------- */
-.fjsw{all:unset;box-sizing:border-box;position:relative;flex:none;width:46px;height:24px;cursor:pointer;background:#0B1C28;border:1px solid rgba(169,216,232,.4);transition:background .18s,border-color .18s}
-.fjsw i{position:absolute;left:2px;top:2px;width:18px;height:18px;background:#8FA9B8;transition:transform .18s cubic-bezier(.3,.9,.3,1.2),background .18s}
-.fjsw:hover{border-color:#A9D8E8}
-.fjsw:active i{width:22px}
-.fjsw.on{background:rgba(240,166,74,.22);border-color:#F0A64A}
-.fjsw.on i{transform:translateX(22px);background:#F0A64A}.fjsw.on:active i{transform:translateX(18px)}
-.fjsw:focus-visible{outline:2px solid #F0A64A!important;outline-offset:2px}
+.fjtg{all:unset;box-sizing:border-box;position:relative;flex:none;width:46px;height:24px;cursor:pointer;background:#0B1C28;border:1px solid rgba(169,216,232,.4);transition:background .18s,border-color .18s}
+.fjtg i{position:absolute;left:2px;top:2px;width:18px;height:18px;background:#8FA9B8;transition:transform .18s cubic-bezier(.3,.9,.3,1.2),background .18s}
+.fjtg:hover{border-color:#A9D8E8}
+.fjtg:active i{width:22px}
+.fjtg.on{background:rgba(240,166,74,.22);border-color:#F0A64A}
+.fjtg.on i{transform:translateX(22px);background:#F0A64A}.fjtg.on:active i{transform:translateX(18px)}
+.fjtg:focus-visible{outline:2px solid #F0A64A!important;outline-offset:2px}
 .fjsr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .fjck{display:inline-flex;flex:none}.fjck.off{opacity:.35;pointer-events:none}
-@media (prefers-reduced-motion:reduce){.fjsw,.fjsw i{transition:none}}
+@media (prefers-reduced-motion:reduce){.fjtg,.fjtg i{transition:none}}
 /* ---------- cartas de comercio ---------- */
 .tcard{position:fixed;z-index:72;width:32px;height:44px;display:grid;place-items:center;background:linear-gradient(160deg,#16303f,#0B1C28);border:2px solid var(--rc,#F0A64A);box-shadow:0 6px 14px rgba(0,0,0,.55),0 0 12px color-mix(in srgb,var(--rc,#F0A64A) 55%,transparent);pointer-events:none;will-change:transform}
 .tcard svg{display:block;margin:0}
@@ -4863,7 +4863,7 @@ function ngEnhance(root){
     const lab=ck.closest('label.chk');
     const w=document.createElement('span');w.className='fjck';
     const tg=e=>{e.preventDefault();e.stopPropagation();if(ck.disabled)return;ck.checked=!ck.checked;ck.dispatchEvent(new Event('change',{bubbles:true}));ngSync();};
-    const sw=document.createElement('button');sw.type='button';sw.className='fjsw';sw.setAttribute('role','switch');sw.setAttribute('aria-checked','false');
+    const sw=document.createElement('button');sw.type='button';sw.className='fjtg';sw.setAttribute('role','switch');sw.setAttribute('aria-checked','false');
     sw.setAttribute('aria-label',(lab.querySelector('.fjrl b')||lab).textContent.trim());
     const v=document.createElement('b');v.className='fjsr';sw.innerHTML='<i></i>';sw.append(v);sw.onclick=tg;w.append(sw);lab.append(w);ck._fj=v;ck._fjw=w;
     lab.addEventListener('click',e=>{if(e.target.closest('select,input,button,.fjcy,.fjck'))return;e.preventDefault();tg(e);});
@@ -4872,7 +4872,7 @@ function ngEnhance(root){
 function ngSync(){
   const r=document.querySelector('.fjns');if(!r)return;
   r.querySelectorAll('select[data-fj]').forEach(s=>{if(s._fj){s._fj.textContent=ngLabel(s)||(s.id==='df-all'||s.id==='tm-all'?'Igualar a…':'');s._fjw.classList.toggle('off',!!s.disabled);}});
-  r.querySelectorAll('input[type=checkbox][data-fj]').forEach(c=>{if(c._fj){c._fj.textContent=c.checked?'Sí':'No';c._fjw.classList.toggle('yes',c.checked);{const sw=c._fjw.querySelector('.fjsw');if(sw){sw.classList.toggle('on',c.checked);sw.setAttribute('aria-checked',c.checked);}}c._fjw.classList.toggle('off',!!c.disabled);c.closest('label.chk').classList.toggle('dis',!!c.disabled);}});
+  r.querySelectorAll('input[type=checkbox][data-fj]').forEach(c=>{if(c._fj){c._fj.textContent=c.checked?'Sí':'No';c._fjw.classList.toggle('yes',c.checked);{const sw=c._fjw.querySelector('.fjtg');if(sw){sw.classList.toggle('on',c.checked);sw.setAttribute('aria-checked',c.checked);}}c._fjw.classList.toggle('off',!!c.disabled);c.closest('label.chk').classList.toggle('dis',!!c.disabled);}});
   const sv=r.querySelector('.fjngsum');if(sv){const nb=+($('#c-bots')||{}).value||0,sp=$('#c-spec')&&$('#c-spec').checked;
     sv.innerHTML=`<span>${sp?'Solo mirar · 4 rivales':(nb===0?'Sin rivales de la IA':nb+' rival'+(nb>1?'es':''))}</span><span>${$('#c-map')?esc(ngLabel($('#c-map'))):''}</span><span>${$('#r-pts')&&$('#r-pts').checked?($('#r-tgt').value+' puntos'):('Límite de '+($('#r-max')||{}).value+' turnos')}</span>`;}
 }
@@ -8554,7 +8554,7 @@ function fjCyc(lb,opts,i,desc){
   return `<div class="fjr"><div class="fjrl"><b>${lb}</b>${desc?`<small>${desc}</small>`:''}</div><div class="fjcy" role="group" aria-label="${lb}"><button aria-label="Anterior: ${p[0]}" onclick="${p[1]}">‹</button><b aria-live="polite">${opts[i][0]}</b><button aria-label="Siguiente: ${q[0]}" onclick="${q[1]}">›</button></div></div>`;
 }
 const fjRow=(lb,c,desc)=>`<div class="fjr"><div class="fjrl"><b>${lb}</b>${desc?`<small>${desc}</small>`:''}</div><div class="fjrc">${c}</div></div>`;
-const fjYN=(lb,on,fnOn,fnOff,desc)=>`<div class="fjr"><div class="fjrl"><b>${lb}</b>${desc?`<small>${desc}</small>`:''}</div><button type="button" class="fjsw${on?' on':''}" role="switch" aria-checked="${!!on}" aria-label="${lb}" onclick="fjSwTap(this,function(){${on?fnOff:fnOn}})"><i></i><b class="fjsr">${on?'Sí':'No'}</b></button></div>`;
+const fjYN=(lb,on,fnOn,fnOff,desc)=>`<div class="fjr"><div class="fjrl"><b>${lb}</b>${desc?`<small>${desc}</small>`:''}</div><button type="button" class="fjtg${on?' on':''}" role="switch" aria-checked="${!!on}" aria-label="${lb}" onclick="fjSwTap(this,function(){${on?fnOff:fnOn}})"><i></i><b class="fjsr">${on?'Sí':'No'}</b></button></div>`;
 function fjSwTap(b,fn){const on=!b.classList.contains('on');b.classList.toggle('on',on);b.setAttribute('aria-checked',on);const r=b.querySelector('.fjsr');if(r)r.textContent=on?'Sí':'No';try{sfx('click',.5)}catch(e){}setTimeout(fn,170);}
 const fjH=t=>`<h3 class="fjh">${t}</h3>`;
 function fjLook(){
