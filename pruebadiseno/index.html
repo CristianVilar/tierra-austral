@@ -935,25 +935,25 @@ button[onclick="uiRoll()"]:not(:disabled){animation:rollpulse 1.6s ease-in-out i
 @keyframes miDrift{0%,100%{transform:translateX(0)}35%{transform:translateX(-3px)}70%{transform:translateX(3px)}}
 @keyframes miIdle{0%,18%,100%{transform:rotate(0)}3%{transform:rotate(-22deg)}7%{transform:rotate(18deg)}11%{transform:rotate(-10deg)}15%{transform:rotate(5deg)}}
 @media (prefers-reduced-motion:no-preference){
- :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi{animation-duration:.7s;animation-timing-function:cubic-bezier(.3,.7,.3,1);animation-fill-mode:both}
- :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=dice],[data-ic=skull],[data-ic=swords],[data-ic=chat],[data-ic=thief],[data-ic=card]){animation-name:miRock}
- :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=hammer],[data-ic=gavel],[data-ic=pickaxe]){animation-name:miHit;transform-origin:20% 85%}
- :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=gear],[data-ic=plus],[data-ic=close],[data-ic=palette]){animation-name:miTurn}
- :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=sun],[data-ic=snow]){animation-name:miSpin;animation-duration:1.2s}
- :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi[data-ic=bell]{animation-name:miRing;transform-origin:50% 8%}
- :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=users],[data-ic=party],[data-ic=check],[data-ic=cal],[data-ic=book],[data-ic=shield],[data-ic=menu],[data-ic=list]){animation-name:miPop}
- :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=coins],[data-ic=castle],[data-ic=home]){animation-name:miHop}
- :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=trophy],[data-ic=crown],[data-ic=upgrade]){animation-name:miLift}
- :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=star],[data-ic=sparkle]){animation-name:miTwinkle}
- :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=play],[data-ic=door]){animation-name:miRight}
- :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=install],[data-ic=chev]){animation-name:miDown}
- :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=swap],[data-ic=map],[data-ic=handshake]){animation-name:miDrift}
- :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=wheat]){animation-name:miSway;transform-origin:50% 100%}
- :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=ship]){animation-name:miSway;transform-origin:50% 85%}
- :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi[data-ic=flag]{animation-name:miWave;transform-origin:18% 95%}
- :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi[data-ic=bolt]{animation-name:miFlash}
- :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi[data-ic=timer]{animation-name:miTick}
- :is(button,a,.btn,[onclick],.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi[data-ic=route] *{stroke-dasharray:1 2;animation:miDraw .8s ease-out both}
+ :is(button:not(#pchips),a,.btn,[onclick]:not(#pchips):not(#side),.pc,.evb,.rmod,.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi{animation-duration:.7s;animation-timing-function:cubic-bezier(.3,.7,.3,1);animation-fill-mode:both}
+ :is(button:not(#pchips),a,.btn,[onclick]:not(#pchips):not(#side),.pc,.evb,.rmod,.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=dice],[data-ic=skull],[data-ic=swords],[data-ic=chat],[data-ic=thief],[data-ic=card]){animation-name:miRock}
+ :is(button:not(#pchips),a,.btn,[onclick]:not(#pchips):not(#side),.pc,.evb,.rmod,.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=hammer],[data-ic=gavel],[data-ic=pickaxe]){animation-name:miHit;transform-origin:20% 85%}
+ :is(button:not(#pchips),a,.btn,[onclick]:not(#pchips):not(#side),.pc,.evb,.rmod,.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=gear],[data-ic=plus],[data-ic=close],[data-ic=palette]){animation-name:miTurn}
+ :is(button:not(#pchips),a,.btn,[onclick]:not(#pchips):not(#side),.pc,.evb,.rmod,.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=sun],[data-ic=snow]){animation-name:miSpin;animation-duration:1.2s}
+ :is(button:not(#pchips),a,.btn,[onclick]:not(#pchips):not(#side),.pc,.evb,.rmod,.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi[data-ic=bell]{animation-name:miRing;transform-origin:50% 8%}
+ :is(button:not(#pchips),a,.btn,[onclick]:not(#pchips):not(#side),.pc,.evb,.rmod,.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=users],[data-ic=party],[data-ic=check],[data-ic=cal],[data-ic=book],[data-ic=shield],[data-ic=menu],[data-ic=list]){animation-name:miPop}
+ :is(button:not(#pchips),a,.btn,[onclick]:not(#pchips):not(#side),.pc,.evb,.rmod,.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=coins],[data-ic=castle],[data-ic=home]){animation-name:miHop}
+ :is(button:not(#pchips),a,.btn,[onclick]:not(#pchips):not(#side),.pc,.evb,.rmod,.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=trophy],[data-ic=crown],[data-ic=upgrade]){animation-name:miLift}
+ :is(button:not(#pchips),a,.btn,[onclick]:not(#pchips):not(#side),.pc,.evb,.rmod,.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=star],[data-ic=sparkle]){animation-name:miTwinkle}
+ :is(button:not(#pchips),a,.btn,[onclick]:not(#pchips):not(#side),.pc,.evb,.rmod,.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=play],[data-ic=door]){animation-name:miRight}
+ :is(button:not(#pchips),a,.btn,[onclick]:not(#pchips):not(#side),.pc,.evb,.rmod,.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=install],[data-ic=chev]){animation-name:miDown}
+ :is(button:not(#pchips),a,.btn,[onclick]:not(#pchips):not(#side),.pc,.evb,.rmod,.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=swap],[data-ic=map],[data-ic=handshake]){animation-name:miDrift}
+ :is(button:not(#pchips),a,.btn,[onclick]:not(#pchips):not(#side),.pc,.evb,.rmod,.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=wheat]){animation-name:miSway;transform-origin:50% 100%}
+ :is(button:not(#pchips),a,.btn,[onclick]:not(#pchips):not(#side),.pc,.evb,.rmod,.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi:is([data-ic=ship]){animation-name:miSway;transform-origin:50% 85%}
+ :is(button:not(#pchips),a,.btn,[onclick]:not(#pchips):not(#side),.pc,.evb,.rmod,.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi[data-ic=flag]{animation-name:miWave;transform-origin:18% 95%}
+ :is(button:not(#pchips),a,.btn,[onclick]:not(#pchips):not(#side),.pc,.evb,.rmod,.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi[data-ic=bolt]{animation-name:miFlash}
+ :is(button:not(#pchips),a,.btn,[onclick]:not(#pchips):not(#side),.pc,.evb,.rmod,.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi[data-ic=timer]{animation-name:miTick}
+ :is(button:not(#pchips),a,.btn,[onclick]:not(#pchips):not(#side),.pc,.evb,.rmod,.h2row,.htile,.fjmi,.fjsv):not(:disabled):is(:hover,:focus-visible,:active) .mi[data-ic=route] *{stroke-dasharray:1 2;animation:miDraw .8s ease-out both}
  /* la acción pendiente del turno llama la atención sola, de a poco */
  .btn.primary.mpri:not(:disabled):not(.wait) .mi[data-ic=dice],.btn.primary.actb:not(:disabled) .mi[data-ic=dice]{animation:miIdle 4.5s ease-in-out 1.2s infinite}
 }
@@ -962,6 +962,35 @@ button[onclick="uiRoll()"]:not(:disabled){animation:rollpulse 1.6s ease-in-out i
 .cpev,.fjev{margin-top:12px}.cpev>small,.fjev>small{display:block;font:700 11px/1 var(--fj-b,system-ui);letter-spacing:.12em;text-transform:uppercase;color:#8FA9B8}
 .fjrl b .mi,.cpvars .mi{width:16px;height:16px;margin:0 6px 0 0;vertical-align:-3px;color:#F0A64A;display:inline-block}
 .cpvars span{display:inline-flex;align-items:center}
+/* ---------- detalles finos de interfaz ---------- */
+html body{font-variant-numeric:tabular-nums}
+html body :is(h1,h2,h3,.fjh){text-wrap:balance}html body :is(p,small,li,.hintp){text-wrap:pretty}
+html body :is(button,a,input,select,textarea,[role=button],[tabindex]):not(svg *):focus-visible{outline:2px solid #F0A64A;outline-offset:2px}
+@keyframes ptsUp{0%{transform:scale(1);color:#5FE0B0}30%{transform:scale(1.45)}100%{transform:scale(1)}}
+@keyframes ptsFloat{0%{opacity:0;transform:translateY(4px)}20%{opacity:1}100%{opacity:0;transform:translateY(-18px)}}
+.pc>b.up{position:relative;animation:ptsUp .8s cubic-bezier(.2,1.3,.4,1) both;transform-origin:50% 60%}
+.pc>b.up::after{content:attr(data-d);position:absolute;right:calc(100% + 6px);top:6px;font:800 14px/1 var(--fj-d,'Big Shoulders Display'),sans-serif;color:#5FE0B0;animation:ptsFloat 1.1s ease-out both;pointer-events:none}
+.pht.cur .mi[data-ic=bell]{width:12px;height:12px;margin:0 4px 0 0;vertical-align:-2px}
+.pht.cur.new .mi[data-ic=bell]{animation:miRing .9s .3s 2 both;transform-origin:50% 8%}
+@media (prefers-reduced-motion:reduce){.pc>b.up,.pc>b.up::after,.pht.cur.new .mi[data-ic=bell]{animation:none}}
+.fjval{min-width:44px;text-align:right;margin-left:12px;font:800 16px/1 var(--fj-d,'Big Shoulders Display'),sans-serif;letter-spacing:.04em;color:#F0A64A}
+.lc-other.emp{display:flex;flex-direction:column;gap:6px;padding:18px 8px;text-align:center;color:#9FB8C6}.lc-other.emp small{font-size:12px;color:#6F8A99}
+#cpal{position:fixed;inset:0;z-index:95;display:none;align-items:flex-start;justify-content:center;padding-top:16vh;background:rgba(3,9,14,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#cpal.on{display:flex;animation:cpIn .16s ease-out both}
+@keyframes cpIn{from{opacity:0}to{opacity:1}}
+#cpal .cpbox{width:min(560px,92vw);background:#0B1C28;border:1px solid rgba(169,216,232,.35);border-top:3px solid #F0A64A;box-shadow:0 30px 80px -20px #000;animation:cpUp .2s cubic-bezier(.2,.9,.3,1) both}
+@keyframes cpUp{from{transform:translateY(8px)}to{transform:none}}
+#cpal .cpin{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid rgba(169,216,232,.18)}
+#cpal .cpin .mi{width:18px;height:18px;color:#8FA9B8}
+#cpal input{flex:1;background:none;border:0;outline:0;color:#EEF4F6;font:600 17px var(--fj-b,system-ui)}
+#cpal input::placeholder{color:#6F8A99}
+#cpal ul{list-style:none;margin:0;padding:6px;max-height:48vh;overflow:auto}
+#cpal li{display:flex;align-items:center;gap:12px;padding:11px 12px;color:#CFE3EC;font:600 15px var(--fj-b,system-ui);cursor:pointer;border-left:3px solid transparent}
+#cpal li .mi{width:18px;height:18px;color:#A9D8E8;flex:none}
+#cpal li.on{background:rgba(240,166,74,.12);border-left-color:#F0A64A;color:#fff}#cpal li.on .mi{color:#F0A64A}
+#cpal li kbd,.kcap{margin-left:auto;font:700 11px/1 var(--fj-b,system-ui);letter-spacing:.06em;color:#8FA9B8;border:1px solid rgba(169,216,232,.35);padding:3px 6px}
+#cpal .cpe{padding:18px;text-align:center;color:#6F8A99;font-size:14px}
+#cpal .cpf{display:flex;gap:14px;padding:9px 16px;border-top:1px solid rgba(169,216,232,.18);color:#6F8A99;font-size:12px}
 /* ---------- eventos y modalidades con ícono ---------- */
 .evchip.ev b{display:flex;align-items:center;gap:6px}.evchip.ev b .mi{margin:0;width:18px;height:18px}
 .evchip.ev.hielo{border-color:#A9D8E8}.evchip.ev.hielo b,.evchip.ev.hielo b .mi{color:#A9D8E8}
@@ -4524,7 +4553,60 @@ addEventListener('message',e=>{
 });
 function render(){if(NET.role==='guest')return;NETH.touch();try{sync3d();}catch(e){}musicRefresh();renderBoard();$('#side').innerHTML=actHTML()+sideHTML();moveDev();placeDice();$('#msg').textContent=G.msg||' ';$('#msg').classList.toggle('blank',!G.msg);updateClocks();tutHL();renderMbar();renderChips();refreshBizSheet();bumpRes();fitBoardMobile();if(TUT.on)tutHL();}
 function youSfx(n){return /^\s*t[uú]\s*$/i.test(n||'')?'':' (tú)';}
-function renderChips(tgt){const el=tgt||$('#pchips');if(!el)return;if(!tgt)setTimeout(()=>{try{renderEvHud()}catch(e){}},0);if(!G.players||!G.players.length||G.phase==='idle'){el.innerHTML='';return;}const hs=G.cfg.humanSeat;el.innerHTML=G.players.map(p=>{const mine=hs>=0&&p.id===hs,pts=mine?vp(p.id,true):vp(p.id,false),cur=p.id===G.cur&&!G.over;const ln=G.lens?G.lens[p.id]:0,tags=[G.lr===p.id?mi('route')+'Sendero más largo':'',G.la===p.id?mi('shield')+'Guardia mayor':''].filter(Boolean);return `<span class="pc${cur?' cur':''}${mine?' me':''}" style="--pc:${p.color}" title="${esc(p.name)}: ${total(p)} cartas · ${p.dev.length} de desarrollo · ${p.knights} guardias${ln?' · sendero '+ln:''}${G.lr===p.id?' · Sendero más largo':''}${G.la===p.id?' · Guardia mayor':''}"><i class="pav" style="background:${p.color}"><span class="pvi">${esc(p.name[0].toUpperCase())}</span>${mine?'<span class="pvt">Tú</span>':''}</i><span class="pcm"><small><span class="nmm">${esc(mine?'Tú':p.name)}</span><span class="nmd">${esc(p.name)}${mine?youSfx(p.name):''}</span></small><span class="pcd"><span>${total(p)} cartas</span>${ln?`<span>sendero ${ln}</span>`:''}</span>${tags.length?`<span class="pct">${tags.map(t=>`<u>${t.replace(/(<\/svg>)(.*)$/,'$1<span>$2</span>')}</u>`).join('')}</span>`:''}${G.rules.timer?`<span class="pctm" data-tp="${p.id}"><em></em><span><i></i></span></span>`:''}${chipStats(p,ln)}</span><b>${pts}<em>pts</em></b>${chipXtra(p,mine,cur,ln,pts)}</span>`;}).join('');if(tgt)return;document.body.classList.toggle('turntab',!MOBW()&&/^Turno de/.test(G.msg||''));chipFit();if(document.body.classList.contains('pboard-open'))pboardRender();}
+const PCPTS={};
+
+/* ---------- paleta de acciones: Ctrl/⌘ + K ---------- */
+const CPAL={i:0,list:[]};
+function cpalItems(){
+  const it=[],inG=G&&G.players&&G.players.length&&G.phase!=='idle'&&!G.over&&G.cfg.humanSeat>=0;
+  if(inG&&humanTurn()&&G.phase==='roll'&&typeof uiRoll==='function')it.push({ic:'dice',t:'Tirar dados',k:'Espacio',f:()=>uiRoll()});
+  if(inG&&canMain()){
+    const hu=G.players[HS()],pid=HS();
+    if(hu.left.road>=1&&canPay(hu,costOf('road',pid))&&legalRoads(pid).length)it.push({ic:'route',t:'Construir sendero',f:()=>setMode('build-road')});
+    if(hu.left.settle>=1&&canPay(hu,COST.settle)&&legalSettle(pid,false).length)it.push({ic:'home',t:'Construir pueblo',f:()=>setMode('build-settle')});
+    if(hu.left.city>=1&&canPay(hu,COST.city)&&myVerts(pid,'s').length)it.push({ic:'castle',t:'Mejorar a castillo',f:()=>setMode('build-city')});
+    it.push({ic:'swap',t:'Negociar',f:()=>uiTradeMenu()});
+    it.push({ic:'play',t:'Terminar turno',f:()=>uiEnd()});
+  }
+  if(inG)it.push({ic:'map',t:'Cambiar entre vista 2D y 3D',f:()=>open3d(!$('#v3d').classList.contains('on'))});
+  it.push({ic:'gear',t:'Ajustes',f:()=>showSettings()});
+  it.push({ic:'menu',t:'Menú principal',f:()=>showMenu()});
+  return it;
+}
+function cpalDraw(){
+  const q=($('#cpq').value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const nz=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  CPAL.list=cpalItems().filter(x=>nz(x.t).includes(q)||(typeof trStr==='function'&&nz(String(trStr(x.t)||'')).includes(q)));
+  CPAL.i=Math.min(CPAL.i,Math.max(0,CPAL.list.length-1));
+  $('#cpl').innerHTML=CPAL.list.length?CPAL.list.map((x,n)=>`<li role="option" data-n="${n}" class="${n===CPAL.i?'on':''}">${mi(x.ic)}<span>${x.t}</span>${x.k?`<kbd>${x.k}</kbd>`:''}</li>`).join(''):'<div class="cpe">Sin resultados</div>';
+}
+function cpalOpen(on){
+  let el=$('#cpal');
+  if(!el){el=document.createElement('div');el.id='cpal';el.setAttribute('role','dialog');el.setAttribute('aria-label','Paleta de acciones');
+    el.innerHTML=`<div class="cpbox"><div class="cpin">${mi('list')}<input id="cpq" type="text" autocomplete="off" spellcheck="false" placeholder="Escribe una acción…" aria-label="Buscar acción"></div><ul id="cpl" role="listbox"></ul><div class="cpf"><span>↑ ↓ elegir</span><span>Enter ejecutar</span><span>Esc cerrar</span></div></div>`;
+    document.body.appendChild(el);
+    el.addEventListener('mousedown',e=>{if(e.target===el)cpalOpen(false);});
+    $('#cpl').addEventListener('click',e=>{const li=e.target.closest('li');if(li)cpalRun(+li.dataset.n);});
+    $('#cpl').addEventListener('mousemove',e=>{const li=e.target.closest('li');if(li&&+li.dataset.n!==CPAL.i){CPAL.i=+li.dataset.n;[...$('#cpl').children].forEach((c,n)=>c.classList.toggle('on',n===CPAL.i));}});
+    $('#cpq').addEventListener('input',()=>{CPAL.i=0;cpalDraw();});
+    $('#cpq').addEventListener('keydown',e=>{
+      if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const n=CPAL.list.length;if(n){CPAL.i=(CPAL.i+(e.key==='ArrowDown'?1:n-1))%n;cpalDraw();const c=$('#cpl').children[CPAL.i];c&&c.scrollIntoView({block:'nearest'});}}
+      else if(e.key==='Enter'){e.preventDefault();cpalRun(CPAL.i);}
+      else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();cpalOpen(false);}
+    });}
+  if(on===undefined)on=!el.classList.contains('on');
+  el.classList.toggle('on',on);
+  if(on){$('#cpq').value='';CPAL.i=0;cpalDraw();setTimeout(()=>$('#cpq').focus(),30);}
+}
+function cpalRun(n){const x=CPAL.list[n];if(!x)return;cpalOpen(false);setTimeout(()=>{try{x.f();}catch(e){console.error(e);}},60);}
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='k'){e.preventDefault();cpalOpen();return;}
+  if(e.key===' '&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&document.activeElement&&!document.activeElement.matches('button,input,select,textarea,a,[role=button],[contenteditable]')){
+    const c=$('#cpal');if(c&&c.classList.contains('on'))return;
+    if(typeof G!=='undefined'&&G.players&&G.players.length&&G.phase==='roll'&&humanTurn()&&!document.querySelector('#modal.open')&&typeof uiRoll==='function'){e.preventDefault();uiRoll();}
+  }
+});
+function renderChips(tgt){const el=tgt||$('#pchips');if(!el)return;if(!tgt)setTimeout(()=>{try{renderEvHud()}catch(e){}},0);if(!G.players||!G.players.length||G.phase==='idle'){el.innerHTML='';return;}const hs=G.cfg.humanSeat;el.innerHTML=G.players.map(p=>{const mine=hs>=0&&p.id===hs,pts=mine?vp(p.id,true):vp(p.id,false),cur=p.id===G.cur&&!G.over;const pp=PCPTS[p.id],up=pp!==undefined&&pts>pp;PCPTS[p.id]=pts;const ln=G.lens?G.lens[p.id]:0,tags=[G.lr===p.id?mi('route')+'Sendero más largo':'',G.la===p.id?mi('shield')+'Guardia mayor':''].filter(Boolean);return `<span class="pc${cur?' cur':''}${mine?' me':''}" style="--pc:${p.color}" title="${esc(p.name)}: ${total(p)} cartas · ${p.dev.length} de desarrollo · ${p.knights} guardias${ln?' · sendero '+ln:''}${G.lr===p.id?' · Sendero más largo':''}${G.la===p.id?' · Guardia mayor':''}"><i class="pav" style="background:${p.color}"><span class="pvi">${esc(p.name[0].toUpperCase())}</span>${mine?'<span class="pvt">Tú</span>':''}</i><span class="pcm"><small><span class="nmm">${esc(mine?'Tú':p.name)}</span><span class="nmd">${esc(p.name)}${mine?youSfx(p.name):''}</span></small><span class="pcd"><span>${total(p)} cartas</span>${ln?`<span>sendero ${ln}</span>`:''}</span>${tags.length?`<span class="pct">${tags.map(t=>`<u>${t.replace(/(<\/svg>)(.*)$/,'$1<span>$2</span>')}</u>`).join('')}</span>`:''}${G.rules.timer?`<span class="pctm" data-tp="${p.id}"><em></em><span><i></i></span></span>`:''}${chipStats(p,ln)}</span><b${up?` class="up" data-d="+${pts-pp}"`:''}>${pts}<em>pts</em></b>${chipXtra(p,mine,cur,ln,pts)}</span>`;}).join('');if(tgt)return;document.body.classList.toggle('turntab',!MOBW()&&/^Turno de/.test(G.msg||''));chipFit();if(document.body.classList.contains('pboard-open'))pboardRender();}
 /* computador: estadísticas con íconos, barra de avance a la meta y pestañas colgantes (premios y turno) */
 function chipStats(p,ln){const st=(ic,v,l)=>`<span class="pcs1" title="${l}">${mi(ic)}<b>${v}</b><span class="sr">${l}</span></span>`;
   return `<span class="pcs">${st('card',total(p),'cartas en la mano')}${st('route',ln||0,'de sendero')}${st('shield',p.knights||0,'guardias jugadas')}</span>`;}
@@ -4533,7 +4615,7 @@ function chipXtra(p,mine,cur,ln,pts){
   const goal=G.rules.teams?teamGoal():(G.rules.target||10),pct=Math.max(0,Math.min(100,pts/goal*100));
   /* las pestañas solo se animan cuando aparecen o cambian, no en cada repintado; los puntitos siguen su ritmo */
   const ph=-(performance.now()%1200)|0,nw=k=>{const o=CHIPTAB[p.id]||{};return o[k]?'':' new';};
-  const left=cur?`<span class="pht cur${nw('t'+mine)}">${mine?'Tu turno':`Turno de ${esc(p.name)}<i class="dots"><i style="animation-delay:${ph}ms"></i><i style="animation-delay:${ph+200}ms"></i><i style="animation-delay:${ph+400}ms"></i></i>`}</span>`:'';
+  const left=cur?`<span class="pht cur${nw('t'+mine)}">${mine?mi('bell')+'Tu turno':`Turno de ${esc(p.name)}<i class="dots"><i style="animation-delay:${ph}ms"></i><i style="animation-delay:${ph+200}ms"></i><i style="animation-delay:${ph+400}ms"></i></i>`}</span>`:'';
   const right=[G.lr===p.id?`<span class="pht aw${nw('lr')}">${mi('route')}Mayor sendero<em>+2</em></span>`:'',G.la===p.id?`<span class="pht aw${nw('la')}">${mi('shield')}Mayor guardia<em>+2</em></span>`:''].join('');
   const mk=[G.lr===p.id?`<i class="mk lr${nw('lr')}" title="Mayor sendero: +2 puntos" role="img" aria-label="Mayor sendero: +2 puntos">${mi('route')}<em>+2</em></i>`:'',G.la===p.id?`<i class="mk la${nw('la')}" title="Mayor guardia: +2 puntos" role="img" aria-label="Mayor guardia: +2 puntos">${mi('shield')}<em>+2</em></i>`:''].join('');
   CHIPTAB[p.id]={['t'+mine]:cur,lr:G.lr===p.id,la:G.la===p.id};
@@ -6003,6 +6085,15 @@ Ningún evento activo.|No active event.|Nenhum evento ativo.
 Temporal|Storm|Temporal
 Clima y eventos|Weather and events|Clima e eventos
 Meta de la partida|Match goal|Meta da partida
+Paleta de acciones|Action palette|Paleta de ações
+Escribe una acción…|Type an action…|Digite uma ação…
+Buscar acción|Search action|Buscar ação
+Sin resultados|No results|Sem resultados
+Construir sendero|Build a trail|Construir trilha
+Construir pueblo|Build a village|Construir vila
+Mejorar a castillo|Upgrade to castle|Melhorar para castelo
+Cambiar entre vista 2D y 3D|Switch between 2D and 3D view|Alternar entre vista 2D e 3D
+Aquí irán apareciendo los dados, tratos, obras y cartas.|Dice rolls, deals, builds and cards will show up here.|Aqui aparecerão os dados, negociações, obras e cartas.
 Eventos que pueden ocurrir|Events that may occur|Eventos que podem ocorrer
 Así se ve cada evento durante la partida|How each event looks during the game|Como cada evento aparece durante a partida
 Eventos que pueden ocurrir|Events that may occur|Eventos que podem ocorrer
@@ -8449,9 +8540,9 @@ function showSettings(tab){
     +[['chat','Chat y reacciones','Botón de chat y mensajes de la sala.'],['alert','Aviso de turno','Sonido y título de la pestaña cuando te toca.'],['vib','Vibración','Vibra el teléfono al empezar tu turno.'],['notif','Notificación del sistema','Avisa cuando te toca y la pestaña está en segundo plano.']].map(o=>fjYN(o[1],OPT[o[0]],`setOpt('${o[0]}',true)`,`setOpt('${o[0]}',false)`,o[2])).join('');
   if(tab==='look')body=fjLook();
   if(tab==='sound')body=fjYN('Efectos de sonido',SND.on,"if(!SND.on)toggleSound();showSettings('sound')","if(SND.on)toggleSound();showSettings('sound')",'Dados, construcciones y tratos.')
-    +fjRow('Volumen de efectos',`<input type="range" min="0" max="100" value="${Math.round((SND.vol??.6)*100)}" oninput="setVol(this.value)" aria-label="Volumen de efectos">`)
+    +fjRow('Volumen de efectos',`<input type="range" min="0" max="100" value="${Math.round((SND.vol??.6)*100)}" oninput="setVol(this.value);this.nextElementSibling.textContent=this.value+'%'" aria-label="Volumen de efectos"><output class="fjval">${Math.round((SND.vol??.6)*100)}%</output>`)
     +fjYN('Música',MUS.on,"if(!MUS.on)toggleMusic();showSettings('sound')","if(MUS.on)toggleMusic();showSettings('sound')",'Música ambiente durante la partida.')
-    +fjRow('Volumen de música',`<input type="range" min="0" max="100" value="${Math.round((MUS.vol??.35)*100)}" oninput="setMVol(this.value)" aria-label="Volumen de música">`)
+    +fjRow('Volumen de música',`<input type="range" min="0" max="100" value="${Math.round((MUS.vol??.35)*100)}" oninput="setMVol(this.value);this.nextElementSibling.textContent=this.value+'%'" aria-label="Volumen de música"><output class="fjval">${Math.round((MUS.vol??.35)*100)}%</output>`)
     +fjYN('Dejar sonar otras apps',AMIX.on,"setAmix(true);showSettings('sound')","setAmix(false);showSettings('sound')",'La música, los videos o los podcasts de otras apps siguen sonando mientras juegas. En iPhone, el juego se calla con el modo silencio.');
   if(tab==='a11y')body=fjYN('Letra grande',OPT.big,"setOpt('big',true)","setOpt('big',false)",'Agranda textos y botones de los paneles.')
     +fjYN('Alto contraste',OPT.hc,"setOpt('hc',true)","setOpt('hc',false)",'Fondo negro, textos blancos y bordes marcados.')
@@ -8724,7 +8815,7 @@ function logHTML(){
     if(m)return `<div class="lc-dice lroll${nw?' new':''}"><span class="lrn${(+m[4]===7)?' seven':''}">${m[4]}</span><span><b>${m[1]}</b> saca ${m[4]}<small>${pipFace(+m[2])}${pipFace(+m[3])}</small></span></div>`;
     return `<div class="lc-${c}${nw?' new':''}">${mi(LOGIf(c))}<span>${l}</span></div>`;};
   return `<section class="card" id="sec-log"><h3>Crónica${nNew?` <span class="lbad" title="Eventos desde tu último turno">${nNew} ${nNew===1?'nuevo':'nuevos'}</span>`:''}</h3><div class="logf" role="group" aria-label="Filtrar crónica">${LOGCf().map(([k,n])=>`<button class="${LOGF===k?'on':''}" aria-pressed="${LOGF===k}" onclick="setLogF('${k}')">${n}</button>`).join('')}</div>
-   <div class="log clog">${rows.map(row).join('')||'<div class="lc-other"><span>Nada en esta categoría todavía.</span></div>'}</div></section>`;
+   <div class="log clog">${rows.map(row).join('')||'<div class="lc-other emp"><span>Nada en esta categoría todavía.</span><small>Aquí irán apareciendo los dados, tratos, obras y cartas.</small></div>'}</div></section>`;
 }
 function pipFace(n){const P={1:[[5,5]],2:[[3,3],[7,7]],3:[[3,3],[5,5],[7,7]],4:[[3,3],[7,3],[3,7],[7,7]],5:[[3,3],[7,3],[5,5],[3,7],[7,7]],6:[[3,3],[7,3],[3,5],[7,5],[3,7],[7,7]]}[n]||[];
   return `<svg class="pip" viewBox="0 0 10 10" width="16" height="16" aria-label="${n}" role="img"><rect x=".5" y=".5" width="9" height="9" rx="2" fill="#f3e8c8"/>${P.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1" fill="#1b1b1b"/>`).join('')}</svg>`;}
