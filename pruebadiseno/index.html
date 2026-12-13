@@ -4581,7 +4581,7 @@ let T3=null,E3='',R3=false;
 function view3d(){try{return localStorage.getItem('ta-view')==='3d';}catch(e){return false;}}
 function auto3d(){if(view3d()&&(NET.role==='guest'||!G.hidden)&&!$('#v3d').classList.contains('on'))setTimeout(()=>open3d(true),350);}
 /* al empezar una partida: abre el 3D si es la vista elegida, o vuelve al 2D si quedó abierto de antes */
-function applyView(){if(view3d())auto3d();else if($('#v3d').classList.contains('on'))open3d(false);}
+function startView(){if(view3d())auto3d();else if($('#v3d').classList.contains('on'))open3d(false);}
 /* sala de espera del invitado: elige 2D o 3D antes de que empiece la partida (solo cambia la preferencia de este equipo) */
 function lobbyView(){const v=view3d()?'2d':'3d';try{localStorage.setItem('ta-view',v);}catch(e){}const b=document.querySelector('#modal .mpview .fjcy b');if(b)b.textContent=v==='3d'?'3D (beta)':'2D';}
 function toggleView3d(){const on=!($('#v3d')&&$('#v3d').classList.contains('on'));try{localStorage.setItem('ta-view',on?'3d':'2d');}catch(e){}landHide();open3d(on);}
@@ -4987,7 +4987,7 @@ function launch(cfg,opts){
   updateSub();
   G.phase='setupBot';
   if(opts.tutorial)tutStart('full');
-  render();setupStep();applyView();
+  render();setupStep();startView();
 }
 function updateSub(){
   const r=G.rules,a=[];
