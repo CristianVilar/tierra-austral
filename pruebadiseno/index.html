@@ -4578,7 +4578,8 @@ function open3d(on){
   w.classList.add('on');setTimeout(push3d,60);
 }
 let T3=null,E3='',R3=false;
-function view3d(){try{return localStorage.getItem('ta-view')==='3d';}catch(e){return false;}}
+/* por defecto se juega en 3D; solo es 2D si el jugador lo eligió («2d») */
+function view3d(){try{return localStorage.getItem('ta-view')!=='2d';}catch(e){return true;}}
 function auto3d(){if(view3d()&&(NET.role==='guest'||!G.hidden)&&!$('#v3d').classList.contains('on'))setTimeout(()=>open3d(true),350);}
 /* al empezar una partida: abre el 3D si es la vista elegida, o vuelve al 2D si quedó abierto de antes */
 function startView(){if(view3d())auto3d();else if($('#v3d').classList.contains('on'))open3d(false);}

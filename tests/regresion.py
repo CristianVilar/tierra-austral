@@ -40,7 +40,7 @@ def prueba(fn):
 
 def pagina(b, vp=None, sty=None, extra_init='', movil=False):
     ctx = b.new_context(viewport=vp or {'width': 1280, 'height': 800}, is_mobile=movil, has_touch=movil)
-    init = "localStorage.setItem('ta-lang','es');"
+    init = "localStorage.setItem('ta-lang','es');localStorage.setItem('ta-view','2d');"
     if sty is not None:
         init += f"localStorage.setItem('ta-sty',{json.dumps(json.dumps(sty))});"
     ctx.add_init_script("if(!sessionStorage.__t){sessionStorage.__t=1;" + init + extra_init + "}")
