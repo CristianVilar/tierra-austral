@@ -624,6 +624,48 @@ def arranque_en_3d_sin_2d(b):
     ctx.close()
 
 
+@prueba
+def mapa_oculto_en_3d(b):
+    """Con mapa oculto la partida abre en 3D con niebla, no delata terrenos y los revela al final; el invitado en línea no recibe el mapa antes."""
+    def visor(pg):
+        return next((f for f in pg.frames if 'embed=1' in f.url), None)
+
+    def espera_visor(pg, js, seg=70):
+        t = time.time()
+        while time.time() - t < seg:
+            f = visor(pg)
+            try:
+                if f and f.evaluate(js):
+                    return True
+            except Exception:
+                pass
+            pg.wait_for_timeout(400)
+        return False
+    ctx, pg = pagina(b, extra_init="localStorage.setItem('ta-view','3d');")
+    pg.evaluate("()=>{landHide();launch({name:'Ana',bots:2,speed:.05,map:'blind',spectate:false,rules:{target:10},diff:['normal','normal']})}")
+    assert pg.evaluate("()=>G.hidden&&$('#v3d').classList.contains('on')"), 'el mapa oculto no abre en 3D'
+    assert espera_visor(pg, "()=>!!window.__TA&&__TA.fog&&!document.getElementById('load')"), 'no hay niebla en el 3D'
+    r = visor(pg).evaluate("()=>[__TA.tiles.some(t=>t.token&&t.token.visible),__TA.robber.visible]")
+    assert r == [False, False], f'con el mapa oculto se ven números o el ladrón: {r}'
+    inv = pg.evaluate("()=>{const o=JSON.parse(ser3dFor(1));return [o.B.H.every(h=>h.type==='desert'&&!h.num),o.G.robber]}")
+    assert inv == [True, -1], f'el invitado recibe el mapa verdadero antes de tiempo: {inv}'
+    pg.evaluate("()=>{G.hidden=false;G.revealAt=Date.now();render();push3d()}")
+    assert espera_visor(pg, "()=>!__TA.fog&&__TA.robber.visible&&__TA.tiles.every(t=>!t.token||(t.token.visible&&t.token.scale.x>1))"), 'la niebla no se disipó'
+    assert not pg._errs, f'errores: {pg._errs[:2]}'
+    ctx.close()
+    # invitado en línea
+    ctx, pg = pagina(b)
+    pg.evaluate("""()=>{landHide();launch({name:'Ana',bots:2,speed:9,map:'blind',spectate:false,rules:{target:10},diff:['normal','normal']});
+      NET.tp={send(){}};window.__gx=()=>{NET.role=null;const x=JSON.stringify({ser:ser3dFor(0),ui:ui3d()});NET.role='guest';NET.gx=x;push3d()};NET.role='guest';__gx();open3d(true)}""")
+    assert espera_visor(pg, "()=>!!window.__TA&&__TA.fog&&__TA.tiles.every(t=>t.type==='desert')"), 'el invitado no ve la niebla'
+    pg.wait_for_timeout(1500)
+    pg.evaluate("()=>{G.hidden=false;__gx()}")
+    assert espera_visor(pg, "()=>!!window.__TA&&!__TA.fog&&!document.getElementById('load')&&__TA.tiles.some(t=>t.type==='wood')&&__TA.robber.visible"), 'al invitado no se le reveló el mapa'
+    assert not pg._errs, f'errores (invitado): {pg._errs[:2]}'
+    informe('mapa_oculto_en_3d', 'OK', 'niebla, sin delatar terrenos, revelación y mapa protegido para invitados')
+    ctx.close()
+
+
 # ---------------------------------------------------------------- ejecución
 srv = subprocess.Popen(['python3', os.path.join(R, 'tools/skins/cspsrv.py'), str(PORT)])
 time.sleep(1)
@@ -631,7 +673,7 @@ try:
     with sync_playwright() as p:
         b = p.chromium.launch(args=GL)
         for t in [t for t in [carga_sin_errores, menu_inferior_y_botones_de_ajustes, menu_fiordo, invitado_en_linea_telefono, partida_completa_bots, estilos_y_ladron_en_3d, senderos_por_estilo_en_3d, civilizacion_original_en_3d, menu_una_sola_civilizacion, nombres_de_bots_por_civilizacion, tanda1_civilizaciones_en_3d, tanda2_civilizaciones_en_3d, tanda3_civilizaciones_en_3d, panel_de_jugadores_en_telefono, sync_cambio_local_pendiente_gana,
-                  sync_cambio_de_otro_dispositivo_llega, retomar_partida_aplica_estilos, rivales_al_azar, columna_derecha_notebook, sorteo_de_quien_empieza, tutorial_con_clics_reales, chile_argentina_en_3d, campana_hexagonos, transiciones_menu, multijugador_pantalla_completa, arranque_en_3d_sin_2d] if len(sys.argv) < 3 or t.__name__ in sys.argv[2:]]:
+                  sync_cambio_de_otro_dispositivo_llega, retomar_partida_aplica_estilos, rivales_al_azar, columna_derecha_notebook, sorteo_de_quien_empieza, tutorial_con_clics_reales, chile_argentina_en_3d, campana_hexagonos, transiciones_menu, multijugador_pantalla_completa, arranque_en_3d_sin_2d, mapa_oculto_en_3d] if len(sys.argv) < 3 or t.__name__ in sys.argv[2:]]:
             t(b)
         b.close()
 finally:
