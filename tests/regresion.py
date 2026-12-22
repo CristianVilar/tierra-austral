@@ -625,6 +625,43 @@ def arranque_en_3d_sin_2d(b):
 
 
 @prueba
+def dados_3d_muestran_el_resultado(b):
+    """La física de los dados siempre deja arriba el número que salió, dentro de la bandeja, y el juego recibe el aviso con la tarjeta."""
+    ctx, pg = pagina(b, extra_init="localStorage.setItem('ta-view','3d');")
+    pg.evaluate("()=>{landHide();launch({name:'Ana',bots:3,speed:1,spectate:true,rules:{target:10},diff:['normal','normal','normal']})}")
+    assert esperar(pg, "()=>$('#v3s').classList.contains('off')", 60000), 'el 3D no cargó'
+    fr = next(f for f in pg.frames if 'embed=1' in f.url)
+    r = fr.evaluate("""()=>{let mal=0,fuera=0;for(let a=1;a<7;a++)for(let c=1;c<7;c++)for(let k=0;k<3;k++){TA3D.throwDice(a,c,true);[a,c].forEach((v,i)=>{const d=TA3D.dice[i];
+      if(TA3D.NORM[v].clone().applyQuaternion(d.quaternion).y<.999)mal++;if(Math.abs(d.position.x)>1||Math.abs(d.position.z)>.62)fuera++;});}return [mal,fuera]}""")
+    assert r == [0, 0], f'dados con cara equivocada o fuera de la bandeja: {r}'
+    assert esperar(pg, "()=>!!document.getElementById('rollc')", 90000), 'no apareció la tarjeta del resultado'
+    ok = pg.evaluate("()=>{const e=document.getElementById('rollc');return e?+e.querySelector('.rch b').textContent:-1}")
+    assert ok == -1 or 2 <= ok <= 12, f'resultado raro: {ok}'
+    assert not pg._errs, f'errores: {pg._errs[:2]}'
+    informe('dados_3d_muestran_el_resultado', 'OK', '108 tiros con la cara correcta y tarjeta visible')
+    ctx.close()
+
+
+@prueba
+def fin_de_partida(b):
+    """Pantalla final en PC y teléfono: podio, pestañas, botones visibles, y versión del invitado en línea."""
+    for nombre, vp, mov in [('PC', {'width': 1440, 'height': 860}, False), ('teléfono', {'width': 390, 'height': 780}, True)]:
+        ctx, pg = pagina(b, vp, movil=mov)
+        pg.evaluate("()=>{landHide();launch({name:'A',bots:3,speed:0,spectate:true,rules:{target:5},diff:['normal','normal','normal']})}")
+        assert esperar(pg, "()=>!!document.querySelector('#modal.open .fjwin')", 90000), f'{nombre}: no salió la pantalla final'
+        pg.wait_for_timeout(1500)
+        r = pg.evaluate("""()=>{const v=[...document.querySelectorAll('.wpod .wpt b')].map(e=>+e.textContent),m=[...document.querySelectorAll('.fjwin .mact .btn')].map(e=>e.getBoundingClientRect());
+          document.querySelector('.wtabs [data-w=evo]').click();const g=document.querySelector('.wpan.on');
+          return {orden:v.length===G.n&&v.every((x,i)=>!i||v[i-1]>=x),bot:m.length===2&&m.every(q=>q.bottom<=innerHeight+1&&q.left>=0&&q.right<=innerWidth+1),tab:g.dataset.w==='evo'&&!!g.querySelector('svg'),ancho:document.documentElement.scrollWidth<=innerWidth}}""")
+        assert all(r.values()), f'{nombre}: {r}'
+        inv = pg.evaluate("()=>{netGuestModal(netEndHTML(0));return [!!document.querySelector('#modal .mbox .fjwin'),document.querySelectorAll('#modal .wpod li').length===G.n,!!document.querySelector('#modal [data-local]')]}")
+        assert all(inv), f'{nombre}: la pantalla del invitado salió incompleta {inv}'
+        assert not pg._errs, f'{nombre}: errores {pg._errs[:2]}'
+        ctx.close()
+    informe('fin_de_partida', 'OK', 'podio ordenado, pestañas y botones a la vista en PC y teléfono; invitado completo')
+
+
+@prueba
 def mapa_oculto_en_3d(b):
     """Con mapa oculto la partida abre en 3D con niebla, no delata terrenos y los revela al final; el invitado en línea no recibe el mapa antes."""
     def visor(pg):
@@ -673,7 +710,7 @@ try:
     with sync_playwright() as p:
         b = p.chromium.launch(args=GL)
         for t in [t for t in [carga_sin_errores, menu_inferior_y_botones_de_ajustes, menu_fiordo, invitado_en_linea_telefono, partida_completa_bots, estilos_y_ladron_en_3d, senderos_por_estilo_en_3d, civilizacion_original_en_3d, menu_una_sola_civilizacion, nombres_de_bots_por_civilizacion, tanda1_civilizaciones_en_3d, tanda2_civilizaciones_en_3d, tanda3_civilizaciones_en_3d, panel_de_jugadores_en_telefono, sync_cambio_local_pendiente_gana,
-                  sync_cambio_de_otro_dispositivo_llega, retomar_partida_aplica_estilos, rivales_al_azar, columna_derecha_notebook, sorteo_de_quien_empieza, tutorial_con_clics_reales, chile_argentina_en_3d, campana_hexagonos, transiciones_menu, multijugador_pantalla_completa, arranque_en_3d_sin_2d, mapa_oculto_en_3d] if len(sys.argv) < 3 or t.__name__ in sys.argv[2:]]:
+                  sync_cambio_de_otro_dispositivo_llega, retomar_partida_aplica_estilos, rivales_al_azar, columna_derecha_notebook, sorteo_de_quien_empieza, tutorial_con_clics_reales, chile_argentina_en_3d, campana_hexagonos, transiciones_menu, multijugador_pantalla_completa, arranque_en_3d_sin_2d, dados_3d_muestran_el_resultado, fin_de_partida, mapa_oculto_en_3d] if len(sys.argv) < 3 or t.__name__ in sys.argv[2:]]:
             t(b)
         b.close()
 finally:
