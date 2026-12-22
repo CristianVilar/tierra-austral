@@ -601,14 +601,37 @@ def multijugador_pantalla_completa(b):
     ctx.close()
 
 
+@prueba
+def arranque_en_3d_sin_2d(b):
+    """La portada tapa el juego vacío al cargar; la partida abre en 3D y en perspectiva, sin asomar el 2D ni dejar jugar a los bots antes."""
+    ctx = b.new_context(viewport={'width': 1280, 'height': 800})
+    pg = ctx.new_page()
+    pg.goto(BASE + PAG, wait_until='commit')
+    pg.wait_for_selector('header.top', state='attached')
+    assert pg.evaluate("()=>{const e=document.elementFromPoint(innerWidth/2,40),l=document.querySelector('#land.on');return !!l||!!(e&&e.closest('#boot'))}"), 'al cargar se ve el tablero 2D vacío'
+    assert esperar(pg, "()=>landOpen()&&!document.getElementById('boot')", 12000), 'la portada no se retiró'
+    r = pg.evaluate("""()=>{landHide();launch({name:'Ana',bots:3,speed:.05,spectate:true,rules:{target:10},diff:['normal','normal','normal']});
+      return {on:$('#v3d').classList.contains('on'),pausa:MENUPAUSE,velo:!$('#v3s').classList.contains('off')}}""")
+    assert r == {'on': True, 'pausa': True, 'velo': True}, f'la partida no abrió directo en 3D: {r}'
+    assert esperar(pg, "()=>$('#v3s').classList.contains('off')&&!MENUPAUSE", 60000), 'el 3D no cargó o los bots quedaron en pausa'
+    fr = next(f for f in pg.frames if 'embed=1' in f.url)
+    t = time.time()
+    while time.time() - t < 60 and not fr.evaluate("()=>__ctl.enabled"):
+        pg.wait_for_timeout(500)
+    ang = fr.evaluate("()=>__ctl.getPolarAngle()")
+    assert .5 < ang < 1.1, f'la cámara no parte en perspectiva (ángulo {ang:.2f})'
+    informe('arranque_en_3d_sin_2d', 'OK', f'portada, 3D directo y cámara en perspectiva ({ang:.2f} rad)')
+    ctx.close()
+
+
 # ---------------------------------------------------------------- ejecución
 srv = subprocess.Popen(['python3', os.path.join(R, 'tools/skins/cspsrv.py'), str(PORT)])
 time.sleep(1)
 try:
     with sync_playwright() as p:
         b = p.chromium.launch(args=GL)
-        for t in [carga_sin_errores, menu_inferior_y_botones_de_ajustes, menu_fiordo, invitado_en_linea_telefono, partida_completa_bots, estilos_y_ladron_en_3d, senderos_por_estilo_en_3d, civilizacion_original_en_3d, menu_una_sola_civilizacion, nombres_de_bots_por_civilizacion, tanda1_civilizaciones_en_3d, tanda2_civilizaciones_en_3d, tanda3_civilizaciones_en_3d, panel_de_jugadores_en_telefono, sync_cambio_local_pendiente_gana,
-                  sync_cambio_de_otro_dispositivo_llega, retomar_partida_aplica_estilos, rivales_al_azar, columna_derecha_notebook, sorteo_de_quien_empieza, tutorial_con_clics_reales, chile_argentina_en_3d, campana_hexagonos, transiciones_menu, multijugador_pantalla_completa]:
+        for t in [t for t in [carga_sin_errores, menu_inferior_y_botones_de_ajustes, menu_fiordo, invitado_en_linea_telefono, partida_completa_bots, estilos_y_ladron_en_3d, senderos_por_estilo_en_3d, civilizacion_original_en_3d, menu_una_sola_civilizacion, nombres_de_bots_por_civilizacion, tanda1_civilizaciones_en_3d, tanda2_civilizaciones_en_3d, tanda3_civilizaciones_en_3d, panel_de_jugadores_en_telefono, sync_cambio_local_pendiente_gana,
+                  sync_cambio_de_otro_dispositivo_llega, retomar_partida_aplica_estilos, rivales_al_azar, columna_derecha_notebook, sorteo_de_quien_empieza, tutorial_con_clics_reales, chile_argentina_en_3d, campana_hexagonos, transiciones_menu, multijugador_pantalla_completa, arranque_en_3d_sin_2d] if len(sys.argv) < 3 or t.__name__ in sys.argv[2:]]:
             t(b)
         b.close()
 finally:

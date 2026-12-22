@@ -78,7 +78,7 @@ def empezar(pg, vista):
         pg.locator('#c-view + .fjcy button').last.click(); pg.wait_for_timeout(150)
     assert pg.evaluate("()=>$('#c-view').value") == vista, f'el selector no quedó en {vista}'
     txt = pg.evaluate("()=>$('#c-view + .fjcy b').textContent.trim()")
-    assert txt == ('3D (beta)' if vista == '3d' else '2D'), f'el selector muestra «{txt}»'
+    assert txt == ('3D' if vista == '3d' else '2D'), f'el selector muestra «{txt}»'
     assert ('Tablero ' + vista.upper()) in pg.evaluate("()=>document.querySelector('.fjngsum').textContent"), 'el resumen no muestra la vista'
     pg.evaluate("()=>{SPEED=0}")
     pg.locator('.fjns .fjsf .btn.primary').click(); pg.wait_for_timeout(1200)
@@ -108,7 +108,7 @@ def selector_en_nueva_partida(b):
 def selector_en_sala_del_invitado(b):
     """El invitado elige 2D o 3D en la sala de espera; al empezar la partida se abre su vista y se avisa al anfitrión."""
     ctx, g = pagina(b, {'width': 390, 'height': 844}, movil=True, vista='2d')
-    g.evaluate("""()=>{try{landHide()}catch(e){};window.__sent=[];window.netSend=m=>{__sent.push(m)};
+    g.evaluate("""()=>{try{landHide()}catch(e){};window.__sent=[];NET.tp={send:m=>{__sent.push(m)}};
        Object.assign(NET,{role:'guest',code:'PRUEB',id:'x',started:false,roster:[{tag:'h',name:'Ana',seat:0,online:true},{tag:netTag('x','PRUEB'),name:'Inv',seat:1,online:true}]});showGuestLobby()}""")
     g.wait_for_timeout(700)
     assert g.locator('#modal .mpview .fjcy b').count() == 1, 'la sala del invitado no tiene el selector de vista'
@@ -116,7 +116,7 @@ def selector_en_sala_del_invitado(b):
     assert g.locator('#modal .mpview button[data-local="lobbyView()"]').count() == 2, 'los botones del selector perdieron su acción al limpiar el HTML'
     g.locator('#modal .mpview button').last.tap(); g.wait_for_timeout(200)
     assert g.evaluate("()=>localStorage.getItem('ta-view')") == '3d', 'tocar › no cambió la preferencia a 3D'
-    assert g.evaluate("()=>document.querySelector('#modal .mpview .fjcy b').textContent.trim()") == '3D (beta)', 'el selector no muestra 3D'
+    assert g.evaluate("()=>document.querySelector('#modal .mpview .fjcy b').textContent.trim()") == '3D', 'el selector no muestra 3D'
     assert not any(m.get('t') == 'call' for m in g.evaluate("()=>__sent")), 'el cambio de vista se envió al anfitrión como jugada'
     g.evaluate("""async()=>{await netGuestHandle({t:'start',h:1,roster:[{tag:'h',name:'Ana',seat:0,online:true},{tag:netTag('x','PRUEB'),name:'Inv',seat:1,online:true}]})}""")
     assert esperar(g, ABIERTO, 5000), 'la partida empezó y el 3D del invitado no se abrió'

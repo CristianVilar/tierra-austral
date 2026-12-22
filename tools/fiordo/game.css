@@ -263,3 +263,22 @@ html body:not(.zz).msgdock #msg:not(.blank){position:fixed!important;left:var(--
 @keyframes rcvPulse{0%{box-shadow:0 0 0 0 rgba(95,224,176,.8)}100%{box-shadow:0 0 0 14px rgba(95,224,176,0)}}
 .pc.rcv{animation:rcvPulse .7s ease-out}
 @media (prefers-reduced-motion:reduce){.pc.rcv{animation:none;outline:2px solid #5FE0B0}}
+
+/* ---------- propuesta de trato: la acción principal arriba, sin botones sueltos ---------- */
+#modal .mact:has(#tr-ok){display:grid!important;grid-template-columns:1fr 1fr;gap:10px}
+#modal .mact:has(#tr-ok) .btn{width:100%;margin:0;justify-content:center}
+#modal .mact:has(#tr-ok) #tr-ok{grid-column:1/-1}
+
+/* ---------- teléfono en horizontal: recursos a la izquierda, acciones a la derecha, tablero grande al centro ---------- */
+@media (orientation:landscape) and (max-height:480px) and (max-width:920px){
+ body.compact #mtopres:not(:empty){left:calc(8px + env(safe-area-inset-left));right:auto;top:auto;bottom:8px;width:72px}
+ #mtopres .mres{flex-direction:column;gap:4px}
+ #mtopres .mr{flex:none;height:48px;padding:3px 2px}
+ #mtopres .devc{min-height:44px}
+ html body.compact:not(.zz) #mbar:not(:empty){left:auto!important;right:calc(8px + env(safe-area-inset-right))!important;top:auto!important;bottom:8px!important;width:116px!important;transform:none!important;padding:0!important;margin:0!important;background:none!important;border:0!important}
+ body.compact #mbar .macts{flex-direction:column;gap:6px;width:100%}
+ body.compact #mbar .macts .btn{flex:none!important;width:100%;min-height:60px}
+ body.compact #mbar .macts .mpri{min-height:84px}
+ body.compact #msg{left:50%!important;right:auto!important;top:auto!important;bottom:8px!important;transform:translateX(-50%);max-width:calc(100% - 270px)!important;font-size:13px!important;padding:6px 12px!important}
+ body.compact .bchips{left:auto!important;right:132px!important;top:auto!important;bottom:8px!important;width:auto!important;height:auto!important;flex-direction:column;align-items:flex-end}
+}
