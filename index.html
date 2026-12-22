@@ -14,8 +14,22 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <title>Tierra Austral</title>
-<link rel="preload" href="/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/barlow-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/big-shoulders-display-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-sans-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/logo.png?v=1" as="image">
+<style>
+/* portada de arranque: cubre todo hasta que el menú está listo (antes se asomaba el tablero 2D vacío) */
+#boot,#v3s{background:radial-gradient(90% 70% at 70% 30%,#163A52,#08131C 70%)}
+#boot{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .45s ease,visibility 0s .45s;animation:bootsafe 0s 12s forwards}
+#boot.off{opacity:0;visibility:hidden;pointer-events:none}
+#boot img,#v3s img{width:min(240px,60vw);height:auto;filter:drop-shadow(0 6px 18px rgba(0,0,0,.55))}
+.bootbar{width:200px;height:3px;background:#22394A;overflow:hidden;position:relative}
+.bootbar i{display:block;height:100%;width:0;background:#F0A64A;transition:width .25s}
+#boot .bootbar i{width:38%;transition:none;animation:bootrun 1.15s cubic-bezier(.45,.05,.55,.95) infinite}
+@keyframes bootrun{from{transform:translateX(-100%)}to{transform:translateX(265%)}}
+@keyframes bootsafe{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#boot .bootbar i{animation:none;width:100%}}
+</style>
 <style>
 /* Mundo único y oscuro: costa austral, mar profundo, ámbar como acento.
    Disposición: tablero a la izquierda, panel de juego a la derecha. */
@@ -135,7 +149,7 @@ img.ico,image.ico{filter:drop-shadow(0 2px 2px #0008)}
 .flash{animation:flash .5s ease-in-out 3}
 @keyframes flash{0%,100%{stroke-width:2.5;stroke:#0e1a22}50%{stroke-width:6;stroke:#fff}}
 @media(prefers-reduced-motion:reduce){.hl,.flash{animation:none}}
-#v3d{position:relative;display:none;background:#0b1620;border-radius:16px;overflow:hidden;height:clamp(430px,76svh,860px);box-shadow:0 0 0 3px #0b1a24,0 0 0 5px #8a6a3b}#v3d.on{display:block}@media(max-width:920px),(max-width:1100px) and (orientation:portrait){#v3d{height:clamp(340px,calc(100svh - 262px),760px)}}body.m3d #board{display:none}@media(min-width:921px) and (orientation:landscape),(min-width:1101px){body.m3d .zoomc{top:5px;right:16px}body.m3d #b3z{width:38px;height:38px;min-height:0;padding:0;display:grid;place-items:center;line-height:1}}body.m3d .zoomc .btn:not(:first-child){display:none}#v3f{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0b1620;touch-action:none}#v3s{position:absolute;inset:0;z-index:2;background:#0b1620;color:#e8eef2;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font:600 16px/1.4 system-ui,sans-serif}#v3s.off{display:none}.v3m p{font-weight:400;font-size:13px;opacity:.75;margin:8px 0 14px;word-break:break-word}.v3b{display:flex;flex-direction:column;gap:10px;align-items:center}.v3b .btn{text-decoration:none}
+#v3d{position:relative;display:none;background:#0b1620;border-radius:16px;overflow:hidden;height:clamp(430px,76svh,860px);box-shadow:0 0 0 3px #0b1a24,0 0 0 5px #8a6a3b}#v3d.on{display:block}@media(max-width:920px),(max-width:1100px) and (orientation:portrait){#v3d{height:clamp(340px,calc(100svh - 262px),760px)}}body.m3d #board{display:none}@media(min-width:921px) and (orientation:landscape),(min-width:1101px){body.m3d .zoomc{top:5px;right:16px}body.m3d #b3z{width:38px;height:38px;min-height:0;padding:0;display:grid;place-items:center;line-height:1}}body.m3d .zoomc .btn:not(:first-child){display:none}#v3f{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0b1620;touch-action:none}#v3s{position:absolute;inset:0;z-index:2;background:radial-gradient(90% 70% at 70% 30%,#163A52,#08131C 70%);color:#e8eef2;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font:600 16px/1.4 system-ui,sans-serif}#v3s.off{display:none}.v3m{display:flex;flex-direction:column;align-items:center;gap:18px}.v3m b{font:500 14px "Instrument Sans",system-ui,sans-serif;color:#A9D8E8}.v3m p{font-weight:400;font-size:13px;opacity:.75;margin:0;max-width:44ch;word-break:break-word}.v3m p:empty,.v3b[hidden]{display:none!important}.v3b{display:flex;flex-direction:column;gap:10px;align-items:center}.v3b .btn{text-decoration:none}
 /* ---------- Pantalla de inicio ---------- */
 .land{position:fixed;inset:0;height:var(--vvh,100%);z-index:9;display:none;--hz:56%;background:#091520;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .land.on{display:block}
@@ -980,6 +994,23 @@ button[onclick="uiRoll()"]:not(:disabled){animation:rollpulse 1.6s ease-in-out i
 @keyframes rcvPulse{0%{box-shadow:0 0 0 0 rgba(95,224,176,.8)}100%{box-shadow:0 0 0 14px rgba(95,224,176,0)}}
 .pc.rcv{animation:rcvPulse .7s ease-out}
 @media (prefers-reduced-motion:reduce){.pc.rcv{animation:none;outline:2px solid #5FE0B0}}
+/* ---------- propuesta de trato: la acción principal arriba, sin botones sueltos ---------- */
+#modal .mact:has(#tr-ok){display:grid!important;grid-template-columns:1fr 1fr;gap:10px}
+#modal .mact:has(#tr-ok) .btn{width:100%;margin:0;justify-content:center}
+#modal .mact:has(#tr-ok) #tr-ok{grid-column:1/-1}
+/* ---------- teléfono en horizontal: recursos a la izquierda, acciones a la derecha, tablero grande al centro ---------- */
+@media (orientation:landscape) and (max-height:480px) and (max-width:920px){
+ body.compact #mtopres:not(:empty){left:calc(8px + env(safe-area-inset-left));right:auto;top:auto;bottom:8px;width:72px}
+ #mtopres .mres{flex-direction:column;gap:4px}
+ #mtopres .mr{flex:none;height:48px;padding:3px 2px}
+ #mtopres .devc{min-height:44px}
+ html body.compact:not(.zz) #mbar:not(:empty){left:auto!important;right:calc(8px + env(safe-area-inset-right))!important;top:auto!important;bottom:8px!important;width:116px!important;transform:none!important;padding:0!important;margin:0!important;background:none!important;border:0!important}
+ body.compact #mbar .macts{flex-direction:column;gap:6px;width:100%}
+ body.compact #mbar .macts .btn{flex:none!important;width:100%;min-height:60px}
+ body.compact #mbar .macts .mpri{min-height:84px}
+ body.compact #msg{left:50%!important;right:auto!important;top:auto!important;bottom:8px!important;transform:translateX(-50%);max-width:calc(100% - 270px)!important;font-size:13px!important;padding:6px 12px!important}
+ body.compact .bchips{left:auto!important;right:132px!important;top:auto!important;bottom:8px!important;width:auto!important;height:auto!important;flex-direction:column;align-items:flex-end}
+}
 /* ---------- detalles finos de interfaz ---------- */
 html body{font-variant-numeric:tabular-nums}
 html body :is(h1,h2,h3,.fjh){text-wrap:balance}html body :is(p,small,li,.hintp){text-wrap:pretty}
@@ -2269,6 +2300,8 @@ html body .fjcp .btn,html body .fjcp .cpgo .cpplay{border-radius:0!important}
 </style>
 </head>
 <body>
+<div id="boot" aria-hidden="true"><img src="/assets/logo.png?v=1" alt="" width="240" height="80"><div class="bootbar"><i></i></div></div>
+<script>try{var _l=localStorage.getItem('ta-lang');if(_l==='en'||_l==='pt')document.querySelector('#boot img').src='/assets/logo-'+_l+'.png?v=1';}catch(e){}</script>
 <div class="app">
   <header class="top">
     <div class="logo">
@@ -2282,7 +2315,7 @@ html body .fjcp .btn,html body .fjcp .cpgo .cpplay{border-radius:0!important}
       <button class="btn" id="cbbtn" onclick="setPalette(!CBP.on)" aria-pressed="false" title="Colores y símbolos pensados para daltonismo">Daltonismo: no</button>
       <button class="btn" onclick="tutHeader()">Tutorial</button>
       <button class="btn" onclick="showRules()">Reglas y costos</button>
-      <button class="btn" id="b3h" onclick="open3d(!$('#v3d').classList.contains('on'))" title="Cambia el tablero entre 2D y 3D">Jugar en 3D (beta)</button>
+      <button class="btn" id="b3h" onclick="open3d(!$('#v3d').classList.contains('on'))" title="Cambia el tablero entre 2D y 3D">Jugar en 3D</button>
       <button class="btn primary" onclick="showMenu()">Menú</button>
     </div>
   </header>
@@ -2292,7 +2325,7 @@ html body .fjcp .btn,html body .fjcp .cpgo .cpplay{border-radius:0!important}
     <div id="dicepos" aria-live="polite"></div>
     <div class="zoomc" role="group" aria-label="Zoom del tablero"><button class="btn" id="b3z" onclick="open3d(!$('#v3d').classList.contains('on'))" aria-label="Cambiar entre 2D y 3D" title="Cambiar entre tablero 2D y 3D" style="font-size:15px;font-weight:800">3D</button><button class="btn" onclick="zoomBy(1.35)" aria-label="Acercar">+</button><button class="btn" onclick="zoomBy(1/1.35)" aria-label="Alejar">−</button><button class="btn" onclick="zoomReset()" aria-label="Ajustar tablero a la pantalla">⤢</button></div>
     <div id="board"></div>
-    <div id="v3d"><iframe id="v3f" title="Vista 3D"></iframe><div id="v3s"><div class="v3m"><b id="v3t">Cargando vista 3D…</b><p id="v3p"></p><div class="v3b"><a class="btn primary" id="v3o" href="/3d/" target="_blank" rel="noopener" style="display:none">Abrir 3D en pestaña nueva</a><button class="btn" onclick="open3d(false)">Volver al tablero 2D</button></div></div></div></div>
+    <div id="v3d"><iframe id="v3f" title="Vista 3D"></iframe><div id="v3s"><div class="v3m"><img src="/assets/logo.png?v=1" data-logo="1" alt="" width="240" height="80"><div class="bootbar"><i id="v3l"></i></div><b id="v3t">Preparando el tablero 3D…</b><p id="v3p"></p><div class="v3b" id="v3k" hidden><a class="btn primary" id="v3o" href="/3d/" target="_blank" rel="noopener" style="display:none">Abrir 3D en pestaña nueva</a><button class="btn" onclick="open3d(false)">Volver al tablero 2D</button></div></div></div></div>
   </main>
 
   <div class="sidecol"><div id="tut" style="display:none" role="region" aria-label="Tutorial"></div><aside class="side" id="side"></aside></div>
@@ -3752,7 +3785,7 @@ function humanTradeModal(o){
       G.dsc.end=Date.now()+20000;
       openModal(`<div class="trcard"></div><h2>Propuesta de trato</h2><p><b>${pn(o.from)}</b> te ofrece:</p><div style="margin:6px 0">${ic(o.give)}</div><p>a cambio de:</p><div style="margin:6px 0">${ic(o.get)}</div>
         <p id="dsc-t" class="dscT"></p>
-        <div class="mact"><button class="btn no" id="tr-no">Rechazar</button><button class="btn" id="tr-ct">Contraoferta</button><button class="btn ok" id="tr-ok">Aceptar</button></div>`);
+        <div class="mact"><button class="btn primary ok" id="tr-ok">Aceptar</button><button class="btn no" id="tr-no">Rechazar</button><button class="btn" id="tr-ct">Contraoferta</button></div>`);
       $('#tr-ok').onclick=()=>done(true);$('#tr-no').onclick=()=>done(false);
       $('#tr-ct').onclick=()=>edit({give:{...o.get},get:{...o.give}});
       updateClocks();
@@ -4564,35 +4597,42 @@ function sync3d(){
 }
 function open3d(on){
   const w=$('#v3d'),f=$('#v3f');
-  const lab=v=>{document.body.classList.toggle('m3d',v);try{localStorage.setItem('ta-view',v?'3d':'2d');}catch(e){}const a=$('#b3z'),b=$('#b3h');if(a)a.textContent=v?'2D':'3D';if(b)b.textContent=v?'Volver al tablero 2D':'Jugar en 3D (beta)';};
-  if(!on){w.classList.remove('on');lab(false);if(NET.role==='guest')netSend({t:'v3',id:NET.id,on:false});render();return;}
+  const lab=v=>{document.body.classList.toggle('m3d',v);try{localStorage.setItem('ta-view',v?'3d':'2d');}catch(e){}const a=$('#b3z'),b=$('#b3h');if(a)a.textContent=v?'2D':'3D';if(b)b.textContent=v?'Volver al tablero 2D':'Jugar en 3D';};
+  if(!on){load3dPause(false);w.classList.remove('on');lab(false);if(NET.role==='guest')netSend({t:'v3',id:NET.id,on:false});render();return;}
   if(NET.role==='guest'){lab(true);netSend({t:'v3',id:NET.id,on:true});}
   else if(G.hidden){showToast('Vista 3D','No está disponible mientras el mapa está oculto. Se abre sola al revelarse.');return;}
   if(NET.role!=='guest'){lab(true);try{localStorage.setItem('ta-3d',ser());}catch(e){}}
   const st=$('#v3s');
-  if(R3&&f.getAttribute('src')){st.classList.add('off');clearTimeout(T3);w.classList.add('on');push3d();setTimeout(push3d,120);return;}
-  st.classList.remove('off');$('#v3t').textContent='Cargando vista 3D…';$('#v3p').textContent='';$('#v3o').style.display='none';
-  clearTimeout(T3);T3=setTimeout(()=>{if(st.classList.contains('off'))return;$('#v3t').textContent='La vista 3D no responde';$('#v3p').textContent=(E3?'Error: '+E3:'El visor no terminó de cargar en este navegador.')+' Puedes abrirla en una pestaña aparte o volver al tablero.';$('#v3o').style.display='';},9000);
+  if(R3&&f.getAttribute('src')){load3dPause(false);st.classList.add('off');clearTimeout(T3);w.classList.add('on');push3d();setTimeout(push3d,120);return;}
+  st.classList.remove('off');$('#v3t').textContent='Preparando el tablero 3D…';$('#v3p').textContent='';$('#v3o').style.display='none';$('#v3k').hidden=true;$('#v3l').style.width='4%';{const i=st.querySelector('img');if(i)i.src=logoSrc();}load3dPause(true);
+  clearTimeout(T3);T3=setTimeout(()=>{if(st.classList.contains('off'))return;$('#v3t').textContent='La vista 3D no responde';$('#v3p').textContent=(E3?'Error: '+E3:'El visor no terminó de cargar en este navegador.')+' Puedes abrirla en una pestaña aparte o volver al tablero.';$('#v3o').style.display='';$('#v3k').hidden=false;load3dPause(false);},25000);
   f.onload=()=>{R3=false;try{push3d();}catch(e){}};
-  if(!f.getAttribute('src'))f.setAttribute('src','/3d/?embed=1&top=1');
+  if(!f.getAttribute('src'))f.setAttribute('src','/3d/?embed=1');
   w.classList.add('on');setTimeout(push3d,60);
 }
-let T3=null,E3='',R3=false;
+let T3=null,E3='',R3=false,L3P=false;
+/* mientras carga el 3D los rivales esperan: nadie juega antes de que se vea el tablero */
+function load3dPause(on){
+  if(on){if(!MENUPAUSE){setMenuPause(true);L3P=MENUPAUSE;}}
+  else if(L3P){L3P=false;if(!landOpen())setMenuPause(false);}
+}
 /* por defecto se juega en 3D; solo es 2D si el jugador lo eligió («2d») */
 function view3d(){try{return localStorage.getItem('ta-view')!=='2d';}catch(e){return true;}}
-function auto3d(){if(view3d()&&(NET.role==='guest'||!G.hidden)&&!$('#v3d').classList.contains('on'))setTimeout(()=>open3d(true),350);}
+function auto3d(){if(view3d()&&(NET.role==='guest'||!G.hidden)&&!$('#v3d').classList.contains('on'))open3d(true);}
 /* al empezar una partida: abre el 3D si es la vista elegida, o vuelve al 2D si quedó abierto de antes */
 function startView(){if(view3d())auto3d();else if($('#v3d').classList.contains('on'))open3d(false);}
 /* sala de espera del invitado: elige 2D o 3D antes de que empiece la partida (solo cambia la preferencia de este equipo) */
-function lobbyView(){const v=view3d()?'2d':'3d';try{localStorage.setItem('ta-view',v);}catch(e){}const b=document.querySelector('#modal .mpview .fjcy b');if(b)b.textContent=v==='3d'?'3D (beta)':'2D';}
+function lobbyView(){const v=view3d()?'2d':'3d';try{localStorage.setItem('ta-view',v);}catch(e){}const b=document.querySelector('#modal .mpview .fjcy b');if(b)b.textContent=v==='3d'?'3D':'2D';}
 function toggleView3d(){const on=!($('#v3d')&&$('#v3d').classList.contains('on'));try{localStorage.setItem('ta-view',on?'3d':'2d');}catch(e){}landHide();open3d(on);}
 function setView(v){try{localStorage.setItem('ta-view',v);}catch(e){}if(v==='3d')open3d(true);else if($('#v3d').classList.contains('on'))open3d(false);showMenu();}
 const ALLOW3D=['uiRoll','uiEnd','uiBuyDev','setMode','onBoard','openBank','openTrade','openUpg','showMenu'];
 addEventListener('message',e=>{
   if(e.origin!==location.origin||!e.data||e.source!==$('#v3f').contentWindow)return;
   const d=e.data;
-  if(d.t==='ready'){R3=true;clearTimeout(T3);$('#v3s').classList.add('off');push3d();}
-  else if(d.t==='err'){E3=String(d.m||'').slice(0,160);if($('#v3s').classList.contains('off')===false){$('#v3t').textContent='La vista 3D falló al cargar';$('#v3p').textContent='Error: '+E3;$('#v3o').style.display='';}}
+  if(d.t==='ready'){R3=true;clearTimeout(T3);push3d();}
+  else if(d.t==='shown'){R3=true;clearTimeout(T3);$('#v3l').style.width='100%';$('#v3s').classList.add('off');push3d();setTimeout(()=>load3dPause(false),900);}
+  else if(d.t==='prog'){const w=Math.max(4,Math.min(100,(+d.p||0)*100));$('#v3l').style.width=w+'%';}
+  else if(d.t==='err'){E3=String(d.m||'').slice(0,160);if($('#v3s').classList.contains('off')===false){$('#v3t').textContent='La vista 3D falló al cargar';$('#v3p').textContent='Error: '+E3;$('#v3o').style.display='';$('#v3k').hidden=false;load3dPause(false);}}
   else if(d.t==='close')open3d(false);
   else if(d.t==='cmd'&&ALLOW3D.includes(d.fn)&&Array.isArray(d.args)&&d.args.every(x=>typeof x==='string'||typeof x==='number')){
     if(NET.role==='guest'&&d.fn!=='showMenu'){if(NET.started)netSend({t:'call',id:NET.id,s:d.fn+'('+d.args.map(a=>JSON.stringify(a)).join(',')+')'});return;}
@@ -4696,28 +4736,31 @@ let MOBZOOM_GEN=-1;
 /* Pantalla completa en móvil: el tablero (2D o 3D) ocupa toda la pantalla, sin marco,
    y los controles flotan encima. Aquí se miden los controles para encuadrar la isla
    en el hueco libre entre la barra superior y la inferior. */
+const LANDP=()=>matchMedia('(orientation:landscape) and (max-height:480px) and (max-width:920px)').matches;
 function hudBox(){
-  const H0=window.innerHeight,mb=$('#mbar'),ms=$('#msg');
+  const H0=window.innerHeight,mb=$('#mbar'),ms=$('#msg'),LP=LANDP();
   let top=0;
-  ['#mobtop','#mtopres','#msg','.zoomc'].forEach(q=>{const e=$(q);if(!e)return;const r=e.getBoundingClientRect();if(r.height&&r.bottom<H0/2)top=Math.max(top,r.bottom);});
+  (LP?['#mobtop']:['#mobtop','#mtopres','#msg','.zoomc']).forEach(q=>{const e=$(q);if(!e)return;const r=e.getBoundingClientRect();if(r.height&&r.bottom<H0/2)top=Math.max(top,r.bottom);});
   const mbr=mb&&mb.innerHTML?mb.getBoundingClientRect():null;
-  let bot=mbr&&mbr.height?mbr.top:H0;
+  let bot=mbr&&mbr.height&&!LP?mbr.top:H0;
   const mr=ms&&ms.textContent.trim()&&getComputedStyle(ms).display!=='none'?ms.getBoundingClientRect():null;
   if(mr&&mr.height&&mr.top>H0/2)bot=Math.min(bot,mr.top);
   let right=window.innerWidth;
   if(!MOBW()){const sc=document.querySelector('.sidecol');if(sc){const r=sc.getBoundingClientRect();if(r.width&&r.height)right=r.left;}}
-  return {top:top+6,bot:bot-6,mbh:mbr&&mbr.height?H0-mbr.top:0,right};
+  let left=0;
+  if(LP){if(mbr&&mbr.width)right=mbr.left;const q=$('#mtopres');if(q){const r=q.getBoundingClientRect();if(r.width)left=r.right;}}
+  return {top:top+6,bot:bot-6,mbh:mbr&&mbr.height&&!LP?H0-mbr.top:0,right,left};
 }
 function layoutHud(){
   const R=document.documentElement.style;
   {const sc=document.querySelector('.sidecol');const q=sc&&sc.getBoundingClientRect();if(q&&q.width)R.setProperty('--scr',Math.max(8,innerWidth-q.left+8)+'px');}
-  {const mb=$('#mbar'),a=mb&&mb.innerHTML?mb.getBoundingClientRect():null,dock=!!(a&&a.width&&innerWidth>760);document.body.classList.toggle('msgdock',dock);
+  {const mb=$('#mbar'),a=mb&&mb.innerHTML?mb.getBoundingClientRect():null,dock=!!(a&&a.width&&innerWidth>760&&!LANDP());document.body.classList.toggle('msgdock',dock);
    if(dock){R.setProperty('--mbl',(a.left+10)+'px');R.setProperty('--mbb',(innerHeight-a.top+8)+'px');R.setProperty('--mbw',(a.width-20)+'px');R.setProperty('--mbc',(a.left+a.width/2)+'px');}}
   if(!FB()){['--rt','--mt','--dt','--bl','--sbot'].forEach(v=>R.removeProperty(v));return;}
   const mt=$('#mobtop'),tr=$('#mtopres'),ms=$('#msg');
   let y=(mt?mt.getBoundingClientRect().bottom:0)+6;R.setProperty('--rt',y+'px');
-  if(tr&&tr.innerHTML){y=tr.getBoundingClientRect().bottom+6;}R.setProperty('--mt',y+'px');
-  if(ms&&!ms.classList.contains('blank')&&ms.textContent.trim()){const r=ms.getBoundingClientRect();if(r.height)y=r.bottom+6;}
+  const lp=LANDP();if(tr&&tr.innerHTML&&!lp){y=tr.getBoundingClientRect().bottom+6;}R.setProperty('--mt',y+'px');
+  if(!lp&&ms&&!ms.classList.contains('blank')&&ms.textContent.trim()){const r=ms.getBoundingClientRect();if(r.height)y=r.bottom+6;}
   R.setProperty('--dt',y+'px');
   const d=$('#dicepos'),dr=d?d.getBoundingClientRect():null;R.setProperty('--bl',(dr&&dr.width?dr.right+6:8)+'px');
   /* si la barra de acciones no queda debajo de la columna derecha, la columna usa todo el alto */
@@ -4725,11 +4768,15 @@ function layoutHud(){
   if(mb&&sc){const a=mb.getBoundingClientRect(),b=sc.getBoundingClientRect();if(a.width&&b.width&&a.right<b.left-8)R.setProperty('--sbot','12px');else R.removeProperty('--sbot');}
 }
 try{const _ro=new ResizeObserver(()=>{try{layoutHud();pad3d();}catch(e){}});window.addEventListener('DOMContentLoaded',()=>{const m=$('#mobtop');if(m)_ro.observe(m);const t=$('#mtopres');if(t)_ro.observe(t);});if(document.readyState!=='loading')setTimeout(()=>{const m=$('#mobtop');if(m)_ro.observe(m);const t=$('#mtopres');if(t)_ro.observe(t);},0);}catch(e){}
+function free3d(on){
+  const f=$('#v3f').getBoundingClientRect(),h=on?hudBox():{top:0,bot:innerHeight,right:innerWidth};
+  return {l:Math.max(0,(h.left||0)-f.left),t:Math.max(0,h.top-f.top),r:Math.min(f.width,h.right-f.left),b:Math.min(f.height,h.bot-f.top)};
+}
 function pad3d(){
   const f=$('#v3f');if(!f||!f.contentWindow)return;
   const on=FB();let top=0,bottom=0;
   let right=0;if(on){const h=hudBox();top=Math.round(h.top);bottom=Math.round(window.innerHeight-h.bot);right=Math.round(window.innerWidth-h.right);}
-  try{f.contentWindow.postMessage({t:'pad',on,top,bottom,right,desk:on&&!MOBW(),rob:ROBSKIN,marks:MARKS},location.origin);}catch(e){}
+  try{f.contentWindow.postMessage({t:'pad',on,top,bottom,right,free:free3d(on),desk:on&&!MOBW(),rob:ROBSKIN,marks:MARKS},location.origin);}catch(e){}
 }
 function fitBoardMobile(){
   try{
@@ -4752,8 +4799,8 @@ function fitBoardMobile(){
       if(x0<x1){
         const m=gst?20:52;x0-=m;x1+=m;y0-=m;y1+=m;
         const cx=(x0+x1)/2,cy=(y0+y1)/2,cw=x1-x0,ch=y1-y0,[,,VW,VH]=VB;
-        const mt=$('#mobtop'),mtb=mt?mt.getBoundingClientRect().bottom:0,mbx=$('#mbar'),xtra=mbx&&mbx.innerHTML&&!mbx.querySelector('.mbuild')?56:0,top=(MOBW()?Math.max(hb.top+50,mtb+150):Math.max(hb.top+40,mtb+70))-r.top,bot=hb.bot-xtra-r.top,Hs=Math.max(120,bot-top);
-        const Rx=Math.min(W,hb.right-r.left),cX=Rx/2,half=Math.min(cX-12,Rx-cX-12);let k=Math.min(2*half/cw,Hs/ch);
+        const mt=$('#mobtop'),mtb=mt?mt.getBoundingClientRect().bottom:0,mbx=$('#mbar'),lp=LANDP(),xtra=!lp&&mbx&&mbx.innerHTML&&!mbx.querySelector('.mbuild')?56:0,top=(lp?hb.top+14:MOBW()?Math.max(hb.top+50,mtb+150):Math.max(hb.top+40,mtb+70))-r.top,bot=hb.bot-xtra-r.top,Hs=Math.max(120,bot-top);
+        const Rx=Math.min(W,hb.right-r.left),Lx=Math.max(0,(hb.left||0)-r.left),cX=(Lx+Rx)/2,half=(Rx-Lx)/2-12;let k=Math.min(2*half/cw,Hs/ch);
         const base=Math.min(W/VW,HS0/VH);
         let sc=Math.max(.35,Math.min(4,k/base));k=sc*base;
         ZOOM.s=sc;ZOOM.fit=sc;ZOOM.cx=cx-(cX-W/2)/k;ZOOM.cy=cy-((top+bot)/2-HS0/2)/k;ZOOM.fcx=ZOOM.cx;ZOOM.fcy=ZOOM.cy;ZOOM.bb=[Math.min(x0,ZOOM.cx),Math.min(y0,ZOOM.cy),Math.max(x1,ZOOM.cx),Math.max(y1,ZOOM.cy)];
@@ -4901,7 +4948,7 @@ function showStart(){
      ${row('Tu nombre','Máximo 14 caracteres.',`<input id="c-name" type="text" value="${esc(PNAME||'Tú')}" maxlength="14" oninput="drawTimeRows()" aria-label="Tu nombre">`,'field')}
      ${row('Rivales','Con 4 o 5 rivales se juega en el mapa grande.',`<select id="c-bots" onchange="rowsChanged();drawMapPrev();ngSync()" aria-label="Rivales"><option value="2">2 rivales</option><option value="3" selected>3 rivales</option><option value="4">4 rivales</option><option value="5">5 rivales</option></select>`,'field')}
      ${row('Ritmo de los rivales','Qué tan rápido juegan sus turnos.',`<select id="c-speed" aria-label="Ritmo de los rivales"><option value="1">Normal</option><option value="0.45">Rápido</option></select>`,'field')}
-     ${row('Vista del tablero','Cómo ves el tablero. Puedes cambiarla durante la partida.',`<select id="c-view" onchange="ngSync()" aria-label="Vista del tablero"><option value="2d"${view3d()?'':' selected'}>2D</option><option value="3d"${view3d()?' selected':''}>3D (beta)</option></select>`,'field')}
+     ${row('Vista del tablero','Cómo ves el tablero. Puedes cambiarla durante la partida.',`<select id="c-view" onchange="ngSync()" aria-label="Vista del tablero"><option value="2d"${view3d()?'':' selected'}>2D</option><option value="3d"${view3d()?' selected':''}>3D</option></select>`,'field')}
      ${chk('c-spec','Solo mirar','Cuatro rivales de la IA juegan solos y tú observas.',' onchange="rowsChanged()"')}
      ${chk('r-tut','Tutorial guiado','Una tarjeta te explica paso a paso tus primeras jugadas.')}
     </section>
@@ -6248,12 +6295,13 @@ Jugar|Play|Jogar
 Tu progreso|Your progress|Seu progresso
 Ajustes y ayuda|Settings and help|Ajustes e ajuda
 Volver a la partida|Back to the game|Voltar à partida
-Jugar en 3D (beta)|Play in 3D (beta)|Jogar em 3D (beta)
+Jugar en 3D|Play in 3D|Jogar em 3D
+Preparando el tablero 3D…|Setting up the 3D board…|Preparando o tabuleiro 3D…
 Volver al tablero 2D|Back to the 2D board|Voltar ao tabuleiro 2D
 Vista del tablero: 2D|Board view: 2D|Vista do tabuleiro: 2D
 Vista del tablero: 3D|Board view: 3D|Vista do tabuleiro: 3D
 Las partidas se abren con el tablero en 3D. Toca para volver al 2D.|Games open with the 3D board. Tap to go back to 2D.|As partidas abrem com o tabuleiro em 3D. Toque para voltar ao 2D.
-Las partidas se abren con el tablero 2D. Toca para jugar en 3D (beta).|Games open with the 2D board. Tap to play in 3D (beta).|As partidas abrem com o tabuleiro 2D. Toque para jogar em 3D (beta).
+Las partidas se abren con el tablero 2D. Toca para jugar en 3D.|Games open with the 2D board. Tap to play in 3D.|As partidas abrem com o tabuleiro 2D. Toque para jogar em 3D.
 Vista 3D|3D view|Vista 3D
 Rellenar al azar|Fill randomly|Preencher ao acaso
 Rey del camino|King of the road|Rei da estrada
@@ -7192,7 +7240,7 @@ function showMenu(){
    </div>
    <h3 class="hsec">Ajustes y ayuda</h3>
    <div class="hgrid">
-    ${hubTile('palette','Vista del tablero: '+(view3d()?'3D':'2D'),view3d()?'Las partidas se abren con el tablero en 3D. Toca para volver al 2D.':'Las partidas se abren con el tablero 2D. Toca para jugar en 3D (beta).','setView(view3d()?\'2d\':\'3d\')')}
+    ${hubTile('palette','Vista del tablero: '+(view3d()?'3D':'2D'),view3d()?'Las partidas se abren con el tablero en 3D. Toca para volver al 2D.':'Las partidas se abren con el tablero 2D. Toca para jugar en 3D.','setView(view3d()?\'2d\':\'3d\')')}
     ${hubTile('map','Mapa 2D: '+(MAPSKIN==='old'?'antiguo':'clásico'),MAPSKIN==='old'?'Pergamino con tinta, brújula y barcos. Toca para volver al mapa clásico.':'Toca para ver el tablero como un mapa antiguo de navegante: pergamino, tinta, brújula y barcos.','setSkin(MAPSKIN===\'old\'?\'\':\'old\')')}
     ${hubTile('list','Disposición: '+(isCompact()?'compacta':'completa'),isCompact()?'Tablero más grande, jugadores en una fila y sin barra superior. Toca para volver a la disposición completa.':'Toca para una disposición compacta: tablero más grande, jugadores en una fila y sin barra superior.','setCompact(!isCompact())')}
     ${hubTile('palette','Personalizar','Tema del tablero (costa, bosque, nevado, atardecer) y tu color de jugador.','showPersonalize()')}
@@ -8212,7 +8260,7 @@ async function netGuestHandle(m){
   if(m.t==='lobby'||m.t==='start'){
     NET.roster=(Array.isArray(m.roster)?m.roster:[]).slice(0,NETMAX+8).map(r=>({tag:String(r&&r.tag||''),name:String(r&&r.name||'').slice(0,14),seat:+(r&&r.seat)||0,online:!!(r&&r.online)}));{const mine=netTag(NET.id,NET.code),f=NET.roster.find(x=>x.tag===mine);NET.seat=f?f.seat:-1;}
     if(NET.seat<0)return;
-    if(m.t==='start'||m.started){if(!NET.started){NET.gfit=0;NET.gx=null;if(view3d())setTimeout(()=>{if(NET.role==='guest'&&!$('#v3d').classList.contains('on'))open3d(true);},500);else if($('#v3d').classList.contains('on'))setTimeout(()=>{if(NET.role==='guest'&&!view3d()&&$('#v3d').classList.contains('on'))open3d(false);},500);['#pchips','#mtopres'].forEach(q=>{const e=$(q);if(e)e.innerHTML='';});}landHide();NET.started=true;NET.bye=false;closeLocalModal();}
+    if(m.t==='start'||m.started){if(!NET.started){NET.gfit=0;NET.gx=null;if(view3d())setTimeout(()=>{if(NET.role==='guest'&&!$('#v3d').classList.contains('on'))open3d(true);},0);else if($('#v3d').classList.contains('on'))setTimeout(()=>{if(NET.role==='guest'&&!view3d()&&$('#v3d').classList.contains('on'))open3d(false);},500);['#pchips','#mtopres'].forEach(q=>{const e=$(q);if(e)e.innerHTML='';});}landHide();NET.started=true;NET.bye=false;closeLocalModal();}
     else showGuestLobby();
     return;
   }
@@ -8403,7 +8451,9 @@ updateSndUI();updateMusUI();
 render();
 setInterval(tick,250);
 if(LANG!=='es'){TR.dirty=true;trAll();}
-{const go0=()=>{if(!NETH.autoJoin())showWelcome();};AUTH.boot().then(go0,go0);}
+/* la portada se retira cuando ya hay algo listo detrás; si la sesión tarda, no se espera más de 6 s */
+function bootOff(){const b=document.getElementById('boot');if(!b||b.classList.contains('off'))return;requestAnimationFrame(()=>requestAnimationFrame(()=>{b.classList.add('off');setTimeout(()=>b.remove(),700);}));}
+{let went=false;const go0=()=>{if(went)return;went=true;try{if(!NETH.autoJoin())showWelcome();}finally{bootOff();}};AUTH.boot().then(go0,go0);setTimeout(go0,6000);}
 
 /* teclado en pantalla: el cuadro sube y el campo se queda a la vista (no se mueve ni se corta) */
 (function(){
@@ -8588,7 +8638,7 @@ function showSettings(tab){
   const keep=SETTAB===tab&&$('#sbody')?$('#sbody').scrollTop:0;
   SETTAB=tab=FJTABS[tab]?tab:'board';
   let body='';
-  if(tab==='board')body=fjCyc('Vista del tablero',[['2D',"setX('board',()=>setView('2d'))"],['3D (beta)',"setX('board',()=>setView('3d'))"]],view3d()?1:0,'Plano para jugar rápido o en relieve.')
+  if(tab==='board')body=fjCyc('Vista del tablero',[['2D',"setX('board',()=>setView('2d'))"],['3D',"setX('board',()=>setView('3d'))"]],view3d()?1:0,'Plano para jugar rápido o en relieve.')
     +fjCyc('Estilo del mapa 2D',[['Clásico',"setX('board',()=>setSkin(''))"],['Antiguo',"setX('board',()=>setSkin('old'))"]],MAPSKIN==='old'?1:0,'Clásico o mapa antiguo de navegante.')
     +fjCyc('Disposición en partida',[['Pantalla completa',"setX('board',()=>setCompact(true))"],['Clásica',"setX('board',()=>setCompact(false))"]],isCompact()?0:1,'Pantalla completa: el tablero ocupa todo con los controles encima.')
     +fjH('Partidas en línea')
@@ -8779,7 +8829,7 @@ function showGuestLobby(){
   clearInterval(NET.hello);
   const body=`<div class="mpgrid lobby"><div class="mpmain"><span class="mpk">Estás dentro de la sala</span>${mpCode(NET.code)}
      <div class="mpwait"><span class="mpspin sm" aria-hidden="true"><i></i><i></i><i></i></span><p>Esperando a que el anfitrión configure e inicie la partida.</p></div>
-     <div class="fjr mpview"><div class="fjrl"><b>Vista del tablero</b><small>Cómo ves el tablero. Puedes cambiarla durante la partida.</small></div><div class="fjcy" role="group" aria-label="Vista del tablero"><button type="button" data-local="lobbyView()" aria-label="Cambiar a la otra vista">‹</button><b aria-live="polite">${view3d()?'3D (beta)':'2D'}</b><button type="button" data-local="lobbyView()" aria-label="Cambiar a la otra vista">›</button></div></div></div>
+     <div class="fjr mpview"><div class="fjrl"><b>Vista del tablero</b><small>Cómo ves el tablero. Puedes cambiarla durante la partida.</small></div><div class="fjcy" role="group" aria-label="Vista del tablero"><button type="button" data-local="lobbyView()" aria-label="Cambiar a la otra vista">‹</button><b aria-live="polite">${view3d()?'3D':'2D'}</b><button type="button" data-local="lobbyView()" aria-label="Cambiar a la otra vista">›</button></div></div></div>
     <div class="mpside"><h3 class="fjh">Jugadores <small>${NET.roster.length} de ${NETMAX}</small></h3>${mpSeats(false)}</div></div>`;
   netGuestModal(mpShell('lobby','Sala '+NET.code,body,`<button class="btn mpdanger" data-local="netLeave()">Salir de la sala</button>`));
   $('#modal').classList.add('fjs');setTimeout(fjMark,0);
