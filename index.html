@@ -3008,7 +3008,6 @@ function newGame(cfg){
   G.teams=!!(G.rules.teams&&G.n===4);
   genBoard({mode:G.map,custom:cfg.custom,expansion:G.rules.expansion,wild:G.rules.wild,noPorts:G.rules.noPorts,big:G.big});
   G.hidden=G.map==='blind';
-  if(G.hidden&&$('#v3d')&&$('#v3d').classList.contains('on'))open3d(false);
   G.robber=H.find(h=>h.type==='desert').id;
   const names=[];
   if(!cfg.spectate){if(hn>1)cfg.humanNames.forEach(x=>names.push(esc(x)||'Jugador'));else names.push(esc(niceCase(cfg.name)||'Tú')||'Tú');}
@@ -4600,7 +4599,6 @@ function open3d(on){
   const lab=v=>{document.body.classList.toggle('m3d',v);try{localStorage.setItem('ta-view',v?'3d':'2d');}catch(e){}const a=$('#b3z'),b=$('#b3h');if(a)a.textContent=v?'2D':'3D';if(b)b.textContent=v?'Volver al tablero 2D':'Jugar en 3D';};
   if(!on){load3dPause(false);w.classList.remove('on');lab(false);if(NET.role==='guest')netSend({t:'v3',id:NET.id,on:false});render();return;}
   if(NET.role==='guest'){lab(true);netSend({t:'v3',id:NET.id,on:true});}
-  else if(G.hidden){showToast('Vista 3D','No está disponible mientras el mapa está oculto. Se abre sola al revelarse.');return;}
   if(NET.role!=='guest'){lab(true);try{localStorage.setItem('ta-3d',ser());}catch(e){}}
   const st=$('#v3s');
   if(R3&&f.getAttribute('src')){load3dPause(false);st.classList.add('off');clearTimeout(T3);w.classList.add('on');push3d();setTimeout(push3d,120);return;}
@@ -4618,7 +4616,7 @@ function load3dPause(on){
 }
 /* por defecto se juega en 3D; solo es 2D si el jugador lo eligió («2d») */
 function view3d(){try{return localStorage.getItem('ta-view')!=='2d';}catch(e){return true;}}
-function auto3d(){if(view3d()&&(NET.role==='guest'||!G.hidden)&&!$('#v3d').classList.contains('on'))open3d(true);}
+function auto3d(){if(view3d()&&!$('#v3d').classList.contains('on'))open3d(true);}
 /* al empezar una partida: abre el 3D si es la vista elegida, o vuelve al 2D si quedó abierto de antes */
 function startView(){if(view3d())auto3d();else if($('#v3d').classList.contains('on'))open3d(false);}
 /* sala de espera del invitado: elige 2D o 3D antes de que empiece la partida (solo cambia la preferencia de este equipo) */
@@ -5656,7 +5654,9 @@ function ser3dFor(seat){ // estado para el 3D de un invitado: sus cartas sí, la
   const g={};for(const k in G)if(!NOSAVE.includes(k))g[k]=G[k];
   g.players=G.players.map(p=>p.id===seat?p:{...p,res:{wood:0,brick:0,wool:0,grain:0,ore:0},dev:[],newDev:[]});
   g.deck=[];g.cfg={...G.cfg,humanSeat:seat};
-  return JSON.stringify({v:1,at:0,ms:0,G:g,B:{H:H.map(h=>{const o={...h};delete o.art;return o;}),V,E,PORTS:PORTS.map(p=>({type:p.type,e:p.e.id,mx:p.mx,my:p.my})),SEAH,VB,DISTISL}});
+  /* con el mapa oculto, el invitado no recibe terrenos, números ni la casilla del ladrón */
+  const mk=!!G.hidden;if(mk){g.masked=true;g.robber=-1;g.pumaPrev=null;}
+  return JSON.stringify({v:1,at:0,ms:0,G:g,B:{H:H.map(h=>{const o={...h};delete o.art;if(mk){o.type='desert';o.num=0;delete o.wild;}return o;}),V,E,PORTS:PORTS.map(p=>({type:p.type,e:p.e.id,mx:p.mx,my:p.my})),SEAH,VB,DISTISL}});
 }
 function ser(){
   const g={};for(const k in G)if(!NOSAVE.includes(k))g[k]=G[k];
